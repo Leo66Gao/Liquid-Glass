@@ -3,7 +3,7 @@ import {
   GlassMenu, GlassMenuHeading, GlassMenuItem, GlassMenuPopup, GlassMenuTrigger, GlassNotice, GlassCallout,
   GlassScene, GlassSegmented, GlassSegmentedItem, GlassSlider, GlassSurface, GlassSwitch, GlassTab, GlassTabBar, useGlassScene,
 } from "mizu-glass/react";
-import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, memo, useEffect, useRef, useState } from "react";
 import { Blossom, Close, Flake, Loupe, Maple, Pellets, Plus, Sliders, Sun } from "./icons";
 import { type Koi, type VarietyId, VARIETIES, varietyOf } from "./koi";
 import { Pond, type Season, type Time, type Water } from "./pond";
@@ -23,52 +23,17 @@ function PondCanvas({ canvas }: { canvas: React.RefObject<HTMLCanvasElement | nu
   return null;
 }
 
-export function App() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const lens = useRef<HTMLDivElement>(null);
-  const pond = useRef<Pond | null>(null);
-  const grab = useRef({ dx: 0, dy: 0 });
-  const [season, setSeason] = useState<Season>("summer");
-  const [time, setTime] = useState<Time>("day");
+// Dragging a water control should only update its own panel, not the whole scene.
+const WaterControls = memo(function WaterControls({ pond, time }: {
+  pond: React.RefObject<Pond | null>;
+  time: Time;
+}) {
+  const pinned = time === "day" ? undefined : "dark";
   const [water, setWater] = useState<Water>({ current: 25, clarity: 88, rain: false, lantern: "#ffa23a" });
-  const [loupe, setLoupe] = useState(true);
-  const [spot, setSpot] = useState<Koi | null>(null);
-  const [card, setCard] = useState<Koi | null>(null);
-  const [name, setName] = useState("");
-  const [following, setFollowing] = useState(false);
-  const [asking, setAsking] = useState(false);
-  const [count, setCount] = useState(FIRST.length);
-  const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>({ text: "Tap the water to feed. Tap a koi to meet it." });
   const [panel, setPanel] = useState(false);
   const tap = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const [, tick] = useState(0);
-
-  useEffect(() => {
-    const p = new Pond(canvas.current!);
-    pond.current = p;
-    if (import.meta.env.DEV) Object.assign(window, { pond: p });
-    p.onLoupe = (x, y) => {
-      if (lens.current) lens.current.style.transform = `translate(${x}px, ${y}px)`;
-    };
-    p.onSpot = setSpot;
-    const stop = p.start();
-    for (const [n, v, s] of FIRST) p.add(n, v, s);
-    return stop;
-  }, []);
-  useEffect(() => pond.current?.setSeason(season), [season]);
-  useEffect(() => pond.current?.setTime(time), [time]);
-  useEffect(() => { pond.current!.water = water; }, [water]);
-  useEffect(() => {
-    pond.current!.loupe.on = loupe;
-    if (lens.current) lens.current.style.transform = `translate(${pond.current!.loupe.x}px, ${pond.current!.loupe.y}px)`;
-  }, [loupe]);
-  useEffect(() => { pond.current!.follow = following && card ? card.id : null; }, [following, card]);
-  useEffect(() => {
-    if (!notice) return;
-    const t = setTimeout(() => setNotice(null), 7000);
-    return () => clearTimeout(t);
-  }, [notice]);
+  useEffect(() => { if (pond.current) pond.current.water = water; }, [pond, water]);
   useEffect(() => {
     if (!panel) return;
     const away = (e: Event) => {
@@ -87,6 +52,77 @@ export function App() {
       removeEventListener("keydown", esc);
     };
   }, [panel]);
+  return (
+    <>
+      <GlassButton appearance={pinned} ref={tap} className="round" aria-label="Water" title="Water" aria-expanded={panel} onClick={() => setPanel(!panel)}><Sliders /></GlassButton>
+      {panel && (
+        <GlassCallout ref={sheet} className="water-panel" pointAt={tap.current} radius={30} role="dialog" aria-label="Water">
+            <div className="water">
+              <h2>Water</h2>
+              <label id="l-current">Current</label>
+              <GlassSlider aria-labelledby="l-current" value={water.current} onValueChange={(current) => setWater((w) => ({ ...w, current }))} />
+              <label id="l-clarity">Clarity</label>
+              <GlassSlider aria-labelledby="l-clarity" value={water.clarity} onValueChange={(clarity) => setWater((w) => ({ ...w, clarity }))} />
+              <div className="row">
+                <label id="l-rain">Rain</label>
+                <GlassSwitch aria-labelledby="l-rain" checked={water.rain} onCheckedChange={(rain) => setWater((w) => ({ ...w, rain }))} />
+              </div>
+              {time === "day" ? (
+                <p className="hint">Paper lanterns float out at dusk.</p>
+              ) : (
+                <div className="wheel">
+                  <label>Lantern color</label>
+                  <GlassColorPicker aria-label="Lantern color" size={150} value={water.lantern} onValueChange={(lantern) => setWater((w) => ({ ...w, lantern }))} />
+                </div>
+              )}
+            </div>
+        </GlassCallout>
+      )}
+    </>
+  );
+});
+
+export function App() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const lens = useRef<HTMLDivElement>(null);
+  const pond = useRef<Pond | null>(null);
+  const grab = useRef({ dx: 0, dy: 0 });
+  const [season, setSeason] = useState<Season>("summer");
+  const [time, setTime] = useState<Time>("day");
+  const [loupe, setLoupe] = useState(true);
+  const [spot, setSpot] = useState<Koi | null>(null);
+  const [card, setCard] = useState<Koi | null>(null);
+  const [name, setName] = useState("");
+  const [following, setFollowing] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [count, setCount] = useState(FIRST.length);
+  const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>({ text: "Tap the water to feed. Tap a koi to meet it." });
+  const [, tick] = useState(0);
+
+  useEffect(() => {
+    const p = new Pond(canvas.current!);
+    pond.current = p;
+    if (import.meta.env.DEV) Object.assign(window, { pond: p });
+    p.onLoupe = (x, y) => {
+      if (lens.current) lens.current.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    p.onSpot = setSpot;
+    const stop = p.start();
+    for (const [n, v, s] of FIRST) p.add(n, v, s);
+    return stop;
+  }, []);
+  useEffect(() => pond.current?.setSeason(season), [season]);
+  useEffect(() => pond.current?.setTime(time), [time]);
+  useEffect(() => {
+    pond.current!.loupe.on = loupe;
+    if (lens.current) lens.current.style.transform = `translate(${pond.current!.loupe.x}px, ${pond.current!.loupe.y}px)`;
+  }, [loupe]);
+  useEffect(() => { pond.current!.follow = following && card ? card.id : null; }, [following, card]);
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 7000);
+    return () => clearTimeout(t);
+  }, [notice]);
   // The open card counts pellets as its koi eats.
   useEffect(() => {
     if (!card) return;
@@ -163,7 +199,7 @@ export function App() {
         <GlassButton appearance={pinned} className="round" aria-label="Loupe" title="Loupe" aria-pressed={loupe} tint={loupe ? "color-mix(in srgb, var(--accent) 70%, transparent)" : null} onClick={() => setLoupe(!loupe)}>
           <Loupe />
         </GlassButton>
-        <GlassButton appearance={pinned} ref={tap} className="round" aria-label="Water" title="Water" aria-expanded={panel} onClick={() => setPanel(!panel)}><Sliders /></GlassButton>
+        <WaterControls pond={pond} time={time} />
         <GlassMenu>
           <GlassMenuTrigger appearance={pinned} className="round" aria-label="Add a koi" title="Add a koi"><Plus /></GlassMenuTrigger>
           <GlassMenuPopup className="varieties" aria-label="Add a koi" width={250} maxHeight={460}>
@@ -179,30 +215,6 @@ export function App() {
           </GlassMenuPopup>
         </GlassMenu>
       </div>
-
-      {panel && (
-        <GlassCallout ref={sheet} className="water-panel" pointAt={tap.current} radius={30} role="dialog" aria-label="Water">
-            <div className="water">
-              <h2>Water</h2>
-              <label id="l-current">Current</label>
-              <GlassSlider aria-labelledby="l-current" value={water.current} onValueChange={(current) => setWater((w) => ({ ...w, current }))} />
-              <label id="l-clarity">Clarity</label>
-              <GlassSlider aria-labelledby="l-clarity" value={water.clarity} onValueChange={(clarity) => setWater((w) => ({ ...w, clarity }))} />
-              <div className="row">
-                <label id="l-rain">Rain</label>
-                <GlassSwitch aria-labelledby="l-rain" checked={water.rain} onCheckedChange={(rain) => setWater((w) => ({ ...w, rain }))} />
-              </div>
-              {time === "day" ? (
-                <p className="hint">Paper lanterns float out at dusk.</p>
-              ) : (
-                <div className="wheel">
-                  <label>Lantern color</label>
-                  <GlassColorPicker aria-label="Lantern color" size={150} value={water.lantern} onValueChange={(lantern) => setWater((w) => ({ ...w, lantern }))} />
-                </div>
-              )}
-            </div>
-        </GlassCallout>
-      )}
 
       {loupe && (
         <div className="lens-at" ref={lens}>

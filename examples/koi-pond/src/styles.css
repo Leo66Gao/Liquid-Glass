@@ -35,7 +35,7 @@ h1, p, dl, dd { margin: 0; }
 .row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .wide { --lg-button-height: 44px; width: 100%; margin-top: 8px; }
 
-.water-panel { position: absolute !important; z-index: 5; right: 24px; top: 86px; width: 292px; }
+.water-panel { position: fixed !important; z-index: 5; right: 24px; top: 86px; width: 292px; }
 .water h2 { margin: 0; font-size: 19px; }
 .water { padding: 18px 20px 16px; }
 .water label { display: block; }
