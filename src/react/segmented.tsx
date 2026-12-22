@@ -13,7 +13,7 @@ import { tabAt } from "../motion/selection";
 import type { BarFold } from "./tabbar-fold";
 import {
   SurfaceContext,
-  capturePointer,
+  captureDrag,
   chain,
   pointIn,
   prefersReducedMotion,
@@ -437,13 +437,13 @@ export function GlassSegmented({
         onKeyDown={chain(keyDown, onKeyDown)}
         onPointerDown={chain((event: PointerEvent<HTMLDivElement>) => {
           // Touches on iOS go to the 120 Hz pad laid over the bar.
-          if (event.defaultPrevented || event.button !== 0 || pointer.current !== null || !bar)
+          if (event.defaultPrevented || event.isPrimary === false || event.button !== 0 || pointer.current !== null || !bar)
             return;
           if (padded && event.pointerType === "touch") return;
           hover(null);
           if (!press(pointIn(event, bar))) return;
           pointer.current = event.pointerId;
-          capturePointer(bar, event.pointerId);
+          captureDrag(bar, event.pointerId);
         }, onPointerDown)}
         onPointerMove={chain((event: PointerEvent<HTMLDivElement>) => {
           if (!bar) return;
@@ -468,6 +468,7 @@ export function GlassSegmented({
         onPointerCancel={chain((event: PointerEvent<HTMLDivElement>) => {
           if (event.pointerId !== pointer.current) return;
           pointer.current = null;
+          if (!event.isTrusted) clickGuard.mark();
           release(false);
         }, onPointerCancel)}
         onLostPointerCapture={chain((event: PointerEvent<HTMLDivElement>) => {

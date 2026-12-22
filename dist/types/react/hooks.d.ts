@@ -43,6 +43,8 @@ export declare const pressAhead: WeakMap<Element, Ahead<PressFrame>>;
 export declare const useIsomorphicLayoutEffect: typeof useLayoutEffect;
 /** Safely capture a pointer without throwing in synthetic events or detached-node races. */
 export declare function capturePointer(element: Element, pointerId: number): void;
+/** Cancel an active control even if the browser keeps pointer capture on blur. */
+export declare function captureDrag(element: HTMLElement, pointerId: number): void;
 /**
  * Tells the click that ends a pointer press, which the release already acted on, from a
  * keyboard or assistive one. `mark` it on release; `consume` is then true for one click.

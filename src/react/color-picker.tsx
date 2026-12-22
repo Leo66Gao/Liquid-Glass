@@ -5,7 +5,7 @@ import { rubberBand } from "../core/rubber-band";
 import type { Appearance } from "../protocol";
 import { forecastSprings, lookAhead } from "../scene/ios/forecast";
 import {
-  capturePointer,
+  captureDrag,
   glideStyle,
   prefersReducedMotion,
   useDragPad,
@@ -413,7 +413,7 @@ export function GlassColorPicker({
     if (event.currentTarget.hasPointerCapture(event.pointerId))
       event.currentTarget.releasePointerCapture(event.pointerId);
     setPressed(null);
-    commit();
+    if (event.type === "pointerup") commit();
   };
   const key = (event: KeyboardEvent<HTMLElement>) => {
     const step = event.shiftKey ? 10 : 1;
@@ -470,13 +470,13 @@ export function GlassColorPicker({
         aria-valuetext={`${current}, hue ${Math.round(hsv.h)} degrees, saturation ${Math.round(hsv.s * 100)} percent`}
         aria-disabled={disabled || undefined}
         onPointerDown={(event) => {
-          if (disabled || event.button !== 0 || pointer.current !== null) return;
+          if (disabled || event.isPrimary === false || event.button !== 0 || pointer.current !== null) return;
           if (padded && event.pointerType === "touch") return;
           pointer.current = event.pointerId;
           event.preventDefault();
           // Focused for the keys, without the keyboard's focus ring.
           event.currentTarget.focus({ preventScroll: true, focusVisible: false });
-          capturePointer(event.currentTarget, event.pointerId);
+          captureDrag(event.currentTarget, event.pointerId);
           setPressed(event.pointerType === "touch" ? "touch" : "pointer");
           pickPointer(event);
         }}

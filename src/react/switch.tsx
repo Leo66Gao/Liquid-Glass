@@ -11,7 +11,7 @@ import type { SwitchMachine } from "../motion/switch";
 import { forecast, lookAhead } from "../scene/ios/forecast";
 import { placeThumb, thumbTransform, useThumbStage } from "./thumb-stage";
 import {
-  capturePointer,
+  captureDrag,
   chain,
   fitFace,
   pointIn,
@@ -308,12 +308,12 @@ export function GlassSwitch({
           if (!event.defaultPrevented) setChecked(!checked);
         }, onClick)}
         onPointerDown={chain((event: PointerEvent<HTMLButtonElement>) => {
-          if (event.defaultPrevented || event.button !== 0 || pointer.current !== null || !root)
+          if (event.defaultPrevented || event.isPrimary === false || event.button !== 0 || pointer.current !== null || !root)
             return;
           if (padded && event.pointerType === "touch") return;
           if (!press(pointIn(event, root).x, event.pointerType === "touch")) return;
           pointer.current = event.pointerId;
-          capturePointer(root, event.pointerId);
+          captureDrag(root, event.pointerId);
         }, onPointerDown)}
         onPointerMove={chain((event: PointerEvent<HTMLButtonElement>) => {
           if (event.pointerId === pointer.current && root) drag(pointIn(event, root).x);
@@ -321,7 +321,7 @@ export function GlassSwitch({
         onPointerUp={chain((event: PointerEvent<HTMLButtonElement>) => {
           if (event.pointerId !== pointer.current) return;
           pointer.current = null;
-          if (root && event.pointerType !== "touch") {
+          if (root) {
             // A fast flick may end without a final pointermove.
             const { x, y } = pointIn(event, root);
             drag(x);
@@ -331,6 +331,7 @@ export function GlassSwitch({
         onPointerCancel={chain((event: PointerEvent<HTMLButtonElement>) => {
           if (event.pointerId !== pointer.current) return;
           pointer.current = null;
+          if (!event.isTrusted) clickGuard.mark();
           release(false);
         }, onPointerCancel)}
         onLostPointerCapture={chain((event: PointerEvent<HTMLButtonElement>) => {

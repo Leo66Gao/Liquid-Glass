@@ -7,7 +7,7 @@ import type { SliderRange } from "../motion/range";
 import { forecast, lookAhead } from "../scene/ios/forecast";
 import { placeThumb, sliderFill, thumbTransform, useThumbStage } from "./thumb-stage";
 import {
-  capturePointer,
+  captureDrag,
   fitFace,
   pointIn,
   prefersReducedMotion,
@@ -426,13 +426,13 @@ export function GlassSlider({
       data-disabled={disabled || undefined}
       onPointerDown={(event) => {
         onPointerDown?.(event);
-        if (event.defaultPrevented || event.button !== 0 || pointer.current !== null || !root)
+        if (event.defaultPrevented || event.isPrimary === false || event.button !== 0 || pointer.current !== null || !root)
           return;
         // Touches on iOS go to the 120 Hz pad laid over the slider.
         if (padded && event.pointerType === "touch") return;
         if (!press(pointIn(event, root).x)) return;
         pointer.current = event.pointerId;
-        capturePointer(root, event.pointerId);
+        captureDrag(root, event.pointerId);
         // Keep focus on the thumb, and no text selection while dragging.
         event.preventDefault();
       }}

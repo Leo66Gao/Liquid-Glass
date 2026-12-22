@@ -71,6 +71,33 @@ export function capturePointer(element: Element, pointerId: number): void {
   }
 }
 
+/** Cancel an active control even if the browser keeps pointer capture on blur. */
+export function captureDrag(element: HTMLElement, pointerId: number) {
+  capturePointer(element, pointerId);
+  const win = element.ownerDocument.defaultView;
+  if (!win) return;
+  const listeners = new AbortController();
+  const options = { capture: true, signal: listeners.signal };
+  const end = (event: PointerEvent) => {
+    if (event.pointerId === pointerId) listeners.abort();
+  };
+  const cancel = () => {
+    listeners.abort();
+    element.dispatchEvent(new PointerEvent("pointercancel", { pointerId, bubbles: true }));
+    if (element.hasPointerCapture?.(pointerId)) element.releasePointerCapture(pointerId);
+  };
+  win.addEventListener("pointerup", end, options);
+  win.addEventListener("pointercancel", end, options);
+  win.addEventListener("lostpointercapture", end, options);
+  win.addEventListener("blur", cancel, { signal: listeners.signal });
+  win.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    cancel();
+  }, options);
+}
+
 /** A touch's click follows its release in a later task: how long it may take, ms. */
 const CLICK_WAIT_MS = 500;
 
