@@ -1,5 +1,5 @@
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p } from "react";
-import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-ChPZOFK2.js";
+import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-OhIFjxEP.js";
 import { Fragment as j, jsx as M, jsxs as N } from "react/jsx-runtime";
 import { createPortal as P } from "react-dom";
 // src/react/hooks.ts
@@ -274,9 +274,9 @@ function lt(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var ut = null, dt = null, en = () => ut ??= Promise.all([
-	import("./engine-BTvn86uQ.js"),
+	import("./engine-C19SXCpq.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-FcddriTR.js")
+	import("./capture-BFqrCLIz.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), dt = e), (e) => {
 	throw ut = null, e;
 }), tn = () => {
@@ -5310,4 +5310,77 @@ function cy({ detents: e = oy, detent: t, defaultDetent: n, onDetentChange: r, r
 		})]
 	});
 }
-export { cm as GlassActionSheet, th as GlassActionSheetAction, dm as GlassActionSheetDescription, eh as GlassActionSheetPopup, um as GlassActionSheetTitle, lm as GlassActionSheetTrigger, er as GlassButton, es as GlassCallout, ay as GlassColorPicker, lh as GlassComposer, td as GlassContextMenu, od as GlassContextMenuTrigger, uc as GlassDialog, uc as GlassSheet, al as GlassDialogAction, il as GlassDialogActions, ol as GlassDialogClose, ol as GlassSheetClose, rl as GlassDialogDescription, el as GlassDialogPopup, nl as GlassDialogTitle, nl as GlassSheetTitle, dc as GlassDialogTrigger, dc as GlassSheetTrigger, dr as GlassGroup, dh as GlassHighlight, ed as GlassMenu, tp as GlassMenuActions, np as GlassMenuHeading, ep as GlassMenuItem, sf as GlassMenuPopup, rp as GlassMenuSeparator, ip as GlassMenuSubmenu, op as GlassMenuSubmenuPopup, ap as GlassMenuSubmenuTrigger, nd as GlassMenuTrigger, ni as GlassMorph, uh as GlassNotice, ii as GlassPageControl, nm as GlassPopover, im as GlassPopoverClose, om as GlassPopoverPopup, am as GlassPopoverTitle, rm as GlassPopoverTrigger, rn as GlassScene, ch as GlassSearchField, rg as GlassSegmented, ig as GlassSegmentedItem, e0 as GlassSelect, o0 as GlassSelectGroup, s0 as GlassSelectLabel, i0 as GlassSelectOption, r0 as GlassSelectPopup, c0 as GlassSelectSeparator, n0 as GlassSelectTrigger, cy as GlassSheetPopup, lg as GlassSlider, ir as GlassSurface, cg as GlassSwitch, l1 as GlassTab, c1 as GlassTabBar, r_ as GlassToolbar, i_ as GlassToolbarButton, a_ as GlassToolbarSeparator, o_ as GlassToolbarSpacer, tn as preloadGlassEngine, re as useGlassScene, ae as useGlassSurface, ie as useGlassSurfaceContext, q as useGlassTelemetry, se as useGlassTone, G as useHasGlassScene };
+// src/react/sidebar.tsx
+function ly({ items: e, header: t, footer: n, value: i, defaultValue: a, onValueChange: o, ...s }) {
+	let [c, l] = le(i, a ?? "", o);
+	return /* @__PURE__ */ N(ir, {
+		as: "nav",
+		radius: 24,
+		floating: !0,
+		adaptive: !1,
+		...s,
+		"data-lg-sidebar": "",
+		children: [
+			t,
+			/* @__PURE__ */ M("div", {
+				"data-lg-sidebar-list": "",
+				onKeyDown: (e) => {
+					if (e.altKey || e.metaKey || e.ctrlKey) return;
+					let t = Array.from(e.currentTarget.querySelectorAll(":scope > :is(a,button:enabled)")), n = t.indexOf(e.target);
+					if (n < 0) return;
+					let r = {
+						ArrowDown: n + 1,
+						ArrowUp: n - 1,
+						Home: 0,
+						End: t.length - 1
+					};
+					Object.hasOwn(r, e.key) && (e.preventDefault(), t[r[e.key]]?.focus());
+				},
+				children: e.map((e) => {
+					let t = /* @__PURE__ */ N(j, { children: [e.icon && /* @__PURE__ */ M("span", {
+						"aria-hidden": "true",
+						children: e.icon
+					}), e.label] }), n = {
+						"aria-current": c === e.value ? "page" : void 0,
+						onClick: () => l(e.value)
+					};
+					return e.href != null && !e.disabled ? /* @__PURE__ */ r("a", {
+						...n,
+						key: e.value,
+						href: e.href
+					}, t) : /* @__PURE__ */ r("button", {
+						...n,
+						key: e.value,
+						type: "button",
+						disabled: e.disabled
+					}, t);
+				})
+			}),
+			n
+		]
+	});
+}
+// src/react/stepper.tsx
+function uy({ value: e, defaultValue: t, onValueChange: n, min: r = 0, max: i = 100, step: a = 1, disabled: o, decrementLabel: s = "Decrease", incrementLabel: c = "Increase", ...l }) {
+	let u = (e) => Math.max(r, Math.min(i, e)), [d, f] = le(e, u(t ?? r), n), p = u(d), m = Number.isFinite(a) && a > 0 ? a : 1, h = (e, t) => {
+		o || f(u(Number((p + m * e * (t ? 10 : 1)).toPrecision(15))));
+	};
+	return /* @__PURE__ */ M(ir, {
+		radius: "capsule",
+		adaptive: !1,
+		role: "group",
+		...l,
+		"data-lg-stepper": "",
+		children: [-1, 1].map((e) => /* @__PURE__ */ M("button", {
+			type: "button",
+			"aria-label": e < 0 ? s : c,
+			disabled: o || (e < 0 ? p <= r : p >= i),
+			onClick: (t) => h(e, t.shiftKey),
+			onKeyDown: (e) => {
+				(e.key === "ArrowUp" || e.key === "ArrowDown") && (e.preventDefault(), h(e.key === "ArrowUp" ? 1 : -1, e.shiftKey));
+			},
+			children: e < 0 ? "−" : "+"
+		}, e))
+	});
+}
+export { cm as GlassActionSheet, th as GlassActionSheetAction, dm as GlassActionSheetDescription, eh as GlassActionSheetPopup, um as GlassActionSheetTitle, lm as GlassActionSheetTrigger, er as GlassButton, es as GlassCallout, ay as GlassColorPicker, lh as GlassComposer, td as GlassContextMenu, od as GlassContextMenuTrigger, uc as GlassDialog, uc as GlassSheet, al as GlassDialogAction, il as GlassDialogActions, ol as GlassDialogClose, ol as GlassSheetClose, rl as GlassDialogDescription, el as GlassDialogPopup, nl as GlassDialogTitle, nl as GlassSheetTitle, dc as GlassDialogTrigger, dc as GlassSheetTrigger, dr as GlassGroup, dh as GlassHighlight, ed as GlassMenu, tp as GlassMenuActions, np as GlassMenuHeading, ep as GlassMenuItem, sf as GlassMenuPopup, rp as GlassMenuSeparator, ip as GlassMenuSubmenu, op as GlassMenuSubmenuPopup, ap as GlassMenuSubmenuTrigger, nd as GlassMenuTrigger, ni as GlassMorph, uh as GlassNotice, ii as GlassPageControl, nm as GlassPopover, im as GlassPopoverClose, om as GlassPopoverPopup, am as GlassPopoverTitle, rm as GlassPopoverTrigger, rn as GlassScene, ch as GlassSearchField, rg as GlassSegmented, ig as GlassSegmentedItem, e0 as GlassSelect, o0 as GlassSelectGroup, s0 as GlassSelectLabel, i0 as GlassSelectOption, r0 as GlassSelectPopup, c0 as GlassSelectSeparator, n0 as GlassSelectTrigger, cy as GlassSheetPopup, ly as GlassSidebar, lg as GlassSlider, uy as GlassStepper, ir as GlassSurface, cg as GlassSwitch, l1 as GlassTab, c1 as GlassTabBar, r_ as GlassToolbar, i_ as GlassToolbarButton, a_ as GlassToolbarSeparator, o_ as GlassToolbarSpacer, tn as preloadGlassEngine, re as useGlassScene, ae as useGlassSurface, ie as useGlassSurfaceContext, q as useGlassTelemetry, se as useGlassTone, G as useHasGlassScene };

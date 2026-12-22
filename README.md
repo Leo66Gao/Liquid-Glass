@@ -465,3 +465,24 @@ or `defaultDetent` for the initial stop. Pass `resizeLabel` to localize the hand
 The defaults follow Apple's [medium and large detents](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detent).
 The spring, nearest-stop release and fade to an opaque full sheet are web choices.
 Their timing and appearance are unverified on iPhone.
+
+### Sidebar and stepper
+
+`GlassSidebar` renders a navigation landmark. Each item takes a unique `value`, a `label`,
+and optionally an `icon`, `href` or `disabled`. Up, Down, Home and End move focus.
+Use `value` with `onValueChange` to sync the current page with a router.
+Pass `header` and `footer` to place content outside the scrollable list.
+
+```tsx
+<GlassSidebar aria-label="Library" defaultValue="all" items={[
+  { value: "all", label: "All photos", href: "#all" },
+  { value: "saved", label: "Favorites", href: "#saved" },
+]} />
+<output>{copies} copies</output>
+<GlassStepper aria-label="Copies" min={1} max={50} step={1}
+  value={copies} onValueChange={setCopies} />
+```
+
+As in Apple's [stepper guidance](https://developer.apple.com/design/human-interface-guidelines/steppers),
+show the value beside the buttons. Shift-click changes ten steps. Up and Down change one.
+Use `incrementLabel` and `decrementLabel` for translations. The default range is 0–100.

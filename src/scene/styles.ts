@@ -423,6 +423,27 @@ const css = `
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
   [data-lg-sheet]>[data-lg-dialog-content]{background:Canvas;color:CanvasText;outline:1px solid CanvasText}
 }
+[data-lg-sidebar]{display:flex;flex-direction:column;box-sizing:border-box;max-width:100%;padding:10px;gap:8px}
+[data-lg-sidebar-list]{overflow:auto;overscroll-behavior:contain}
+[data-lg-stepper]{display:inline-flex;align-items:center;vertical-align:middle}
+[data-lg-stepper]::after{content:"";position:absolute;inset-inline-start:50%;height:40%;border-inline-start:1px solid currentColor;opacity:.3;pointer-events:none}
+:is([data-lg-stepper],[data-lg-sidebar-list])>:is(button,a){
+  position:relative;display:flex;align-items:center;box-sizing:border-box;min-width:44px;min-height:44px;
+  padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;
+  user-select:none;text-decoration:none;outline-offset:-3px
+}
+[data-lg-sidebar-list]>:is(button,a){gap:10px;text-align:start;width:100%;padding:8px 12px;border-radius:14px;overflow-wrap:anywhere}
+[data-lg-stepper]>button{justify-content:center;font:500 24px/1 system-ui;border-radius:50%}
+:is([data-lg-stepper],[data-lg-sidebar-list])>button:disabled{opacity:.45;cursor:default}
+@media (hover:hover){
+  :is([data-lg-stepper],[data-lg-sidebar-list])>:is(button:enabled,a):hover{background:color-mix(in srgb,currentColor 8%,transparent)}
+}
+[data-lg-sidebar-list]>[aria-current=page]{background:color-mix(in srgb,currentColor 14%,transparent);font-weight:650}
+:is([data-lg-stepper],[data-lg-sidebar-list])>:is(button:enabled,a):active{background:color-mix(in srgb,currentColor 24%,transparent)}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  :is([data-lg-stepper],[data-lg-sidebar]){background:Canvas!important;color:CanvasText!important;outline:1px solid CanvasText}
+  [data-lg-sidebar-list]>[aria-current=page]{outline:2px solid currentColor}
+}
 :where([data-lg-dialog-title]){
   margin:0;padding-inline:8px;font-size:17px;line-height:22px;font-weight:680;letter-spacing:-.022em;text-wrap:balance
 }

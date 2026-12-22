@@ -42,3 +42,7 @@ export type { TelemetryReport } from "../scene/telemetry";
 export type { TintAmount } from "../core/material";
 export { GlassSheet, GlassSheetTrigger, GlassSheetPopup, GlassSheetTitle, GlassSheetClose } from "./sheet";
 export type { GlassSheetPopupProps } from "./sheet";
+export { GlassSidebar } from "./sidebar";
+export type { GlassSidebarProps, GlassSidebarItem } from "./sidebar";
+export { GlassStepper } from "./stepper";
+export type { GlassStepperProps } from "./stepper";
