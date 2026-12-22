@@ -817,6 +817,32 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
   [data-lg-navigation]:not([data-lg-edge=none])::before{background:Canvas;opacity:1}
 }
+:where([data-lg-date]){
+  color-scheme:inherit;min-height:44px;min-width:0;max-width:100%;padding-inline:10px;box-sizing:border-box;
+  font:inherit;color:inherit;background:color-mix(in srgb,currentColor 8%,transparent);border:0;border-radius:12px
+}
+:where([data-lg-date]):disabled{opacity:.5}
+:where([data-lg-date],[data-lg-notification]>button):focus-visible{outline:2px solid Highlight;outline-offset:1px}
+:where([data-lg-notification]){
+  display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:8px 10px 8px 16px;
+  min-height:60px;border-radius:22px;font:400 15px/1.35 -apple-system,system-ui,sans-serif
+}
+:where([data-lg-notification])>[role=status]{flex:1;min-width:0;overflow-wrap:anywhere}
+:where([data-lg-notification]) strong{display:block;font-weight:650}
+:where([data-lg-notification])>button{
+  min-width:44px;min-height:44px;padding:4px;max-width:35%;border:0;border-radius:22px;
+  color:inherit;background:none;font:inherit;font-weight:600;cursor:pointer;overflow-wrap:anywhere
+}
+:where([data-lg-notification])>button:is(:focus-visible,:active){background:color-mix(in srgb,currentColor 14%,transparent)}
+@media(hover:hover){
+  :where([data-lg-notification])>button:hover,:where([data-lg-date]):enabled:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+}
+:where([data-lg-notifications],[data-lg-notifications]>div){display:grid;gap:10px;--lg-button-height:44px}
+:where([data-lg-notifications])>[data-lg-button]{justify-self:center}
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active){
+  :is([data-lg-notification],[data-lg-date]){background:Canvas;color:CanvasText;outline:1px solid CanvasText}
+  [data-lg-notification]>[data-lg-canvas]{visibility:hidden}
+}
 [data-lg-sheet] > [data-lg-dialog-content]{height:100%;padding:0;overflow:hidden;color-scheme:light;background:color-mix(in srgb, Canvas calc(100% * var(--lg-sheet-opacity)), transparent)}
 [data-lg-sheet]:is([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone]))>[data-lg-dialog-content]{color-scheme:dark}
 [data-lg-sheet-body]:first-child{padding-top:20px}

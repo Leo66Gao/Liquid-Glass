@@ -167,3 +167,37 @@ test("feedback fires once per changed value and never on mounting or a disabled 
 test("unsupported vibration can be safely ignored", () => {
   expect(() => vibrationFeedback({ toggle: 1 })("toggle")).not.toThrow();
 });
+
+import { GlassDatePicker } from "../src/react/date-picker";
+import { GlassNotificationStack } from "../src/react/notification";
+
+test("date fields preserve local values and native validation", () => {
+  const values: string[] = [];
+  const host = mount(<form><GlassDatePicker aria-label="Day" name="day" min="2024-02-01"
+    defaultValue="2024-02-29" onValueChange={v => values.push(v)} /></form>);
+  const input = host.querySelector("input")!;
+  expect(input.value).toBe("2024-02-29");
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input,"2024-01-10");
+    input.dispatchEvent(new Event("input", { bubbles:true }));
+  });
+  expect(input.validity.rangeUnderflow).toBe(true);
+  expect(values).toEqual(["2024-01-10"]);
+});
+
+test("notification stack expands, dispatches independent actions and collapses", () => {
+  const events: string[] = [];
+  const host = mount(<GlassNotificationStack items={[
+    { id:"a", title:"First", action:{ label:"Undo", onClick:() => events.push("undo") } },
+    { id:"b", title:"Second", onDismiss:() => events.push("dismiss") },
+  ]}/>);
+  const more = host.querySelector<HTMLButtonElement>("[aria-expanded]")!;
+  expect(host.querySelectorAll("[role=status]")).toHaveLength(1);
+  act(() => more.click());
+  expect(host.querySelectorAll("[role=status]")).toHaveLength(2);
+  act(() => host.querySelector<HTMLButtonElement>("#a button")!.click());
+  act(() => host.querySelector<HTMLButtonElement>("#b button")!.click());
+  act(() => more.click());
+  expect(events).toEqual(["undo","dismiss"]);
+  expect(host.querySelector("#b")).toBeNull();
+});

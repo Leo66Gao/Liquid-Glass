@@ -545,3 +545,22 @@ On a mouse or trackpad, the lifted switch stays at a stop until the pointer cros
 the midpoint from the thumb side. The two travel curves were fitted separately to
 AppKit NSSwitch on macOS 27.3. Reversing preserves velocity. Touch retains continuous
 travel and the provisional midpoint choice. iPhone motion remains unverified.
+
+### Compact dates and in-app notifications
+
+Use `<GlassDatePicker aria-label="Day" type="date" min="2024-01-01" />` inside a panel.
+It is a native browser input styled for glass. It supports `date`, `time`, and `datetime-local`,
+form validation, locale-aware display, native `onChange` and string `onValueChange`.
+The browser supplies the calendar and wheel where available. See Apple's [picker guidance](https://developer.apple.com/design/human-interface-guidelines/pickers).
+
+```tsx
+<GlassNotificationStack items={[
+  { id: "saved", title: "Changes saved", action: { label: "Undo", onClick: undo } },
+  { id: "draft", title: "Draft", children: fileName, onDismiss: dismissDraft },
+]} />
+```
+
+Pass items newest first. The first is visible until the reader expands the list.
+The parent owns dismissal and timing. Use `expanded` and `onExpandedChange` to control it,
+or render one `GlassNotification` directly. Only the message is a live status.
+These are in-app messages and never request operating system notification access.

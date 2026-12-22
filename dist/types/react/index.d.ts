@@ -50,3 +50,7 @@ export { GlassNavigationBar } from "./navigation-bar";
 export type { GlassNavigationBarProps } from "./navigation-bar";
 export { useGlassHaptic, vibrationFeedback } from "./haptics";
 export type { GlassHaptic, GlassHapticHandler } from "./haptics";
+export { GlassDatePicker } from "./date-picker";
+export type { GlassDatePickerProps } from "./date-picker";
+export { GlassNotification, GlassNotificationStack } from "./notification";
+export type { GlassNotificationProps, GlassNotificationStackProps } from "./notification";
