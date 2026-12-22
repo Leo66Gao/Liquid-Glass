@@ -444,3 +444,24 @@ It reports page callbacks per second, glass worker completions per second, the l
 page gap, and the share of gaps over 20 ms, matching the 60 Hz lag script. Check the
 worker is active before recording. These counters do not measure display scanout.
 Returning from a hidden tab starts a fresh sample.
+
+### Resizable sheets
+
+Inside a GlassScene, import these components from `mizu-glass/react`.
+
+```tsx
+<GlassSheet>
+  <GlassSheetTrigger>Details</GlassSheetTrigger>
+  <GlassSheetPopup detents={[0.5, 1]}>
+    <GlassSheetTitle>Details</GlassSheetTitle>
+    <GlassSheetClose>Done</GlassSheetClose>
+  </GlassSheetPopup>
+</GlassSheet>
+```
+
+Drag the handle or use Up, Down, Home and End. The body scrolls independently.
+Stops are fractions of available height. Pass `detent` and `onDetentChange` to control the stop,
+or `defaultDetent` for the initial stop. Pass `resizeLabel` to localize the handle.
+The defaults follow Apple's [medium and large detents](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detent).
+The spring, nearest-stop release and fade to an opaque full sheet are web choices.
+Their timing and appearance are unverified on iPhone.

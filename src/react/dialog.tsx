@@ -51,7 +51,7 @@ export type DialogActionsDirection = "horizontal" | "vertical";
 // (1 + x) exp(-x) = .001, x = omega * duration.
 const ALERT_DURATION = 0.404;
 const ALERT = { dampingRatio: 1, response: (2 * Math.PI * ALERT_DURATION) / 9.233413476 };
-const SHIFT_OPEN = { dampingRatio: 0.82, response: 0.32 };
+export const SHIFT_OPEN = { dampingRatio: 0.82, response: 0.32 };
 const SHIFT_CLOSE = { dampingRatio: 0.96, response: 0.19 };
 const ALPHA_OPEN = { dampingRatio: 1, response: 0.16 };
 const ALPHA_CLOSE = { dampingRatio: 1, response: 0.135 };

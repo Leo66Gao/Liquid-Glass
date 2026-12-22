@@ -1,5 +1,5 @@
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p } from "react";
-import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-B9l7qXAY.js";
+import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-ChPZOFK2.js";
 import { Fragment as j, jsx as M, jsxs as N } from "react/jsx-runtime";
 import { createPortal as P } from "react-dom";
 // src/react/hooks.ts
@@ -274,9 +274,9 @@ function lt(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var ut = null, dt = null, en = () => ut ??= Promise.all([
-	import("./engine-CkqByf1a.js"),
+	import("./engine-BTvn86uQ.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-ZpjkkydN.js")
+	import("./capture-FcddriTR.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), dt = e), (e) => {
 	throw ut = null, e;
 }), tn = () => {
@@ -5216,4 +5216,98 @@ function ay({ value: e, defaultValue: t = "#007aff", onValueChange: n, onValueCo
 		]
 	});
 }
-export { cm as GlassActionSheet, th as GlassActionSheetAction, dm as GlassActionSheetDescription, eh as GlassActionSheetPopup, um as GlassActionSheetTitle, lm as GlassActionSheetTrigger, er as GlassButton, es as GlassCallout, ay as GlassColorPicker, lh as GlassComposer, td as GlassContextMenu, od as GlassContextMenuTrigger, uc as GlassDialog, al as GlassDialogAction, il as GlassDialogActions, ol as GlassDialogClose, rl as GlassDialogDescription, el as GlassDialogPopup, nl as GlassDialogTitle, dc as GlassDialogTrigger, dr as GlassGroup, dh as GlassHighlight, ed as GlassMenu, tp as GlassMenuActions, np as GlassMenuHeading, ep as GlassMenuItem, sf as GlassMenuPopup, rp as GlassMenuSeparator, ip as GlassMenuSubmenu, op as GlassMenuSubmenuPopup, ap as GlassMenuSubmenuTrigger, nd as GlassMenuTrigger, ni as GlassMorph, uh as GlassNotice, ii as GlassPageControl, nm as GlassPopover, im as GlassPopoverClose, om as GlassPopoverPopup, am as GlassPopoverTitle, rm as GlassPopoverTrigger, rn as GlassScene, ch as GlassSearchField, rg as GlassSegmented, ig as GlassSegmentedItem, e0 as GlassSelect, o0 as GlassSelectGroup, s0 as GlassSelectLabel, i0 as GlassSelectOption, r0 as GlassSelectPopup, c0 as GlassSelectSeparator, n0 as GlassSelectTrigger, lg as GlassSlider, ir as GlassSurface, cg as GlassSwitch, l1 as GlassTab, c1 as GlassTabBar, r_ as GlassToolbar, i_ as GlassToolbarButton, a_ as GlassToolbarSeparator, o_ as GlassToolbarSpacer, tn as preloadGlassEngine, re as useGlassScene, ae as useGlassSurface, ie as useGlassSurfaceContext, q as useGlassTelemetry, se as useGlassTone, G as useHasGlassScene };
+// src/react/sheet.tsx
+var oy = [.5, 1];
+function sy(e, t) {
+	return e.reduce((e, n) => Math.abs(n - t) < Math.abs(e - t) ? n : e);
+}
+function cy({ detents: e = oy, detent: t, defaultDetent: n, onDetentChange: r, resizeLabel: i = "Sheet height", width: a = 540, radius: o = 30, children: s, style: c, ...l }) {
+	let u = lc("GlassSheetPopup"), d = re(), _ = function(e) {
+		let t = [...new Set(e.filter((e) => e > 0 && e <= 1))].sort((e, t) => e - t);
+		return t.length ? t : oy;
+	}(e), [v, y] = le(t, n ?? _[0], r), b = sy(_, v), [x, S] = p(b), [C, w] = p(!1), E = f(m(b)), D = f(null);
+	V(() => {
+		let e = E.current;
+		if (u.open && C) return;
+		if (!u.open || ne()) {
+			D.current = null, w(!1), h(e, b), S(b);
+			return;
+		}
+		if (e.value === b) return;
+		g(e, b, is);
+		let t = performance.now();
+		return lt(d, (n) => {
+			let r = T(e, Math.max(0, n - t) / 1e3);
+			return t = n, S(Math.min(_[_.length - 1], Math.max(_[0], e.value))), r;
+		}, !0);
+	}, [
+		b,
+		C,
+		u.open,
+		d,
+		_[0],
+		_[_.length - 1]
+	]);
+	let O = (e) => {
+		let t = D.current;
+		return Math.max(_[0], Math.min(_[_.length - 1], t.start + (t.y - e) / t.available));
+	}, k = (e) => {
+		D.current?.id === e.pointerId && (D.current = null, w(!1));
+	};
+	return /* @__PURE__ */ N(el, {
+		...l,
+		placement: "bottom",
+		width: a,
+		radius: o,
+		"data-lg-sheet": "",
+		style: {
+			...c,
+			height: x * 100 + "%",
+			"--lg-sheet-opacity": Math.max(0, 2 * x - 1)
+		},
+		children: [_.length > 1 && /* @__PURE__ */ M("div", {
+			role: "slider",
+			"aria-label": i,
+			tabIndex: 0,
+			"aria-orientation": "vertical",
+			"aria-valuemin": _[0] * 100,
+			"aria-valuemax": _[_.length - 1] * 100,
+			"aria-valuenow": x * 100,
+			"aria-valuetext": Math.round(x * 100) + "%",
+			"data-lg-grabber": "",
+			onKeyDown: (e) => {
+				let t = _.indexOf(b), n = {
+					ArrowUp: t + 1,
+					ArrowDown: t - 1,
+					Home: 0,
+					End: _.length - 1
+				};
+				Object.hasOwn(n, e.key) && (e.preventDefault(), y(_[n[e.key]] ?? b));
+			},
+			onPointerDown: (e) => {
+				if (e.button !== 0 || !e.isPrimary || D.current) return;
+				let t = e.currentTarget.closest("[data-lg-sheet]");
+				t?.offsetHeight && (ee(e.currentTarget, e.pointerId), D.current = {
+					id: e.pointerId,
+					y: e.clientY,
+					start: x,
+					available: t.offsetHeight / x
+				}, h(E.current, x), w(!0));
+			},
+			onPointerMove: (e) => {
+				if (D.current?.id !== e.pointerId) return;
+				let t = O(e.clientY);
+				h(E.current, t), S(t);
+			},
+			onPointerUp: (e) => {
+				D.current?.id === e.pointerId && (y(sy(_, O(e.clientY))), k(e));
+			},
+			onPointerCancel: k,
+			onLostPointerCapture: k
+		}), /* @__PURE__ */ M("div", {
+			"data-lg-sheet-body": "",
+			children: s
+		})]
+	});
+}
+export { cm as GlassActionSheet, th as GlassActionSheetAction, dm as GlassActionSheetDescription, eh as GlassActionSheetPopup, um as GlassActionSheetTitle, lm as GlassActionSheetTrigger, er as GlassButton, es as GlassCallout, ay as GlassColorPicker, lh as GlassComposer, td as GlassContextMenu, od as GlassContextMenuTrigger, uc as GlassDialog, uc as GlassSheet, al as GlassDialogAction, il as GlassDialogActions, ol as GlassDialogClose, ol as GlassSheetClose, rl as GlassDialogDescription, el as GlassDialogPopup, nl as GlassDialogTitle, nl as GlassSheetTitle, dc as GlassDialogTrigger, dc as GlassSheetTrigger, dr as GlassGroup, dh as GlassHighlight, ed as GlassMenu, tp as GlassMenuActions, np as GlassMenuHeading, ep as GlassMenuItem, sf as GlassMenuPopup, rp as GlassMenuSeparator, ip as GlassMenuSubmenu, op as GlassMenuSubmenuPopup, ap as GlassMenuSubmenuTrigger, nd as GlassMenuTrigger, ni as GlassMorph, uh as GlassNotice, ii as GlassPageControl, nm as GlassPopover, im as GlassPopoverClose, om as GlassPopoverPopup, am as GlassPopoverTitle, rm as GlassPopoverTrigger, rn as GlassScene, ch as GlassSearchField, rg as GlassSegmented, ig as GlassSegmentedItem, e0 as GlassSelect, o0 as GlassSelectGroup, s0 as GlassSelectLabel, i0 as GlassSelectOption, r0 as GlassSelectPopup, c0 as GlassSelectSeparator, n0 as GlassSelectTrigger, cy as GlassSheetPopup, lg as GlassSlider, ir as GlassSurface, cg as GlassSwitch, l1 as GlassTab, c1 as GlassTabBar, r_ as GlassToolbar, i_ as GlassToolbarButton, a_ as GlassToolbarSeparator, o_ as GlassToolbarSpacer, tn as preloadGlassEngine, re as useGlassScene, ae as useGlassSurface, ie as useGlassSurfaceContext, q as useGlassTelemetry, se as useGlassTone, G as useHasGlassScene };

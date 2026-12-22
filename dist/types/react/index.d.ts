@@ -40,3 +40,5 @@ export { useHasGlassScene, useGlassScene, useGlassTelemetry, useGlassSurface, us
 export type { GlassScene as GlassSceneHandle, GlassSurfaceHandle, GlassTone, SurfaceOptions, } from "../scene/scene";
 export type { TelemetryReport } from "../scene/telemetry";
 export type { TintAmount } from "../core/material";
+export { GlassSheet, GlassSheetTrigger, GlassSheetPopup, GlassSheetTitle, GlassSheetClose } from "./sheet";
+export type { GlassSheetPopupProps } from "./sheet";

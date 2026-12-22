@@ -4,6 +4,10 @@ import type { GlassButtonProps } from "./button";
 export type DialogRole = "dialog" | "alertdialog";
 export type DialogActionVariant = "secondary" | "primary" | "destructive";
 export type DialogActionsDirection = "horizontal" | "vertical";
+export declare const SHIFT_OPEN: {
+    dampingRatio: number;
+    response: number;
+};
 export declare function focusablesIn(root: HTMLElement): HTMLElement[];
 interface DialogContext {
     readonly open: boolean;

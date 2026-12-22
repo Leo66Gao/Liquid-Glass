@@ -1,0 +1,107 @@
+import { useRef, useState } from "react";
+import { createSpring, springSet, springTo, stepSpring } from "../core/spring";
+import { GlassDialogPopup, SHIFT_OPEN, useDialog, type GlassDialogPopupProps } from "./dialog";
+import { captureDrag, prefersReducedMotion, runMotion, useControllable, useGlassScene, useIsomorphicLayoutEffect } from "./hooks";
+
+export { GlassDialog as GlassSheet, GlassDialogTrigger as GlassSheetTrigger,
+  GlassDialogTitle as GlassSheetTitle, GlassDialogClose as GlassSheetClose } from "./dialog";
+
+export interface GlassSheetPopupProps extends Omit<GlassDialogPopupProps, "placement"> {
+  /** Fractions of available height, from smallest to largest. */
+  detents?: readonly number[];
+  detent?: number;
+  defaultDetent?: number;
+  onDetentChange?: (height: number) => void;
+  resizeLabel?: string;
+}
+
+const defaults = [0.5, 1];
+export function sheetStops(values: readonly number[]) {
+  const valid = [...new Set(values.filter(x => x > 0 && x <= 1))].sort((a,b) => a-b);
+  return valid.length ? valid : defaults;
+}
+export function nearestStop(stops: readonly number[], value: number) {
+  return stops.reduce((a,b) => Math.abs(b-value) < Math.abs(a-value) ? b : a);
+}
+
+/** A resizable modal. Only the handle captures a drag, leaving its contents scrollable. */
+export function GlassSheetPopup({
+  detents = defaults, detent, defaultDetent, onDetentChange, resizeLabel = "Sheet height",
+  width = 540, radius = 30, children, style, ...props
+}: GlassSheetPopupProps) {
+  const dialog = useDialog("GlassSheetPopup");
+  const scene = useGlassScene();
+  const stops = sheetStops(detents);
+  const [value, choose] = useControllable(detent, defaultDetent ?? stops[0], onDetentChange);
+  const selected = nearestStop(stops, value);
+  const [height, setHeight] = useState(selected);
+  const [held, setHeld] = useState(false);
+  const motion = useRef(createSpring(selected));
+  const grab = useRef<{ id: number; y: number; start: number; available: number } | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    const state = motion.current;
+    if (dialog.open && held) return;
+    if (!dialog.open || prefersReducedMotion()) {
+      grab.current = null;
+      setHeld(false);
+      springSet(state, selected);
+      setHeight(selected);
+      return;
+    }
+    if (state.value === selected) return;
+    // Reuse the dialog's existing vertical spring. No new iOS timing estimate.
+    springTo(state, selected, SHIFT_OPEN);
+    let last = performance.now();
+    return runMotion(scene, now => {
+      const moving = stepSpring(state, Math.max(0, now-last)/1000);
+      last = now;
+      setHeight(Math.min(stops[stops.length-1], Math.max(stops[0], state.value)));
+      return moving;
+    }, true);
+  }, [selected, held, dialog.open, scene, stops[0], stops[stops.length-1]]);
+  const position = (y: number) => {
+    const g = grab.current!;
+    return Math.max(stops[0], Math.min(stops[stops.length-1], g.start + (g.y-y)/g.available));
+  };
+  const cancel = (e: React.PointerEvent) => {
+    if (grab.current?.id !== e.pointerId) return;
+    grab.current = null;
+    setHeld(false);
+  };
+  return <GlassDialogPopup {...props} placement="bottom" width={width} radius={radius}
+    data-lg-sheet="" style={{ ...style, height: height*100+"%", "--lg-sheet-opacity": Math.max(0,2*height-1) } as React.CSSProperties}>
+    {stops.length > 1 && <div role="slider" aria-label={resizeLabel} tabIndex={0}
+      aria-orientation="vertical" aria-valuemin={stops[0]*100} aria-valuemax={stops[stops.length-1]*100}
+      aria-valuenow={height*100} aria-valuetext={Math.round(height*100)+"%"} data-lg-grabber=""
+      onKeyDown={e => {
+        const i = stops.indexOf(selected);
+        const next: Record<string,number> = { ArrowUp:i+1, ArrowDown:i-1, Home:0, End:stops.length-1 };
+        if (!Object.hasOwn(next,e.key)) return;
+        e.preventDefault();
+        choose(stops[next[e.key]] ?? selected);
+      }}
+      onPointerDown={e => {
+        if (e.button !== 0 || !e.isPrimary || grab.current) return;
+        const panel = e.currentTarget.closest<HTMLElement>("[data-lg-sheet]");
+        if (!panel?.offsetHeight) return;
+        captureDrag(e.currentTarget,e.pointerId);
+        grab.current = { id:e.pointerId, y:e.clientY, start:height, available:panel.offsetHeight/height };
+        springSet(motion.current,height);
+        setHeld(true);
+      }}
+      onPointerMove={e => {
+        if (grab.current?.id !== e.pointerId) return;
+        const next = position(e.clientY);
+        springSet(motion.current,next);
+        setHeight(next);
+      }}
+      onPointerUp={e => {
+        if (grab.current?.id !== e.pointerId) return;
+        choose(nearestStop(stops,position(e.clientY)));
+        cancel(e);
+      }}
+      onPointerCancel={cancel} onLostPointerCapture={cancel}
+    />}
+    <div data-lg-sheet-body="">{children}</div>
+  </GlassDialogPopup>;
+}
