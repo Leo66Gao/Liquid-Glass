@@ -494,3 +494,14 @@ Use the sidebar to change the backdrop and the stepper to vary its layers.
 Open Appearance to try the sheet and switch between system, light and dark.
 For a screenshot of local browser frame intervals, run the six-second check while
 dragging and tapping. It counts animation callbacks, not GPU presentation or touch latency.
+
+### Navigation bar
+
+Place `<GlassNavigationBar title="Library" trailing={<GlassButton>Add</GlassButton>} />`
+first inside the scrolling element. Set `largeTitle={false}` for a single compact heading.
+The leading and trailing slots accept buttons or toolbars. The nearest vertical scroller
+drives collapse directly. Pass `scrollTarget` to select it explicitly.
+Following Apple's [scroll view guidance](https://developer.apple.com/design/human-interface-guidelines/scroll-views),
+`scrollEdge` accepts `"soft"` (default fade), `"hard"` (tinted divider), or `"none"`.
+Set `--lg-nav-background` and `--lg-nav-color` for custom page colors.
+The fade approximates occlusion. It does not reproduce AppKit's spatial blur.

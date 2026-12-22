@@ -128,3 +128,5 @@ export { GlassSidebar } from "./sidebar";
 export type { GlassSidebarProps, GlassSidebarItem } from "./sidebar";
 export { GlassStepper } from "./stepper";
 export type { GlassStepperProps } from "./stepper";
+export { GlassNavigationBar } from "./navigation-bar";
+export type { GlassNavigationBarProps } from "./navigation-bar";

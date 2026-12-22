@@ -102,3 +102,22 @@ test("labels stay in the DOM inside content omitted from backdrop capture", () =
   </SceneContext>);
   expect(drawn).toEqual([false, true]);
 });
+
+import { GlassNavigationBar } from "../src/react/navigation-bar";
+
+test("navigation follows its nested scroller in both directions and cleans up", () => {
+  const target = document.createElement("section");
+  const host = mount(<GlassNavigationBar title="Library" scrollTarget={target} />);
+  const bar = host.querySelector<HTMLElement>("[data-lg-navigation]")!;
+  expect(host.querySelectorAll("h1")).toHaveLength(1);
+  Object.defineProperty(host.querySelector("h1"), "offsetHeight", { value: 60 });
+  for (const [y, progress] of [[30,"0.5"],[500,"1"],[-5,"0"]] as const) {
+    target.scrollTop = y;
+    target.dispatchEvent(new Event("scroll"));
+    expect(bar.style.getPropertyValue("--lg-collapse")).toBe(progress);
+  }
+  act(() => root!.render(null));
+  target.scrollTop = 90;
+  target.dispatchEvent(new Event("scroll"));
+  expect(bar.style.getPropertyValue("--lg-collapse")).toBe("0");
+});

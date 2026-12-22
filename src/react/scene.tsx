@@ -187,7 +187,7 @@ export function GlassScene({
   );
 
   return (
-    <div {...props} ref={mergedRef} data-lg-scene="">
+    <div {...props} ref={mergedRef} data-lg-scene="" data-lg-scheme={appearance}>
       <SceneContext value={context}>{children}</SceneContext>
     </div>
   );

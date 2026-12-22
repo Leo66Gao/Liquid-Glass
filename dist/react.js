@@ -1,5 +1,5 @@
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p } from "react";
-import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-DdWQq1n3.js";
+import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-DJgW4kBU.js";
 import { Fragment as j, jsx as M, jsxs as N } from "react/jsx-runtime";
 import { createPortal as P } from "react-dom";
 // src/react/hooks.ts
@@ -133,10 +133,10 @@ function se(e) {
 	let t = o(L), n = e === void 0 ? t : e, [r, i] = p(n?.tone ?? null);
 	return s(() => (i(n?.tone ?? null), n?.onTone(i)), [n]), r;
 }
-function ce(...e) {
-	return a(X(...e), e);
-}
 function X(...e) {
+	return a(ce(...e), e);
+}
+function ce(...e) {
 	return (t) => {
 		let n = [];
 		for (let r of e) if (typeof r == "function") {
@@ -279,9 +279,9 @@ function lt(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var ut = null, dt = null, en = () => ut ??= Promise.all([
-	import("./engine-BLwStbpv.js"),
+	import("./engine-Cl-b2c0O.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-BXakuYzA.js")
+	import("./capture-DLuelhuR.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), dt = e), (e) => {
 	throw ut = null, e;
 }), tn = () => {
@@ -291,7 +291,7 @@ function nn(e, t) {
 	return Object.is(e.material, t.material) && Object.is(e.appearance, t.appearance) && Object.is(e.tintAmount, t.tintAmount) && Object.is(e.backdrop, t.backdrop) && Object.is(e.telemetry, t.telemetry) && Object.is(e.adaptive, t.adaptive) && Object.is(e.specular, t.specular);
 }
 function rn({ captureRoot: e, captureClosest: t, material: n = "regular", appearance: r = "auto", tintAmount: i = "default", backdrop: a, telemetry: o = !1, adaptive: s = !0, specular: c = !1, children: u, ref: m, ...h }) {
-	let [g, _] = p(null), [v, y] = p(null), b = ce(_, m), S = {
+	let [g, _] = p(null), [v, y] = p(null), b = X(_, m), S = {
 		material: n,
 		appearance: r,
 		tintAmount: i,
@@ -371,6 +371,7 @@ function rn({ captureRoot: e, captureClosest: t, material: n = "regular", appear
 		...h,
 		ref: b,
 		"data-lg-scene": "",
+		"data-lg-scheme": r,
 		children: /* @__PURE__ */ M(F, {
 			value: D,
 			children: u
@@ -435,7 +436,7 @@ function er({ specular: e, material: t, tint: n, radius: r, labelsInGlass: i, bl
 		body: !0,
 		floating: void 0,
 		lensHeight: void 0
-	}), j = ce(O, p), P = d(() => T?.createPressMachine({
+	}), j = X(O, p), P = d(() => T?.createPressMachine({
 		scale: u,
 		reducedMotion: ne
 	}), [T, u]), F = f(null), I = f(null), ee = f(null), U = "data-lg-select-trigger" in w, te = ue(k, "press", (e, t, n) => {
@@ -621,7 +622,7 @@ function ir(e) {
 		}, x["data-lg-flex"] = "";
 	}
 	a && !n && (x["data-lg-enter"] = "");
-	let O = ce(S, b, w?.props.ref), k = /* @__PURE__ */ M(L, {
+	let O = X(S, b, w?.props.ref), k = /* @__PURE__ */ M(L, {
 		value: C,
 		children: y
 	});
@@ -696,7 +697,7 @@ function dr({ material: e, tint: t, appearance: n, floating: r, spacing: i = 7.3
 		surface: S,
 		element: C
 	};
-	let w = ce(x, u), T = a((e) => {
+	let w = X(x, u), T = a((e) => {
 		let t = lr(e);
 		if (!h) return [
 			0,
@@ -871,7 +872,7 @@ function ti(e) {
 	return 1 - t * t;
 }
 function ni({ expanded: t, gap: n = 16, orientation: r = "horizontal", spacing: i = 12, style: a, children: o, ref: s, ...c }) {
-	let l = f(null), u = ce(l, s), d = re(), p = f([]), m = (e, t) => {
+	let l = f(null), u = X(l, s), d = re(), p = f([]), m = (e, t) => {
 		let n = l.current;
 		if (n) {
 			or.set(n, ti(e));
@@ -938,7 +939,7 @@ function ni({ expanded: t, gap: n = 16, orientation: r = "horizontal", spacing: 
 // src/react/page-control.tsx
 var ri = (e) => Number.isFinite(e) ? Math.trunc(e) : 0;
 function ii({ count: e, value: t, defaultValue: n = 0, onValueChange: r, maxVisible: i = 10, hidesForSinglePage: a = !1, disabled: o = !1, onPointerDown: s, onPointerMove: c, onPointerUp: l, onPointerCancel: u, onLostPointerCapture: d, onKeyDown: m, ref: h, ...g }) {
-	let [_, v] = le(t, n, r), y = re(), [b, x] = p(null), S = ce(h, x), C = f(null), w = f(null), T = Math.max(0, ri(e)), E = Math.min(T, Math.max(3, ri(i))), D = (e) => Math.max(0, Math.min(T - 1, ri(e))), O = D(_), k = Math.min(T - E, Math.max(0, O - Math.floor(E / 2))), A = (e, t, n = !1) => {
+	let [_, v] = le(t, n, r), y = re(), [b, x] = p(null), S = X(h, x), C = f(null), w = f(null), T = Math.max(0, ri(e)), E = Math.min(T, Math.max(3, ri(i))), D = (e) => Math.max(0, Math.min(T - 1, ri(e))), O = D(_), k = Math.min(T - E, Math.max(0, O - Math.floor(E / 2))), A = (e, t, n = !1) => {
 		let r = w.current;
 		if (!r || o || t !== r.id) return;
 		if (r.touch) {
@@ -1450,7 +1451,7 @@ function ts({ pointAt: e, radius: t = 22, material: n, tint: r, appearance: i, a
 		tint: r,
 		adaptive: a,
 		overhang: 14
-	}), d = ce(c, o), f = re();
+	}), d = X(c, o), f = re();
 	return V(() => f?.requestFrame(), [f, e]), ue(e ? u : null, "callout", (n, r, i) => {
 		if (s?.current) return {
 			shapes: s.current,
@@ -1577,7 +1578,7 @@ function uc({ open: e, defaultOpen: t = !1, onOpenChange: n, role: r = "dialog",
 	});
 }
 function dc({ render: e, ref: n, onClick: r, ...a }) {
-	let o = lc("GlassDialogTrigger"), s = ce(o.trigger, n, oc(e)), c = {
+	let o = lc("GlassDialogTrigger"), s = X(o.trigger, n, oc(e)), c = {
 		"aria-haspopup": "dialog",
 		"aria-expanded": o.open,
 		"aria-controls": o.open ? o.popupId : void 0,
@@ -1626,7 +1627,7 @@ function tl({ material: e, tint: t, appearance: n, adaptive: r, radius: i = 34, 
 		radius: i,
 		overhang: 28,
 		labelsInGlass: !1
-	}), P = ce(w, A, _);
+	}), P = X(w, A, _);
 	if (V(() => {
 		if (!S) return;
 		let e = w.current, t = T.current;
@@ -2027,7 +2028,7 @@ function ed({ open: e, defaultOpen: t = !1, onOpenChange: n, children: r }) {
 }
 var td = ed;
 function nd({ ref: e, onClick: n, onKeyDown: r, render: a, ...o }) {
-	let s = du("GlassMenuTrigger"), c = ce(s.trigger, e, cd(a)), l = {
+	let s = du("GlassMenuTrigger"), c = X(s.trigger, e, cd(a)), l = {
 		id: s.triggerId,
 		"aria-haspopup": "menu",
 		"aria-expanded": s.open,
@@ -2065,7 +2066,7 @@ function nd({ ref: e, onClick: n, onKeyDown: r, render: a, ...o }) {
 }
 var rd = 725, id = 400, ad = 150;
 function od({ render: e, disabled: n = !1, ignore: r, ref: a, children: o, onContextMenu: c, onKeyDown: l, onPointerDown: u, onPointerMove: d, onPointerUp: p, onPointerCancel: m, ...h }) {
-	let g = du("GlassContextMenuTrigger"), _ = ce(g.trigger, a, cd(e)), v = f(null), y = () => {
+	let g = du("GlassContextMenuTrigger"), _ = X(g.trigger, a, cd(e)), v = f(null), y = () => {
 		v.current && window.clearTimeout(v.current.timer), v.current = null;
 	};
 	s(() => () => {
@@ -2216,7 +2217,7 @@ function uf({ side: e = "bottom", align: t = "start", offset: n = 0, alignOffset
 		q.swapped,
 		Y,
 		F.open
-	]), X = (e) => [...e.querySelectorAll(ud)].filter((t) => t.closest("[data-lg-menu-popup]") === e), le = f(m());
+	]), ce = (e) => [...e.querySelectorAll(ud)].filter((t) => t.closest("[data-lg-menu-popup]") === e), le = f(m());
 	F.open && !B && H(!0);
 	let Z = f(null), ue = f(null), de = f(null), [et, tt] = p({
 		up: !1,
@@ -2246,7 +2247,7 @@ function uf({ side: e = "bottom", align: t = "start", offset: n = 0, alignOffset
 		bleed: void 0,
 		overhang: void 0,
 		lensHeight: void 0
-	}), dt = ce(z, $, E), en = f(void 0), tn = a(() => {
+	}), dt = X(z, $, E), en = f(void 0), tn = a(() => {
 		let i = z.current, a = Z.current;
 		if (!i || !a) return;
 		let o = F.trigger.current, s = F.sub ? null : F.point;
@@ -2537,7 +2538,7 @@ function uf({ side: e = "bottom", align: t = "start", offset: n = 0, alignOffset
 		if (!F.open) return;
 		let e = z.current;
 		if (!e) return;
-		let t = () => X(e), n = F.focusOnOpen.current;
+		let t = () => ce(e), n = F.focusOnOpen.current;
 		if (F.focusOnOpen.current = null, n === "first" || n === "last" || n === "selected") {
 			let r = t().filter((e) => !e.hasAttribute("data-lg-menu-back")), i = n === "selected" && r.find((e) => e.getAttribute("aria-selected") === "true") || r.at(n === "last" ? -1 : 0);
 			i ? on(i) : e.focus({ preventScroll: !0 });
@@ -2570,7 +2571,7 @@ function uf({ side: e = "bottom", align: t = "start", offset: n = 0, alignOffset
 	let sn = (e) => {
 		let t = z.current;
 		if (e.defaultPrevented || !t || e.target.closest?.("[data-lg-menu-popup]") !== t) return;
-		let n = X(t), r = n.findIndex((e) => e === document.activeElement), i = null, a = getComputedStyle(t).direction === "rtl", o = n[r]?.closest("[data-lg-menu-actions]");
+		let n = ce(t), r = n.findIndex((e) => e === document.activeElement), i = null, a = getComputedStyle(t).direction === "rtl", o = n[r]?.closest("[data-lg-menu-actions]");
 		if (o && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
 			e.preventDefault();
 			let t = n.filter((e) => o.contains(e)), i = e.key === "ArrowRight" === a ? -1 : 1;
@@ -2750,7 +2751,7 @@ function df({ target: e }) {
 	}, [e]), null;
 }
 function ep({ onSelect: e, closeOnSelect: n = !0, disabled: r = !1, icon: a, subtitle: o, destructive: s, detail: c, role: l = "menuitem", checked: u, current: d, tint: p, label: m, render: h, children: g, onClick: _, onKeyDown: v, ref: y, ...b }) {
-	let x = du("GlassMenuItem"), S = nr(r, "row"), C = f(null), w = ce(C, y, cd(h)), T = () => {
+	let x = du("GlassMenuItem"), S = nr(r, "row"), C = f(null), w = X(C, y, cd(h)), T = () => {
 		if (r) return;
 		let t = new Event("select", { cancelable: !0 });
 		e?.(t), n && !t.defaultPrevented && x.closeAll();
@@ -2900,7 +2901,7 @@ function ip({ onOpenChange: t, presentation: n = "stack", children: r, ...l }) {
 	});
 }
 function ap({ icon: e, subtitle: t, destructive: n, detail: r, disabled: i = !1, tint: a, label: o, current: s, children: c, ref: l, onClick: u, onKeyDown: d, ...f }) {
-	let p = du("GlassMenuSubmenuTrigger"), m = nr(i, "row"), h = ce(p.trigger, l), g = p.popupId.slice(0, -6);
+	let p = du("GlassMenuSubmenuTrigger"), m = nr(i, "row"), h = X(p.trigger, l), g = p.popupId.slice(0, -6);
 	return /* @__PURE__ */ N("div", {
 		role: "menuitem",
 		tabIndex: -1,
@@ -3092,16 +3093,16 @@ function om({ container: e, ...t }) {
 	}), r) : null;
 }
 function sm({ side: e = "auto", align: t = "center", offset: n, arrow: r = !0, replaceTrigger: i = !1, radius: a = 24, material: c, tint: l, appearance: u, adaptive: d, width: _ = 300, maxHeight: v = 1e400, autoFocus: y = !0, keepMounted: b = !1, ref: x, style: C, children: w, onPointerDownCapture: E, onFocusCapture: D, onKeyDown: O, ...k }) {
-	let A = lc("GlassPopoverPopup"), j = o(F)?.scene ?? null, { open: P, trigger: R, dismissible: z, setOpen: B } = A, [H, ee] = p(P), [U, te] = p(null), W = f(null), G = f(null), re = f(null), K = i && !!j && !j.error, ie = f(null), q = f(null), ae = f(null), J = f(null), oe = ce(J, A.setFaceHost), { merged: Y, surface: se } = ts({
+	let A = lc("GlassPopoverPopup"), j = o(F)?.scene ?? null, { open: P, trigger: R, dismissible: z, setOpen: B } = A, [H, ee] = p(P), [U, te] = p(null), W = f(null), G = f(null), re = f(null), K = i && !!j && !j.error, ie = f(null), q = f(null), ae = f(null), J = f(null), oe = X(J, A.setFaceHost), { merged: Y, surface: se } = ts({
 		pointAt: r && !i ? U : null,
 		radius: a,
 		material: c,
 		tint: l,
 		appearance: u,
 		adaptive: d,
-		ref: ce(W, x),
+		ref: X(W, x),
 		held: ae
-	}), [X] = p(() => /* @__PURE__ */ new Set()), [le] = p(() => ({
+	}), [ce] = p(() => /* @__PURE__ */ new Set()), [le] = p(() => ({
 		x: m(),
 		y: m()
 	})), Z = f(/* @__PURE__ */ new WeakSet()), ue = f(!1);
@@ -3120,7 +3121,7 @@ function sm({ side: e = "auto", align: t = "center", offset: n, arrow: r = !0, r
 			let e = l.value - d, t = u.value - f, n = j?.controllers && l.active ? l.value - l.target : 0, r = j?.controllers && u.active ? u.value - u.target : 0;
 			if (e || t || o.style.left === "" || p.has(o)) {
 				d = l.value, f = u.value, _(o, l.value, u.value, n, r);
-				for (let i of X) {
+				for (let i of ce) {
 					let a = p.get(i);
 					_(i, parseFloat(i.style.left) + (a?.x ?? 0) + e, parseFloat(i.style.top) + (a?.y ?? 0) + t, n, r);
 				}
@@ -3194,7 +3195,7 @@ function sm({ side: e = "auto", align: t = "center", offset: n, arrow: r = !0, r
 		v,
 		_,
 		le,
-		X
+		ce
 	]), V(() => {
 		let e = W.current, t = G.current, n = re.current, r = R.current;
 		if (!H || !e || !t || !n || !r) return;
@@ -3298,7 +3299,7 @@ function sm({ side: e = "auto", align: t = "center", offset: n, arrow: r = !0, r
 				"data-lg-ignore": "",
 				"aria-hidden": "true"
 			}), /* @__PURE__ */ M(I, {
-				value: X,
+				value: ce,
 				children: /* @__PURE__ */ M("div", {
 					"data-lg-popover-clip": "",
 					ref: G,
@@ -3436,7 +3437,7 @@ function oh({ open: e, ring: t }) {
 	}) : null;
 }
 function sh({ label: e, placeholder: t, value: n, defaultValue: r = "", onValueChange: i, disabled: a, ref: o, onSend: s, sendLabel: c = "Send", expandable: l = !1, focusRing: u = !1, ...d }) {
-	let [m, h] = le(n, r, i), g = f(null), _ = ce(g, o), v = f(null), [y, b] = p(!1), x = !l || y || !!m, S = () => {
+	let [m, h] = le(n, r, i), g = f(null), _ = X(g, o), v = f(null), [y, b] = p(!1), x = !l || y || !!m, S = () => {
 		h(""), b(!1), v.current?.focus();
 	}, C = /* @__PURE__ */ M(ih, { path: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6" }), w = () => {
 		h(""), g.current?.focus();
@@ -3585,12 +3586,12 @@ function rg({ value: e, defaultValue: t = null, onValueChange: n, kind: r = "tab
 		shadowLift: +!!G,
 		appearance: _,
 		steady: !!k
-	}), oe = ce(ie, y), Y = f(void 0), se = f(g), X = f(null), Z = f(null), de = f([]), et = f(null), tt = f(null), nt = te(), rt = f(R);
+	}), oe = X(ie, y), Y = f(void 0), se = f(g), ce = f(null), Z = f(null), de = f([]), et = f(null), tt = f(null), nt = te(), rt = f(R);
 	V(() => {
 		rt.current = R;
 	}, [R]);
 	let it = ue(q, "lens", (e, t) => {
-		let n = X.current, r = Z.current?.layout;
+		let n = ce.current, r = Z.current?.layout;
 		if (!n || !r || !I) return {
 			shapes: [],
 			moving: !1
@@ -3639,12 +3640,12 @@ function rg({ value: e, defaultValue: t = null, onValueChange: n, kind: r = "tab
 				width: e.width + 8
 			}))
 		} : e.layout, r = F && de.current.length === 1 != (n.segments.length === 1);
-		de.current = n.segments, !X.current || se.current !== g ? (se.current = g, X.current = I.createLensMachine(n, t, {
+		de.current = n.segments, !ce.current || se.current !== g ? (se.current = g, ce.current = I.createLensMachine(n, t, {
 			reducedMotion: ne,
 			profile: g ? "tabBar" : "segmented"
-		})) : (X.current.layout(n), r ? X.current.select(t, !1) : rt.current !== null && t !== X.current.selected && X.current.select(t, !k?.current));
+		})) : (ce.current.layout(n), r ? ce.current.select(t, !1) : rt.current !== null && t !== ce.current.selected && ce.current.select(t, !k?.current));
 		let i = I.lensRoom(n, g ? "tabBar" : "segmented");
-		return H(i.lensHeight), W(i.overhang), it(), X.current;
+		return H(i.lensHeight), W(i.overhang), it(), ce.current;
 	}, [
 		J,
 		at,
@@ -3692,7 +3693,7 @@ function rg({ value: e, defaultValue: t = null, onValueChange: n, kind: r = "tab
 		I,
 		it
 	]), V(() => {
-		let e = X.current, t = Z.current?.values;
+		let e = ce.current, t = Z.current?.values;
 		if (!e || !t) return;
 		let n = t.indexOf(R ?? "");
 		n >= 0 && n !== e.selected && (e.select(n), it());
@@ -3726,17 +3727,17 @@ function rg({ value: e, defaultValue: t = null, onValueChange: n, kind: r = "tab
 		let n = F ? C(de.current, t.selected, e.x) : dt(e);
 		return n === null || n < 0 || Z.current?.layout.disabled?.[n] ? !1 : (t.press(n, e), it(), !0);
 	}, tn = (e) => {
-		tt.current !== e && (tt.current = e, X.current?.hover(e), it());
+		tt.current !== e && (tt.current = e, ce.current?.hover(e), it());
 	}, nn = (e) => {
-		X.current?.move(e), it();
+		ce.current?.move(e), it();
 	}, rn = (e) => {
-		let t = X.current;
+		let t = ce.current;
 		if (!t) return;
 		let n = t.release(e);
 		e && (lt(n), nt.mark()), it();
 	};
 	V(() => {
-		let e = X.current;
+		let e = ce.current;
 		i && e?.touching && (et.current = null, e.release(!1), it());
 	}, [i, it]);
 	let an = ct(P, J, {
@@ -3899,7 +3900,7 @@ function sg(e, t, n, r, i, a, o) {
 }
 // src/react/switch.tsx
 function cg({ checked: e, defaultChecked: t = !1, onCheckedChange: n, material: r = "clear", tint: i, appearance: a, specular: o, name: s, value: c = "on", disabled: l, ref: u, onClick: m, onPointerDown: h, onPointerMove: g, onPointerUp: _, onPointerCancel: v, onLostPointerCapture: y, onKeyDown: b, onKeyUp: x, onBlur: S, ...C }) {
-	let w = re(), T = K(), [E, D] = le(e, t, n), [O, k] = p(null), A = ce(k, u), { fixed: P, knob: F, setKnob: I, size: L, setSize: R } = ag(w, {
+	let w = re(), T = K(), [E, D] = le(e, t, n), [O, k] = p(null), A = X(k, u), { fixed: P, knob: F, setKnob: I, size: L, setSize: R } = ag(w, {
 		width: 37,
 		height: 24
 	}), z = f(!1), { ref: B, surface: H, element: U } = ae({
@@ -3940,7 +3941,7 @@ function cg({ checked: e, defaultChecked: t = !1, onCheckedChange: n, material: 
 			shapes: o,
 			moving: r.moving
 		};
-	}, "still", { movesLayout: !P }), X = () => {
+	}, "still", { movesLayout: !P }), ce = () => {
 		if (!O || !W) return null;
 		let e = getComputedStyle(O), t = getComputedStyle(W), n = Number.parseFloat(e.width) || O.clientWidth, r = Number.parseFloat(t.insetInlineStart) || 0, i = Number.parseFloat(t.width) || W.offsetWidth;
 		return {
@@ -3953,7 +3954,7 @@ function cg({ checked: e, defaultChecked: t = !1, onCheckedChange: n, material: 
 			rtl: e.direction === "rtl"
 		};
 	}, Z = () => {
-		let e = X();
+		let e = ce();
 		e && W && (z.current = e.rtl, q?.layout(e), P && e.thumbSize.width > 0 && R((t) => t.width === e.thumbSize.width && t.height === e.thumbSize.height ? t : e.thumbSize));
 	};
 	V(() => {
@@ -3973,7 +3974,7 @@ function cg({ checked: e, defaultChecked: t = !1, onCheckedChange: n, material: 
 			P && (W.style.translate = "");
 			return;
 		}
-		let e = X(), t = E && e ? e.travel * (e.rtl ? -1 : 1) : 0;
+		let e = ce(), t = E && e ? e.travel * (e.rtl ? -1 : 1) : 0;
 		W.style.translate = t ? `${t}px 0` : "";
 	}, [
 		q,
@@ -4095,10 +4096,10 @@ function lg({ value: e, defaultValue: t, onValueChange: n, onValueCommit: r, min
 		i,
 		a,
 		o
-	]), [R, z] = le(e, O(t ?? i, L), n), B = O(R, L), H = D(B, L), [U, te] = p(null), W = ce(te, y), G = f(null), ie = f(null), { fixed: q, knob: J, setKnob: oe, size: Y, setSize: se } = ag(F, {
+	]), [R, z] = le(e, O(t ?? i, L), n), B = O(R, L), H = D(B, L), [U, te] = p(null), W = X(te, y), G = f(null), ie = f(null), { fixed: q, knob: J, setKnob: oe, size: Y, setSize: se } = ag(F, {
 		width: 37,
 		height: 24
-	}), X = f(1), Z = f(null), de = f(null), { ref: et, surface: tt, element: nt } = ae({
+	}), ce = f(1), Z = f(null), de = f(null), { ref: et, surface: tt, element: nt } = ae({
 		radius: "capsule",
 		material: h,
 		tint: null,
@@ -4125,7 +4126,7 @@ function lg({ value: e, defaultValue: t, onValueChange: n, onValueCommit: r, min
 		};
 		let r = en.current || (q ? Math.max(0, n.size.width - Y.width) : 0), i = D(ut.current, L) * r, a = it.advance(t, e, i, lt.current, Y, r), o = r > 0 && (it.pressed || a.moving) ? Math.max(0, Math.min(1, a.position / r)) : null;
 		if (q && F && rt) {
-			let t = o ?? H, n = X.current, s = Y.width / 2, c = r + Y.width, l = Math.abs(a.pull) * I.slider.stretch, u = (e) => {
+			let t = o ?? H, n = ce.current, s = Y.width / 2, c = r + Y.width, l = Math.abs(a.pull) * I.slider.stretch, u = (e) => {
 				let t = Math.abs(e), r = 1 - t / I.slider.pullLimit * I.slider.trackSqueeze;
 				return e ? `translate3d(${n * e * I.slider.drift}px,0,0) scale(${1 + t * I.slider.stretch / c},${r})` : "";
 			}, d = (e, t) => n * (e * r + t * (I.slider.drift + I.slider.stretch / 2)), f = a.moving && !it.pressed && r > 0 ? ln(`${it.revision}:${i}:${lt.current}:${r}`, () => sn(it, (t, n) => it.advance(t, e + n * 1e3, i, lt.current, Y, r))) : void 0;
@@ -4163,7 +4164,7 @@ function lg({ value: e, defaultValue: t, onValueChange: n, onValueCommit: r, min
 	}, "still", { movesLayout: !q });
 	V(() => {
 		let e = G.current;
-		if (!e || (q && (X.current = getComputedStyle(e).direction === "rtl" ? -1 : 1), en.current = e.offsetWidth, typeof ResizeObserver > "u")) return;
+		if (!e || (q && (ce.current = getComputedStyle(e).direction === "rtl" ? -1 : 1), en.current = e.offsetWidth, typeof ResizeObserver > "u")) return;
 		let t = new ResizeObserver(() => {
 			e.offsetWidth !== en.current && (en.current = e.offsetWidth, tn());
 		});
@@ -4180,7 +4181,7 @@ function lg({ value: e, defaultValue: t, onValueChange: n, onValueCommit: r, min
 		let t = ot(G.current, U);
 		if (t.width <= 0) return !1;
 		let n = getComputedStyle(U).direction === "rtl";
-		X.current = n ? -1 : 1;
+		ce.current = n ? -1 : 1;
 		let r = ot(ie.current ?? rt, U), i = Math.abs(e - r.x - r.width / 2) <= Math.max(24, r.width / 2), a = n ? t.x + t.width - e : e - t.x, o = t.width + Y.width, c = Math.min(1, Math.max(0, s <= 0 ? a / t.width : (a + Y.width / 2) / o)), u = i ? dt.current.position ?? H : c, d = s !== void 0 && Number.isFinite(s) && s <= 0 ? t.width : o;
 		return $.current = {
 			x: e,
@@ -4393,7 +4394,7 @@ function r_({ specular: e, material: t, tint: n, radius: r = "capsule", floating
 		bleed: void 0,
 		overhang: void 0,
 		lensHeight: void 0
-	}), b = ce(_, s), x = o === "vertical", S = f(null), C = ue(v, "clusters", (e, t, n) => {
+	}), b = X(_, s), x = o === "vertical", S = f(null), C = ue(v, "clusters", (e, t, n) => {
 		let i = S.current;
 		return i ? {
 			shapes: t_(n.element, i, x).map((e) => ({
@@ -4670,7 +4671,7 @@ function o1(e, t, n, r) {
 // src/react/tabbar.tsx
 var s1 = "calc(var(--lg-segment-height,54px) + 2 * var(--lg-segmented-padding,4px))";
 function c1({ material: t = "regular", minimized: n, defaultMinimized: r = !1, onMinimizedChange: a, minimizeOnScroll: o = !1, scrollTarget: c, value: l, defaultValue: u = null, onValueChange: d, children: m, onClick: h, ...g }) {
-	let _ = f(null), v = ce(_, g.ref), [y, b] = le(l, u, (e) => {
+	let _ = f(null), v = X(_, g.ref), [y, b] = le(l, u, (e) => {
 		e !== null && d?.(e);
 	}), [x, S] = le(n, r, a);
 	s(() => {
@@ -4800,7 +4801,7 @@ function t0(t, n) {
 	}), r;
 }
 function n0({ placeholder: e, size: t = "default", invalid: n, icon: r, tint: i, ref: a, onClick: o, onKeyDown: s, disabled: c, children: l, ...u }) {
-	let d = du("GlassSelectTrigger"), f = d1("GlassSelectTrigger"), p = ce(d.trigger, a), m = f.value === null, h = c ?? f.disabled, g = u["aria-invalid"], _ = g !== void 0 && g !== !1 && g !== "false", v = n ?? (f.invalid || _), y = m ? r : f.selected?.icon ?? r, b = m ? e ?? f.placeholder : f.selected?.label, x = /* @__PURE__ */ N("span", {
+	let d = du("GlassSelectTrigger"), f = d1("GlassSelectTrigger"), p = X(d.trigger, a), m = f.value === null, h = c ?? f.disabled, g = u["aria-invalid"], _ = g !== void 0 && g !== !1 && g !== "false", v = n ?? (f.invalid || _), y = m ? r : f.selected?.icon ?? r, b = m ? e ?? f.placeholder : f.selected?.label, x = /* @__PURE__ */ N("span", {
 		"data-lg-menu-face": "",
 		children: [/* @__PURE__ */ M("span", {
 			"data-lg-select-value": "",
@@ -4861,7 +4862,7 @@ function r0({ radius: e = 28, alignItemWithTrigger: t = !0, offset: n, ...r }) {
 	});
 }
 function i0({ value: e, disabled: t = !1, textValue: n, icon: r, description: i, children: a, onClick: o, onKeyDown: s, ref: c, ...l }) {
-	let u = du("GlassSelectOption"), d = nr(t, "row"), p = d1("GlassSelectOption"), m = f(null), h = ce(m, c), g = p.value === e;
+	let u = du("GlassSelectOption"), d = nr(t, "row"), p = d1("GlassSelectOption"), m = f(null), h = X(m, c), g = p.value === e;
 	return /* @__PURE__ */ N("div", {
 		...l,
 		ref: h,
@@ -5121,7 +5122,7 @@ function ay({ value: e, defaultValue: t = "#007aff", onValueChange: n, onValueCo
 		}
 	}, !o), se = (e) => {
 		H.current === e.pointerId && (H.current = null, e.currentTarget.hasPointerCapture(e.pointerId) && e.currentTarget.releasePointerCapture(e.pointerId), j(null), e.type === "pointerup" && q());
-	}, ce = (e) => {
+	}, X = (e) => {
 		let t = e.shiftKey ? 10 : 1, { h: n, s: r } = k.current, i = e.key === "ArrowRight" ? {
 			h: ev(n + t),
 			s: r,
@@ -5140,12 +5141,12 @@ function ay({ value: e, defaultValue: t = "#007aff", onValueChange: n, onValueCo
 			v: 1
 		} : void 0;
 		i && (e.preventDefault(), A === null && j("key"), ie(i));
-	}, X = C.h * Math.PI / 180, le = S?.controllers ? {
+	}, ce = C.h * Math.PI / 180, le = S?.controllers ? {
 		left: 0,
 		top: 0
 	} : {
-		left: `${50 + Math.cos(X) * C.s * 50}%`,
-		top: `${50 + Math.sin(X) * C.s * 50}%`
+		left: `${50 + Math.cos(ce) * C.s * 50}%`,
+		top: `${50 + Math.sin(ce) * C.s * 50}%`
 	}, Z = d(() => P ? {
 		backgroundImage: `url("${P}")`,
 		backgroundSize: "100% 100%"
@@ -5190,7 +5191,7 @@ function ay({ value: e, defaultValue: t = "#007aff", onValueChange: n, onValueCo
 				onPointerUp: se,
 				onPointerCancel: se,
 				onLostPointerCapture: se,
-				onKeyDown: o ? void 0 : ce,
+				onKeyDown: o ? void 0 : X,
 				onKeyUp: () => {
 					A === "key" && (j(null), q());
 				},
@@ -5388,4 +5389,49 @@ function uy({ value: e, defaultValue: t, onValueChange: n, min: r = 0, max: i = 
 		}, e))
 	});
 }
-export { cm as GlassActionSheet, th as GlassActionSheetAction, dm as GlassActionSheetDescription, eh as GlassActionSheetPopup, um as GlassActionSheetTitle, lm as GlassActionSheetTrigger, er as GlassButton, es as GlassCallout, ay as GlassColorPicker, lh as GlassComposer, td as GlassContextMenu, od as GlassContextMenuTrigger, uc as GlassDialog, uc as GlassSheet, al as GlassDialogAction, il as GlassDialogActions, ol as GlassDialogClose, ol as GlassSheetClose, rl as GlassDialogDescription, el as GlassDialogPopup, nl as GlassDialogTitle, nl as GlassSheetTitle, dc as GlassDialogTrigger, dc as GlassSheetTrigger, dr as GlassGroup, dh as GlassHighlight, ed as GlassMenu, tp as GlassMenuActions, np as GlassMenuHeading, ep as GlassMenuItem, sf as GlassMenuPopup, rp as GlassMenuSeparator, ip as GlassMenuSubmenu, op as GlassMenuSubmenuPopup, ap as GlassMenuSubmenuTrigger, nd as GlassMenuTrigger, ni as GlassMorph, uh as GlassNotice, ii as GlassPageControl, nm as GlassPopover, im as GlassPopoverClose, om as GlassPopoverPopup, am as GlassPopoverTitle, rm as GlassPopoverTrigger, rn as GlassScene, ch as GlassSearchField, rg as GlassSegmented, ig as GlassSegmentedItem, e0 as GlassSelect, o0 as GlassSelectGroup, s0 as GlassSelectLabel, i0 as GlassSelectOption, r0 as GlassSelectPopup, c0 as GlassSelectSeparator, n0 as GlassSelectTrigger, cy as GlassSheetPopup, ly as GlassSidebar, lg as GlassSlider, uy as GlassStepper, ir as GlassSurface, cg as GlassSwitch, l1 as GlassTab, c1 as GlassTabBar, r_ as GlassToolbar, i_ as GlassToolbarButton, a_ as GlassToolbarSeparator, o_ as GlassToolbarSpacer, tn as preloadGlassEngine, re as useGlassScene, ae as useGlassSurface, ie as useGlassSurfaceContext, q as useGlassTelemetry, se as useGlassTone, G as useHasGlassScene };
+// src/react/navigation-bar.tsx
+function dy(e) {
+	for (let t = e.parentElement; t && t !== document.body; t = t.parentElement) if (/^(auto|scroll|overlay|hidden)$/.test(getComputedStyle(t).overflowY)) return t;
+	return window;
+}
+function e2({ title: e, leading: t, trailing: n, largeTitle: r = !0, scrollEdge: i = "soft", scrollTarget: a, ref: o, ...s }) {
+	let c = f(null), l = f(null), u = X(c, o);
+	return V(() => {
+		let e = c.current;
+		if (!e) return;
+		let t = a ?? dy(e), n = () => {
+			let n = Math.max(0, t instanceof HTMLElement ? t.scrollTop : window.scrollY), r = l.current?.offsetHeight || e.offsetHeight || 1, i = Math.min(1, n / r), a = String(i);
+			e.style.getPropertyValue("--lg-collapse") !== a && e.style.setProperty("--lg-collapse", a);
+		};
+		n();
+		let r = typeof ResizeObserver == "function" ? new ResizeObserver(n) : null;
+		return r?.observe(e), l.current && r?.observe(l.current), t.addEventListener("scroll", n, { passive: !0 }), window.addEventListener("resize", n), () => {
+			r?.disconnect(), t.removeEventListener("scroll", n), window.removeEventListener("resize", n);
+		};
+	}, [r, a]), /* @__PURE__ */ N(j, { children: [/* @__PURE__ */ N("div", {
+		...s,
+		ref: u,
+		"data-lg-navigation": "",
+		"data-lg-edge": i,
+		children: [
+			/* @__PURE__ */ M("div", {
+				"data-lg-nav-leading": "",
+				children: t
+			}),
+			r ? /* @__PURE__ */ M("span", {
+				"data-lg-inline-title": "",
+				"aria-hidden": "true",
+				children: e
+			}) : /* @__PURE__ */ M("h1", { children: e }),
+			/* @__PURE__ */ M("div", {
+				"data-lg-nav-trailing": "",
+				children: n
+			})
+		]
+	}), r && /* @__PURE__ */ M("h1", {
+		ref: l,
+		"data-lg-large-title": "",
+		children: e
+	})] });
+}
+export { cm as GlassActionSheet, th as GlassActionSheetAction, dm as GlassActionSheetDescription, eh as GlassActionSheetPopup, um as GlassActionSheetTitle, lm as GlassActionSheetTrigger, er as GlassButton, es as GlassCallout, ay as GlassColorPicker, lh as GlassComposer, td as GlassContextMenu, od as GlassContextMenuTrigger, uc as GlassDialog, uc as GlassSheet, al as GlassDialogAction, il as GlassDialogActions, ol as GlassDialogClose, ol as GlassSheetClose, rl as GlassDialogDescription, el as GlassDialogPopup, nl as GlassDialogTitle, nl as GlassSheetTitle, dc as GlassDialogTrigger, dc as GlassSheetTrigger, dr as GlassGroup, dh as GlassHighlight, ed as GlassMenu, tp as GlassMenuActions, np as GlassMenuHeading, ep as GlassMenuItem, sf as GlassMenuPopup, rp as GlassMenuSeparator, ip as GlassMenuSubmenu, op as GlassMenuSubmenuPopup, ap as GlassMenuSubmenuTrigger, nd as GlassMenuTrigger, ni as GlassMorph, e2 as GlassNavigationBar, uh as GlassNotice, ii as GlassPageControl, nm as GlassPopover, im as GlassPopoverClose, om as GlassPopoverPopup, am as GlassPopoverTitle, rm as GlassPopoverTrigger, rn as GlassScene, ch as GlassSearchField, rg as GlassSegmented, ig as GlassSegmentedItem, e0 as GlassSelect, o0 as GlassSelectGroup, s0 as GlassSelectLabel, i0 as GlassSelectOption, r0 as GlassSelectPopup, c0 as GlassSelectSeparator, n0 as GlassSelectTrigger, cy as GlassSheetPopup, ly as GlassSidebar, lg as GlassSlider, uy as GlassStepper, ir as GlassSurface, cg as GlassSwitch, l1 as GlassTab, c1 as GlassTabBar, r_ as GlassToolbar, i_ as GlassToolbarButton, a_ as GlassToolbarSeparator, o_ as GlassToolbarSpacer, tn as preloadGlassEngine, re as useGlassScene, ae as useGlassSurface, ie as useGlassSurfaceContext, q as useGlassTelemetry, se as useGlassTone, G as useHasGlassScene };

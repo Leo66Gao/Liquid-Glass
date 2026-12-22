@@ -763,6 +763,39 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
   position:relative;z-index:1;box-sizing:border-box;display:flex;flex-direction:column;
   padding:var(--lg-dialog-padding,20px 14px 14px);border-radius:inherit
 }
+:where([data-lg-scene]){--lg-nav-scheme:light dark}
+:where([data-lg-scheme=dark]){--lg-nav-scheme:dark}
+:where([data-lg-scheme=light]){--lg-nav-scheme:light}
+:where([data-lg-navigation],[data-lg-large-title]){
+  color-scheme:var(--lg-nav-scheme,light dark);color:var(--lg-nav-color,CanvasText);box-sizing:border-box;margin:0
+}
+:where([data-lg-navigation]){
+  position:sticky;top:0;z-index:2;display:grid;align-items:center;
+  grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);
+  min-height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;
+  --lg-collapse:0;--lg-edge-color:var(--lg-nav-background,Canvas)
+}
+:where([data-lg-navigation])::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(to bottom,var(--lg-edge-color),var(--lg-edge-color) 50%,transparent);
+  opacity:var(--lg-collapse)
+}
+:where([data-lg-edge=hard])::before{
+  background:color-mix(in srgb,var(--lg-edge-color) 84%,transparent);
+  border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent)
+}
+:where([data-lg-edge=none])::before{display:none}
+:where([data-lg-navigation]>h1,[data-lg-inline-title]){
+  text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;
+  font:600 17px/1.3 -apple-system,system-ui,sans-serif
+}
+:where([data-lg-inline-title]){opacity:max(0,calc(2 * var(--lg-collapse) - 1))}
+:where([data-lg-nav-leading],[data-lg-nav-trailing]){display:flex;align-items:center;gap:8px;--lg-button-height:44px}
+:where([data-lg-nav-trailing]){justify-content:flex-end}
+:where([data-lg-large-title]){padding:0 16px 10px;overflow-wrap:anywhere;font:700 34px/1.25 -apple-system,system-ui,sans-serif;letter-spacing:-.03em}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  [data-lg-navigation]:not([data-lg-edge=none])::before{background:Canvas;opacity:1}
+}
 [data-lg-sheet] > [data-lg-dialog-content]{height:100%;padding:0;overflow:hidden;color-scheme:light;background:color-mix(in srgb, Canvas calc(100% * var(--lg-sheet-opacity)), transparent)}
 [data-lg-sheet]:is([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone]))>[data-lg-dialog-content]{color-scheme:dark}
 [data-lg-sheet-body]:first-child{padding-top:20px}
