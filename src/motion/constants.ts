@@ -36,6 +36,10 @@ export const slider = {
 } as const;
 
 export const thumb = {
+  // NSSwitch, macOS 27.3, extra large, 2x. Held midpoint crossings.
+  // Response is in seconds. Excludes capture/presentation delay.
+  pointerOn: { dampingRatio: 0.70, response: 0.495 },
+  pointerOff: { dampingRatio: 0.76, response: 0.445 },
   travel: { dampingRatio: 1, response: 0.3 },
   wellOn: { dampingRatio: 1, response: 0.68 },
   wellOff: { dampingRatio: 1, response: 0.4 },

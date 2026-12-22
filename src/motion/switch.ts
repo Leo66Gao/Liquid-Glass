@@ -1,6 +1,6 @@
 /**
- * The lens follows the grab continuously. The track previews a binary choice,
- * and only release commits it. A tap carries the lifted lens to the other side.
+ * Touch follows the grab. A pointer moves the lens between stops.
+ * Only release commits a choice. A tap carries the lifted lens to the other side.
  */
 
 import { clamp } from "../core/geometry";
@@ -68,10 +68,13 @@ export function createSwitchMachine(
   const reduced = () => options.reducedMotion?.() ?? false;
   let revision = 0;
 
-  function goTo(target: number) {
+  function goTo(target: number, pointerDrag = false) {
     if (position.target !== target) revision += 1;
     if (reduced()) springSet(position, target);
-    else if (position.target !== target) springTo(position, target, config.travel);
+    else if (position.target !== target) {
+      const curve = pointerDrag ? (target ? config.pointerOn : config.pointerOff) : config.travel;
+      springTo(position, target, curve);
+    }
   }
   function preview(on: boolean) {
     if (well.target !== Number(on))
@@ -130,6 +133,12 @@ export function createSwitchMachine(
         drag.moved = true;
         drag.landing = side;
         preview(side);
+      }
+      // AppKit holds the lifted lens at a stop until a crossing. Retargeting
+      // the spring carries its velocity through a reversal. Touch is unverified.
+      if (!drag.touch) {
+        goTo(Number(side), true);
+        return;
       }
       const raw = Number(drag.start) * layout.travel + delta;
       const edge = clamp(raw, 0, layout.travel);

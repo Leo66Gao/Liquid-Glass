@@ -1918,6 +1918,14 @@ var ss = {
 	projection: .099,
 	minimumProjection: 10
 }, ls = {
+	pointerOn: {
+		dampingRatio: .7,
+		response: .495
+	},
+	pointerOff: {
+		dampingRatio: .76,
+		response: .445
+	},
 	travel: {
 		dampingRatio: 1,
 		response: .3
@@ -2505,8 +2513,12 @@ function sl(e, t = {}) {
 		travel: 0,
 		rtl: !1
 	}, r = e, i = c(+!!e), a = il(t), o = c(Number(e)), s = null, u = () => t.reducedMotion?.() ?? !1, d = 0;
-	function p(e) {
-		i.target !== e && (d += 1), u() ? l(i, e) : i.target !== e && g(i, e, ls.travel);
+	function p(e, t = !1) {
+		if (i.target !== e && (d += 1), u()) l(i, e);
+		else if (i.target !== e) {
+			let n = t ? e ? ls.pointerOn : ls.pointerOff : ls.travel;
+			g(i, e, n);
+		}
 	}
 	function m(e) {
 		o.target !== Number(e) && g(o, Number(e), e ? ls.wellOn : ls.wellOff, 0);
@@ -2542,7 +2554,10 @@ function sl(e, t = {}) {
 		drag(e) {
 			if (!s || n.travel <= 0) return;
 			let t = n.rtl ? -1 : 1, r = (e - s.x) * t, i = n.width / 2, a = s.start ? -t : t, o = (s.x - i) * a >= 0, c = n.thumbSize ? n.width - n.thumbSize.width : n.travel, l = o && !s.moved && (e - s.x) * a < c ? s.start : (e - i) * t >= 0;
-			l !== s.landing && (s.moved = !0, s.landing = l, m(l));
+			if (l !== s.landing && (s.moved = !0, s.landing = l, m(l)), !s.touch) {
+				p(Number(l), !0);
+				return;
+			}
 			let d = Number(s.start) * n.travel + r, h = f(d, 0, n.travel);
 			p((h + (u() ? 0 : x(d - h, ls.pullLimit))) / n.travel);
 		},

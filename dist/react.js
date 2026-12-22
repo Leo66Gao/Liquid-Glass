@@ -289,7 +289,7 @@ function en(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var tn = null, nn = null, rn = () => tn ??= Promise.all([
-	import("./engine-osBTacfy.js"),
+	import("./engine-CfDH9X3x.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
 	import("./capture-QM3XSrem.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), nn = e), (e) => {

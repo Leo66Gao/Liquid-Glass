@@ -18,7 +18,7 @@ function setup(hz: number, rtl = false) {
   return {
     control,
     run,
-    press: (x = rtl ? 45 : 18) => control.press(x, now),
+    press: (x = rtl ? 45 : 18, touch = false) => control.press(x, now, touch),
     release: (commit = true) => control.release(commit, now),
   };
 }
@@ -43,9 +43,9 @@ for (const hz of [60, 120]) {
     expect(thumbShapes(size, resting)).toEqual([]);
   });
 
-  test(`a switch follows the grab between stops and resists pulling past them at ${hz} Hz`, () => {
+  test(`a touch switch follows the grab between stops and resists pulling past them at ${hz} Hz`, () => {
     const { control, run, press, release } = setup(hz);
-    press();
+    press(18, true);
     const held = run(1);
     expect(held.moving).toBe(false);
     expect(thumbLensRect(size, held).width).toBe(58);
@@ -69,7 +69,7 @@ for (const hz of [60, 120]) {
 
 test("a mirrored drag previews on and cancellation restores the checked state", () => {
   const { control, run, press, release } = setup(60, true);
-  press();
+  press(45, true);
   control.drag(19);
   const preview = run(0.45);
   expect(preview.on).toBe(true);
@@ -157,4 +157,34 @@ test("an empty-side press cancels outside until dragged a full knob span", () =>
       }
     }
   }
+});
+
+for (const hz of [60, 120]) {
+  test(`pointer switch holds its stop then follows the AppKit crossing at ${hz} Hz`, () => {
+    const m = createSwitchMachine(true);
+    m.layout({ width: 80, travel: 27, rtl: false });
+    m.press(55, 0);
+    m.drag(43);
+    expect(m.advance(0.5, 500).offset).toBe(27);
+    m.drag(39);
+    for (let i = 1; i < hz / 6; i++) m.advance(1 / hz, 500 + i * 1000 / hz);
+    const mid = m.advance(1 / hz, 500 + 1000 / 6).offset;
+    // At 166 ms of travel the observed lens had moved about 22 of 27 pt.
+    expect(Math.abs(mid - 5)).toBeLessThan(1.5);
+    m.drag(50);
+    expect(m.advance(0, 667).offset).toBe(mid);
+    expect(m.advance(0.05, 717).offset).toBeGreaterThan(mid);
+    expect(m.advance(1.5, 2217).offset).toBeCloseTo(27, 2);
+    expect(m.release(true, 2230)).toBe(true);
+  });
+}
+
+test("pointer pulling far beyond a stop holds the lens at the endpoint", () => {
+  const m = createSwitchMachine(true);
+  m.layout({ width: 80, travel: 27, rtl: false });
+  m.press(55, 0);
+  m.drag(175);
+  expect(m.advance(1, 1000).offset).toBe(27);
+  m.drag(-65);
+  expect(m.advance(1.5, 2500).offset).toBeCloseTo(0, 3);
 });

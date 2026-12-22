@@ -540,3 +540,8 @@ names to milliseconds on supporting browsers. Unmapped and unsupported events ar
 An exposed API does not guarantee a physical pulse. Native apps can route selection changes
 to [UISelectionFeedbackGenerator](https://developer.apple.com/documentation/uikit/uiselectionfeedbackgenerator/selectionchanged%28%29).
 The event mapping is a web convention. Exact hardware feedback is unverified.
+
+On a mouse or trackpad, the lifted switch stays at a stop until the pointer crosses
+the midpoint from the thumb side. The two travel curves were fitted separately to
+AppKit NSSwitch on macOS 27.3. Reversing preserves velocity. Touch retains continuous
+travel and the provisional midpoint choice. iPhone motion remains unverified.

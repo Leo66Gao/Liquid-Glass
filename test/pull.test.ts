@@ -115,10 +115,10 @@ for (const hz of [60, 120]) {
     expect(run()).toMatchObject({ bar: layout.bar, pill: layout.segments[2], moving: false });
   });
 
-  test(`switch holds its resisted offset but loses strain when stationary at ${hz} Hz`, () => {
+  test(`touch switch holds its resisted offset but loses strain when stationary at ${hz} Hz`, () => {
     const machine = createSwitchMachine(false);
     machine.layout({ width: 54, travel: 18, rtl: false });
-    machine.press(18, 0);
+    machine.press(18, 0, true);
     machine.drag(160);
     for (let i = 1; i <= hz * 3; i++) machine.advance(1 / hz, (i * 1000) / hz);
     const held = machine.advance(0, 3000);

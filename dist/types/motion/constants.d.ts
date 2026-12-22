@@ -61,6 +61,14 @@ export declare const slider: {
     readonly minimumProjection: 10;
 };
 export declare const thumb: {
+    readonly pointerOn: {
+        readonly dampingRatio: 0.7;
+        readonly response: 0.495;
+    };
+    readonly pointerOff: {
+        readonly dampingRatio: 0.76;
+        readonly response: 0.445;
+    };
     readonly travel: {
         readonly dampingRatio: 1;
         readonly response: 0.3;

@@ -1,6 +1,6 @@
 /**
- * The lens follows the grab continuously. The track previews a binary choice,
- * and only release commits it. A tap carries the lifted lens to the other side.
+ * Touch follows the grab. A pointer moves the lens between stops.
+ * Only release commits a choice. A tap carries the lifted lens to the other side.
  */
 import type { ThumbFrame } from "./thumb";
 export interface SwitchLayout {
