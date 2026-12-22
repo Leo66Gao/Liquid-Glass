@@ -218,9 +218,8 @@ export function createLensMachine(
       springSet(hover.alpha, 0);
       if (!quiet && !reduced())
         platter.press({ x: point.x - layout.bar.x, y: point.y - layout.bar.y });
-      // Only a grab of the selected segment initiates free sliding.
-      if (quiet && selected !== index && !reduced()) return;
-      travel(index, centre(index), config.settle);
+      // Give a pressed item its lens immediately, even before selection commits.
+      travel(index, centre(index), config.settle, !quiet);
       if (!reduced()) lift.press(now);
     },
     move(point) {
@@ -241,7 +240,6 @@ export function createLensMachine(
         return;
       }
       if (next >= 0) contact.highlighted = next;
-      if (quiet && contact.index !== selected && !reduced()) return;
       if (!quiet && !reduced()) platter.move({ x: point.x - bar.x, y: point.y - bar.y });
       if (delta === 0 && !contact.dragged) return;
       contact.dragged = true;
@@ -251,7 +249,7 @@ export function createLensMachine(
       const target = quiet
         ? edge + (first() === last() || reduced() ? 0 : rubberBand(raw - edge, 12))
         : clamp(raw, bar.x + half, Math.max(bar.x + half, bar.x + bar.width - half));
-      travel(contact.highlighted, target, config.follow);
+      travel(contact.highlighted, target, config.follow, false);
     },
     release(commit, now = performance.now()) {
       if (!contact) return selected;
@@ -311,7 +309,7 @@ export function createLensMachine(
         );
       else flex.reset();
       const selection = fromBox({
-        x: body.x + (x.value - bar.x + flex.offset) * sx,
+        x: body.x + (x.value - bar.x + (contact?.dragged ? 0 : flex.offset)) * sx,
         y: body.y + (face.y - bar.y) * sy,
         width: (width.value + outset * lift.expansion) * flex.sx * sx,
         height: (face.height + 16 * lift.expansion) * flex.sy * sy,

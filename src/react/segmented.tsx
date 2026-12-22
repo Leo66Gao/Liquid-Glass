@@ -461,6 +461,7 @@ export function GlassSegmented({
         onPointerLeave={chain(() => hover(null), onPointerLeave)}
         onPointerUp={chain((event: PointerEvent<HTMLDivElement>) => {
           if (event.pointerId !== pointer.current) return;
+          if (bar) move(pointIn(event, bar));
           pointer.current = null;
           release(true);
         }, onPointerUp)}

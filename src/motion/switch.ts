@@ -60,7 +60,6 @@ export function createSwitchMachine(
   const well = createSpring(Number(checked));
   let drag: {
     x: number;
-    anchor: number;
     start: boolean;
     moved: boolean;
     landing: boolean;
@@ -110,36 +109,27 @@ export function createSwitchMachine(
     press(x, now, touch = false) {
       if (drag) return;
       revision += 1;
-      drag = { x, touch, anchor: x, start: current, moved: false, landing: current };
+      drag = { x, touch, start: current, moved: false, landing: current };
       thumb.press(now);
     },
     drag(x) {
       if (!drag || layout.travel <= 0) return;
       const sign = layout.rtl ? -1 : 1;
       const delta = (x - drag.x) * sign;
-      if (drag.touch) {
-        // Keep the existing touch model until measured on iOS.
-        drag.moved ||= Math.abs(delta) > config.tapSlop;
-        if ((x - drag.anchor) * sign * (drag.landing ? -1 : 1) > config.dragCommit) {
-          drag.landing = !drag.landing;
-          drag.anchor = x;
-          preview(drag.landing);
-        }
-      } else {
-        // NSSwitch on macOS 27.3. A thumb-side grab previews at the
-        // midpoint. A grab on the empty half still acts as a click until
-        // it travels the track width less the resting knob width.
-        const center = layout.width / 2;
-        const toward = drag.start ? -sign : sign;
-        const empty = (drag.x - center) * toward >= 0;
-        const span = layout.thumbSize ? layout.width - layout.thumbSize.width : layout.travel;
-        const waiting = empty && !drag.moved && (x - drag.x) * toward < span;
-        const side = waiting ? drag.start : (x - center) * sign >= 0;
-        if (side !== drag.landing) {
-          drag.moved = true;
-          drag.landing = side;
-          preview(side);
-        }
+      // Touch provisionally shares the Mac midpoint rule. Unverified on iOS.
+      // NSSwitch on macOS 27.3. A thumb-side grab previews at the
+      // midpoint. A grab on the empty half still acts as a click until
+      // it travels the track width less the resting knob width.
+      const center = layout.width / 2;
+      const toward = drag.start ? -sign : sign;
+      const empty = (drag.x - center) * toward >= 0;
+      const span = layout.thumbSize ? layout.width - layout.thumbSize.width : layout.travel;
+      const waiting = empty && !drag.moved && (x - drag.x) * toward < span;
+      const side = waiting ? drag.start : (x - center) * sign >= 0;
+      if (side !== drag.landing) {
+        drag.moved = true;
+        drag.landing = side;
+        preview(side);
       }
       const raw = Number(drag.start) * layout.travel + delta;
       const edge = clamp(raw, 0, layout.travel);

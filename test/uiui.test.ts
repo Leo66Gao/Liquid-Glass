@@ -66,13 +66,13 @@ test("a long tab jump stays lifted until it comes within eight points", () => {
   expect(machine.advance(0.1, 450).lift).toBeLessThan(0.6);
 });
 
-test("the unverified touch switch retains the UiUi reversal threshold", () => {
+test("a short touch drag crosses the midpoint and reverses", () => {
   const m = createSwitchMachine(false);
   m.layout({ width: 63, travel: 22, rtl: false });
   m.press(28, 0, true);
-  m.drag(54);
+  m.drag(36);
   expect(m.advance(0.1, 100).on).toBe(true);
-  m.drag(29);
+  m.drag(32);
   expect(m.advance(0.1, 200).on).toBe(true);
   m.drag(28);
   expect(m.release(true, 300)).toBe(false);

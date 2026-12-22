@@ -91,21 +91,15 @@ test("no hover pill on the selected or a disabled segment, under a press, or aft
   expect(run(0.6)).toMatchObject({ hoverPill: null, hoverAlpha: 0, moving: false });
 });
 
-test("a quick tap on another segment glides there as a lifted lens, then settles into the pill", () => {
+test("a quick tap on another segment immediately lifts there, then settles into the pill", () => {
   const { run, press, release } = setup();
   press(2);
-  expect(run(1 / 30)).toMatchObject({ lift: 0, pill: segment(0) });
+  const first = run(1 / hz);
+  expect(first.lift).toBeGreaterThan(0);
+  expect(centreOf(first.lens)).toBeCloseTo(centreOf(segment(2)));
+  expect(first.selected).toBe(0);
   expect(release()).toBe(2);
-  // Still lifted near the end of the hold, partway across.
-  const gliding = run(0.14);
-  const t = ((Math.round(0.14 * hz) / hz) * 2 * Math.PI) / 0.25;
-  expect(gliding.lift).toBeCloseTo(1 - (1 + t) * Math.exp(-t), 8);
-  expect(gliding.lensAlpha).toBe(1);
-  expect(gliding.pillAlpha).toBeCloseTo(1 - gliding.lift);
-  expect(centreOf(gliding.lens)).toBeGreaterThan(centreOf(segment(0)) + 20);
-  expect(centreOf(gliding.lens)).toBeLessThan(centreOf(segment(2)) + 2);
-  // The hold ends and the lift falls.
-  expect(run(0.15).lift).toBeLessThan(0.9);
+  expect(run(0.1).lift).toBeGreaterThan(0);
   const settled = run(1.5);
   expect(settled).toMatchObject({ selected: 2, lensAlpha: 0, pillAlpha: 1, moving: false });
   expect(settled.pill).toEqual(segment(2));
@@ -326,7 +320,9 @@ test("travel and deformation reverse and settle at both 60 and 120 Hz", () => {
   };
   for (const rate of [60, 120]) {
     const trace = sample(rate);
-    expect(Math.max(...trace.map((r) => r.width))).toBeGreaterThan(116);
+    expect(centreOf(trace[15])).toBeGreaterThanOrEqual(209);
+    expect(centreOf(trace[20])).toBeLessThanOrEqual(49);
+    expect(Math.max(...trace.map((r) => r.width))).toBeGreaterThan(tabs.segments[0]!.width);
     expect(Math.min(...trace.map((r) => r.height))).toBeGreaterThan(35);
     expect(centreOf(trace[19])).toBeGreaterThan(centreOf(trace[14]));
     expect(centreOf(trace[29])).toBeLessThan(centreOf(trace[19]));

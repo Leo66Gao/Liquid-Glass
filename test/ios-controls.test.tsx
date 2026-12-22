@@ -967,7 +967,7 @@ test("trackpad GestureEvent alone does not enable iOS pacing, desktop-mode iPad 
 
 test("a direct slider draws the lens across a fixed canvas and preserves focus and commit", () => {
   const commit = vi.fn();
-  const c = controls(<GlassSlider defaultValue={25} weight={0} onValueCommit={commit} />);
+  const c = controls(<GlassSlider defaultValue={25} onValueCommit={commit} />);
   const slider = get("[data-lg-slider]");
   const rail = get("[data-lg-slider-rail]");
   const stage = get("[data-lg-thumb-stage]");
@@ -994,7 +994,7 @@ test("a direct slider draws the lens across a fixed canvas and preserves focus a
   expect(c.pads.size).toBe(0);
 });
 
-test.each([undefined, 1.5])("touch commits while the glass catches up at weight %s", (weight) => {
+test.each([1, 1.5])("touch commits while the glass catches up at weight %s", (weight) => {
   const commit = vi.fn();
   const time = vi.spyOn(performance, "now").mockReturnValue(0);
   const c = controls(<GlassSlider weight={weight} onValueCommit={commit} />, true, false);

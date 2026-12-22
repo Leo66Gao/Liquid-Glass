@@ -255,7 +255,7 @@ function ct(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var lt = null, ut = null, dt = () => lt ??= Promise.all([
-	import("./engine-SidDM6G8.js"),
+	import("./engine-CkqByf1a.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
 	import("./capture-ZpjkkydN.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), ut = e), (e) => {
@@ -3794,7 +3794,7 @@ function ng({ value: e, defaultValue: t = null, onValueChange: n, kind: r = "tab
 		}, S),
 		onPointerLeave: Q(() => tn(null), w),
 		onPointerUp: Q((e) => {
-			e.pointerId === et.current && (et.current = null, rn(!0));
+			e.pointerId === et.current && (K && nn(ot(e, K)), et.current = null, rn(!0));
 		}, T),
 		onPointerCancel: Q((e) => {
 			e.pointerId === et.current && (et.current = null, rn(!1));
@@ -4061,7 +4061,7 @@ function sg({ checked: e, defaultChecked: t = !1, onCheckedChange: n, material: 
 	})] });
 }
 // src/react/slider.tsx
-function cg({ value: e, defaultValue: t, onValueChange: n, onValueCommit: r, min: i = 0, max: a = 100, step: o = 1, weight: s, ticks: c = !1, disabled: l = !1, name: u, getValueText: m, material: h = "clear", tint: g, appearance: _, specular: v, ref: y, style: b, "aria-label": x, "aria-labelledby": S, "aria-describedby": C, onPointerDown: w, onPointerMove: T, onPointerUp: k, onPointerCancel: A, onLostPointerCapture: j, ...P }) {
+function cg({ value: e, defaultValue: t, onValueChange: n, onValueCommit: r, min: i = 0, max: a = 100, step: o = 1, weight: s = 0, ticks: c = !1, disabled: l = !1, name: u, getValueText: m, material: h = "clear", tint: g, appearance: _, specular: v, ref: y, style: b, "aria-label": x, "aria-labelledby": S, "aria-describedby": C, onPointerDown: w, onPointerMove: T, onPointerUp: k, onPointerCancel: A, onLostPointerCapture: j, ...P }) {
 	let F = ie(), I = ae(), L = d(() => ({
 		min: i,
 		max: a,
@@ -4156,7 +4156,7 @@ function cg({ value: e, defaultValue: t, onValueChange: n, onValueCommit: r, min
 		if (t.width <= 0) return !1;
 		let n = getComputedStyle(H).direction === "rtl";
 		Y.current = n ? -1 : 1;
-		let r = at(oe.current ?? rt, H), i = Math.abs(e - r.x - r.width / 2) <= Math.max(24, r.width / 2), a = n ? t.x + t.width - e : e - t.x, o = t.width + q.width, c = Math.min(1, Math.max(0, (a + q.width / 2) / o)), u = i ? dt.current.position ?? te : c, d = s !== void 0 && Number.isFinite(s) && s <= 0 ? t.width : o;
+		let r = at(oe.current ?? rt, H), i = Math.abs(e - r.x - r.width / 2) <= Math.max(24, r.width / 2), a = n ? t.x + t.width - e : e - t.x, o = t.width + q.width, c = Math.min(1, Math.max(0, s <= 0 ? a / t.width : (a + q.width / 2) / o)), u = i ? dt.current.position ?? te : c, d = s !== void 0 && Number.isFinite(s) && s <= 0 ? t.width : o;
 		return ct.current = {
 			x: e,
 			fraction: u,
@@ -4246,7 +4246,7 @@ function cg({ value: e, defaultValue: t, onValueChange: n, onValueCommit: r, min
 			T?.(e), e.pointerId === $.current && H && an(ot(e, H).x);
 		},
 		onPointerUp: (e) => {
-			k?.(e), e.pointerId === $.current && sn(!0);
+			k?.(e), e.pointerId === $.current && (H && s <= 0 && an(ot(e, H).x), sn(!0));
 		},
 		onPointerCancel: (e) => {
 			A?.(e), e.pointerId === $.current && sn(!1);

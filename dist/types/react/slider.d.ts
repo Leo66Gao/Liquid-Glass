@@ -13,7 +13,7 @@ export interface GlassSliderProps extends Omit<ComponentPropsWithRef<"div">, "on
     max?: number;
     /** Default: 1. 0 for continuous. */
     step?: number;
-    /** Drag weight from 0 (direct) to 2 (heaviest). Touch and pointer input use the same spring. Default: 1. */
+    /** Drag weight from 0 (direct) to 2 (heaviest). Default: 0 for direct mouse and touch tracking. */
     weight?: number;
     /** Show a dot at every step (with a `step` above 0 and at most 40 of them). Default: false. */
     ticks?: boolean;

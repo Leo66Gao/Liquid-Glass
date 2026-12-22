@@ -38,7 +38,7 @@ export interface GlassSliderProps extends Omit<
   max?: number;
   /** Default: 1. 0 for continuous. */
   step?: number;
-  /** Drag weight from 0 (direct) to 2 (heaviest). Touch and pointer input use the same spring. Default: 1. */
+  /** Drag weight from 0 (direct) to 2 (heaviest). Default: 0 for direct mouse and touch tracking. */
   weight?: number;
   /** Show a dot at every step (with a `step` above 0 and at most 40 of them). Default: false. */
   ticks?: boolean;
@@ -73,7 +73,7 @@ export function GlassSlider({
   min = 0,
   max = 100,
   step = 1,
-  weight,
+  weight = 0,
   ticks = false,
   disabled = false,
   name,
@@ -306,7 +306,7 @@ export function GlassSlider({
     // the bare track still seeks directly to the chosen value.
     const along = rtl ? rect.x + rect.width - x : x - rect.x;
     const trackLength = rect.width + thumbSize.width;
-    const seek = Math.min(1, Math.max(0, (along + thumbSize.width / 2) / trackLength));
+    const seek = Math.min(1, Math.max(0, weight <= 0 ? along / rect.width : (along + thumbSize.width / 2) / trackLength));
     const start = onThumb ? (applied.current.position ?? fraction) : seek;
     const width =
       weight !== undefined && Number.isFinite(weight) && weight <= 0 ? rect.width : trackLength;
@@ -442,7 +442,10 @@ export function GlassSlider({
       }}
       onPointerUp={(event) => {
         onPointerUp?.(event);
-        if (event.pointerId === pointer.current) release(true);
+        if (event.pointerId === pointer.current) {
+          if (root && weight <= 0) drag(pointIn(event, root).x);
+          release(true);
+        }
       }}
       onPointerCancel={(event) => {
         onPointerCancel?.(event);
