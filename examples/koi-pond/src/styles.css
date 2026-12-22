@@ -35,7 +35,7 @@ h1, p, dl, dd { margin: 0; }
 .row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .wide { --lg-button-height: 44px; width: 100%; margin-top: 8px; }
 
-.water-panel { position: fixed !important; z-index: 5; right: 24px; top: 86px; width: 292px; }
+.water-panel { --lg-popover-padding: 0px; font: inherit; }
 .water h2 { margin: 0; font-size: 19px; }
 .water { padding: 18px 20px 16px; }
 .water label { display: block; }
@@ -57,15 +57,14 @@ h1, p, dl, dd { margin: 0; }
   .card { bottom: 124px; }
 }
 @media (max-width: 700px) {
-  .mark { left: 14px; top: 16px; }
-  .tools { right: 14px; top: 16px; gap: 8px; }
-  .hours { top: 84px; }
-  .water-panel { right: 14px; top: 76px; }
+  .mark { left: max(12px, env(safe-area-inset-left)); top: calc(16px + env(safe-area-inset-top)); padding-inline: 12px; }
+  .tools { right: max(14px, env(safe-area-inset-right)); top: calc(16px + env(safe-area-inset-top)); gap: 8px; }
+  .hours { top: calc(84px + env(safe-area-inset-top)); }
   .lens { left: -70px; top: -70px; width: 140px; height: 140px; }
   .tag { top: 80px; }
-  .card { left: 14px; right: 14px; width: auto; bottom: 108px; padding: 16px 18px; }
-  .dock { bottom: 16px; }
+  .card { left: 14px; right: 14px; width: auto; bottom: calc(108px + env(safe-area-inset-bottom)); padding: 16px 18px; max-height: calc(100dvh - 132px - env(safe-area-inset-bottom) - env(safe-area-inset-top)); overflow-y: auto; }
+  .dock { bottom: calc(16px + env(safe-area-inset-bottom)); }
   .dock-row { gap: 8px; }
-  .seasons { --lg-tab-width: 68px; }
+  .seasons { --lg-tab-width: clamp(44px, calc((100vw - 102px) / 4), 68px); }
   .feed { --lg-button-height: 54px; width: 54px; }
 }

@@ -1,6 +1,6 @@
 import {
   GlassButton, GlassColorPicker, GlassDialog, GlassDialogAction, GlassDialogActions, GlassDialogDescription, GlassDialogPopup, GlassDialogTitle,
-  GlassMenu, GlassMenuHeading, GlassMenuItem, GlassMenuPopup, GlassMenuTrigger, GlassNotice, GlassCallout,
+  GlassMenu, GlassMenuHeading, GlassMenuItem, GlassMenuPopup, GlassMenuTrigger, GlassNotice, GlassPopover, GlassPopoverTrigger, GlassPopoverPopup,
   GlassScene, GlassSegmented, GlassSegmentedItem, GlassSlider, GlassSurface, GlassSwitch, GlassTab, GlassTabBar, useGlassScene,
 } from "mizu-glass/react";
 import { type KeyboardEvent, type PointerEvent, memo, useEffect, useRef, useState } from "react";
@@ -34,55 +34,32 @@ const WaterControls = memo(function WaterControls({ pond, time }: {
 }) {
   const pinned = time === "day" ? undefined : "dark";
   const [water, setWater] = useState<Water>({ current: 25, clarity: 88, rain: false, lantern: "#ffa23a" });
-  const [panel, setPanel] = useState(false);
-  const tap = useRef<HTMLButtonElement>(null);
-  const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => { if (pond.current) pond.current.water = water; }, [pond, water]);
-  useEffect(() => {
-    if (!panel) return;
-    const away = (e: Event) => {
-      const at = e.target as Node;
-      if (!sheet.current?.contains(at) && !tap.current?.contains(at)) setPanel(false);
-    };
-    const esc = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setPanel(false);
-      tap.current?.focus();
-    };
-    addEventListener("pointerdown", away);
-    addEventListener("keydown", esc);
-    return () => {
-      removeEventListener("pointerdown", away);
-      removeEventListener("keydown", esc);
-    };
-  }, [panel]);
   return (
-    <>
-      <GlassButton appearance={pinned} ref={tap} className="round" aria-label="Water" title="Water" aria-expanded={panel} onClick={() => setPanel(!panel)}><Sliders /></GlassButton>
-      {panel && (
-        <GlassCallout ref={sheet} className="water-panel" pointAt={tap.current} radius={30} role="dialog" aria-label="Water">
-            <div className="water">
-              <h2>Water</h2>
-              <label id="l-current">Current</label>
-              <GlassSlider aria-labelledby="l-current" value={water.current} onValueChange={(current) => setWater((w) => ({ ...w, current }))} />
-              <label id="l-clarity">Clarity</label>
-              <GlassSlider aria-labelledby="l-clarity" value={water.clarity} onValueChange={(clarity) => setWater((w) => ({ ...w, clarity }))} />
-              <div className="row">
-                <label id="l-rain">Rain</label>
-                <GlassSwitch aria-labelledby="l-rain" checked={water.rain} onCheckedChange={(rain) => setWater((w) => ({ ...w, rain }))} />
-              </div>
-              {time === "day" ? (
-                <p className="hint">Paper lanterns float out at dusk.</p>
-              ) : (
-                <div className="wheel">
-                  <label>Lantern color</label>
-                  <GlassColorPicker aria-label="Lantern color" size={150} value={water.lantern} onValueChange={(lantern) => setWater((w) => ({ ...w, lantern }))} />
-                </div>
-              )}
+    <GlassPopover>
+      <GlassPopoverTrigger appearance={pinned} className="round" aria-label="Water" title="Water"><Sliders /></GlassPopoverTrigger>
+      <GlassPopoverPopup className="water-panel" width={292} radius={30} side="bottom" align="end" aria-label="Water">
+        <div className="water">
+          <h2>Water</h2>
+          <label id="l-current">Current</label>
+          <GlassSlider aria-labelledby="l-current" value={water.current} onValueChange={(current) => setWater((w) => ({ ...w, current }))} />
+          <label id="l-clarity">Clarity</label>
+          <GlassSlider aria-labelledby="l-clarity" value={water.clarity} onValueChange={(clarity) => setWater((w) => ({ ...w, clarity }))} />
+          <div className="row">
+            <label id="l-rain">Rain</label>
+            <GlassSwitch aria-labelledby="l-rain" checked={water.rain} onCheckedChange={(rain) => setWater((w) => ({ ...w, rain }))} />
+          </div>
+          {time === "day" ? (
+            <p className="hint">Paper lanterns float out at dusk.</p>
+          ) : (
+            <div className="wheel">
+              <label>Lantern color</label>
+              <GlassColorPicker aria-label="Lantern color" size={150} value={water.lantern} onValueChange={(lantern) => setWater((w) => ({ ...w, lantern }))} />
             </div>
-        </GlassCallout>
-      )}
-    </>
+          )}
+        </div>
+      </GlassPopoverPopup>
+    </GlassPopover>
   );
 });
 
