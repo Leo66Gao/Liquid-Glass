@@ -1,3 +1,4 @@
+import { useGlassHaptic } from "./haptics";
 import {
   Children,
   cloneElement,
@@ -297,6 +298,7 @@ export function GlassContextMenuTrigger({
     },
     [],
   );
+  const feedback = useGlassHaptic();
   const openAt = (x: number, y: number, focus: FocusOnOpen) => menu.setOpen(true, focus, { x, y });
   const accepts = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target instanceof Element ? event.target : null;
@@ -350,6 +352,7 @@ export function GlassContextMenuTrigger({
         timer: window.setTimeout(() => {
           press.current = null;
           openAt(x, y, "panel");
+          feedback?.("longPress");
         }, LONG_PRESS),
       };
     }, onPointerDown),

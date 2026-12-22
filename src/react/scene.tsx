@@ -1,3 +1,4 @@
+import { HapticContext, type GlassHapticHandler } from "./haptics";
 import { useInsertionEffect, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef } from "react";
 import type { TintAmount } from "../core/material";
@@ -10,6 +11,7 @@ import type { Engine, SceneContextValue } from "./hooks";
 export interface GlassSceneProps extends ComponentPropsWithRef<"div"> {
   /** Capture a wider ancestor for overlays that render in a portal, such as document.body. */
   captureRoot?: HTMLElement;
+  onHaptic?: GlassHapticHandler;
   /**
    * Capture the scene's closest ancestor matching this selector (its scroller, say), found when
    * the scene mounts: unlike `captureRoot` it needs no render that has already found the element.
@@ -107,6 +109,7 @@ export function GlassScene({
   captureRoot,
   captureClosest,
   material = "regular",
+  onHaptic,
   appearance = "auto",
   tintAmount = "default",
   backdrop,
@@ -188,7 +191,9 @@ export function GlassScene({
 
   return (
     <div {...props} ref={mergedRef} data-lg-scene="" data-lg-scheme={appearance}>
-      <SceneContext value={context}>{children}</SceneContext>
+      <SceneContext value={context}>
+        <HapticContext value={onHaptic}>{children}</HapticContext>
+      </SceneContext>
     </div>
   );
 }

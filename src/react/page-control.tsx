@@ -1,3 +1,4 @@
+import { useGlassHaptic } from "./haptics";
 import { useRef, useState, type ComponentPropsWithRef, type PointerEvent } from "react";
 import { GlassSurface, type GlassSurfaceOwnProps } from "./surface";
 import {
@@ -49,7 +50,11 @@ export function GlassPageControl({
   ref,
   ...props
 }: GlassPageControlProps) {
-  const [raw, setPage] = useControllable(value, defaultValue, onValueChange);
+  const feedback = useGlassHaptic();
+  const [raw, setPage] = useControllable(value, defaultValue, next => {
+    onValueChange?.(next);
+    feedback?.("selection");
+  });
   const scene = useGlassScene();
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const mergedRef = useMergedRef<HTMLDivElement>(ref, setHost);

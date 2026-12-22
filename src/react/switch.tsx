@@ -1,3 +1,4 @@
+import { useGlassHaptic } from "./haptics";
 import { useMemo, useRef, useState } from "react";
 import type {
   CSSProperties,
@@ -80,7 +81,11 @@ export function GlassSwitch({
 }: GlassSwitchProps) {
   const scene = useGlassScene();
   const engine = useGlassEngine();
-  const [checked, setChecked] = useControllable(checkedProp, defaultChecked, onCheckedChange);
+  const feedback = useGlassHaptic();
+  const [checked, setChecked] = useControllable(checkedProp, defaultChecked, next => {
+    onCheckedChange?.(next);
+    feedback?.("toggle");
+  });
   const [root, setRoot] = useState<HTMLButtonElement | null>(null);
   const rootRef = useMergedRef<HTMLButtonElement>(setRoot, ref);
   const {

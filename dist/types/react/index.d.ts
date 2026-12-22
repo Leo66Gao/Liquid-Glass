@@ -48,3 +48,5 @@ export { GlassStepper } from "./stepper";
 export type { GlassStepperProps } from "./stepper";
 export { GlassNavigationBar } from "./navigation-bar";
 export type { GlassNavigationBarProps } from "./navigation-bar";
+export { useGlassHaptic, vibrationFeedback } from "./haptics";
+export type { GlassHaptic, GlassHapticHandler } from "./haptics";

@@ -1,3 +1,4 @@
+import { useGlassHaptic } from "./haptics";
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import type {
   ComponentPropsWithRef,
@@ -122,8 +123,12 @@ export function GlassSegmented({
   const scene = useGlassScene();
   const tabBar = "data-lg-tabbar" in props;
   const engine = useGlassEngine();
+  const feedback = useGlassHaptic();
   const [value, setValue] = useControllable<string | null>(valueProp, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
+    if (next !== null) {
+      onValueChange?.(next);
+      feedback?.("selection");
+    }
   });
   const [lensHeight, setLensHeight] = useState(0);
   const [overhang, setOverhang] = useState(0);

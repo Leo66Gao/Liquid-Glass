@@ -148,3 +148,22 @@ test("search expands, clears then closes and preserves the selected tab", () => 
   expect(host.querySelector("[aria-selected=true]")?.textContent).toContain("Saved");
   expect(changes).toEqual([true,false]);
 });
+
+import { HapticContext, vibrationFeedback } from "../src/react/haptics";
+import { GlassSwitch } from "../src/react/switch";
+test("feedback fires once per changed value and never on mounting or a disabled step", () => {
+  const events: string[] = [];
+  const host = mount(<HapticContext value={kind => events.push(kind)}>
+    <GlassSwitch /><GlassStepper max={1} />
+  </HapticContext>);
+  expect(events).toEqual([]);
+  const [toggle, minus, plus] = host.querySelectorAll("button");
+  act(() => toggle.click());
+  act(() => minus.click());
+  act(() => plus.click());
+  act(() => plus.click());
+  expect(events).toEqual(["toggle","detent"]);
+});
+test("unsupported vibration can be safely ignored", () => {
+  expect(() => vibrationFeedback({ toggle: 1 })("toggle")).not.toThrow();
+});

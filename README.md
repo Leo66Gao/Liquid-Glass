@@ -523,3 +523,20 @@ Set `label`, `placeholder`, `clearLabel` and `closeLabel` for localization.
 The field and tab fold retain their existing springs, unverified on iPhone.
 Run `node_modules/.bin/vite examples/navigation --config vite.example.config.ts --port 5191`
 to try both navigation components.
+
+### Optional haptics
+
+`<GlassScene onHaptic={handleFeedback}>` accepts a native bridge or a web handler.
+The hook `useGlassHaptic()` exposes it to custom controls. Events are value changes
+requested by the user, including keyboard changes. A controlled parent can decline them.
+
+- `selection` for tabs, segments and page changes
+- `toggle` for a switch
+- `detent` for steps and sheet stops, or `boundary` for a slider endpoint
+- `longPress` for a touch context menu that reaches its hold timer
+
+Nothing vibrates by default. Pass `vibrationFeedback(durations)` for a partial map of event
+names to milliseconds on supporting browsers. Unmapped and unsupported events are silent.
+An exposed API does not guarantee a physical pulse. Native apps can route selection changes
+to [UISelectionFeedbackGenerator](https://developer.apple.com/documentation/uikit/uiselectionfeedbackgenerator/selectionchanged%28%29).
+The event mapping is a web convention. Exact hardware feedback is unverified.

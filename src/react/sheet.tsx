@@ -1,3 +1,4 @@
+import { useGlassHaptic } from "./haptics";
 import { useRef, useState } from "react";
 import { createSpring, springSet, springTo, stepSpring } from "../core/spring";
 import { GlassDialogPopup, SHIFT_OPEN, useDialog, type GlassDialogPopupProps } from "./dialog";
@@ -32,7 +33,11 @@ export function GlassSheetPopup({
   const dialog = useDialog("GlassSheetPopup");
   const scene = useGlassScene();
   const stops = sheetStops(detents);
-  const [value, choose] = useControllable(detent, defaultDetent ?? stops[0], onDetentChange);
+  const feedback = useGlassHaptic();
+  const [value, choose] = useControllable(detent, defaultDetent ?? stops[0], next => {
+    onDetentChange?.(next);
+    feedback?.("detent");
+  });
   const selected = nearestStop(stops, value);
   const [height, setHeight] = useState(selected);
   const [held, setHeld] = useState(false);

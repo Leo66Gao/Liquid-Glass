@@ -1,3 +1,4 @@
+import { type GlassHapticHandler } from "./haptics";
 import type { ComponentPropsWithRef } from "react";
 import type { TintAmount } from "../core/material";
 import type { Appearance, MaterialKind } from "../protocol";
@@ -5,6 +6,7 @@ import type { GlassScene as Scene } from "../scene/scene";
 export interface GlassSceneProps extends ComponentPropsWithRef<"div"> {
     /** Capture a wider ancestor for overlays that render in a portal, such as document.body. */
     captureRoot?: HTMLElement;
+    onHaptic?: GlassHapticHandler;
     /**
      * Capture the scene's closest ancestor matching this selector (its scroller, say), found when
      * the scene mounts: unlike `captureRoot` it needs no render that has already found the element.
@@ -48,5 +50,5 @@ export declare function sameSceneOptions(a: SceneOptions, b: SceneOptions): bool
  * loads when the first scene mounts; until then components render as plain DOM and
  * `useGlassScene()` returns null.
  */
-export declare function GlassScene({ captureRoot, captureClosest, material, appearance, tintAmount, backdrop, telemetry, adaptive, specular, children, ref, ...props }: GlassSceneProps): import("react").JSX.Element;
+export declare function GlassScene({ captureRoot, captureClosest, material, onHaptic, appearance, tintAmount, backdrop, telemetry, adaptive, specular, children, ref, ...props }: GlassSceneProps): import("react").JSX.Element;
 export {};

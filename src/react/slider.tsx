@@ -1,3 +1,4 @@
+import { useGlassHaptic } from "./haptics";
 import { useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef, CSSProperties, KeyboardEvent } from "react";
 import type { Appearance, MaterialKind } from "../protocol";
@@ -97,10 +98,15 @@ export function GlassSlider({
   const scene = useGlassScene();
   const engine = useGlassEngine();
   const range: SliderRange = useMemo(() => ({ min, max, step }), [min, max, step]);
+  const feedback = useGlassHaptic();
   const [value, setValue] = useControllable(
     valueProp,
     snapValue(defaultValue ?? min, range),
-    onValueChange,
+    next => {
+      onValueChange?.(next);
+      if (next === min || next === max) feedback?.("boundary");
+      else if (step > 0) feedback?.("detent");
+    },
   );
   const shown = snapValue(value, range);
   const fraction = valueFraction(shown, range);

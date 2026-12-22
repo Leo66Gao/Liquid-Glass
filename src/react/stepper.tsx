@@ -1,3 +1,4 @@
+import { useGlassHaptic } from "./haptics";
 import { useControllable } from "./hooks";
 import { GlassSurface, type GlassSurfaceProps } from "./surface";
 
@@ -18,7 +19,11 @@ export function GlassStepper({
   decrementLabel = "Decrease", incrementLabel = "Increase", ...props
 }: GlassStepperProps) {
   const clamp = (n: number) => Math.max(min, Math.min(max, n));
-  const [current, change] = useControllable(value, clamp(defaultValue ?? min), onValueChange);
+  const feedback = useGlassHaptic();
+  const [current, change] = useControllable(value, clamp(defaultValue ?? min), next => {
+    onValueChange?.(next);
+    feedback?.("detent");
+  });
   const shown = clamp(current);
   const stride = Number.isFinite(step) && step > 0 ? step : 1;
   const move = (delta: number, shift: boolean) => {
