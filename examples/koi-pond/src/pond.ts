@@ -1,3 +1,4 @@
+import { prepareWater, tileSize } from "./water";
 import { type Koi, N, shapeKoi, type VarietyId } from "./koi";
 
 export type Season = "spring" | "summer" | "autumn" | "winter";
@@ -32,31 +33,17 @@ function sheet(w: number, h: number) {
   return c;
 }
 
-/** A tileable net of light, as sun makes through rippled water. */
-function causticTile(color: string, time: number) {
-  const S = 256;
-  const c = sheet(S, S);
+function causticTile(color: string, mask: Uint8ClampedArray) {
+  const c = sheet(tileSize, tileSize);
   const ctx = c.getContext("2d")!;
-  const img = ctx.createImageData(S, S);
-  const rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
-  for (let y = 0; y < S; y++)
-    for (let x = 0; x < S; x++) {
-      const px = (x / S) * TAU - 250;
-      const py = (y / S) * TAU - 250;
-      let ix = px;
-      let iy = py;
-      let v = 1;
-      for (let n = 0; n < 5; n++) {
-        const t = time * (1 - 3.5 / (n + 1));
-        const nx = px + Math.cos(t - ix) + Math.sin(t + iy);
-        const ny = py + Math.sin(t - iy) + Math.cos(t + ix);
-        ix = nx;
-        iy = ny;
-        v += 1 / Math.hypot(px / (Math.sin(ix + t) / 0.005), py / (Math.cos(iy + t) / 0.005));
-      }
-      v = Math.abs(1.17 - (v / 5) ** 1.4) ** 8;
-      img.data.set([...rgb, Math.min(1, v) * 255], (y * S + x) * 4);
-    }
+  const img = ctx.createImageData(tileSize, tileSize);
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+  for (let i = 0; i < mask.length; i++) {
+    img.data[4 * i] = r;
+    img.data[4 * i + 1] = g;
+    img.data[4 * i + 2] = b;
+    img.data[4 * i + 3] = mask[i];
+  }
   ctx.putImageData(img, 0, 0);
   return c;
 }
@@ -80,6 +67,7 @@ export class Pond {
   private floor: HTMLCanvasElement | null = null;
   private oldFloor: HTMLCanvasElement | null = null;
   private fade = 1;
+  private masks: Uint8ClampedArray[] = [];
   private tiles = new Map<Season, HTMLCanvasElement[]>();
   private floaters: Floater[] = [];
   private ripples: Ripple[] = [];
@@ -127,6 +115,7 @@ export class Pond {
       this.onLoupe(this.loupe.x, this.loupe.y);
     };
     size();
+    const stopWater = prepareWater((masks) => { this.masks = masks; });
     addEventListener("resize", size);
     // The floor's lettering needs its brush face; paint again once it is here.
     document.fonts.load('200px "Yuji Boku"', "春夏秋冬").then(() => { if (this.w) this.floor = this.paintFloor(); }, () => {});
@@ -139,6 +128,7 @@ export class Pond {
     };
     this.raf = requestAnimationFrame(frame);
     return () => {
+      stopWater();
       cancelAnimationFrame(this.raf);
       removeEventListener("resize", size);
     };
@@ -507,12 +497,12 @@ export class Pond {
   }
 
   private caustics(alpha: number) {
-    if (alpha <= 0) return;
+    if (alpha <= 0 || !this.masks.length) return;
     const { ctx, w, h, clock } = this;
     let tiles = this.tiles.get(this.season);
     if (!tiles) {
       const c = SEASONS[this.season].light;
-      this.tiles.set(this.season, (tiles = [causticTile(c, 23), causticTile(c, 31)]));
+      this.tiles.set(this.season, (tiles = this.masks.map((mask) => causticTile(c, mask))));
     }
     ctx.globalCompositeOperation = "lighter";
     const flow = 5 + this.water.current * 0.22;
