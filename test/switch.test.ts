@@ -134,3 +134,27 @@ test("Rain toggles on a short inside drag, cancels outside and commits an 18px f
   m.drag(35);
   expect(m.release(false, 940)).toBeNull();
 });
+
+test("an empty-side press cancels outside until dragged a full knob span", () => {
+  for (const [width, knob] of [[36, 21], [44, 26], [54, 32], [64, 38], [80, 47]]) {
+    for (const rtl of [false, true]) {
+      for (const checked of [false, true]) {
+        const m = createSwitchMachine(checked);
+        m.layout({ width, travel: width - knob - 4, rtl, thumbSize: { width: knob, height: 20 } });
+        const direction = rtl === checked ? 1 : -1;
+        const grab = width / 2 + 4 * direction;
+        const end = grab + (width - knob) * direction;
+        m.press(grab, 0);
+        m.drag(end - direction);
+        expect(m.advance(0.1, 100).on).toBe(checked);
+        expect(m.release(true, 110, false)).toBe(checked);
+        m.press(grab, 200);
+        m.drag(end);
+        expect(m.release(true, 310, false)).toBe(!checked);
+        m.press(grab, 400);
+        m.drag(grab);
+        expect(m.release(true, 420)).toBe(!checked);
+      }
+    }
+  }
+});

@@ -2545,8 +2545,8 @@ function sl(e, t = {}) {
 			let t = n.rtl ? -1 : 1, r = (e - s.x) * t;
 			if (s.touch) s.moved ||= Math.abs(r) > ls.tapSlop, (e - s.anchor) * t * (s.landing ? -1 : 1) > ls.dragCommit && (s.landing = !s.landing, s.anchor = e, m(s.landing));
 			else {
-				let r = (e - n.width / 2) * t >= 0;
-				r !== s.landing && (s.moved = !0, s.landing = r, m(r));
+				let r = n.width / 2, i = s.start ? -t : t, a = (s.x - r) * i >= 0, o = n.thumbSize ? n.width - n.thumbSize.width : n.travel, c = a && !s.moved && (e - s.x) * i < o ? s.start : (e - r) * t >= 0;
+				c !== s.landing && (s.moved = !0, s.landing = c, m(c));
 			}
 			let i = Number(s.start) * n.travel + r, a = f(i, 0, n.travel);
 			p((a + (u() ? 0 : x(i - a, ls.pullLimit))) / n.travel);

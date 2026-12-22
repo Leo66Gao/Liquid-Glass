@@ -126,9 +126,15 @@ export function createSwitchMachine(
           preview(drag.landing);
         }
       } else {
-        // NSSwitch (macOS 27.3) previews at the track midpoint, independent
-        // of the grab point. After a crossing, a reversal follows the pointer.
-        const side = (x - layout.width / 2) * sign >= 0;
+        // NSSwitch on macOS 27.3. A thumb-side grab previews at the
+        // midpoint. A grab on the empty half still acts as a click until
+        // it travels the track width less the resting knob width.
+        const center = layout.width / 2;
+        const toward = drag.start ? -sign : sign;
+        const empty = (drag.x - center) * toward >= 0;
+        const span = layout.thumbSize ? layout.width - layout.thumbSize.width : layout.travel;
+        const waiting = empty && !drag.moved && (x - drag.x) * toward < span;
+        const side = waiting ? drag.start : (x - center) * sign >= 0;
         if (side !== drag.landing) {
           drag.moved = true;
           drag.landing = side;

@@ -255,7 +255,7 @@ function ct(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var lt = null, ut = null, dt = () => lt ??= Promise.all([
-	import("./engine-DTSZUh8P.js"),
+	import("./engine-SidDM6G8.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
 	import("./capture-ZpjkkydN.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), ut = e), (e) => {

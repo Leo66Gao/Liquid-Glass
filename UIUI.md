@@ -24,7 +24,10 @@ The reference is the [gallery](https://uikit.even.how/) project [UiUi at 7d42952
 
 ## Control measurements on macOS 27.3
 
-- An AppKit `NSSwitch` previewed the other state when the pointer crossed the track midpoint.
+- A thumb-side press on AppKit `NSSwitch` previewed the other state at the track midpoint.
+  Presses on the empty side required the track width less the resting knob width for an
+  outside release to toggle. The measured distances were 15, 18, 22, 26 and 33 pt across
+  the five control sizes from mini to extra large.
   An inside release without crossing acted as a click. With pointer capture, a drag can finish
   outside the switch. The web implementation uses the last side on a reversal. Native results
   varied for some reversals close to the middle. No separate flick threshold was established.
