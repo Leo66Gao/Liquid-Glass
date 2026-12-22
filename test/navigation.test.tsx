@@ -84,3 +84,21 @@ test("reduced motion sheet respects keyboard stops", () => {
   key(handle, "ArrowDown");
   expect(handle.getAttribute("aria-valuenow")).toBe("50");
 });
+
+import { SceneContext } from "../src/react/hooks";
+import { GlassSurface } from "../src/react/surface";
+
+test("labels stay in the DOM inside content omitted from backdrop capture", () => {
+  const drawn: boolean[] = [];
+  const scene = {
+    addSurface(_element: HTMLElement, options: { labelsInGlass: boolean }) {
+      drawn.push(options.labelsInGlass);
+      return { update() {}, remove() {} };
+    },
+  };
+  mount(<SceneContext value={{ scene: scene as never, engine: null, root: null, fallback: null }}>
+    <div data-lg-ignore=""><GlassSurface labelsInGlass>Inside</GlassSurface></div>
+    <GlassSurface labelsInGlass>Outside</GlassSurface>
+  </SceneContext>);
+  expect(drawn).toEqual([false, true]);
+});

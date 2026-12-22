@@ -168,6 +168,11 @@ export function useGlassSurface(options: SurfaceOptions): {
   const group = useContext(GroupContext);
   const [element, setElement] = useState<HTMLElement | null>(null);
   const [surface, setSurface] = useState<GlassSurfaceHandle | null>(null);
+  // Dialog and menu contents are excluded from backdrop capture. Hiding their
+  // DOM labels would leave no text for either the worker or browser to paint.
+  if (options.labelsInGlass && element?.closest("[data-lg-ignore]")) {
+    options = { ...options, labelsInGlass: false };
+  }
   const latest = useRef(options);
   useIsomorphicLayoutEffect(() => {
     latest.current = options;

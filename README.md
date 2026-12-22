@@ -292,8 +292,8 @@ share and fine detail, on the GPU) and the page adapts the glass:
 - **Clear glass dims bright content.** A black layer under the glass at up to 35%, plus up to 25% more over busy content with bright strokes, and a σ 3 px
   frost over dense text. Over flat, light content it takes dark labels and no dimming.
 - **Labels follow.** Each surface carries `data-lg-tone="light|dark"`: the tone its labels
-  should take ("dark" glass wants light labels). When the tone differs from the app's
-  appearance, the surface's own text color switches to `--lg-label-light` (default `#000`) or
+  should take ("dark" glass wants light labels). By default the resolved
+  appearance sets the surface text to `--lg-label-light` (default `#000`) or
   `--lg-label-dark` (default `#fff`); elements with a color of their own keep it. Read it in
   script with `surface.tone` / `surface.onTone(listener)`, or `useGlassTone()` in React.
 

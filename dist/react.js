@@ -1,5 +1,5 @@
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p } from "react";
-import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-OhIFjxEP.js";
+import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-Bw6Iw4iC.js";
 import { Fragment as j, jsx as M, jsxs as N } from "react/jsx-runtime";
 import { createPortal as P } from "react-dom";
 // src/react/hooks.ts
@@ -47,7 +47,12 @@ function q() {
 	return s(() => e?.telemetry.subscribe(n), [e]), t;
 }
 function ae(e) {
-	let t = o(F), n = t?.scene ?? null, r = t?.fallback ?? null, i = o(R), [s, c] = p(null), [l, u] = p(null), d = f(e);
+	let t = o(F), n = t?.scene ?? null, r = t?.fallback ?? null, i = o(R), [s, c] = p(null), [l, u] = p(null);
+	e.labelsInGlass && s?.closest("[data-lg-ignore]") && (e = {
+		...e,
+		labelsInGlass: !1
+	});
+	let d = f(e);
 	V(() => {
 		d.current = e;
 	});
@@ -274,9 +279,9 @@ function lt(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var ut = null, dt = null, en = () => ut ??= Promise.all([
-	import("./engine-C19SXCpq.js"),
+	import("./engine-Bqd5isTT.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-BFqrCLIz.js")
+	import("./capture-B4hcrPcF.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), dt = e), (e) => {
 	throw ut = null, e;
 }), tn = () => {

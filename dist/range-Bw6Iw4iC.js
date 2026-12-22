@@ -415,6 +415,9 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 [data-lg-labels],[data-lg-labels] *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}
 [data-lg-labels] svg,[data-lg-labels] svg *{fill:transparent!important;stroke:transparent!important}
 [data-lg-labels] :is(img,picture,video){opacity:0!important}
+/* Base text follows the resolved material even in a host with a different color scheme. */
+:where([data-lg-surface],[data-lg-fallback]):where([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone])){color:var(--lg-label-dark,#fff);color-scheme:dark}
+:where([data-lg-surface],[data-lg-fallback]):where([data-lg-tone=light],[data-lg-appearance=light]:not([data-lg-tone])){color:var(--lg-label-light,#000);color-scheme:light}
 :where([data-lg-button]){position:relative;-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--lg-button-gap,4px);box-sizing:border-box;min-height:var(--lg-button-height,28px);padding:0 var(--lg-button-padding,10px);margin:0;border:0;border-radius:var(--lg-button-radius,999px);background:none;color:inherit;font:inherit;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :where([data-lg-button-face]){display:inline-flex;align-items:inherit;justify-content:inherit;gap:inherit;min-width:0}
 /* Keep the DOM thumb visible while there is no lens to replace it. */
@@ -772,7 +775,7 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 }
 [data-lg-sidebar]{display:flex;flex-direction:column;box-sizing:border-box;max-width:100%;padding:10px;gap:8px}
 [data-lg-sidebar-list]{overflow:auto;overscroll-behavior:contain}
-[data-lg-stepper]{display:inline-flex;align-items:center;vertical-align:middle}
+[data-lg-stepper]{position:relative;display:inline-flex;align-items:center;vertical-align:middle}
 [data-lg-stepper]::after{content:"";position:absolute;inset-inline-start:50%;height:40%;border-inline-start:1px solid currentColor;opacity:.3;pointer-events:none}
 :is([data-lg-stepper],[data-lg-sidebar-list])>:is(button,a){
   position:relative;display:flex;align-items:center;box-sizing:border-box;min-width:44px;min-height:44px;
