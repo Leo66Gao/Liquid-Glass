@@ -1,0 +1,68 @@
+import { DeviceCheck } from "./DeviceCheck";
+import { createRoot } from "react-dom/client";
+import { useState } from "react";
+import {
+  GlassScene, GlassSidebar, GlassSlider, GlassStepper, GlassSwitch, GlassSegmented,
+  GlassSegmentedItem, GlassSheet, GlassSheetPopup, GlassSheetTrigger, GlassSheetTitle,
+  GlassSheetClose, GlassSurface,
+} from "mizu-glass/react";
+import "./style.css";
+
+const palettes = [
+  ["Lagoon", "#0c3278", "#2586f6", "#9dfff4"],
+  ["Iris", "#33165d", "#8d52ed", "#ffb4df"],
+  ["Ember", "#721e36", "#fb603f", "#ffdc8a"],
+];
+function Lab() {
+  const [palette, change] = useState("Lagoon");
+  const [layers, count] = useState(6);
+  const [angle, rotate] = useState(36);
+  const [lines, show] = useState(true);
+  const [appearance, mode] = useState<"auto"|"light"|"dark">("auto");
+  const [,base,mid,tip] = palettes.find(p => p[0] === palette)!;
+  return <GlassScene captureRoot={document.body} adaptive={false} appearance={appearance} className="lab">
+    <svg className="art" aria-hidden="true" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="wave" x1="0" x2="0.85" y1="0.05" y2="0.65">
+        <stop stopColor={tip}/><stop offset=".48" stopColor={mid}/><stop offset="1" stopColor={base}/>
+      </linearGradient></defs>
+      <rect width="1200" height="900" fill={base}/>
+      <g transform={`rotate(${angle-55} 600 450)`}>
+        {Array.from({length:layers},(_,i) =>
+          <path key={i} transform={`translate(0 ${i*950/layers-360}) rotate(${8*i} 600 450)`}
+            fill="url(#wave)" stroke={lines ? tip : "none"} strokeWidth="2"
+            d="M-900 400 Q-200 620 440 250 T2200 390 V2400 H-900Z"/>)}
+      </g>
+    </svg>
+    <main>
+      <header><span>MIZU / GLASS</span><h1>Motion lab</h1></header>
+      <div className="layout">
+        <GlassSidebar aria-label="Palette" header={<strong>Palette</strong>} value={palette} onValueChange={change}
+          items={palettes.map(([name,a,b,c]) => ({label:name,value:name,
+            icon:<i style={{background:`linear-gradient(135deg,${c},${b},${a})`}}/>}))}/>
+        <GlassSurface className="controls" radius={28}>
+          <div className="row">Rotation <output>{angle}°</output></div>
+          <GlassSlider aria-label="Rotation" value={angle} step={1} max={180} onValueChange={rotate}/>
+          <div className="row">Layers <output>{layers}</output>
+            <GlassStepper aria-label="Layers" min={1} max={14} value={layers} onValueChange={count}/></div>
+          <div className="row">Outlines <GlassSwitch aria-label="Outlines" checked={lines} onCheckedChange={show}/></div>
+          <GlassSheet>
+            <GlassSheetTrigger className="open">Appearance</GlassSheetTrigger>
+            <GlassSheetPopup>
+              <GlassSheetTitle>Appearance</GlassSheetTitle>
+              <p>Drag the handle to resize, or use the arrow keys.</p>
+              <GlassSegmented kind="radio" aria-label="Appearance" value={appearance}
+                onValueChange={v => mode(v as typeof appearance)}>
+                <GlassSegmentedItem value="auto">System</GlassSegmentedItem>
+                <GlassSegmentedItem value="light">Light</GlassSegmentedItem>
+                <GlassSegmentedItem value="dark">Dark</GlassSegmentedItem>
+              </GlassSegmented>
+              <GlassSheetClose>Done</GlassSheetClose>
+            </GlassSheetPopup>
+          </GlassSheet>
+        </GlassSurface>
+      </div>
+      <DeviceCheck/>
+    </main>
+  </GlassScene>;
+}
+createRoot(document.getElementById("root")!).render(<Lab/>);

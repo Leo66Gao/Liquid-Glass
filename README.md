@@ -486,3 +486,11 @@ Pass `header` and `footer` to place content outside the scrollable list.
 As in Apple's [stepper guidance](https://developer.apple.com/design/human-interface-guidelines/steppers),
 show the value beside the buttons. Shift-click changes ten steps. Up and Down change one.
 Use `incrementLabel` and `decrementLabel` for translations. The default range is 0–100.
+
+### Motion lab
+
+Run `node_modules/.bin/vite examples/controls --config vite.example.config.ts --port 5190`.
+Use the sidebar to change the backdrop and the stepper to vary its layers.
+Open Appearance to try the sheet and switch between system, light and dark.
+For a screenshot of local browser frame intervals, run the six-second check while
+dragging and tapping. It counts animation callbacks, not GPU presentation or touch latency.
