@@ -1,5 +1,5 @@
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p } from "react";
-import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-DERGH-o0.js";
+import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-B9l7qXAY.js";
 import { Fragment as j, jsx as M, jsxs as N } from "react/jsx-runtime";
 import { createPortal as P } from "react-dom";
 // src/react/hooks.ts
@@ -255,9 +255,9 @@ function ct(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var lt = null, ut = null, dt = () => lt ??= Promise.all([
-	import("./engine-D0UxVzwY.js"),
+	import("./engine-C1fxC_qI.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-BUmjVgDV.js")
+	import("./capture-ZpjkkydN.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), ut = e), (e) => {
 	throw lt = null, e;
 }), en = () => {
@@ -1401,7 +1401,12 @@ function uo({ pointAt: e, radius: t = 22, material: n, tint: r, appearance: i, a
 	});
 	return /* @__PURE__ */ M("div", {
 		...c,
+		"data-lg-callout": "",
 		ref: l,
+		style: {
+			borderRadius: t,
+			...c.style
+		},
 		children: /* @__PURE__ */ M(L, {
 			value: u,
 			children: s

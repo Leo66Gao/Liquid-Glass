@@ -97,7 +97,7 @@ export function GlassCallout({
     ref,
   });
   return (
-    <div {...rest} ref={merged}>
+    <div {...rest} data-lg-callout="" ref={merged} style={{ borderRadius: radius, ...rest.style }}>
       <SurfaceContext value={surface}>{children}</SurfaceContext>
     </div>
   );

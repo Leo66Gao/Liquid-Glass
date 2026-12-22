@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import {
   GlassButton,
+  GlassCallout,
   GlassColorPicker,
   GlassDialog,
   GlassDialogAction,
@@ -198,7 +199,7 @@ test("native labels survive slow startup, context loss and renderer failure whil
   }
 });
 
-test("popups keep their own shaped preview instead of the CSS fallback body until glass shows", async () => {
+test("popups skip the CSS fallback body until a renderer failure", async () => {
   const root = document.body.appendChild(document.createElement("div"));
   hosts.push(root);
   const card = root.appendChild(document.createElement("div"));
@@ -661,4 +662,13 @@ test("the scene tells the worker which glass motion its surfaces can show, once 
   } finally {
     scene.destroy();
   }
+});
+
+test("a callout keeps its radius when the renderer is unavailable", () => {
+  const host = document.body.appendChild(document.createElement("div"));
+  hosts.push(host);
+  const root = createRoot(host);
+  act(() => root.render(<GlassCallout radius={30}>Water</GlassCallout>));
+  expect(host.querySelector<HTMLElement>("[data-lg-callout]")?.style.borderRadius).toBe("30px");
+  act(() => root.unmount());
 });

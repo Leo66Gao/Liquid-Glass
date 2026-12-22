@@ -49,6 +49,11 @@ export const freshClass = "lg-fresh";
 const css = `
 [data-lg-canvas]{position:absolute;display:block;z-index:-1;pointer-events:none;margin:0;padding:0;border:0;max-width:none;max-height:none;background:none}
 [data-lg-surface]{isolation:isolate}
+/* Keep layout and focus intact while the worker draws. Visibility:hidden
+   would exclude the surface from capture. Override animated inline opacity. */
+[data-lg-surface]:is([data-lg-menu-popup],[data-lg-popover],[data-lg-dialog-popup],[data-lg-callout]):not([data-lg-entered],[data-lg-fallback]){
+  opacity:0!important;pointer-events:none!important
+}
 .${boostClass}{position:fixed;top:0;left:0;width:1px;height:1px;pointer-events:none}
 .${boostMarkClass}{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;background:color-mix(in srgb,currentColor 1%,transparent);animation:lg-rate 1s linear infinite}
 @keyframes lg-rate{to{transform:translateX(1px)}}
@@ -281,10 +286,6 @@ const css = `
   -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none
 }
 :where([data-lg-menu-clip]){position:relative;z-index:1;display:flex;flex-direction:column;min-height:0;border-radius:inherit;opacity:var(--lg-menu-content,1)}
-/* Keep the drop visible even if the worker is still producing its first frame. */
-:where([data-lg-menu-popup]:not([data-lg-entered],[data-lg-fallback])>[data-lg-menu-clip]){
-  background:light-dark(rgb(250 250 252 / .9),rgb(43 43 45 / .9))
-}
 :where([data-lg-menu-content]){
   position:relative;box-sizing:border-box;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;
   padding:var(--lg-menu-padding,6px);border-radius:inherit;
@@ -391,7 +392,6 @@ const css = `
 :where([data-lg-popover-clip]){border-radius:inherit}
 :where([data-lg-popover-scroll]){overflow:auto;overscroll-behavior:contain;border-radius:inherit}
 :where([data-lg-popover-content]){overflow:clip;padding:var(--lg-popover-padding,18px);display:flex;flex-direction:column;gap:12px}
-:where([data-lg-popover]:not([data-lg-entered],[data-lg-fallback])>[data-lg-popover-clip]){background:light-dark(rgb(250 250 252 / .9),rgb(36 36 40 / .9))}
 :where([data-lg-popover-source]){pointer-events:none;opacity:var(--_lg-source-opacity,0)}
 :where([data-lg-popover]){--_lg-dialog-sec:rgb(128 128 128 / .18);--_lg-dialog-sec-hover:rgb(128 128 128 / .25);--_lg-dialog-sec-active:rgb(128 128 128 / .32)}
 :where([data-lg-dialog-overlay][data-placement=bottom]){align-items:end;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding-bottom:max(16px,env(safe-area-inset-bottom));overflow:hidden}
@@ -412,9 +412,6 @@ const css = `
 :where([data-lg-dialog-content]){
   position:relative;z-index:1;box-sizing:border-box;display:flex;flex-direction:column;
   padding:var(--lg-dialog-padding,20px 14px 14px);border-radius:inherit
-}
-:where([data-lg-dialog-popup]:not([data-lg-entered],[data-lg-fallback])>[data-lg-dialog-content]){
-  background:light-dark(rgb(250 250 252 / .9),rgb(36 36 40 / .9))
 }
 :where([data-lg-dialog-title]){
   margin:0;padding-inline:8px;font-size:17px;line-height:22px;font-weight:680;letter-spacing:-.022em;text-wrap:balance

@@ -480,19 +480,16 @@ interface MediaQueryLike {
   removeEventListener?(type: string, listener: () => void): void;
 }
 
-/**
- * Popups whose stylesheet keeps their own preview until the first glass frame: a background on
- * the inner clip that follows the open motion's shape. The CSS fallback body would instead paint
- * (and backdrop-blur) the whole final rect on the frames before glass, at the busiest moment.
- */
-const OWN_PREVIEW = "[data-lg-menu-popup],[data-lg-popover],[data-lg-dialog-popup]";
+// These panels wait for the real first frame. Only a renderer failure
+// should give them a CSS body (see the matching rule in styles.ts).
+const PANELS = "[data-lg-menu-popup],[data-lg-popover],[data-lg-dialog-popup],[data-lg-callout]";
 
 /** Frames from one new control of an opening panel to the next, on iOS. */
 const ENTER_EVERY = 3;
 
 /** Whether a surface shows the CSS fallback body while waiting for its first glass frame. */
 export const previewsFallback = (element: Element, body: boolean): boolean =>
-  body && !element.matches(OWN_PREVIEW);
+  body && !element.matches(PANELS);
 
 const FALLBACK_MEDIA: MediaQueryLike = { matches: false };
 
@@ -1439,7 +1436,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     // Popups become inert at dismissal, before the first return frame. Keep the
     // normal bleed below so dropping the shadow never resizes the worker canvas.
     const exiting =
-      floating && record.element.hasAttribute("inert") && record.element.matches(OWN_PREVIEW);
+      floating && record.element.hasAttribute("inert") && record.element.matches(PANELS);
     const adapts = adaptsOf(record);
     const { mix, shown, tone, labels } = record.adapt;
     const levels = adapts ? shown : null;
