@@ -672,3 +672,59 @@ test("a callout keeps its radius when the renderer is unavailable", () => {
   expect(host.querySelector<HTMLElement>("[data-lg-callout]")?.style.borderRadius).toBe("30px");
   act(() => root.unmount());
 });
+
+test("standard pointer popovers wait for glass, grow, and reverse without restarting", () => {
+  const host = document.body.appendChild(document.createElement("div"));
+  hosts.push(host);
+  const root = createRoot(host);
+  const frames = new Map<number, FrameRequestCallback>();
+  let id = 0, time = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => time);
+  vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((fn) => {
+    frames.set(++id, fn);
+    return id;
+  });
+  vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation((n) => { frames.delete(n); });
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: fine)" }));
+  const render = (open: boolean) => act(() => {
+    root.render(
+      <GlassPopover open={open}>
+        <GlassPopoverTrigger>Settings</GlassPopoverTrigger>
+        <GlassPopoverPopup container={host}>Water</GlassPopoverPopup>
+      </GlassPopover>,
+    );
+  });
+  const step = (ms: number) => act(() => {
+    time += ms;
+    const batch = [...frames.values()];
+    frames.clear();
+    batch.forEach((f) => f(time));
+  });
+  try {
+    render(false);
+    render(true);
+    const panel = host.querySelector<HTMLElement>("[data-lg-popover]")!;
+    panel.setAttribute("data-lg-surface", "");
+    step(400);
+    expect(panel.style.opacity).toBe("0");
+    panel.setAttribute("data-lg-entered", "");
+    step(100);
+    const scale = () => parseFloat(panel.style.transform.slice(6));
+    expect(scale()).toBeCloseTo(0.69, 2);
+    expect(Number(panel.style.opacity)).toBeCloseTo(scale());
+    render(false);
+    step(100);
+    expect(scale()).toBeLessThan(0.69);
+    const at = scale();
+    render(true);
+    expect(scale()).toBe(at);
+    step(1200);
+    expect(panel.style.transform).toBe("");
+    render(false);
+    step(1200);
+    expect(panel.isConnected).toBe(false);
+  } finally {
+    act(() => root.unmount());
+    vi.unstubAllGlobals();
+  }
+});

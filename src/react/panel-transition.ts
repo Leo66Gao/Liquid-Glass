@@ -84,6 +84,13 @@ export function usePanelTransition({
 }) {
   const scene = useGlassScene();
   const live = enabled && !replace && !!scene?.controllers && !scene.error;
+  // AppKit NSPopover, macOS 27.3 at 2x. Scale and alpha were measured
+  // together. Leave the existing touch and replacement paths alone.
+  const desktop =
+    !replace &&
+    !scene?.controllers &&
+    typeof matchMedia === "function" &&
+    matchMedia("(pointer: fine)")?.matches;
   const release = useRef<(() => void) | null>(null);
   const follower = useRef<ReturnType<typeof createGlassFollower<number>> | null>(null);
   useIsomorphicLayoutEffect(() => {
@@ -162,6 +169,15 @@ export function usePanelTransition({
         return;
       }
       const at = geometry.current;
+      if (desktop) {
+        glideStyle(scene, node, {
+          // Do not measure a subpixel panel after its eight-bit alpha is zero.
+          transform: v < 0.5 / 255 || v === 1 ? "" : `scale(${v})`,
+          opacity: String(clamp01(v)),
+        });
+        if (inner.current) inner.current.style.opacity = "";
+        return;
+      }
       let transform = `scale(${grownBy(v, SEED)})`;
       if (replace && at) {
         const { button, panel: box } = at;
@@ -182,8 +198,11 @@ export function usePanelTransition({
     {
       enabled,
       movesLayout: !live,
-      openResponse: replace ? 0.36 : 0.38,
-      openDamping: replace ? 0.74 : 0.82,
+      openResponse: desktop ? 0.31 : replace ? 0.36 : 0.38,
+      openDamping: desktop ? 0.79 : replace ? 0.74 : 0.82,
+      closeResponse: desktop ? 0.345 : undefined,
+      closeDamping: desktop ? 0.89 : undefined,
+      waitForGlass: desktop ? panel : undefined,
       onRest: () => {
         if (!open) onClosed();
       },

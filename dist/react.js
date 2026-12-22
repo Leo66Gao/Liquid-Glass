@@ -804,38 +804,42 @@ function ur({ material: e, tint: t, appearance: n, floating: r, spacing: i = 7.3
 	});
 }
 // src/react/transition.ts
-function dr(e, t, n, { enabled: r = !0, onRest: i, openResponse: a = .38, openDamping: o = .82, closeResponse: s = .28, movesLayout: c = !0 } = {}) {
-	let l = ie(), u = f(m(Number(t))), d = f(n), p = f(i);
+function dr(e, t, n, { enabled: r = !0, onRest: i, openResponse: a = .38, openDamping: o = .82, closeResponse: s = .28, closeDamping: c = .94, waitForGlass: l, movesLayout: u = !0 } = {}) {
+	let d = ie(), p = f(m(Number(t))), _ = f(n), v = f(i);
 	return V(() => {
-		d.current = n, p.current = i;
+		_.current = n, v.current = i;
 	}), V(() => {
-		let t = u.current, n = Number(e);
+		let t = p.current, n = Number(e);
 		if (!r) {
 			h(t, n);
 			return;
 		}
 		if (re() || !t.active && t.value === n) {
-			h(t, n), d.current(n), p.current?.();
+			h(t, n), _.current(n), v.current?.();
 			return;
 		}
 		g(t, n, {
-			dampingRatio: e ? o : .94,
+			dampingRatio: e ? o : c,
 			response: e ? a : s
 		});
-		let i = performance.now(), f = i, m = () => l?.controllers ? cn(i, () => sn([t], () => t.value).map((e) => e.value)) : void 0;
-		return d.current(t.value, m()), ct(l, (e) => {
-			let n = T(t, Math.max(0, e - f) / 1e3);
-			return f = Math.max(f, e), d.current(t.value, n ? m() : void 0), n || p.current?.(), n;
-		}, c);
+		let i = performance.now(), f = i, m = () => d?.controllers ? cn(i, () => sn([t], () => t.value).map((e) => e.value)) : void 0;
+		return _.current(t.value, m()), ct(d, (n) => {
+			let r = l?.current;
+			if (e && r?.hasAttribute("data-lg-surface") && !r.matches("[data-lg-entered],[data-lg-fallback]")) return f = n, !0;
+			let i = T(t, Math.max(0, n - f) / 1e3);
+			return f = Math.max(f, n), _.current(t.value, i ? m() : void 0), i || v.current?.(), i;
+		}, u);
 	}, [
 		r,
 		e,
-		l,
+		d,
 		a,
 		o,
 		s,
-		c
-	]), u;
+		c,
+		l,
+		u
+	]), p;
 }
 // src/react/morph.tsx
 function ei(e) {
@@ -2967,7 +2971,7 @@ var dp = (e) => {
 	return t * t * (3 - 2 * t);
 };
 function em({ enabled: e, open: t, panel: n, mask: r, inner: i, trigger: o, geometry: s, surface: c, held: l, radius: u, arrow: d, replace: p, onClosed: m }) {
-	let h = ie(), g = e && !p && !!h?.controllers && !h.error, _ = f(null), v = f(null);
+	let h = ie(), g = e && !p && !!h?.controllers && !h.error, _ = !p && !h?.controllers && typeof matchMedia == "function" && matchMedia("(pointer: fine)")?.matches, v = f(null), y = f(null);
 	V(() => {
 		let t = o.current;
 		if (t && e && p) return t.setAttribute("data-lg-popover-source", ""), () => {
@@ -2979,10 +2983,10 @@ function em({ enabled: e, open: t, panel: n, mask: r, inner: i, trigger: o, geom
 		o,
 		h
 	]);
-	let y = a(() => {
-		v.current = null;
+	let b = a(() => {
+		y.current = null;
 		let e = s.current, t = l.current;
-		l.current = null, t && c?.element.isConnected && c.setShapes(e && d ? up(1, e, u, !0) : [], "callout"), _.current?.(), _.current = null, r.current && (r.current.style.clipPath = r.current.style.opacity = "");
+		l.current = null, t && c?.element.isConnected && c.setShapes(e && d ? up(1, e, u, !0) : [], "callout"), v.current?.(), v.current = null, r.current && (r.current.style.clipPath = r.current.style.opacity = "");
 	}, [
 		c,
 		s,
@@ -2990,25 +2994,25 @@ function em({ enabled: e, open: t, panel: n, mask: r, inner: i, trigger: o, geom
 		r,
 		u,
 		d
-	]), b = f(y);
+	]), x = f(b);
 	V(() => {
-		b.current = y;
+		x.current = b;
 	}), V(() => {
-		if (g) return () => b.current();
+		if (g) return () => x.current();
 	}, [g]);
-	let x = (e) => {
+	let S = (e) => {
 		let n = s.current, i = r.current;
 		if (!n || !i) return;
 		if (t && e === 1) {
-			y();
+			b();
 			return;
 		}
 		let a = e;
 		if (h && c) {
-			if (_.current ??= io(h, c.element), l.current = up(e, n, u, d), c.setShapes(l.current, "callout"), t) {
-				let t = v.current ??= no();
+			if (v.current ??= io(h, c.element), l.current = up(e, n, u, d), c.setShapes(l.current, "callout"), t) {
+				let t = y.current ??= no();
 				a = t.push(h, c, e), t.visible || (a = e);
-			} else v.current = null;
+			} else y.current = null;
 		}
 		if (a === void 0) return;
 		let o = cp(a, op), f = up(a, n, u, !1)[0].rect, { width: p, height: m } = n.panel;
@@ -3018,10 +3022,18 @@ function em({ enabled: e, open: t, panel: n, mask: r, inner: i, trigger: o, geom
 		let t = n.current;
 		if (!t) return;
 		if (g) {
-			x(e);
+			S(e);
 			return;
 		}
-		let r = s.current, a = `scale(${cp(e, op)})`;
+		let r = s.current;
+		if (_) {
+			$(h, t, {
+				transform: e < .5 / 255 || e === 1 ? "" : `scale(${e})`,
+				opacity: String(sp(e))
+			}), i.current && (i.current.style.opacity = "");
+			return;
+		}
+		let a = `scale(${cp(e, op)})`;
 		if (p && r) {
 			let { button: t, panel: n } = r, i = cp(e, t.width / (n.width || 1)), o = cp(e, t.height / (n.height || 1));
 			a = `translate(${t.x * (1 - e)}px,${t.y * (1 - e)}px) scale(${i},${o})`;
@@ -3036,8 +3048,11 @@ function em({ enabled: e, open: t, panel: n, mask: r, inner: i, trigger: o, geom
 	}, {
 		enabled: e,
 		movesLayout: !g,
-		openResponse: p ? .36 : .38,
-		openDamping: p ? .74 : .82,
+		openResponse: _ ? .31 : p ? .36 : .38,
+		openDamping: _ ? .79 : p ? .74 : .82,
+		closeResponse: _ ? .345 : void 0,
+		closeDamping: _ ? .89 : void 0,
+		waitForGlass: _ ? n : void 0,
 		onRest: () => {
 			t || m();
 		}

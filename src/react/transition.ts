@@ -15,6 +15,8 @@ export function useGlassTransition(
     openResponse = 0.38,
     openDamping = 0.82,
     closeResponse = 0.28,
+    closeDamping = 0.94,
+    waitForGlass,
     movesLayout = true,
   }: {
     enabled?: boolean;
@@ -22,6 +24,8 @@ export function useGlassTransition(
     openResponse?: number;
     openDamping?: number;
     closeResponse?: number;
+    closeDamping?: number;
+    waitForGlass?: React.RefObject<HTMLElement | null>;
     /** Whether `draw` moves any glass element's box, rather than only shapes and clips. */
     movesLayout?: boolean;
   } = {},
@@ -49,7 +53,7 @@ export function useGlassTransition(
       return;
     }
     springTo(state, target, {
-      dampingRatio: open ? openDamping : 0.94,
+      dampingRatio: open ? openDamping : closeDamping,
       response: open ? openResponse : closeResponse,
     });
     const start = performance.now();
@@ -62,6 +66,18 @@ export function useGlassTransition(
     return runMotion(
       scene,
       (now) => {
+        // An unopened panel can wait in its final layout at zero opacity.
+        // Count spring time only after its canvas is ready. Closing always
+        // proceeds, even if the opening was interrupted during startup.
+        const panel = waitForGlass?.current;
+        if (
+          open &&
+          panel?.hasAttribute("data-lg-surface") &&
+          !panel.matches("[data-lg-entered],[data-lg-fallback]")
+        ) {
+          last = now;
+          return true;
+        }
         const moving = stepSpring(state, Math.max(0, now - last) / 1000);
         last = Math.max(last, now);
         render.current(state.value, moving ? ahead() : undefined);
@@ -70,6 +86,6 @@ export function useGlassTransition(
       },
       movesLayout,
     );
-  }, [enabled, open, scene, openResponse, openDamping, closeResponse, movesLayout]);
+  }, [enabled, open, scene, openResponse, openDamping, closeResponse, closeDamping, waitForGlass, movesLayout]);
   return spring;
 }
