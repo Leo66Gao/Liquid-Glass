@@ -36,9 +36,9 @@ This is a fork of [unzoid/liquid-glass](https://github.com/unzoid/liquid-glass),
 React 19 is an optional peer dependency (only for `mizu-glass/react`). No bundler
 setup is needed: the worker ships inlined.
 
-Importing the React entry costs about 10 KB gzip. The engine (scene and motion, then the capture
-and the renderer with its worker) loads on demand when a scene is created, about 70 KB gzip in
-three chunks.
+The whole React entry is about 60 KB gzip, less once your bundler drops the components you don't
+use. The engine (scene and motion, the capture, and the renderer with its worker) loads on demand
+when a scene is created, about 115 KB gzip.
 
 ## Quick start
 
