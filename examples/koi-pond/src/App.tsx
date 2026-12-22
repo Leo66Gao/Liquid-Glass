@@ -47,8 +47,8 @@ const WaterControls = memo(function WaterControls({ pond, time }: {
   useEffect(() => { if (pond.current) pond.current.water = water; }, [pond, water]);
   return (
     <GlassPopover>
-      <GlassPopoverTrigger appearance={pinned} className="round" aria-label="Water" title="Water"><Sliders /></GlassPopoverTrigger>
-      <GlassPopoverPopup keepMounted={ready} className="water-panel" width={292} radius={30} side="bottom" align="end" aria-label="Water">
+      <GlassPopoverTrigger appearance={pinned} tint="var(--readable)" className="round" aria-label="Water" title="Water"><Sliders /></GlassPopoverTrigger>
+      <GlassPopoverPopup tint="var(--readable)" keepMounted={ready} className="water-panel" width={292} radius={30} side="bottom" align="end" aria-label="Water">
         <div className="water">
           <h2>Water</h2>
           <label id="l-current">Current</label>
@@ -214,29 +214,29 @@ export function App() {
 
   const variety = card && varietyOf(card.variety);
   return (
-    <GlassScene className="app" appearance={time === "day" ? "light" : "dark"} style={{ "--accent": ACCENT[season], "--picked": time === "day" ? "#06181f" : ACCENT[season], color: time === "day" ? "#06181f" : "#fff" } as React.CSSProperties}>
+    <GlassScene className="app" data-time={time} appearance={time === "day" ? "auto" : "dark"} adaptive={false} style={{ "--accent": ACCENT[season] } as React.CSSProperties}>
       <canvas ref={canvas} className="pond" role="img" aria-label={`A pond seen from above with ${count} koi`} onPointerDown={press} onPointerUp={drop}
         onLostPointerCapture={e => { if (feed.current?.id === e.pointerId) feed.current = null; }} />
       <PondCanvas canvas={canvas} />
 
-      <GlassSurface appearance={pinned} as="header" className="mark" radius="capsule">
+      <GlassSurface appearance={pinned} tint="var(--readable)" as="header" className="mark" radius="capsule">
         <h1>Ike</h1>
         <p>{count} koi</p>
       </GlassSurface>
 
-      <GlassSegmented appearance={pinned} className="hours" kind="radio" value={time} onValueChange={(v) => setTime(v as Time)} aria-label="Time of day">
+      <GlassSegmented appearance={pinned} tint="var(--readable)" className="hours" kind="radio" value={time} onValueChange={(v) => setTime(v as Time)} aria-label="Time of day">
         <GlassSegmentedItem value="day">Day</GlassSegmentedItem>
         <GlassSegmentedItem value="dusk">Dusk</GlassSegmentedItem>
         <GlassSegmentedItem value="night">Night</GlassSegmentedItem>
       </GlassSegmented>
 
       <div className="tools">
-        <GlassButton appearance={pinned} className="round" aria-label="Loupe" title="Loupe" aria-pressed={loupe} tint={loupe ? "color-mix(in srgb, var(--accent) 70%, transparent)" : null} onClick={() => setLoupe(!loupe)}>
+        <GlassButton appearance={pinned} className="round" aria-label="Loupe" title="Loupe" aria-pressed={loupe} tint={loupe ? "var(--loupe)" : "var(--readable)"} onClick={() => setLoupe(!loupe)}>
           <Loupe />
         </GlassButton>
         <WaterControls pond={pond} time={time} />
         <GlassMenu>
-          <GlassMenuTrigger appearance={pinned} className="round" aria-label="Add a koi" title="Add a koi"><Plus /></GlassMenuTrigger>
+          <GlassMenuTrigger appearance={pinned} tint="var(--readable)" className="round" aria-label="Add a koi" title="Add a koi"><Plus /></GlassMenuTrigger>
           <GlassMenuPopup className="varieties" aria-label="Add a koi" width={250} maxHeight={460}>
             <GlassMenuHeading>{count < FULL ? "Add a koi" : "The pond is full"}</GlassMenuHeading>
             {VARIETIES.map((v) => (
@@ -258,7 +258,7 @@ export function App() {
             onPointerDown={dragStart} onPointerMove={drag} onKeyDown={nudge} onPointerUp={finish}
             onLostPointerCapture={e => { if (grab.current?.id === e.pointerId) grab.current = null; }} />
           {spot && (
-            <GlassSurface appearance={pinned} className="tag" radius="capsule">
+            <GlassSurface appearance={pinned} tint="var(--readable)" className="tag" radius="capsule">
               <b>{spot.name}</b> <span>{varietyOf(spot.variety).name}</span>
             </GlassSurface>
           )}
@@ -266,7 +266,7 @@ export function App() {
       )}
 
       {card && variety && (
-        <GlassSurface as="section" className="card" radius={32} enter floating aria-label={`About ${card.name}`}>
+        <GlassSurface tint="var(--readable)" as="section" className="card" radius={32} enter floating aria-label={`About ${card.name}`}>
           <div className="card-top">
             <input id="koi-name" aria-label="Name" value={name} maxLength={14} spellCheck={false}
               onChange={(e) => { setName(e.target.value); if (e.target.value.trim()) card.name = e.target.value.trim(); }}
@@ -300,18 +300,18 @@ export function App() {
 
       <div className="dock">
         {notice && (
-          <GlassNotice key={notice.text} action={notice.undo && { label: "Undo", onClick: notice.undo }} onDismiss={() => setNotice(null)}>
+          <GlassNotice tint="var(--readable)" key={notice.text} action={notice.undo && { label: "Undo", onClick: notice.undo }} onDismiss={() => setNotice(null)}>
             {notice.text}
           </GlassNotice>
         )}
         <div className="dock-row">
-          <GlassTabBar appearance={pinned} className="seasons" value={season} onValueChange={(v) => setSeason(v as Season)} aria-label="Season">
+          <GlassTabBar appearance={pinned} tint="var(--readable)" className="seasons" value={season} onValueChange={(v) => setSeason(v as Season)} aria-label="Season">
             <GlassTab value="spring" icon={<Blossom />} label="Spring" />
             <GlassTab value="summer" icon={<Sun />} label="Summer" />
             <GlassTab value="autumn" icon={<Maple />} label="Autumn" />
             <GlassTab value="winter" icon={<Flake />} label="Winter" />
           </GlassTabBar>
-          <GlassButton appearance={pinned} className="feed" aria-label="Scatter food" title="Scatter food" onClick={() => pond.current!.scatter()}><Pellets /></GlassButton>
+          <GlassButton appearance={pinned} tint="var(--readable)" className="feed" aria-label="Scatter food" title="Scatter food" onClick={() => pond.current!.scatter()}><Pellets /></GlassButton>
         </div>
       </div>
     </GlassScene>

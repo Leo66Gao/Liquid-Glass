@@ -79,3 +79,14 @@ h1, p, dl, dd { margin: 0; }
   .hours [data-lg-segment]::after { content: ""; position: absolute; inset: -3px 0; }
   .hours [data-lg-segment] { position: relative; }
 }
+.app { color-scheme: light; color: #06181f; --picked: #06181f; --loupe: color-mix(in srgb, var(--accent) 70%, transparent); }
+.app:not([data-time="day"]) { color-scheme: dark; color: white; --picked: #fff; --loupe: #0009; }
+@media (prefers-color-scheme: dark) {
+  .app[data-time="day"] { color-scheme: dark; color: white; --picked: #fff; --loupe: #0009; }
+}
+ .app { --readable: transparent; }
+.app:not([data-time="day"]) { --readable: #0009; }
+@media (prefers-color-scheme: dark) { .app[data-time="day"] { --readable: #0009; } }
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .app[data-time] { --readable: Canvas; --loupe: Canvas; }
+}
