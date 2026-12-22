@@ -36,3 +36,7 @@ output{font-variant-numeric:tabular-nums;margin-inline-start:auto}
   .lab [data-lg-tone]:is(.controls,nav){background:Canvas;color:CanvasText}
   .lab [data-lg-tone]:is(.controls,nav)::after,.controls>[data-lg-canvas]{visibility:hidden}
 }
+.preview{display:grid;gap:12px;margin:12px 0 18px;text-align:start}
+.preview label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.preview .add{border:0;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;border-radius:22px;font:inherit;cursor:pointer}
+.preview .add:disabled{opacity:.55;cursor:default}

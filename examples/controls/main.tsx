@@ -1,10 +1,10 @@
 import { DeviceCheck } from "./DeviceCheck";
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   GlassScene, GlassSidebar, GlassSlider, GlassStepper, GlassSwitch, GlassSegmented,
   GlassSegmentedItem, GlassSheet, GlassSheetPopup, GlassSheetTrigger, GlassSheetTitle,
-  GlassSheetClose, GlassSurface,
+  GlassSheetClose, GlassSurface, GlassDatePicker, GlassNotificationStack,
 } from "mizu-glass/react";
 import "./style.css";
 
@@ -19,6 +19,9 @@ function Lab() {
   const [angle, rotate] = useState(36);
   const [lines, show] = useState(true);
   const [appearance, mode] = useState<"auto"|"light"|"dark">("auto");
+  const serial = useRef(0);
+  const [day, selectDay] = useState("");
+  const [history, update] = useState<{id:string; title:string; children:string}[]>([]);
   const [,base,mid,tip] = palettes.find(p => p[0] === palette)!;
   return <GlassScene captureRoot={document.body} adaptive={false} appearance={appearance} className="lab">
     <svg className="art" aria-hidden="true" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
@@ -56,6 +59,17 @@ function Lab() {
                 <GlassSegmentedItem value="light">Light</GlassSegmentedItem>
                 <GlassSegmentedItem value="dark">Dark</GlassSegmentedItem>
               </GlassSegmented>
+              <div className="preview">
+                <label>Preview date <GlassDatePicker value={day} onValueChange={selectDay}/></label>
+                <button type="button" className="add" disabled={!day} onClick={() => {
+                  const item = { id: "preview-" + ++serial.current, title: palette, children: day };
+                  update(items => [item,...items]);
+                }}>Preview notification</button>
+                <GlassNotificationStack items={history.map(item => ({
+                  ...item, dismissLabel: "Dismiss " + item.title,
+                  onDismiss: () => update(items => items.filter(h => h.id !== item.id)),
+                }))} />
+              </div>
               <GlassSheetClose>Done</GlassSheetClose>
             </GlassSheetPopup>
           </GlassSheet>
