@@ -198,9 +198,9 @@ export class Pond {
     for (let i = 0; i < 6; i++) this.feed(rnd(0.2, 0.8) * this.w, rnd(0.25, 0.7) * this.h, 5);
   }
 
-  hit(x: number, y: number): Koi | null {
+  hit(x: number, y: number, slack = 6): Koi | null {
     let best: Koi | null = null;
-    let near = this.unit * 0.13;
+    let near = this.unit * 0.13 + slack;
     for (const k of this.koi) {
       if (k.leaving) continue;
       for (const s of k.spine) {

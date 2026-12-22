@@ -67,7 +67,15 @@ export function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const lens = useRef<HTMLDivElement>(null);
   const pond = useRef<Pond | null>(null);
-  const grab = useRef({ dx: 0, dy: 0 });
+  const grab = useRef<{ id: number; x: number; y: number; dx: number; dy: number; koi: Koi | null; moved: boolean } | null>(null);
+  const feed = useRef<{ id: number; x: number; y: number } | null>(null);
+  useEffect(() => {
+    const cancel = () => { grab.current = null; feed.current = null; };
+    const escape = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") cancel(); };
+    window.addEventListener("blur", cancel);
+    window.addEventListener("keydown", escape);
+    return () => { window.removeEventListener("blur", cancel); window.removeEventListener("keydown", escape); };
+  }, []);
   const [season, setSeason] = useState<Season>("summer");
   const [time, setTime] = useState<Time>("day");
   const [loupe, setLoupe] = useState(true);
@@ -127,11 +135,24 @@ export function App() {
     setName(koi?.name ?? "");
     if (koi?.id !== card?.id) setFollowing(false);
   };
-  const press = (x: number, y: number) => {
+  const press = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (!e.isPrimary || e.button !== 0 || grab.current) return;
+    const { clientX: x, clientY: y } = e;
     const p = pond.current!;
-    const koi = p.hit(x, y);
+    const slack = e.pointerType === "touch" ? 22 : 6;
+    const koi = p.hit(x, y, slack);
+    feed.current = null;
     if (koi) meet(koi);
-    else p.feed(x, y);
+    else if (!p.hit(x, y, slack * 2)) {
+      feed.current = { id: e.pointerId, x, y };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+  };
+  const drop = (e: PointerEvent<HTMLCanvasElement>) => {
+    const f = feed.current;
+    if (f?.id !== e.pointerId) return;
+    feed.current = null;
+    if (Math.hypot(f.x - e.clientX, f.y - e.clientY) <= 6) pond.current!.feed(f.x, f.y);
   };
   const add = (id: VarietyId) => {
     const p = pond.current!;
@@ -150,13 +171,26 @@ export function App() {
   };
 
   const dragStart = (e: PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0 || grab.current) return;
     const { x, y } = pond.current!.loupe;
-    grab.current = { dx: x - e.clientX, dy: y - e.clientY };
+    grab.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: x - e.clientX, dy: y - e.clientY, koi: spot, moved: false };
     e.currentTarget.setPointerCapture(e.pointerId);
-    setFollowing(false);
   };
   const drag = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) pond.current!.moveLoupe(e.clientX + grab.current.dx, e.clientY + grab.current.dy);
+    const g = grab.current;
+    if (g?.id !== e.pointerId) return;
+    if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 4) {
+      g.moved = true;
+      setFollowing(false);
+    }
+    if (g.moved) pond.current!.moveLoupe(e.clientX + g.dx, e.clientY + g.dy);
+  };
+  const finish = (e: PointerEvent<HTMLDivElement>) => {
+    const g = grab.current;
+    if (g?.id !== e.pointerId) return;
+    drag(e);
+    grab.current = null;
+    if (!g.moved && g.koi && !g.koi.leaving) meet(g.koi);
   };
   const nudge = (e: KeyboardEvent) => {
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -171,7 +205,8 @@ export function App() {
   const variety = card && varietyOf(card.variety);
   return (
     <GlassScene className="app" appearance={time === "day" ? "light" : "dark"} style={{ "--accent": ACCENT[season], "--picked": time === "day" ? "#06181f" : ACCENT[season], color: time === "day" ? "#06181f" : "#fff" } as React.CSSProperties}>
-      <canvas ref={canvas} className="pond" role="img" aria-label={`A pond seen from above with ${count} koi`} onClick={(e) => press(e.clientX, e.clientY)} />
+      <canvas ref={canvas} className="pond" role="img" aria-label={`A pond seen from above with ${count} koi`} onPointerDown={press} onPointerUp={drop}
+        onLostPointerCapture={e => { if (feed.current?.id === e.pointerId) feed.current = null; }} />
       <PondCanvas canvas={canvas} />
 
       <GlassSurface appearance={pinned} as="header" className="mark" radius="capsule">
@@ -210,7 +245,8 @@ export function App() {
         <div className="lens-at" ref={lens}>
           <GlassSurface className="lens" material="clear" radius="capsule" adaptive={false} tabIndex={0} role="group"
             aria-label={`Loupe. Arrow keys move it. ${spot ? `Showing ${spot.name}, ${varietyOf(spot.variety).name}` : "No koi in view"}`}
-            onPointerDown={dragStart} onPointerMove={drag} onKeyDown={nudge} onDoubleClick={() => spot && meet(spot)} />
+            onPointerDown={dragStart} onPointerMove={drag} onKeyDown={nudge} onPointerUp={finish}
+            onLostPointerCapture={e => { if (grab.current?.id === e.pointerId) grab.current = null; }} />
           {spot && (
             <GlassSurface appearance={pinned} className="tag" radius="capsule">
               <b>{spot.name}</b> <span>{varietyOf(spot.variety).name}</span>

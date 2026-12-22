@@ -68,3 +68,14 @@ h1, p, dl, dd { margin: 0; }
   .seasons { --lg-tab-width: clamp(44px, calc((100vw - 102px) / 4), 68px); }
   .feed { --lg-button-height: 54px; width: 54px; }
 }
+
+.pond, .lens, .hours, .seasons, .water { user-select: none; -webkit-user-select: none; }
+.pond, .hours, .seasons, .water [role="switch"], .water [data-lg-slider] { touch-action: none !important; }
+.water [role="slider"], .water [role="switch"], .seasons [data-lg-segment] { cursor: grab; }
+.water [role="slider"]:active, .water [role="switch"]:active, .seasons [data-lg-segment]:active { cursor: grabbing; }
+.row [role="switch"]::after { content: ""; position: absolute; inset: -8px -4px; }
+@media (any-pointer: coarse) {
+  .round.small { --lg-button-height: 44px; width: 44px; }
+  .hours [data-lg-segment]::after { content: ""; position: absolute; inset: -3px 0; }
+  .hours [data-lg-segment] { position: relative; }
+}
