@@ -33,12 +33,22 @@ const WaterControls = memo(function WaterControls({ pond, time }: {
   time: Time;
 }) {
   const pinned = time === "day" ? undefined : "dark";
+  // Mount the controls and prepare the wheel off the first click's path.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(() => setReady(true));
+      return () => cancelIdleCallback(id);
+    }
+    const timer = setTimeout(() => setReady(true), 500);
+    return () => clearTimeout(timer);
+  }, []);
   const [water, setWater] = useState<Water>({ current: 25, clarity: 88, rain: false, lantern: "#ffa23a" });
   useEffect(() => { if (pond.current) pond.current.water = water; }, [pond, water]);
   return (
     <GlassPopover>
       <GlassPopoverTrigger appearance={pinned} className="round" aria-label="Water" title="Water"><Sliders /></GlassPopoverTrigger>
-      <GlassPopoverPopup className="water-panel" width={292} radius={30} side="bottom" align="end" aria-label="Water">
+      <GlassPopoverPopup keepMounted={ready} className="water-panel" width={292} radius={30} side="bottom" align="end" aria-label="Water">
         <div className="water">
           <h2>Water</h2>
           <label id="l-current">Current</label>

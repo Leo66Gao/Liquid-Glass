@@ -26,5 +26,7 @@ export interface GlassPopoverPopupProps extends Omit<GlassCalloutProps, "pointAt
     container?: HTMLElement | null;
     /** Focus the first available control on open. Default: true. */
     autoFocus?: boolean;
+    /** Keep expensive contents mounted but hidden between openings. Default: false. */
+    keepMounted?: boolean;
 }
 export declare function GlassPopoverPopup({ container, ...props }: GlassPopoverPopupProps): import("react").ReactPortal | null;

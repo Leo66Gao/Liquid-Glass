@@ -62,6 +62,8 @@ export interface GlassPopoverPopupProps extends Omit<GlassCalloutProps, "pointAt
   container?: HTMLElement | null;
   /** Focus the first available control on open. Default: true. */
   autoFocus?: boolean;
+  /** Keep expensive contents mounted but hidden between openings. Default: false. */
+  keepMounted?: boolean;
 }
 
 export function GlassPopoverPopup({ container, ...props }: GlassPopoverPopupProps) {
@@ -92,6 +94,7 @@ function Panel({
   width = 300,
   maxHeight = Infinity,
   autoFocus = true,
+  keepMounted = false,
   ref,
   style,
   children,
@@ -459,7 +462,7 @@ function Panel({
     };
   }, [open, dismissible, setOpen, trigger]);
 
-  if (!shown) return null;
+  if (!shown && !keepMounted) return null;
   return (
     <div
       {...props}
@@ -472,6 +475,7 @@ function Panel({
       }
       tabIndex={-1}
       inert={!open}
+      hidden={!shown || undefined}
       data-lg-popover=""
       style={{ position: "fixed", zIndex: 46, width, borderRadius: radius, ...style }}
       onKeyDown={(e) => {
