@@ -1,5 +1,5 @@
 import { ActionButton } from "./button";
-import { useRef, useState, type ReactNode, type Ref } from "react";
+import { useRef, type ReactNode, type Ref } from "react";
 import {
   useControllable,
   useIsomorphicLayoutEffect,
@@ -31,6 +31,12 @@ interface FieldProps extends Common {
 
 export interface GlassSearchFieldProps extends FieldProps {
   expandable?: boolean;
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
+  /** Grow from the logical end of the field. */
+  expandFromEnd?: boolean;
+  closeLabel?: string;
+  clearLabel?: string;
   /** Show a blue ring with a softer outer edge while the field has the focus. @default false */
   focusRing?: boolean;
 }
@@ -67,7 +73,7 @@ function SymbolIcon({ path }: { path: string }) {
 const cross = "M6 6l12 12M6 18 18 6";
 
 // Keep the canvas and text layout fixed. Only the glass body's right end moves.
-function SearchBody({ open, ring }: { open: boolean; ring: boolean }) {
+function SearchBody({ open, ring, end }: { open: boolean; ring: boolean; end: boolean }) {
   const scene = useGlassScene();
   const surface = useGlassSurfaceContext();
   const outline = useRef<SVGSVGElement>(null);
@@ -87,7 +93,12 @@ function SearchBody({ open, ring }: { open: boolean; ring: boolean }) {
       if (!height || !width) return { shapes: [], moving: false };
       const r = height / 2;
       const bodyWidth = height + (width - height) * Math.max(0, spring.value);
-      if (outline.current) fitSearchRing(outline.current, bodyWidth, height);
+      const rtl = getComputedStyle(s.element).direction === "rtl";
+      const x = end !== rtl ? width - bodyWidth : 0;
+      if (outline.current) {
+        fitSearchRing(outline.current, bodyWidth, height);
+        outline.current.style.transform = "translateX(" + x + "px)";
+      }
       // The surface already supplies the full-width capsule.
       if (open && !moving) return { shapes: [], moving: false };
       return {
@@ -96,7 +107,7 @@ function SearchBody({ open, ring }: { open: boolean; ring: boolean }) {
           {
             role: "body",
             rect: {
-              x: 0,
+              x,
               y: 0,
               width: bodyWidth,
               height,
@@ -138,6 +149,11 @@ function Field({
   onSend,
   sendLabel = "Send",
   expandable = false,
+  expanded: expandedProp,
+  onExpandedChange,
+  expandFromEnd = false,
+  closeLabel = "Close search",
+  clearLabel = "Clear search",
   focusRing = false,
   ...glass
 }: GlassSearchFieldProps & Partial<Pick<GlassComposerProps, "onSend" | "sendLabel">>) {
@@ -145,8 +161,8 @@ function Field({
   const input = useRef<HTMLInputElement>(null);
   const merged = useMergedRef(input, ref);
   const toggle = useRef<HTMLButtonElement>(null);
-  const [expanded, setExpanded] = useState(false);
-  const open = !expandable || expanded || !!text;
+  const [expanded, setExpanded] = useControllable(expandedProp, false, onExpandedChange);
+  const open = !expandable || expanded || (expandedProp === undefined && !!text);
   const close = () => {
     change("");
     setExpanded(false);
@@ -167,16 +183,17 @@ function Field({
     <GlassSurface
       {...glass}
       radius="capsule"
+      data-lg-expand-end={expandFromEnd || undefined}
       data-lg-expand={expandable ? String(open) : undefined}
       data-lg-field={onSend ? "composer" : "search"}
     >
-      {!onSend && (expandable || focusRing) && <SearchBody open={open} ring={focusRing} />}
+      {!onSend && (expandable || focusRing) && <SearchBody open={open} ring={focusRing} end={expandFromEnd} />}
       {expandable ? (
         <ActionButton
           type="button"
           ref={toggle}
           disabled={disabled}
-          aria-label={open ? "Close search" : label}
+          aria-label={open ? closeLabel : label}
           aria-expanded={open}
           onClick={() => {
             if (open) close();
@@ -186,7 +203,7 @@ function Field({
             }
           }}
         >
-          {icon}
+          {expandFromEnd && open ? <SymbolIcon path={cross} /> : icon}
         </ActionButton>
       ) : (
         !onSend && icon
@@ -226,9 +243,9 @@ function Field({
           <SymbolIcon path="M12 20V4m-7 7 7-7 7 7" />
         </ActionButton>
       ) : (
-        text && (
-          <ActionButton type="button" aria-label="Clear search" disabled={disabled} onClick={reset}>
-            <SymbolIcon path={cross} />
+        open && text && (
+          <ActionButton type="button" aria-label={clearLabel} disabled={disabled} onClick={reset}>
+            <SymbolIcon path={expandFromEnd ? "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9l6 6M9 15l6-6" : cross} />
           </ActionButton>
         )
       )}

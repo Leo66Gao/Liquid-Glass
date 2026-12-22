@@ -1,6 +1,9 @@
 import { type ReactNode } from "react";
+import { type GlassSearchFieldProps } from "./fields";
 import type { GlassSegmentedItemProps, GlassSegmentedProps } from "./segmented";
 export interface GlassTabBarProps extends Omit<GlassSegmentedProps, "kind" | "floating"> {
+    /** A separate search button that expands beside the current tab. */
+    search?: Omit<GlassSearchFieldProps, "expandable" | "expandFromEnd">;
     /** Show only the selected tab. Activate it to request expansion. */
     minimized?: boolean;
     /** Start in the compact state. Default: false. */
@@ -21,7 +24,7 @@ export interface GlassTabBarProps extends Omit<GlassSegmentedProps, "kind" | "fl
  * shrink evenly when that is more than the room the bar has, so two tabs make a short bar and
  * five fill a phone's width. Give the bar a `width` to have it fill a space instead.
  */
-export declare function GlassTabBar({ material, minimized, defaultMinimized, onMinimizedChange, minimizeOnScroll, scrollTarget, value, defaultValue, onValueChange, children, onClick, ...props }: GlassTabBarProps): import("react").JSX.Element;
+export declare function GlassTabBar({ search, ...props }: GlassTabBarProps): import("react").JSX.Element;
 export interface GlassTabProps extends Omit<GlassSegmentedItemProps, "children"> {
     /** The tab's symbol: an `svg` or `img`, drawn at `--lg-tab-icon-size` (28 px) whatever its own size. */
     icon: ReactNode;

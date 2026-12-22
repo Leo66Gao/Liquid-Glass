@@ -83,11 +83,31 @@ const css = `
 }
 :where([data-lg-field],[data-lg-notice]){display:flex;align-items:center;gap:8px;box-sizing:border-box;min-width:0;min-height:46px;padding:5px 6px 5px 16px;border-radius:999px}
 :where([data-lg-field]>svg){opacity:.7;flex:none}
-:where([data-lg-expand]){padding-left:5px}
+:where([data-lg-expand]){padding-inline-start:5px}
+:where([data-lg-search-tabs]){
+  --lg-dock-size:calc(var(--lg-segment-height,54px) + 2 * var(--lg-segmented-padding,4px));
+  --lg-dock-gap:8px;
+  position:relative;display:flex;align-items:center;min-height:var(--lg-dock-size);
+  width:calc(var(--lg-tab-count) * var(--lg-tab-width,86px) + 16px + var(--lg-dock-size) + var(--lg-dock-gap));max-width:100%
+}
+:where([data-lg-search-tabs])>[data-lg-tabbar]{width:calc(100% - var(--lg-dock-size) - var(--lg-dock-gap))}
+:where([data-lg-search-tabs])>[data-lg-field]{
+  position:absolute;inset-inline-end:0;width:calc(100% - var(--lg-dock-size) - var(--lg-dock-gap));
+  height:var(--lg-dock-size);padding:0;gap:0;z-index:1
+}
+:where([data-lg-expand-end])>button:first-of-type{order:1}
+:where([data-lg-expand-end])>input{padding-inline-start:16px}
+:where([data-lg-search-tabs])>[data-lg-field]>button{min-width:44px;min-height:44px}
+:where([data-lg-search-tabs])>[data-lg-field]>button:first-of-type{width:var(--lg-dock-size);height:100%}
+:where([data-lg-search-tabs])>[data-lg-expand=false][data-lg-fallback]{clip-path:circle(calc(var(--lg-dock-size) / 2) at calc(100% - var(--lg-dock-size) / 2) 50%)}
+:where([data-lg-search-tabs]:dir(rtl))>[data-lg-expand=false][data-lg-fallback]{clip-path:circle(calc(var(--lg-dock-size) / 2) at calc(var(--lg-dock-size) / 2) 50%)}
+
 :where([data-lg-expand=false]){pointer-events:none}
 :where([data-lg-expand=false])>button{pointer-events:auto}
 :where([data-lg-expand=false])>input{opacity:0}
 :where([data-lg-expand=false][data-lg-fallback]){clip-path:circle(23px at 23px 50%)}
+:where([data-lg-expand=false][data-lg-fallback]:dir(rtl),[data-lg-expand-end][data-lg-expand=false][data-lg-fallback]:dir(ltr)){clip-path:circle(23px at calc(100% - 23px) 50%)}
+:where([data-lg-expand-end][data-lg-expand=false][data-lg-fallback]:dir(rtl)){clip-path:circle(23px at 23px 50%)}
 :where([data-lg-field=search]){position:relative}
 :where([data-lg-search-ring]){
   position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;
@@ -434,7 +454,8 @@ const css = `
   opacity:var(--lg-collapse)
 }
 :where([data-lg-edge=hard])::before{
-  background:color-mix(in srgb,var(--lg-edge-color) 84%,transparent);
+  /* AppKit 52 pt toolbar over 12 pt bars, at 2x. Match the mean and contrast range. */
+  background:var(--lg-hard-edge,light-dark(rgb(220 220 220 / .825),rgb(61 61 61 / .813)));
   border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent)
 }
 :where([data-lg-edge=none])::before{display:none}

@@ -8,11 +8,14 @@ import {
   type ReactNode,
 } from "react";
 import { useControllable, useMergedRef, useIsomorphicLayoutEffect } from "./hooks";
+import { GlassSearchField, type GlassSearchFieldProps } from "./fields";
 import { GlassSegmented, GlassSegmentedItem } from "./segmented";
 import { useTabBarFold } from "./tabbar-fold";
 import type { GlassSegmentedItemProps, GlassSegmentedProps } from "./segmented";
 
 export interface GlassTabBarProps extends Omit<GlassSegmentedProps, "kind" | "floating"> {
+  /** A separate search button that expands beside the current tab. */
+  search?: Omit<GlassSearchFieldProps, "expandable" | "expandFromEnd">;
   /** Show only the selected tab. Activate it to request expansion. */
   minimized?: boolean;
   /** Start in the compact state. Default: false. */
@@ -37,7 +40,39 @@ const COMPACT_WIDTH = "calc(var(--lg-segment-height,54px) + 2 * var(--lg-segment
  * shrink evenly when that is more than the room the bar has, so two tabs make a short bar and
  * five fill a phone's width. Give the bar a `width` to have it fill a space instead.
  */
-export function GlassTabBar({
+export function GlassTabBar({ search, ...props }: GlassTabBarProps) {
+  return search ? <SearchTabs {...props} search={search} /> : <Tabs {...props} />;
+}
+
+function SearchTabs({ search, ...props }: GlassTabBarProps & { search: NonNullable<GlassTabBarProps["search"]> }) {
+  const [open, expand] = useControllable(search.expanded, !!(search.value ?? search.defaultValue), search.onExpandedChange);
+  const [query, change] = useControllable(search.value, search.defaultValue ?? "", search.onValueChange);
+  const [compact, minimize] = useControllable(props.minimized, props.defaultMinimized ?? false, props.onMinimizedChange);
+  const wrapper = useRef<HTMLDivElement>(null);
+  const toggle = (next: boolean) => {
+    if (!next) change("");
+    expand(next);
+  };
+  return (
+    <div ref={wrapper} data-lg-search-tabs="" data-searching={open || undefined}
+      style={{ "--lg-tab-count": Children.count(props.children) } as CSSProperties}>
+      <Tabs {...props}
+        minimized={open || compact}
+        minimizeOnScroll={!open && props.minimizeOnScroll}
+        onMinimizedChange={next => {
+          if (open && !next) {
+            toggle(false);
+            wrapper.current?.querySelector<HTMLButtonElement>("[data-lg-field] button")?.focus();
+          } else minimize(next);
+        }} />
+      <GlassSearchField adaptive={false} appearance={props.appearance} material={props.material}
+        {...search} disabled={props.disabled || search.disabled} expandable expandFromEnd
+        expanded={open} onExpandedChange={toggle} value={query} onValueChange={change} />
+    </div>
+  );
+}
+
+function Tabs({
   material = "regular",
   minimized,
   defaultMinimized = false,

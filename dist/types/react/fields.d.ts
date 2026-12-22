@@ -14,6 +14,12 @@ interface FieldProps extends Common {
 }
 export interface GlassSearchFieldProps extends FieldProps {
     expandable?: boolean;
+    expanded?: boolean;
+    onExpandedChange?: (expanded: boolean) => void;
+    /** Grow from the logical end of the field. */
+    expandFromEnd?: boolean;
+    closeLabel?: string;
+    clearLabel?: string;
     /** Show a blue ring with a softer outer edge while the field has the focus. @default false */
     focusRing?: boolean;
 }

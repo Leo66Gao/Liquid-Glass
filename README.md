@@ -505,3 +505,21 @@ Following Apple's [scroll view guidance](https://developer.apple.com/design/huma
 `scrollEdge` accepts `"soft"` (default fade), `"hard"` (tinted divider), or `"none"`.
 Set `--lg-nav-background` and `--lg-nav-color` for custom page colors.
 The fade approximates occlusion. It does not reproduce AppKit's spatial blur.
+
+### Search in the tab bar
+
+```tsx
+<GlassTabBar defaultValue="library" search={{ value: query, onValueChange: setQuery }}>
+  <GlassTab value="library" label="Library" icon={books} />
+  <GlassTab value="recent" label="Recent" icon={clock} />
+</GlassTabBar>
+```
+
+The optional `search` prop follows Apple's [search tab pattern](https://developer.apple.com/videos/play/meet-with-apple/201/).
+The selected tab stays available as search expands from the trailing side.
+Use `expanded` and `onExpandedChange` to coordinate results with the field.
+Escape clears a query first, then closes the field. Closing clears the query.
+Set `label`, `placeholder`, `clearLabel` and `closeLabel` for localization.
+The field and tab fold retain their existing springs, unverified on iPhone.
+Run `node_modules/.bin/vite examples/navigation --config vite.example.config.ts --port 5191`
+to try both navigation components.

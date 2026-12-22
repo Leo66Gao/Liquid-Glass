@@ -121,3 +121,30 @@ test("navigation follows its nested scroller in both directions and cleans up", 
   target.dispatchEvent(new Event("scroll"));
   expect(bar.style.getPropertyValue("--lg-collapse")).toBe("0");
 });
+
+import { GlassTab, GlassTabBar } from "../src/react/tabbar";
+test("search expands, clears then closes and preserves the selected tab", () => {
+  const changes: boolean[] = [];
+  const host = mount(<GlassTabBar defaultValue="b" search={{ onExpandedChange: v => changes.push(v) }}>
+    <GlassTab value="a" label="All" icon="A" />
+    <GlassTab value="b" label="Saved" icon="B" />
+  </GlassTabBar>);
+  const toggle = host.querySelector<HTMLButtonElement>("[aria-expanded]")!;
+  const field = host.querySelector("input")!;
+  act(() => toggle.click());
+  expect(document.activeElement).toBe(field);
+  expect(host.querySelectorAll("[data-lg-tab]")).toHaveLength(1);
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "tea");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  expect(field.value).toBe("tea");
+  key(field, "Escape");
+  expect(field.value).toBe("");
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  key(field, "Escape");
+  expect(document.activeElement).toBe(toggle);
+  expect(host.querySelectorAll("[data-lg-tab]")).toHaveLength(2);
+  expect(host.querySelector("[aria-selected=true]")?.textContent).toContain("Saved");
+  expect(changes).toEqual([true,false]);
+});
