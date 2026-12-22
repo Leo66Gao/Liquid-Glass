@@ -253,10 +253,10 @@ export function GlassSwitch({
     wake();
   }, [checked, machine, wake]);
 
-  const press = (x: number) => {
+  const press = (x: number, touch: boolean) => {
     if (disabled || !machine || machine.pressed) return false;
     layout();
-    machine.press(x, performance.now());
+    machine.press(x, performance.now(), touch);
     wake();
     return true;
   };
@@ -264,9 +264,9 @@ export function GlassSwitch({
     machine?.drag(x);
     wake();
   };
-  const release = (commit: boolean) => {
+  const release = (commit: boolean, inside = true) => {
     if (!machine?.pressed) return;
-    const result = machine.release(commit, performance.now());
+    const result = machine.release(commit, performance.now(), inside);
     if (result !== null) {
       clickGuard.mark();
       setChecked(result);
@@ -286,7 +286,7 @@ export function GlassSwitch({
   const padded = useDragPad(
     scene,
     root,
-    { down: (point) => press(point.x), move: (point) => drag(point.x), up: release },
+    { down: (point) => press(point.x, true), move: (point) => drag(point.x), up: release },
     !disabled,
   );
 
@@ -311,7 +311,7 @@ export function GlassSwitch({
           if (event.defaultPrevented || event.button !== 0 || pointer.current !== null || !root)
             return;
           if (padded && event.pointerType === "touch") return;
-          if (!press(pointIn(event, root).x)) return;
+          if (!press(pointIn(event, root).x, event.pointerType === "touch")) return;
           pointer.current = event.pointerId;
           capturePointer(root, event.pointerId);
         }, onPointerDown)}
@@ -321,7 +321,12 @@ export function GlassSwitch({
         onPointerUp={chain((event: PointerEvent<HTMLButtonElement>) => {
           if (event.pointerId !== pointer.current) return;
           pointer.current = null;
-          release(true);
+          if (root && event.pointerType !== "touch") {
+            // A fast flick may end without a final pointermove.
+            const { x, y } = pointIn(event, root);
+            drag(x);
+            release(true, x >= 0 && x <= root.offsetWidth && y >= 0 && y <= root.offsetHeight);
+          } else release(true);
         }, onPointerUp)}
         onPointerCancel={chain((event: PointerEvent<HTMLButtonElement>) => {
           if (event.pointerId !== pointer.current) return;

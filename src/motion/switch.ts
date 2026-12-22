@@ -34,13 +34,13 @@ export interface SwitchMachine {
   /** The checked state from outside. Animated unless `animate` is false. */
   setChecked(checked: boolean, animate?: boolean): void;
   /** A press at `x` (px from the switch's left edge). */
-  press(x: number, now: number): void;
+  press(x: number, now: number, touch?: boolean): void;
   drag(x: number): void;
   /**
    * The press ended. With `commit`, returns the state the switch lands on: a drag lands where it
    * was taken, a tap toggles. Without, it returns to the current state and returns null.
    */
-  release(commit: boolean, now: number): boolean | null;
+  release(commit: boolean, now: number, inside?: boolean): boolean | null;
   advance(dt: number, now: number): SwitchFrame;
   readonly pressed: boolean;
   /** Changes whenever input changes where the motion is heading. */
@@ -58,8 +58,14 @@ export function createSwitchMachine(
   const position = createSpring(checked ? 1 : 0);
   const thumb = createThumbMachine(options);
   const well = createSpring(Number(checked));
-  let drag: { x: number; anchor: number; start: boolean; moved: boolean; landing: boolean } | null =
-    null;
+  let drag: {
+    x: number;
+    anchor: number;
+    start: boolean;
+    moved: boolean;
+    landing: boolean;
+    touch: boolean;
+  } | null = null;
   const reduced = () => options.reducedMotion?.() ?? false;
   let revision = 0;
 
@@ -101,33 +107,45 @@ export function createSwitchMachine(
         springSet(well, Number(next));
       }
     },
-    press(x, now) {
+    press(x, now, touch = false) {
       if (drag) return;
       revision += 1;
-      drag = { x, anchor: x, start: current, moved: false, landing: current };
+      drag = { x, touch, anchor: x, start: current, moved: false, landing: current };
       thumb.press(now);
     },
     drag(x) {
       if (!drag || layout.travel <= 0) return;
       const sign = layout.rtl ? -1 : 1;
       const delta = (x - drag.x) * sign;
-      // The thumb follows immediately, but incidental pointer motion still
-      // counts as a tap. Once a drag starts, returning to the origin stays a drag.
-      drag.moved ||= Math.abs(delta) > config.tapSlop;
-      // Each change starts a fresh 25-point threshold in the opposite direction.
-      if ((x - drag.anchor) * sign * (drag.landing ? -1 : 1) > config.dragCommit) {
-        drag.landing = !drag.landing;
-        drag.anchor = x;
-        preview(drag.landing);
+      if (drag.touch) {
+        // Keep the existing touch model until measured on iOS.
+        drag.moved ||= Math.abs(delta) > config.tapSlop;
+        if ((x - drag.anchor) * sign * (drag.landing ? -1 : 1) > config.dragCommit) {
+          drag.landing = !drag.landing;
+          drag.anchor = x;
+          preview(drag.landing);
+        }
+      } else {
+        // NSSwitch (macOS 27.3) previews at the track midpoint, independent
+        // of the grab point. After a crossing, a reversal follows the pointer.
+        const side = (x - layout.width / 2) * sign >= 0;
+        if (side !== drag.landing) {
+          drag.moved = true;
+          drag.landing = side;
+          preview(side);
+        }
       }
       const raw = Number(drag.start) * layout.travel + delta;
       const edge = clamp(raw, 0, layout.travel);
       const pull = reduced() ? 0 : rubberBand(raw - edge, config.pullLimit);
       goTo((edge + pull) / layout.travel);
     },
-    release(commit, now) {
+    release(commit, now, inside = true) {
       if (!drag) return null;
-      const result = commit ? (drag.moved ? drag.landing : !current) : current;
+      // Releasing inside without a crossing is a click. Outside, only
+      // an actual drag can change the selection. Cancellation always wins.
+      const click = !drag.moved && (drag.touch || inside);
+      const result = commit ? (click ? !current : drag.landing) : current;
       revision += 1;
       drag = null;
       thumb.release(now);

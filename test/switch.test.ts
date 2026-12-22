@@ -52,9 +52,9 @@ for (const hz of [60, 120]) {
     expect(thumbLensRect(size, held).height).toBeCloseTo(115 / 3);
     control.drag(25);
     expect(run(3)).toMatchObject({ on: false, offset: 7, moving: false });
-    control.drag(43);
+    control.drag(31);
     expect(run(1).on).toBe(false);
-    control.drag(44);
+    control.drag(32);
     expect(run(1).on).toBe(true);
     control.drag(110);
     const pulled = run(0.5);
@@ -92,4 +92,45 @@ test("reduced motion follows the finger without overscroll, delay or a tap pulse
   });
   control.release(false, 10);
   expect(control.advance(0, 10)).toMatchObject({ offset: 0, progress: 0, moving: false });
+});
+
+for (const rtl of [false, true]) {
+  for (const [width, travel] of [[63, 22], [38, 12], [80, 27]]) {
+    test(`pointer preview follows the midpoint and reverses at width ${width}, rtl=${rtl}`, () => {
+      const m = createSwitchMachine(false);
+      m.layout({ width, travel, rtl });
+      const at = (delta: number) => width / 2 + (rtl ? -delta : delta);
+      m.press(at(-travel / 2), 0);
+      m.drag(at(-1));
+      expect(m.advance(0.1, 100).on).toBe(false);
+      m.drag(at(0));
+      expect(m.advance(0.1, 200).on).toBe(true);
+      m.drag(at(-1));
+      expect(m.release(true, 220)).toBe(false);
+      m.press(at(-travel / 2), 300);
+      m.drag(at(travel / 2));
+      expect(m.release(true, 312, false)).toBe(true);
+      m.setChecked(true, false);
+      m.press(at(travel / 2), 400);
+      m.drag(at(-travel / 2));
+      expect(m.release(true, 450)).toBe(false);
+    });
+  }
+}
+
+test("Rain toggles on a short inside drag, cancels outside and commits an 18px flick", () => {
+  const m = createSwitchMachine(false);
+  m.layout({ width: 63, travel: 22, rtl: false });
+  m.press(17, 0);
+  m.drag(25);
+  expect(m.release(true, 300, false)).toBe(false);
+  m.press(17, 400);
+  m.drag(25);
+  expect(m.release(true, 700)).toBe(true);
+  m.press(17, 800);
+  m.drag(35);
+  expect(m.release(true, 812)).toBe(true);
+  m.press(17, 900);
+  m.drag(35);
+  expect(m.release(false, 940)).toBeNull();
 });

@@ -255,7 +255,7 @@ function ct(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var lt = null, ut = null, dt = () => lt ??= Promise.all([
-	import("./engine-C1fxC_qI.js"),
+	import("./engine-DTSZUh8P.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
 	import("./capture-ZpjkkydN.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), ut = e), (e) => {
@@ -3963,12 +3963,12 @@ function sg({ checked: e, defaultChecked: t = !1, onCheckedChange: n, material: 
 		G,
 		le
 	]);
-	let de = (e) => l || !G || G.pressed ? !1 : (Z(), G.press(e, performance.now()), le(), !0), et = (e) => {
+	let de = (e, t) => l || !G || G.pressed ? !1 : (Z(), G.press(e, performance.now(), t), le(), !0), et = (e) => {
 		G?.drag(e), le();
-	}, tt = (t) => {
+	}, tt = (t, n = !0) => {
 		if (!G?.pressed) return;
-		let n = G.release(t, performance.now());
-		n !== null && (ce.mark(), D(n), e !== void 0 && G.setChecked(e)), le();
+		let r = G.release(t, performance.now(), n);
+		r !== null && (ce.mark(), D(r), e !== void 0 && G.setChecked(e)), le();
 	};
 	V(() => {
 		l && G?.pressed && (K.current = null, G.release(!1, performance.now()), le());
@@ -3978,7 +3978,7 @@ function sg({ checked: e, defaultChecked: t = !1, onCheckedChange: n, material: 
 		le
 	]);
 	let nt = st(w, O, {
-		down: (e) => de(e.x),
+		down: (e) => de(e.x, !0),
 		move: (e) => et(e.x),
 		up: tt
 	}, !l);
@@ -3999,13 +3999,18 @@ function sg({ checked: e, defaultChecked: t = !1, onCheckedChange: n, material: 
 			ce.consume() || e.defaultPrevented || D(!E);
 		}, m),
 		onPointerDown: Q((e) => {
-			!e.defaultPrevented && e.button === 0 && K.current === null && O && (nt && e.pointerType === "touch" || de(ot(e, O).x) && (K.current = e.pointerId, ee(O, e.pointerId)));
+			!e.defaultPrevented && e.button === 0 && K.current === null && O && (nt && e.pointerType === "touch" || de(ot(e, O).x, e.pointerType === "touch") && (K.current = e.pointerId, ee(O, e.pointerId)));
 		}, h),
 		onPointerMove: Q((e) => {
 			e.pointerId === K.current && O && et(ot(e, O).x);
 		}, g),
 		onPointerUp: Q((e) => {
-			e.pointerId === K.current && (K.current = null, tt(!0));
+			if (e.pointerId === K.current) {
+				if (K.current = null, O && e.pointerType !== "touch") {
+					let { x: t, y: n } = ot(e, O);
+					et(t), tt(!0, t >= 0 && t <= O.offsetWidth && n >= 0 && n <= O.offsetHeight);
+				} else tt(!0);
+			}
 		}, _),
 		onPointerCancel: Q((e) => {
 			e.pointerId === K.current && (K.current = null, tt(!1));

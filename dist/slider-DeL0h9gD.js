@@ -2530,9 +2530,10 @@ function sl(e, t = {}) {
 		setChecked(e, t = !0) {
 			r = e, s || (t ? (p(Number(e)), m(e)) : (d += 1, l(i, Number(e)), l(o, Number(e))));
 		},
-		press(e, t) {
+		press(e, t, n = !1) {
 			s || (d += 1, s = {
 				x: e,
+				touch: n,
 				anchor: e,
 				start: r,
 				moved: !1,
@@ -2542,14 +2543,18 @@ function sl(e, t = {}) {
 		drag(e) {
 			if (!s || n.travel <= 0) return;
 			let t = n.rtl ? -1 : 1, r = (e - s.x) * t;
-			s.moved ||= Math.abs(r) > ls.tapSlop, (e - s.anchor) * t * (s.landing ? -1 : 1) > ls.dragCommit && (s.landing = !s.landing, s.anchor = e, m(s.landing));
+			if (s.touch) s.moved ||= Math.abs(r) > ls.tapSlop, (e - s.anchor) * t * (s.landing ? -1 : 1) > ls.dragCommit && (s.landing = !s.landing, s.anchor = e, m(s.landing));
+			else {
+				let r = (e - n.width / 2) * t >= 0;
+				r !== s.landing && (s.moved = !0, s.landing = r, m(r));
+			}
 			let i = Number(s.start) * n.travel + r, a = f(i, 0, n.travel);
 			p((a + (u() ? 0 : x(i - a, ls.pullLimit))) / n.travel);
 		},
-		release(e, t) {
+		release(e, t, n = !0) {
 			if (!s) return null;
-			let n = e ? s.moved ? s.landing : !r : r;
-			return d += 1, s = null, a.release(t), p(Number(n)), m(n), e ? n : null;
+			let i = !s.moved && (s.touch || n), o = e ? i ? !r : s.landing : r;
+			return d += 1, s = null, a.release(t), p(Number(o)), m(o), e ? o : null;
 		},
 		advance(e, t) {
 			u() && (l(i, i.target), l(o, o.target)), D(i, e), D(o, e), Math.abs(o.value - o.target) < .001 && Math.abs(o.velocity) < .01 && l(o, o.target);

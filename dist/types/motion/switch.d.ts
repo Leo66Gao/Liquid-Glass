@@ -28,13 +28,13 @@ export interface SwitchMachine {
     /** The checked state from outside. Animated unless `animate` is false. */
     setChecked(checked: boolean, animate?: boolean): void;
     /** A press at `x` (px from the switch's left edge). */
-    press(x: number, now: number): void;
+    press(x: number, now: number, touch?: boolean): void;
     drag(x: number): void;
     /**
      * The press ended. With `commit`, returns the state the switch lands on: a drag lands where it
      * was taken, a tap toggles. Without, it returns to the current state and returns null.
      */
-    release(commit: boolean, now: number): boolean | null;
+    release(commit: boolean, now: number, inside?: boolean): boolean | null;
     advance(dt: number, now: number): SwitchFrame;
     readonly pressed: boolean;
     /** Changes whenever input changes where the motion is heading. */
