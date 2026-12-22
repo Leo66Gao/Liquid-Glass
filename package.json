@@ -1,0 +1,34 @@
+{
+  "name": "mizu-glass",
+  "version": "0.1.0",
+  "description": "Liquid Glass for the web: refraction, frost, rim light and springy motion, matched to macOS.",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Leo66Gao/Liquid-Glass.git" },
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "LICENSE", "README.md", "CHANGELOG.md", "UPSTREAM.md"],
+  "exports": {
+    ".": { "types": "./dist/types/index.d.ts", "default": "./dist/index.js" },
+    "./react": { "types": "./dist/types/react/index.d.ts", "default": "./dist/react.js" }
+  },
+  "scripts": {
+    "dev": "vite examples/koi-pond --config vite.example.config.ts",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "build:example": "vite build examples/koi-pond --config vite.example.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" },
+  "peerDependenciesMeta": { "react": { "optional": true }, "react-dom": { "optional": true } },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,37 @@
+import { type RefObject } from "react";
+import type { Rect, Shape } from "../protocol";
+/**
+ * Reshapes a bar's glass for this frame. `slots` are the resting pills of the bar's tabs, in the
+ * px of `bar`, as the shapes are.
+ */
+export type BarFold = (shapes: Shape[], bar: Rect, slots: readonly Rect[], now: number, dt: number) => {
+    shapes: Shape[];
+    moving: boolean;
+};
+/** The compact bar's box along the expanded one, px. */
+interface CompactBox {
+    readonly x: number;
+    readonly width: number;
+}
+/** The bar's shapes at `progress` from expanded (0) to compact (1). */
+export declare function foldShapes(shapes: readonly Shape[], bar: Rect, slots: readonly Rect[], anchor: number, compact: CompactBox, progress: number): Shape[];
+export declare function iconOffsets(left: number, compactLeft: number, canvas: {
+    x: number;
+    width: number;
+    pixels: number;
+}, layoutScale: number, dpr: number): {
+    start: number;
+    travel: number;
+};
+/**
+ * Folds a tab bar to its active tab and back. The bar keeps its expanded box
+ * throughout, so the canvas never changes size mid-motion: the glass inside it is reshaped, and
+ * the tabs are moved to match the frame that is on screen rather than the one being prepared.
+ *
+ * On iOS the compositor can interpolate the same spring without a style write per tab per tick.
+ */
+export declare function useTabBarFold(host: RefObject<HTMLElement | null>, folded: boolean, activeValue: string | undefined, compactWidth: string): {
+    folding: boolean;
+    fold: RefObject<BarFold | null>;
+};
+export {};

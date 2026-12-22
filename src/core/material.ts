@@ -1,0 +1,194 @@
+import type { Appearance, BoxShadow, Material, MaterialKind, Rgba } from "../protocol";
+
+/**
+ * The glass materials, set to match what NSGlassEffectView shows on macOS 27.3;
+ * test/apple-tone.test.ts holds the grays that were measured.
+ *
+ * How the worker reads these numbers (render/shaders/glass.frag.glsl):
+ * - The rim bends what is behind it inward along a circular lens profile (`bezel`, `pull`).
+ * - That bent image is sharp on small glass and frosted on large (`sharp`, `frost`).
+ * - Regular glass lays a veil of unbent frost over it (`lighten`, `fill`).
+ * - The face sets the tone (`lift`, `gain`, `curve`, `saturation`).
+ * - Light falls from straight above and below and stays put (`shine`, `sheen`), with a dark line
+ *   just outside the edge, strongest on the flanks (`hairline`). Large glass also picks up color
+ *   from its surroundings at the rim (`bleed`).
+ */
+export interface MaterialOptions {
+  readonly kind: MaterialKind;
+  readonly appearance: Appearance;
+  /** Border box size, CSS px. */
+  readonly width: number;
+  readonly height: number;
+  readonly tint: Rgba | null;
+  /**
+   * Glass that floats above the content (menus, popovers, dialogs) casts the deeper shadow
+   * those cast.
+   */
+  readonly floating?: boolean;
+  /** How tinted regular glass is (see `TintAmount`). Default: "default", 0.5. */
+  readonly tintAmount?: TintAmount;
+  /**
+   * 0..1: how far the shadow has moved from resting glass's towards floating glass's, as a
+   * button's does while it opens into a menu panel.
+   */
+  readonly shadowLift?: number;
+}
+
+/**
+ * How tinted regular glass is: from 0, "clear" (more of what is behind shows through), to 1,
+ * "tinted" (a stronger veil and a flatter face). "default" is 0.5, like the system's own slider.
+ * Clear glass only gets hazier with it.
+ */
+export type TintAmount = number | "clear" | "default" | "tinted";
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** A `TintAmount` as a number in 0..1. */
+export function tintAmountOf(amount: TintAmount | undefined): number {
+  if (amount === "clear") return 0;
+  if (amount === "tinted") return 1;
+  if (amount === undefined || amount === "default" || !Number.isFinite(amount)) return 0.5;
+  return clamp01(amount);
+}
+
+/** Frost (Gaussian sigma, CSS px) of clear glass on floating panels, which carry text. */
+export const CLEAR_PANEL_FROST = 3;
+
+/** 0 at a control's size (64 px and under), 1 at a panel's (160 px and over). */
+export function panelAmount(size: number): number {
+  return clamp01((size - 64) / 96);
+}
+
+/** The bend at the rim: how deep it runs and how far the very edge looks inward. */
+function rim(shorter: number, clear: boolean) {
+  return {
+    bezel: Math.min(20, shorter * (clear ? 0.36 : 0.25)),
+    pull: Math.min(clear ? 1.3 : 1, 120 / shorter),
+    falloff: 0,
+  };
+}
+
+/**
+ * One frost serves every regular surface, whatever its size, so the worker blurs the page once.
+ * Small glass uses it only as the veil; large glass refracts it too.
+ */
+export const FROST = 5;
+
+/** How far large-glass traits have come in between a control's size and a panel's. */
+const ramp = (size: number, from: number, to: number) => clamp01((size - from) / (to - from));
+
+/**
+ * The numbers below are measured from NSGlassEffectView on macOS 27.3.
+ */
+export function resolveMaterial(options: MaterialOptions): Material {
+  const { kind, appearance, tint } = options;
+  const dark = appearance === "dark";
+  const shorter = Math.max(1, Math.min(options.width, options.height));
+  const amount = tintAmountOf(options.tintAmount);
+  // The slider has two halves that meet at the default.
+  const low = clamp01(amount * 2);
+  const high = clamp01(amount * 2 - 1);
+  const common = { kind, appearance, tint, dim: 0 } as const;
+
+  if (kind === "clear") {
+    return {
+      ...common,
+      frost: options.floating ? CLEAR_PANEL_FROST : 0,
+      ...rim(shorter, true),
+      bleed: 0,
+      sharp: options.floating ? 0 : 1,
+      lighten: 0,
+      fill: 0.5 * low + 0.25 * high,
+      lift: 0.12,
+      gain: 0.967,
+      curve: 0,
+      saturation: 1.04,
+      shine: 0.3,
+      sheen: 0.43,
+      hairline: 0.25,
+      hairlineCap: 0.26,
+      shadow: null,
+    };
+  }
+
+  const panel = options.floating ? 1 : panelAmount(shorter);
+  const size = options.floating ? Math.max(shorter, 160) : shorter;
+  const lifted = clamp01(options.shadowLift ?? 0);
+  const shadow = options.floating
+    ? floatingShadow(dark)
+    : lifted > 0
+      ? mixShadow(restingShadow(panel), floatingShadow(dark), lifted)
+      : restingShadow(panel);
+  // A flat fill thickens the face as it is tinted: white on light glass, near black on dark.
+  const flat = dark ? 0.5 * high : 0.2 * low + 0.3 * high;
+  const black = dark ? lerp(0.125, 0.108, panel) : 0.407;
+  const white = dark ? 1.125 : lerp(0.995, 1.05, panel);
+  const ceiling = lerp(0.6, lerp(0.45, 0.35, low), ramp(size, 64, 104));
+  return {
+    ...common,
+    frost: FROST,
+    ...rim(shorter, false),
+    bleed: panel * (dark ? 0.8 : 0.5),
+    sharp: 1 - ramp(size, 64, 100),
+    lighten: lerp(0.675, 0.9, low) * (dark ? -1 : 1),
+    fill: 0.5 * low + 0.5 * high,
+    lift: black * (1 - flat) + (dark ? black : 1) * flat,
+    gain: (white - black) * (1 - flat),
+    curve: dark ? 1 - ceiling : 0,
+    saturation: (dark ? 1.3 : 1.2) * (1 - flat),
+    shine: 0.155,
+    sheen: 0,
+    hairline: dark ? 0.3 : 0.25,
+    hairlineCap: dark ? 0.26 : -0.276,
+    shadow,
+  };
+}
+
+/** Controls cast a faint, tight shadow; larger glass a softer, wider one. */
+function restingShadow(panel: number): BoxShadow {
+  const sigma = lerp(2.2, 12, panel);
+  return {
+    x: 0,
+    y: lerp(7, 8, panel),
+    blur: sigma * 2,
+    spread: 0,
+    color: [0, 0, 0, lerp(0.012, 0.12, panel)],
+  };
+}
+
+function mixShadow(a: BoxShadow, b: BoxShadow, t: number): BoxShadow {
+  return {
+    x: lerp(a.x, b.x, t),
+    y: lerp(a.y, b.y, t),
+    blur: lerp(a.blur, b.blur, t),
+    spread: lerp(a.spread, b.spread, t),
+    color: [0, 0, 0, lerp(a.color[3], b.color[3], t)],
+  };
+}
+
+/** An open panel's shadow. */
+function floatingShadow(dark: boolean): BoxShadow {
+  return { x: 0, y: 8, blur: 48, spread: 0, color: [0, 0, 0, dark ? 0.18 : 0.12] };
+}
+
+/**
+ * How far a surface's drawing reaches past its border box: its shadow, and the ring a lifted
+ * lens casts. Use it (rounded up) as the surface's bleed so nothing is cut off.
+ */
+export function materialReach(material: Material, lensHeight = 0): number {
+  let reach = 2;
+  const shadow = material.shadow;
+  if (shadow && shadow.color[3] > 0) {
+    const sigma = shadow.blur / 2;
+    reach = Math.max(
+      reach,
+      2.5 * sigma + Math.max(Math.abs(shadow.x), Math.abs(shadow.y)) + Math.max(0, shadow.spread),
+    );
+  }
+  if (lensHeight > 0) {
+    const fit = Math.min(1.5, Math.max(0.25, lensHeight / 2 / 42));
+    reach = Math.max(reach, 2.5 * 9 * fit + 6 * fit);
+  }
+  return Math.ceil(reach);
+}
