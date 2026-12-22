@@ -255,13 +255,13 @@ function ct(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var lt = null, ut = null, dt = () => lt ??= Promise.all([
-	import("./engine-Dyu3Gz2z.js"),
-	import("./client-DTft3We4.js").then((e) => (e.warmRenderWorker(), e)),
+	import("./engine-D0UxVzwY.js"),
+	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
 	import("./capture-BUmjVgDV.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), ut = e), (e) => {
 	throw lt = null, e;
 }), en = () => {
-	typeof window < "u" && (ut ? import("./client-DTft3We4.js").then((e) => e.warmRenderWorker()) : dt()).catch(() => {});
+	typeof window < "u" && (ut ? import("./client-zKAcXzyv.js").then((e) => e.warmRenderWorker()) : dt()).catch(() => {});
 };
 function tn(e, t) {
 	return Object.is(e.material, t.material) && Object.is(e.appearance, t.appearance) && Object.is(e.tintAmount, t.tintAmount) && Object.is(e.backdrop, t.backdrop) && Object.is(e.telemetry, t.telemetry) && Object.is(e.adaptive, t.adaptive) && Object.is(e.specular, t.specular);

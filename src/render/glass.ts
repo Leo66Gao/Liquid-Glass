@@ -560,7 +560,8 @@ export class GlassPass {
     gl.viewport(0, 0, 1, 1);
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(0, 0, 1, 1);
-    gl.disable(gl.BLEND);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     // Nothing else reads these units between frames, and every draw binds its own textures.
     for (const unit of [UNIT_BACKDROP, UNIT_FROST, UNIT_LABELS, UNIT_BAR]) {
       gl.activeTexture(gl.TEXTURE0 + unit);
@@ -570,6 +571,7 @@ export class GlassPass {
     gl.useProgram(glass.program);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disable(gl.SCISSOR_TEST);
+    gl.disable(gl.BLEND);
     deleteTarget(gl, target);
     this.forget();
   }
@@ -712,7 +714,7 @@ export class GlassPass {
       targetHeight: this.bar.height,
       scissor: [0, 0, width, height],
       fragToLocal: [sx, sy, ox + x * sx, oy + y * sy],
-      blend: false,
+      blend: true,
       opacity: 1,
     });
     const pass = this.programFor(GlassVariant.TabDispersion);
@@ -832,6 +834,12 @@ export class GlassPass {
     const material = surface.material;
     const glass = this.programFor(this.variant(set));
     this.bind(d, glass);
+    // The scratch bar is reused, unlike the already cleared placeholder atlas.
+    // Clear just its scissor before source-over so the previous lens cannot leak in.
+    if (this.bar && d.framebuffer === this.bar.framebuffer) {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
     const { u, held } = glass;
     const bound = this.bound;
     const frost = d.frost?.texture ?? this.empty;

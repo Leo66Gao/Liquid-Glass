@@ -1600,7 +1600,9 @@ export class Renderer {
       viewport,
       frost,
       labels,
-      blend: false,
+      // Each job owns a disjoint, transparent rectangle. Source-over gives
+      // the same pixels and shares the Metal pipeline with nested glass.
+      blend: true,
       opacity: 1,
       materialLo: plan.facts.material.lo,
       materialHi: plan.facts.material.hi,

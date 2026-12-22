@@ -575,3 +575,29 @@ test("selection ink and label coordinates follow the bar without leaking into ot
   expect(scaled?.[3]).toBeCloseTo(2 / 44, 6);
   expect(rest).toEqual(labels.map);
 });
+
+test("the warmed tab, scratch bar and nested resolve share one source-over pipeline", () => {
+  const { recording, done } = parallelGl();
+  const glass = new GlassPass(recording.gl);
+  glass.warmNext([GlassVariant.Bar]);
+  done.add("GLASS_BAR");
+  glass.settle();
+  const tab: Shape = { ...shape(10), role: "lens", lift: 1, selectionLens: "tab" };
+  const job: GlassDraw = { ...draw([shape(0), tab], {}), fragToLocal: [1, -1, 0, 40], blend: true };
+  glass.draw(job);
+  const first = recording.named("clear").length;
+  glass.draw(job);
+  const gl = recording.gl;
+  let blending = false;
+  const states: boolean[] = [];
+  for (const { name, args } of recording.calls) {
+    if (args[0] === gl.BLEND && (name === "enable" || name === "disable"))
+      blending = name === "enable";
+    if (name === "drawArrays") states.push(blending);
+  }
+  expect(states).toEqual([true, true, true, true, true]);
+  expect(recording.named("clear")).toHaveLength(first + 1);
+  expect(recording.named("clearColor").at(-1)?.args).toEqual([0, 0, 0, 0]);
+  expect(blending).toBe(false);
+  glass.dispose();
+});
