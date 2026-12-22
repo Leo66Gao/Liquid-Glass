@@ -1,5 +1,7 @@
 import type { ComponentPropsWithRef } from "react";
 import type { Appearance } from "../protocol";
+declare function yieldTask(): Promise<void>;
+export declare function fillWheel(data: ImageData, pause?: typeof yieldTask): Promise<void>;
 export interface GlassColorPickerProps extends Omit<ComponentPropsWithRef<"div">, "onChange" | "defaultValue" | "children"> {
     /** A six-digit hex color, such as "#34c759". */
     value?: string;
@@ -25,3 +27,4 @@ export interface GlassColorPickerProps extends Omit<ComponentPropsWithRef<"div">
  * and down change the saturation (Shift for steps of 10).
  */
 export declare function GlassColorPicker({ value, defaultValue, onValueChange, onValueCommit, size, name, disabled, appearance, specular, "aria-label": label, style, ref, ...props }: GlassColorPickerProps): import("react").JSX.Element;
+export {};

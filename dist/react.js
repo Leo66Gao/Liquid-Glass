@@ -4907,37 +4907,50 @@ function nv(e) {
 function rv({ h: e, s: t, v: n }) {
 	return `#${ev(e, t, n).map((e) => Math.round(e * 255).toString(16).padStart(2, "0")).join("")}`;
 }
-var iv = 16, av = /* @__PURE__ */ new Map();
-function ov(e) {
-	let t = av.get(e);
-	if (t) return t;
-	if (av.size >= iv) {
-		let e = av.entries().next().value;
-		e && (av.delete(e[0]), e[1].then((e) => URL.revokeObjectURL(e), () => void 0));
-	}
-	return (t = new Promise((t, n) => {
-		let r = document.createElement("canvas");
-		r.width = r.height = e;
-		let i = r.getContext("2d");
-		if (!i) return n(/* @__PURE__ */ Error("Canvas 2D is unavailable."));
-		let a = i.createImageData(e, e), o = e / 2, s = 1, c = () => (s = s * 16807 % 0x7fffffff) / 0x7fffffff - .5;
-		for (let t = 0; t < e; t += 1) for (let n = 0; n < e; n += 1) {
-			let r = n + .5 - o, i = t + .5 - o, s = Math.hypot(r, i), l = u0(o - s + .5);
-			if (!l) continue;
-			let [u, d, f] = ev(d0(Math.atan2(i, r) * 180 / Math.PI), Math.min(1, s / o), 1), p = (t * e + n) * 4;
-			a.data[p] = u * 255 + c(), a.data[p + 1] = d * 255 + c(), a.data[p + 2] = f * 255 + c(), a.data[p + 3] = l * 255;
-		}
-		i.putImageData(a, 0, 0), r.toBlob((e) => e ? t(URL.createObjectURL(e)) : n(/* @__PURE__ */ Error("Wheel encoding failed.")));
-	})).catch(() => av.delete(e)), av.set(e, t), t;
+async function iv() {
+	let e = globalThis.scheduler;
+	e?.yield ? await e.yield() : await new Promise((e) => setTimeout(e, 0));
 }
-var sv = 14, cv = 60, lv = 12, uv = 1.1, dv = {
+async function av(e, t = iv) {
+	let n = e.width, r = n / 2, i = 1, a = () => (i = i * 16807 % 0x7fffffff) / 0x7fffffff - .5, o = performance.now();
+	for (let i = 0; i < n; i += 1) {
+		for (let t = 0; t < n; t += 1) {
+			let o = t + .5 - r, s = i + .5 - r, c = Math.hypot(o, s), l = u0(r - c + .5);
+			if (!l) continue;
+			let [u, d, f] = ev(d0(Math.atan2(s, o) * 180 / Math.PI), Math.min(1, c / r), 1), p = (i * n + t) * 4;
+			e.data[p] = u * 255 + a(), e.data[p + 1] = d * 255 + a(), e.data[p + 2] = f * 255 + a(), e.data[p + 3] = l * 255;
+		}
+		i + 1 < n && performance.now() - o >= 2 && (await t(), o = performance.now());
+	}
+}
+async function ov(e) {
+	let t = document.createElement("canvas");
+	t.width = t.height = e;
+	let n = t.getContext("2d");
+	if (!n) throw Error("Canvas 2D is unavailable.");
+	let r = n.createImageData(e, e);
+	return await av(r), n.putImageData(r, 0, 0), new Promise((e, n) => {
+		t.toBlob((t) => t ? e(URL.createObjectURL(t)) : n(/* @__PURE__ */ Error("Wheel encoding failed.")));
+	});
+}
+var sv = 16, cv = /* @__PURE__ */ new Map();
+function lv(e) {
+	let t = cv.get(e);
+	if (t) return t;
+	if (cv.size >= sv) {
+		let e = cv.entries().next().value;
+		e && (cv.delete(e[0]), e[1].then((e) => URL.revokeObjectURL(e), () => void 0));
+	}
+	return (t = ov(e)).catch(() => cv.delete(e)), cv.set(e, t), t;
+}
+var uv = 14, dv = 60, ey = 12, ty = 1.1, ny = {
 	dampingRatio: .62,
 	response: .3
-}, ey = {
+}, ry = {
 	dampingRatio: 1,
 	response: .22
 };
-function ty({ value: e, defaultValue: t = "#007aff", onValueChange: n, onValueCommit: r, size: i = 240, name: a, disabled: o = !1, appearance: c, specular: l, "aria-label": u = "Color", style: _, ref: v, ...b }) {
+function iy({ value: e, defaultValue: t = "#007aff", onValueChange: n, onValueCommit: r, size: i = 240, name: a, disabled: o = !1, appearance: c, specular: l, "aria-label": u = "Color", style: _, ref: v, ...b }) {
 	let x = ae(), S = ie(), [C, w] = p(() => nv(e ?? t) ?? {
 		h: 211,
 		s: 1,
@@ -4961,7 +4974,7 @@ function ty({ value: e, defaultValue: t = "#007aff", onValueChange: n, onValueCo
 		material: "clear",
 		appearance: c,
 		specular: l,
-		lensHeight: cv * uv,
+		lensHeight: dv * ty,
 		overhang: 49,
 		radius: void 0,
 		smoothing: void 0,
@@ -4972,13 +4985,13 @@ function ty({ value: e, defaultValue: t = "#007aff", onValueChange: n, onValueCo
 	});
 	s(() => {
 		let e = !0, t = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-		return ov(Math.round(i * t)).then((t) => e && F(t), () => void 0), () => {
+		return lv(Math.round(i * t)).then((t) => e && F(t), () => void 0), () => {
 			e = !1;
 		};
 	}, [i]);
-	let z = f(m()), B = f(m()), te = f(null), H = A === null ? 0 : A === "touch" ? uv : 1, ne = f(null), U = f(null), W = X(L, "lens", (e, t) => {
+	let z = f(m()), B = f(m()), te = f(null), H = A === null ? 0 : A === "touch" ? ty : 1, ne = f(null), U = f(null), W = X(L, "lens", (e, t) => {
 		let n = z.current, r = B.current;
-		re() ? (h(n, H), h(r, 0)) : (n.target !== H && g(n, H, H ? dv : ey), !H && r.target !== 0 && g(r, 0, dv));
+		re() ? (h(n, H), h(r, 0)) : (n.target !== H && g(n, H, H ? ny : ry), !H && r.target !== 0 && g(r, 0, ny));
 		let a = T(n, t), o = T(r, t) || a, s = Math.max(0, n.value), c = Math.min(1, s), l = k.current.h * Math.PI / 180, u = i / 2 + Math.cos(l) * k.current.s * (i / 2), d = i / 2 + Math.sin(l) * k.current.s * (i / 2), f = S?.controllers ? `translate3d(${u}px,${d}px,0)` : void 0, p = S?.controllers && a ? cn(`${H}:${f}`, () => sn([n], () => Math.min(1, Math.max(0, n.value)))) : void 0, m = (e) => ({
 			transform: f,
 			opacity: String(1 - Math.min(1, e * 3))
@@ -4990,7 +5003,7 @@ function ty({ value: e, defaultValue: t = "#007aff", onValueChange: n, onValueCo
 			shapes: [],
 			moving: o
 		};
-		let v = sv + 46 * s, y = B.current.value * c, b = Math.cos(l) * y, C = Math.sin(l) * y, w = v + Math.abs(b), E = v + Math.abs(C), D = {
+		let v = uv + 46 * s, y = B.current.value * c, b = Math.cos(l) * y, C = Math.sin(l) * y, w = v + Math.abs(b), E = v + Math.abs(C), D = {
 			x: u + (b - w) / 2,
 			y: d + (C - E) / 2,
 			width: w,
@@ -5034,7 +5047,7 @@ function ty({ value: e, defaultValue: t = "#007aff", onValueChange: n, onValueCo
 	}, G = () => r?.(rv(k.current)), K = ({ x: e, y: t }) => {
 		if (o || i <= 0) return;
 		let n = e - i / 2, r = t - i / 2, a = Math.max(0, Math.hypot(n, r) - i / 2);
-		g(B.current, y(a, lv), dv), W(), oe({
+		g(B.current, y(a, ey), ny), W(), oe({
 			h: d0(Math.atan2(r, n) * 180 / Math.PI),
 			s: u0(Math.hypot(n, r) / (i / 2)),
 			v: 1
@@ -5158,4 +5171,4 @@ function ty({ value: e, defaultValue: t = "#007aff", onValueChange: n, onValueCo
 		]
 	});
 }
-export { sm as GlassActionSheet, eh as GlassActionSheetAction, um as GlassActionSheetDescription, dm as GlassActionSheetPopup, lm as GlassActionSheetTitle, cm as GlassActionSheetTrigger, dn as GlassButton, uo as GlassCallout, ty as GlassColorPicker, ch as GlassComposer, ed as GlassContextMenu, ad as GlassContextMenuTrigger, lc as GlassDialog, il as GlassDialogAction, rl as GlassDialogActions, al as GlassDialogClose, nl as GlassDialogDescription, dc as GlassDialogPopup, tl as GlassDialogTitle, uc as GlassDialogTrigger, ur as GlassGroup, uh as GlassHighlight, du as GlassMenu, ep as GlassMenuActions, tp as GlassMenuHeading, df as GlassMenuItem, of as GlassMenuPopup, np as GlassMenuSeparator, rp as GlassMenuSubmenu, ap as GlassMenuSubmenuPopup, ip as GlassMenuSubmenuTrigger, td as GlassMenuTrigger, ti as GlassMorph, lh as GlassNotice, ri as GlassPageControl, tm as GlassPopover, rm as GlassPopoverClose, am as GlassPopoverPopup, im as GlassPopoverTitle, nm as GlassPopoverTrigger, nn as GlassScene, sh as GlassSearchField, ng as GlassSegmented, rg as GlassSegmentedItem, d1 as GlassSelect, a0 as GlassSelectGroup, o0 as GlassSelectLabel, r0 as GlassSelectOption, n0 as GlassSelectPopup, s0 as GlassSelectSeparator, t0 as GlassSelectTrigger, cg as GlassSlider, rr as GlassSurface, sg as GlassSwitch, c1 as GlassTab, s1 as GlassTabBar, n_ as GlassToolbar, r_ as GlassToolbarButton, i_ as GlassToolbarSeparator, a_ as GlassToolbarSpacer, en as preloadGlassEngine, ie as useGlassScene, se as useGlassSurface, W as useGlassSurfaceContext, oe as useGlassTelemetry, q as useGlassTone, U as useHasGlassScene };
+export { sm as GlassActionSheet, eh as GlassActionSheetAction, um as GlassActionSheetDescription, dm as GlassActionSheetPopup, lm as GlassActionSheetTitle, cm as GlassActionSheetTrigger, dn as GlassButton, uo as GlassCallout, iy as GlassColorPicker, ch as GlassComposer, ed as GlassContextMenu, ad as GlassContextMenuTrigger, lc as GlassDialog, il as GlassDialogAction, rl as GlassDialogActions, al as GlassDialogClose, nl as GlassDialogDescription, dc as GlassDialogPopup, tl as GlassDialogTitle, uc as GlassDialogTrigger, ur as GlassGroup, uh as GlassHighlight, du as GlassMenu, ep as GlassMenuActions, tp as GlassMenuHeading, df as GlassMenuItem, of as GlassMenuPopup, np as GlassMenuSeparator, rp as GlassMenuSubmenu, ap as GlassMenuSubmenuPopup, ip as GlassMenuSubmenuTrigger, td as GlassMenuTrigger, ti as GlassMorph, lh as GlassNotice, ri as GlassPageControl, tm as GlassPopover, rm as GlassPopoverClose, am as GlassPopoverPopup, im as GlassPopoverTitle, nm as GlassPopoverTrigger, nn as GlassScene, sh as GlassSearchField, ng as GlassSegmented, rg as GlassSegmentedItem, d1 as GlassSelect, a0 as GlassSelectGroup, o0 as GlassSelectLabel, r0 as GlassSelectOption, n0 as GlassSelectPopup, s0 as GlassSelectSeparator, t0 as GlassSelectTrigger, cg as GlassSlider, rr as GlassSurface, sg as GlassSwitch, c1 as GlassTab, s1 as GlassTabBar, n_ as GlassToolbar, r_ as GlassToolbarButton, i_ as GlassToolbarSeparator, a_ as GlassToolbarSpacer, en as preloadGlassEngine, ie as useGlassScene, se as useGlassSurface, W as useGlassSurfaceContext, oe as useGlassTelemetry, q as useGlassTone, U as useHasGlassScene };

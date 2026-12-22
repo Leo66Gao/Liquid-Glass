@@ -74,6 +74,63 @@ function hsvToHex({ h, s, v }: Hsv): string {
     .join("")}`;
 }
 
+// Generating a 300 px wheel synchronously took 43 ms inside a panel click
+// with 4x CPU throttling. Yield between rows, keeping the noise sequence intact.
+async function yieldTask() {
+  const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (scheduler?.yield) await scheduler.yield();
+  else await new Promise<void>((resume) => setTimeout(resume, 0));
+}
+
+export async function fillWheel(data: ImageData, pause = yieldTask) {
+  const pixels = data.width;
+  const radius = pixels / 2;
+  let seed = 1;
+  const noise = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647 - 0.5;
+  };
+  let start = performance.now();
+  for (let y = 0; y < pixels; y += 1) {
+    for (let x = 0; x < pixels; x += 1) {
+      const dx = x + 0.5 - radius;
+      const dy = y + 0.5 - radius;
+      const distance = Math.hypot(dx, dy);
+      const coverage = clamp01(radius - distance + 0.5);
+      if (!coverage) continue;
+      const [r, g, b] = wheelRgb(
+        wrap((Math.atan2(dy, dx) * 180) / Math.PI),
+        Math.min(1, distance / radius),
+        1,
+      );
+      const i = (y * pixels + x) * 4;
+      data.data[i] = r * 255 + noise();
+      data.data[i + 1] = g * 255 + noise();
+      data.data[i + 2] = b * 255 + noise();
+      data.data[i + 3] = coverage * 255;
+    }
+    if (y + 1 < pixels && performance.now() - start >= 2) {
+      await pause();
+      start = performance.now();
+    }
+  }
+}
+
+async function makeWheel(pixels: number): Promise<string> {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = pixels;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas 2D is unavailable.");
+  const data = context.createImageData(pixels, pixels);
+  await fillWheel(data);
+  context.putImageData(data, 0, 0);
+  return new Promise<string>((resolve, reject) => {
+    canvas.toBlob((blob) =>
+      blob ? resolve(URL.createObjectURL(blob)) : reject(new Error("Wheel encoding failed.")),
+    );
+  });
+}
+
 /**
  * The wheel's pixels, drawn once per size: a gradient can't draw it (its stops crease and band
  * in eight bits). Dithered below one step so the soft blends don't band either.
@@ -93,41 +150,7 @@ function wheelImage(pixels: number): Promise<string> {
       );
     }
   }
-  image = new Promise<string>((resolve, reject) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = pixels;
-    const context = canvas.getContext("2d");
-    if (!context) return reject(new Error("Canvas 2D is unavailable."));
-    const data = context.createImageData(pixels, pixels);
-    const radius = pixels / 2;
-    let seed = 1;
-    const noise = () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647 - 0.5;
-    };
-    for (let y = 0; y < pixels; y += 1)
-      for (let x = 0; x < pixels; x += 1) {
-        const dx = x + 0.5 - radius;
-        const dy = y + 0.5 - radius;
-        const distance = Math.hypot(dx, dy);
-        const coverage = clamp01(radius - distance + 0.5);
-        if (!coverage) continue;
-        const [r, g, b] = wheelRgb(
-          wrap((Math.atan2(dy, dx) * 180) / Math.PI),
-          Math.min(1, distance / radius),
-          1,
-        );
-        const i = (y * pixels + x) * 4;
-        data.data[i] = r * 255 + noise();
-        data.data[i + 1] = g * 255 + noise();
-        data.data[i + 2] = b * 255 + noise();
-        data.data[i + 3] = coverage * 255;
-      }
-    context.putImageData(data, 0, 0);
-    canvas.toBlob((blob) =>
-      blob ? resolve(URL.createObjectURL(blob)) : reject(new Error("Wheel encoding failed.")),
-    );
-  });
+  image = makeWheel(pixels);
   image.catch(() => wheels.delete(pixels));
   wheels.set(pixels, image);
   return image;
