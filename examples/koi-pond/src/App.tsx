@@ -6,6 +6,7 @@ import {
 import { type KeyboardEvent, type PointerEvent, memo, useEffect, useRef, useState } from "react";
 import { Blossom, Close, Flake, Loupe, Maple, Pellets, Plus, Sliders, Sun } from "./icons";
 import { type Koi, type VarietyId, VARIETIES, varietyOf } from "./koi";
+import { showMeter } from "./meter";
 import { Pond, type Season, type Time, type Water } from "./pond";
 
 const FIRST: [string, VarietyId, number][] = [
@@ -19,6 +20,9 @@ const FULL = 32;
 /** Hands the pond's canvas to the glass as a live source, so moving water refracts. */
 function PondCanvas({ canvas }: { canvas: React.RefObject<HTMLCanvasElement | null> }) {
   const scene = useGlassScene();
+  useEffect(() => {
+    if (scene && new URLSearchParams(location.search).get("fps") === "1") return showMeter(scene);
+  }, [scene]);
   useEffect(() => (scene && canvas.current ? scene.addSource(canvas.current) : undefined), [scene, canvas]);
   return null;
 }
@@ -126,8 +130,17 @@ export function App() {
   // The open card counts pellets as its koi eats.
   useEffect(() => {
     if (!card) return;
-    const t = setInterval(() => tick((n) => n + 1), 500);
-    return () => clearInterval(t);
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const sync = () => {
+      clearInterval(timer);
+      if (!document.hidden) timer = setInterval(() => tick((n) => n + 1), 500);
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+    };
   }, [card]);
 
   const pinned = time === "day" ? undefined : "dark"; // Drifting lanterns would keep flipping small glass between tones.

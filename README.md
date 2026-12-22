@@ -436,3 +436,11 @@ color the glass should assume where the page is transparent).
 
 With `prefers-reduced-motion: reduce`, presses, lenses and thumbs move without springs and
 stretch.
+
+### Measuring the pond
+
+Open the koi pond with `?fps=1` and tap the readout to reset it before each interaction.
+It reports page callbacks per second, glass worker completions per second, the longest
+page gap, and the share of gaps over 20 ms, matching the 60 Hz lag script. Check the
+worker is active before recording. These counters do not measure display scanout.
+Returning from a hidden tab starts a fresh sample.

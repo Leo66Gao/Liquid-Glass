@@ -118,7 +118,8 @@ export class Pond {
     const stopWater = prepareWater((masks) => { this.masks = masks; });
     addEventListener("resize", size);
     // The floor's lettering needs its brush face; paint again once it is here.
-    document.fonts.load('200px "Yuji Boku"', "春夏秋冬").then(() => { if (this.w) this.floor = this.paintFloor(); }, () => {});
+    let disposed = false;
+    document.fonts.load('200px "Yuji Boku"', "春夏秋冬").then(() => { if (!disposed && this.w) this.floor = this.paintFloor(); }, () => {});
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - this.last) / 1000 || 0.016);
       this.last = now;
@@ -126,8 +127,18 @@ export class Pond {
       this.draw();
       this.raf = requestAnimationFrame(frame);
     };
-    this.raf = requestAnimationFrame(frame);
+    const resume = () => {
+      cancelAnimationFrame(this.raf);
+      if (!document.hidden) {
+        this.last = performance.now();
+        this.raf = requestAnimationFrame(frame);
+      }
+    };
+    document.addEventListener("visibilitychange", resume);
+    resume();
     return () => {
+      disposed = true;
+      document.removeEventListener("visibilitychange", resume);
       stopWater();
       cancelAnimationFrame(this.raf);
       removeEventListener("resize", size);
