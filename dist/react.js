@@ -3373,36 +3373,55 @@ function ih({ path: e }) {
 }
 var ah = "M6 6l12 12M6 18 18 6";
 function oh({ open: e, ring: t, end: n }) {
-	let r = re(), i = ie(), a = f(null), o = f(m(Number(e))), s = ue(i, "search", (t, i, s) => {
-		let c = Number(e), l = o.current;
-		r?.reducedMotion ? h(l, c) : l.target !== c && g(l, c, {
+	let r = re(), i = ie(), a = f(null), o = f(m(Number(e))), s = f([]);
+	V(() => {
+		s.current = [];
+	}, [i, t]);
+	let c = ue(i, "search", (t, i, c) => {
+		let l = Number(e), u = o.current;
+		r?.reducedMotion ? h(u, l) : u.target !== l && g(u, l, {
 			dampingRatio: .82,
 			response: .32
 		});
-		let u = T(l, i), d = s.size.width || s.element.offsetWidth, f = s.size.height || s.element.offsetHeight;
-		if (!f || !d) return {
+		let d = T(u, i), f = c.size.width || c.element.offsetWidth, p = c.size.height || c.element.offsetHeight;
+		if (!p || !f) return {
 			shapes: [],
 			moving: !1
 		};
-		let p = f / 2, m = f + (d - f) * Math.max(0, l.value), _ = n === (getComputedStyle(s.element).direction === "rtl") ? 0 : d - m;
-		return a.current && (rh(a.current, m, f), a.current.style.transform = "translateX(" + _ + "px)"), e && !u ? {
+		let m = p / 2, _ = p + (f - p) * Math.max(0, u.value), v = n === (getComputedStyle(c.element).direction === "rtl") ? 0 : f - _, y = !1;
+		if (a.current && r) {
+			let e = s.current, { next: n, shown: i } = r.frameOf(c.element), o = e.at(-1);
+			(r.reducedMotion || o?.height !== p) && (e.length = 0), e.length && o?.width === _ && o.x === v || e.push({
+				frame: n,
+				at: t,
+				width: _,
+				height: p,
+				x: v
+			});
+			let l = function(e, t, n) {
+				for (; e[1] && (e[1].frame <= t || n - e[1].at > 250);) e.shift();
+				return e[0];
+			}(e, i, t);
+			y = e.length > 1, rh(a.current, l.width, l.height), a.current.style.transform = "translateX(" + l.x + "px)";
+		}
+		return e && !d ? {
 			shapes: [],
-			moving: !1
+			moving: y
 		} : {
-			moving: u,
+			moving: d || y,
 			shapes: [{
 				role: "body",
 				rect: {
-					x: _,
+					x: v,
 					y: 0,
-					width: m,
-					height: f
+					width: _,
+					height: p
 				},
 				radii: [
-					p,
-					p,
-					p,
-					p
+					m,
+					m,
+					m,
+					m
 				],
 				lift: 0,
 				magnify: 1,
@@ -3414,9 +3433,9 @@ function oh({ open: e, ring: t, end: n }) {
 		};
 	}, "still");
 	return V(() => {
-		(o.current.target !== Number(e) || t && !a.current?.style.clipPath) && s();
+		(o.current.target !== Number(e) || t && !a.current?.style.clipPath) && c();
 	}, [
-		s,
+		c,
 		e,
 		t
 	]), t ? /* @__PURE__ */ N("svg", {

@@ -29,3 +29,18 @@ export function fitSearchRing(svg: SVGSVGElement, width: number, height: number)
   svg.style.clipPath = `path(evenodd, "M-12 -12 H${width + 12} V${height + 12} H-12 Z ${path}")`;
   for (const stroke of svg.children) stroke.setAttribute("d", path);
 }
+
+export interface RingSample {
+  frame: number;
+  at: number;
+  width: number;
+  height: number;
+  x: number;
+}
+
+/** Follow the worker's presented frame, including a reversal with frames still in flight. */
+export function presentedRing(samples: RingSample[], shown: number, now: number) {
+  // Same lost-frame guard as the tab fold. Never strand an outline on a stopped renderer.
+  while (samples[1] && (samples[1].frame <= shown || now - samples[1].at > 250)) samples.shift();
+  return samples[0];
+}

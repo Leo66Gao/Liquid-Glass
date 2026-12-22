@@ -10,7 +10,7 @@ import {
 } from "./hooks";
 import { createSpring, springSet, springTo, stepSpring } from "../core/spring";
 import { GlassSurface, type GlassSurfaceOwnProps } from "./surface";
-import { fitSearchRing } from "./search-ring";
+import { fitSearchRing, presentedRing, type RingSample } from "./search-ring";
 
 interface Common extends Pick<
   GlassSurfaceOwnProps,
@@ -72,16 +72,20 @@ function SymbolIcon({ path }: { path: string }) {
 
 const cross = "M6 6l12 12M6 18 18 6";
 
-// Keep the canvas and text layout fixed. Only the glass body's right end moves.
+// Keep the canvas and text layout fixed. Only the glass body's free end moves.
 function SearchBody({ open, ring, end }: { open: boolean; ring: boolean; end: boolean }) {
   const scene = useGlassScene();
   const surface = useGlassSurfaceContext();
   const outline = useRef<SVGSVGElement>(null);
   const progress = useRef(createSpring(Number(open)));
+  const samples = useRef<RingSample[]>([]);
+  useIsomorphicLayoutEffect(() => {
+    samples.current = [];
+  }, [surface, ring]);
   const wake = useSurfaceMotion(
     surface,
     "search",
-    (_now, dt, s) => {
+    (now, dt, s) => {
       const target = Number(open);
       const spring = progress.current;
       if (scene?.reducedMotion) springSet(spring, target);
@@ -95,14 +99,24 @@ function SearchBody({ open, ring, end }: { open: boolean; ring: boolean; end: bo
       const bodyWidth = height + (width - height) * Math.max(0, spring.value);
       const rtl = getComputedStyle(s.element).direction === "rtl";
       const x = end !== rtl ? width - bodyWidth : 0;
-      if (outline.current) {
-        fitSearchRing(outline.current, bodyWidth, height);
-        outline.current.style.transform = "translateX(" + x + "px)";
+      let pending = false;
+      if (outline.current && scene) {
+        const queue = samples.current;
+        const { next, shown } = scene.frameOf(s.element);
+        const last = queue.at(-1);
+        if (scene.reducedMotion || last?.height !== height) queue.length = 0;
+        if (!queue.length || last?.width !== bodyWidth || last.x !== x) {
+          queue.push({ frame: next, at: now, width: bodyWidth, height, x });
+        }
+        const visible = presentedRing(queue, shown, now);
+        pending = queue.length > 1;
+        fitSearchRing(outline.current, visible.width, visible.height);
+        outline.current.style.transform = "translateX(" + visible.x + "px)";
       }
       // The surface already supplies the full-width capsule.
-      if (open && !moving) return { shapes: [], moving: false };
+      if (open && !moving) return { shapes: [], moving: pending };
       return {
-        moving,
+        moving: moving || pending,
         shapes: [
           {
             role: "body",
