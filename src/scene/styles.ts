@@ -288,7 +288,9 @@ const css = `
 :where([data-lg-platform=ios] [data-lg-toolbar]:not([data-orientation=vertical]))>:where([data-lg-toolbar-item]+[data-lg-toolbar-item]:not(:has(+[data-lg-toolbar-item]))){margin-inline-end:0;padding-inline-end:2px;min-width:46px}
 :where([data-lg-platform=ios] [data-lg-toolbar]:not([data-orientation=vertical]))>:where([data-lg-toolbar-item]:has(+[data-lg-toolbar-item]):not([data-lg-toolbar-item]+[data-lg-toolbar-item])){padding-inline-start:2px;min-width:46px}
 :where([data-lg-toolbar-item]):disabled{cursor:default;opacity:var(--lg-disabled-opacity,.45)}
-:where([data-lg-toolbar-spacer]){flex:1 0 var(--lg-toolbar-space,8px);align-self:stretch;pointer-events:none}
+/* Safari leaves a flex basis out of the bar's own width, so the spacer has a least size too. */
+:where([data-lg-toolbar-spacer]){flex:1 0 var(--lg-toolbar-space,8px);min-width:var(--lg-toolbar-space,8px);align-self:stretch;pointer-events:none}
+:where([data-lg-toolbar][data-orientation=vertical])>:where([data-lg-toolbar-spacer]){min-width:0;min-height:var(--lg-toolbar-space,8px)}
 :where([data-lg-toolbar-spacer][data-sizing=fixed]){flex-grow:0}
 :where([data-lg-toolbar-separator]){flex:none;align-self:stretch;width:1px;margin:5px 2px;background:currentColor;opacity:.14}
 :where([data-lg-morph]){position:relative;display:inline-flex;align-items:center;justify-content:center;isolation:isolate}
@@ -575,6 +577,8 @@ const css = `
 [data-lg-inspector-heading]>button{border:none;border-radius:50%;background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;font-size:22px;width:36px;height:36px;cursor:pointer}
 [data-lg-inspector-body]{min-height:0;overflow:auto;overscroll-behavior:contain}
 [data-lg-split]{justify-self:start;--lg-toolbar-item-size:36px;--lg-toolbar-gap:1px}
+[data-lg-split]>:not([data-lg-canvas]){transition:opacity .15s}
+[data-lg-split][data-lg-hidden]>:not([data-lg-canvas]){opacity:0}
 [data-lg-split]>button:first-of-type{padding-inline:14px 10px}
 @media(pointer:coarse){[data-lg-split]{--lg-toolbar-item-size:44px}}
 @media(prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active){

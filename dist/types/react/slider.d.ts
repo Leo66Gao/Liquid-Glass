@@ -11,7 +11,7 @@ export interface GlassSliderProps extends Omit<ComponentPropsWithRef<"div">, "on
     min?: number;
     /** Default: 100. */
     max?: number;
-    /** Default: 1. 0 for continuous. */
+    /** Default: 1. 0 for continuous. The thumb glides between fine steps and snaps to coarse ones or `ticks`. */
     step?: number;
     /** Drag weight from 0 (direct) to 2 (heaviest). Default: 0 for direct mouse and touch tracking. */
     weight?: number;

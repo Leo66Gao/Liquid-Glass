@@ -1,4 +1,5 @@
 /** Selection geometry in the bar's local coordinates, projected through the platter's Flex transform. */
+import { createSteady } from "./steady";
 import type { Radii, Rect, Rgba, Shape } from "../protocol";
 import type { Box, RadiusSpec } from "../core/geometry";
 import { clamp, fitRadii, fromBox, resolveRadii, scaleRadii } from "../core/geometry";
@@ -140,6 +141,7 @@ export function createLensMachine(
   const hover = { index: null as number | null, alpha: createSpring(), x: createSpring(x.value) };
   let contact: { index: number; origin: number; highlighted: number; dragged: boolean; painted: boolean; target: number; lag: number } | null =
     null;
+  const steady = createSteady();
   let waitingForArrival = false;
   let releaseAfterFrame = false;
   function travel(index: number, target: number, spring: SpringParams, animate = true) {
@@ -158,12 +160,12 @@ export function createLensMachine(
     if (!contact || !(dt > 0)) return;
     contact.lag *= Math.exp(-dt / config.catchUp);
     if (Math.abs(contact.lag) < 0.25) contact.lag = 0;
-    const next = contact.target + contact.lag;
+    const next = steady.advance(contact.target, dt) + contact.lag;
     // The speed carries into the settle, within what the bar can show.
     const speed = clamp((next - x.value) / dt, -config.maxSpeed, config.maxSpeed);
     x.velocity += (speed - x.velocity) * Math.min(1, dt / 0.03);
     x.value = x.target = next;
-    x.active = contact.lag !== 0 || Math.abs(x.velocity) > 1;
+    x.active = steady.moving || contact.lag !== 0 || Math.abs(x.velocity) > 1;
   }
 
   function hit(px: number) {
@@ -253,7 +255,10 @@ export function createLensMachine(
         : clamp(point.x, bar.x + half, Math.max(bar.x + half, bar.x + bar.width - half));
       // Continuous samples track exactly. The distance to the pointer when a drag starts, and a
       // jump too long to be one step of a drag, are caught up over the next few frames.
-      if (!contact.dragged) contact.lag = x.value - target;
+      if (!contact.dragged) {
+        contact.lag = x.value - target;
+        steady.reset();
+      }
       else if (Math.abs(target - contact.target) > half) contact.lag += contact.target - target;
       contact.dragged = true;
       contact.target = target;

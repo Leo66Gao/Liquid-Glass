@@ -7,7 +7,7 @@ export interface GlassGroupProps extends ComponentPropsWithRef<"div"> {
     /** The glass floats above content (a tab bar over a scrolling page). */
     floating?: boolean;
     /**
-     * Container spacing in CSS px. On desktop, circular neighbours join at about
+     * Container spacing in CSS px. Circular neighbours join at about
      * half this distance. Default 7.33.
      */
     spacing?: number;

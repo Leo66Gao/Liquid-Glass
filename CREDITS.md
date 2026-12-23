@@ -12,7 +12,8 @@ mizu-glass is a fork of `packages/liquid-glass` in
   the clear-to-tinted slider) follows
   [liquid-glass-renderer](https://github.com/SaMaili/liquid-glass-renderer). No code was copied
   from it.
-- The final numbers were set by comparing with captures of Apple's own controls on macOS 27.3.
+- The final numbers were set by comparing with captures of Apple's own controls on
+  macOS 27.3 and iOS 27.3.
 
 ## Photos
 

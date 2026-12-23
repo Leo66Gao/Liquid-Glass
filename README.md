@@ -2,11 +2,21 @@
 
 ![The showcase: glass controls and two clear drops over a photo of a pier at sunset](showcase/preview.jpg)
 
-Liquid Glass for the web, matched to macOS: it bends and frosts what is really behind it, with
-Apple's edge light and springs. Buttons, switches, sliders, tab bars, menus, popovers, alerts,
-sheets, notifications and more, as React components or plain JavaScript.
+Liquid Glass for the web, matched to macOS and iOS: it bends and frosts what is really behind it,
+with Apple's edge light and springs. As React components, or plain JavaScript.
 
 **[Try it in the playground](https://claude.ai/artifact/ET2YjYDgv7xQCUKYqBmuvs)**
+
+## What's in it
+
+- **Controls:** buttons, toggles, switches, sliders, steppers, segments, selects, search fields, color
+  and date pickers
+- **Bars:** tab bars, toolbars, navigation bars, sidebars, page dots
+- **Pop-ups:** menus, context menus, popovers, alerts, action sheets, sheets, edit menus, notifications
+- **Glass itself:** any panel or shape, and pieces that melt together
+
+The Mac's look under a mouse and the iPhone's on touch screens, light and dark, with keyboard and
+screen reader support.
 
 ## Install
 
@@ -25,7 +35,7 @@ import { GlassButton, GlassScene, GlassSurface } from "mizu-glass/react";
 export function App() {
   return (
     <GlassScene>
-      <main>Your page</main>
+      <main>Your page, background included</main>
       <GlassSurface radius="capsule" floating style={{ position: "fixed", bottom: 24, left: 24, padding: 6 }}>
         <GlassButton onClick={() => console.log("saved")}>Save</GlassButton>
       </GlassSurface>

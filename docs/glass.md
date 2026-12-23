@@ -8,7 +8,7 @@
 - **Clear** bends the backdrop more and lifts it slightly, with bright top and bottom edges and no
   veil. Clear panels that float (menus, popovers) frost lightly, since they carry text.
 
-The numbers are measured from Apple's own glass on macOS 27.3.
+The numbers are measured from Apple's own glass on macOS 27.3 and iOS 27.3.
 The light comes from straight above and below and does not move.
 
 The optional `specular` setting moves the directional highlights with the pointer or device

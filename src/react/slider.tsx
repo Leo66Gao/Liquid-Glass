@@ -38,7 +38,7 @@ export interface GlassSliderProps extends Omit<
   min?: number;
   /** Default: 100. */
   max?: number;
-  /** Default: 1. 0 for continuous. */
+  /** Default: 1. 0 for continuous. The thumb glides between fine steps and snaps to coarse ones or `ticks`. */
   step?: number;
   /** Drag weight from 0 (direct) to 2 (heaviest). Default: 0 for direct mouse and touch tracking. */
   weight?: number;
@@ -160,6 +160,12 @@ export function GlassSlider({
     velocity: number;
   } | null>(null);
   const excess = useRef(0);
+  /**
+   * Where the thumb is held along the rail, 0 to 1. Between the values of a fine step it glides with
+   * the pointer, as Apple's does, and only the value is rounded; null leaves it on the value.
+   */
+  const between = useRef<number | null>(null);
+  const smooth = !ticks && step > 0 && step <= (max - min) / 50;
   // The value the thumb is at, ahead of React: set on every change, synced from props after.
   const latest = useRef(shown);
   useIsomorphicLayoutEffect(() => {
@@ -180,7 +186,7 @@ export function GlassSlider({
     (now, dt, s) => {
       if (!machine || !engine || (fixed && !thumb)) return { shapes: [], moving: false };
       const width = railWidth.current || (fixed ? Math.max(0, s.size.width - thumbSize.width) : 0);
-      const target = valueFraction(latest.current, range) * width;
+      const target = (between.current ?? valueFraction(latest.current, range)) * width;
       const frame = machine.advance(dt, now, target, excess.current, thumbSize, width);
       // The machine follows the finger while pressed and springs to the value on release.
       const position =
@@ -331,6 +337,7 @@ export function GlassSlider({
     // A pointer press focuses the thumb without the keyboard's focus ring.
     thumb.focus({ preventScroll: true, focusVisible: false });
     machine?.press(performance.now(), rtl, false, weight, !onThumb, mouse);
+    between.current = smooth ? start : null;
     if (!onThumb) change(valueAt(seek, 1, range));
     wake();
     return true;
@@ -349,7 +356,9 @@ export function GlassSlider({
     }
     const next = start.fraction + (x - start.x) / start.width;
     excess.current = (next - Math.max(0, Math.min(1, next))) * Math.abs(start.width);
-    change(valueAt(next, 1, range));
+    if (smooth) between.current = Math.max(0, Math.min(1, next));
+    const value = valueAt(next, 1, range);
+    if (value !== latest.current) change(value);
     wake();
   };
   const release = (commit: boolean) => {
@@ -362,8 +371,10 @@ export function GlassSlider({
     }
     pointer.current = null;
     grab.current = null;
+    const settle = between.current !== null && excess.current === 0;
     excess.current = 0;
-    machine?.release(now);
+    between.current = null;
+    machine?.release(now, settle);
     if (commit) onValueCommit?.(latest.current);
     wake();
   };
@@ -376,7 +387,12 @@ export function GlassSlider({
   const padded = useDragPad(
     scene,
     root,
-    { down: (point) => press(point.x), move: (point) => drag(point.x), up: release },
+    { down: (point) => press(point.x), move: (point) => drag(point.x),
+      up(commit, point) {
+        if (commit && point && weight <= 0) drag(point.x);
+        release(commit);
+      },
+    },
     !disabled,
   );
 

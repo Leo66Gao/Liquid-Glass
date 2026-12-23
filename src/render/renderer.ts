@@ -2159,9 +2159,11 @@ function changeBoxes(set: ShapeSet, shadowReach: number): Box[] {
 /** Local CSS px a surface's shader touches: shapes plus shadow, hairline and lens ring. */
 function localDrawBounds(set: ShapeSet, shadowReach: number): Box {
   const reach = Math.max(3, shadowReach);
+  // Each piece melted on can swell the shape by a quarter of its merge radius.
+  const swell = set.merge.reduce((most, radius) => Math.max(most, radius), 0) / 4;
   let box: Box = EMPTY;
   set.shapes.forEach((shape, index) => {
-    let extra = reach;
+    let extra = index < set.bodyEnd ? reach + swell * Math.min(4, set.bodyEnd - 1) : reach;
     if (index >= set.bodyEnd && index < set.lensEnd) {
       extra = Math.max(extra, lensReach(shape));
     }

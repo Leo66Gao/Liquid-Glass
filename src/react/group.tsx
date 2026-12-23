@@ -1,4 +1,3 @@
-import { isAppleTouchDevice } from "../scene/ios/detect";
 import { useCallback, useContext, useMemo, useRef } from "react";
 import type { ComponentPropsWithRef } from "react";
 import type { Appearance, MaterialKind, Radii, Rect, Shape } from "../protocol";
@@ -21,7 +20,7 @@ export interface GlassGroupProps extends ComponentPropsWithRef<"div"> {
   /** The glass floats above content (a tab bar over a scrolling page). */
   floating?: boolean;
   /**
-   * Container spacing in CSS px. On desktop, circular neighbours join at about
+   * Container spacing in CSS px. Circular neighbours join at about
    * half this distance. Default 7.33.
    */
   spacing?: number;
@@ -192,7 +191,7 @@ export function GlassGroup({
     const merge = Math.max(0, spacing) * MERGE_PER_SPACING * (morphScale.get(host) ?? 1);
     const shapes: Shape[] = [];
     const morph = host.hasAttribute("data-lg-morph");
-    const container = !morph && !isAppleTouchDevice();
+    const container = !morph;
     for (const member of members.current.values()) {
       // A member another part draws for a while (a menu's button while it morphs) is skipped.
       if (!member.element.isConnected || member.element.hasAttribute("data-lg-hidden")) continue;
@@ -265,7 +264,9 @@ export function GlassGroup({
         s.rect.x + s.rect.width - w,
         s.rect.y + s.rect.height - h,
       );
-    const needed = Math.ceil((past + 4) / 32) * 32;
+    // Melted pieces swell a little past their own boxes.
+    const swell = shapes.length > 1 ? merge / 4 : 0;
+    const needed = Math.ceil((past + swell + 4) / 32) * 32;
     if (needed > extent.current) {
       extent.current = needed;
       group.current.surface?.update(reach());

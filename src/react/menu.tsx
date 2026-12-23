@@ -754,6 +754,11 @@ function MenuPanel({
 
   /** What the open panel's position is relative to; undefined until it's looked up. */
   const container = useRef<HTMLElement | null>(undefined);
+  /** What the menu grows out of on touch: all of a split button, not just its arrow. */
+  const source = useCallback(() => {
+    const own = menu.trigger.current;
+    return (touched && own?.closest<HTMLElement>("[data-lg-split]")) || own;
+  }, [touched, menu.trigger]);
   /** On an iPhone a context menu opens under what was held, lifted off the page. */
   const lifts = !mac && !menu.sub && !!menu.point;
   const lift = useRef<(Lift & { readonly from: Rect }) | null>(null);
@@ -762,7 +767,7 @@ function MenuPanel({
     const node = panel.current;
     const inner = content.current;
     if (!node || !inner) return;
-    const anchorElement = menu.trigger.current;
+    const anchorElement = source();
     const point = menu.sub ? null : menu.point;
     if (container.current === undefined) container.current = fixedContainer(node);
     const frame = frameOf(container.current);
@@ -911,7 +916,7 @@ function MenuPanel({
   }, [
     menu.sub,
     menu.stacked,
-    menu.trigger,
+    source,
     menu.point,
     lifts,
     side,
@@ -994,7 +999,7 @@ function MenuPanel({
     const node = panel.current;
     const mask = clip.current;
     const inner = content.current;
-    const trigger = menu.trigger.current;
+    const trigger = source();
     if (!node || !trigger || !mask || !inner) return;
     const opening = menu.open;
     const point = menu.point;
@@ -1042,7 +1047,7 @@ function MenuPanel({
   }, [
     menu.open,
     menu.sub,
-    menu.trigger,
+    source,
     menu.point,
     shown,
     scene,
@@ -1057,11 +1062,11 @@ function MenuPanel({
 
   useIsomorphicLayoutEffect(() => {
     if (menu.sub) return;
-    const trigger = menu.trigger.current;
+    const trigger = source();
     return () => {
       if (trigger) resetTrigger(trigger);
     };
-  }, [menu.sub, menu.trigger, shown]);
+  }, [menu.sub, source, shown]);
 
   // The back row repeats the trigger. Keep just one copy visible through dismissal.
   useIsomorphicLayoutEffect(() => {

@@ -1,50 +1,39 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- An iPhone version of the glass, measured on iOS 27.3, for touch screens: colors of tinted glass,
-  edge light, the light around a finger, the segmented control, menus, popovers with their tip,
-  alerts, sheets, search fields and notifications. `platform` on the scene picks `"mac"` or `"ios"`.
-- Glass no longer turns light or dark, or dims, by itself on touch screens. `toneFlips={true}` brings
-  that back.
-- On an iPhone, popovers, sheets, alert buttons, the slider's knob and the selected tab have Apple's exact
-  corners, and notifications are as see-through as Apple's. Sheets and dialogs take a `lowerRadius`.
-- Notifications can show a `time`.
-- New: `GlassDatePicker` (calendar, time and month wheels) and `GlassEditMenu` (Cut, Copy, Paste over a
-  selection), both measured on iOS 27.3.
-- On an iPhone, action sheets open from their button, a held context menu lifts what it belongs to
-  off the darkened page, toolbars have Apple's touch size, a clear main button stays clear, and
-  steppers and page dots are plain unless given a `material` or `tint`, as Apple's are.
-- iPhone shadows, menu blur in the dark and the light on clear glass match Apple's more closely.
-- Faster on iPhones: shaders are ready sooner, nothing eases needlessly at the start, and dragging a
-  control no longer redraws glass that doesn't show it. Pages scrolling under frosted glass no longer
-  refresh in steps.
-- Changing `platform` on a scene that is already up changes every component in it.
-- Pop-ups show the switches, sliders and segments beneath them.
-- Holding a control on an iPhone no longer brings up the text magnifier, and one-frame flashes of
-  another control's glass are gone.
+### New
 
-- A mouse press looks the same on every glass button, as filmed on macOS: 3 px of growth and light
-  around the pointer on regular, clear, prominent and toggled glass. Toolbar pieces and clickable
-  panels light up too.
-- Glass blends colors in Display P3 with a wider haze, matching macOS along the whole
-  clear-to-tinted slider. Clear glass now turns hazy toward "tinted".
-- `--lg-accent` sets one theme color for every control that macOS colors.
-- Smoother first use: shaders are smaller, start linking sooner and are only finished while nothing
-  moves. Large same-origin photos are decoded off the page's thread.
-- When a notification goes, the ones below it and the button under the stack glide up.
-- Alerts under a mouse open and close as a Mac's do, filmed on macOS 27.3, and context menus fade at
-  its pace. Touch keeps the iPhone's motion.
-- With a mouse, pop-ups open where macOS 27.3 puts them: menus below their button, submenus beside
-  their row, a select's chosen row on its button, and all of them at the window's edges. Touch keeps
-  the iPhone's way of growing over the button.
-- Scrolling redraws only the glass that shows what moved, so long panels scroll smoother in Safari.
-- Glass that scrolls together with everything it shows, like cards on a scrolling page, keeps its
-  picture instead of being redrawn on every frame.
-- Dragging a slider no longer works out the stacking order of all glass on every frame.
-- `AGENTS.md`, a guide for coding agents with a tested example of every component. The long README
-  is now a short one and three guides in `docs`.
-- The React entry is marked `"use client"`, so it works in Next.js.
+- **An iPhone version of the glass**, measured on iOS 27.3, for touch screens. `platform` on the scene
+  picks `"mac"` or `"ios"`.
+- `GlassDatePicker` (calendar, time and month wheels) and `GlassEditMenu` (Cut, Copy, Paste).
+- `--lg-accent`, one theme color for every control macOS colors.
+- `AGENTS.md`, a guide for coding agents with a tested example of every component.
+- Works in Next.js: the React entry is marked `"use client"`.
+- Notifications can show a `time`. Sheets and dialogs take a `lowerRadius`.
+
+### Closer to Apple's
+
+- On an iPhone: action sheets open from their button, a held context menu lifts what it belongs to off
+  the page, toolbars have the touch size, steppers and page dots are plain unless given a `material`.
+- With a mouse: presses, pop-up positions, alerts and context menus follow macOS 27.3.
+- Glass blends in Display P3 with a wider haze, along the whole clear-to-tinted slider.
+- Pieces of glass melt together on an iPhone as Apple's do.
+- Glass no longer turns light or dark by itself on touch screens. `toneFlips={true}` brings that back.
+
+### Smoother
+
+- Dragged knobs and bubbles move on every frame, even when the mouse reports less often than the screen
+  draws. A slider glides between fine steps, and only its value is rounded.
+- Shaders are smaller and ready sooner, and large photos are decoded off the page's thread.
+- Scrolling and dragging redraw only the glass that shows what moved.
+
+### Fixed
+
+- In Safari, the last piece of a split toolbar was cut off.
+- Melted glass was cut off where it swelled past its pieces.
+- A split button's menu covers the whole button on touch.
+- Holding a control or a context menu on an iPhone no longer selects text.
 
 ## 0.1.0
 

@@ -9,7 +9,7 @@ export interface SliderFrame extends ThumbFrame {
 }
 export interface SliderMachine {
     press(now: number, rtl?: boolean, direct?: boolean, weight?: number, seek?: boolean, mouse?: boolean): void;
-    release(now: number): void;
+    release(now: number, settle?: boolean): void;
     /** Both the snapped position and the optional excess beyond an end are in px. */
     advance(dt: number, now: number, position: number, excess?: number, size?: {
         width: number;

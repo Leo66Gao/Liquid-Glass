@@ -1,4 +1,3 @@
-/** Selection geometry in the bar's local coordinates, projected through the platter's Flex transform. */
 import type { Rect, Rgba, Shape } from "../protocol";
 import type { RadiusSpec } from "../core/geometry";
 export interface LensLayout {

@@ -9,6 +9,7 @@ import {
   type SpringParams,
 } from "../core/spring";
 import { slider } from "./constants";
+import { createSteady } from "./steady";
 import { createThumbMachine, type ThumbFrame } from "./thumb";
 
 export { snapValue, valueAt, valueFraction } from "./range";
@@ -23,7 +24,7 @@ export interface SliderFrame extends ThumbFrame {
 
 export interface SliderMachine {
   press(now: number, rtl?: boolean, direct?: boolean, weight?: number, seek?: boolean, mouse?: boolean): void;
-  release(now: number): void;
+  release(now: number, settle?: boolean): void;
   /** Both the snapped position and the optional excess beyond an end are in px. */
   advance(
     dt: number,
@@ -58,8 +59,11 @@ export function createSliderMachine(
   let revision = 0;
   // A mouse press on the track: AppKit never lifts the knob for it, even if a drag follows.
   let gliding = false;
+  // Let go between two values, a directly held knob springs to the value rather than jumping.
+  let settling = false;
   // The glide outlives the press until the knob arrives.
   let glide = false;
+  const steady = createSteady();
   return {
     get pressed() {
       return thumb.pressed || gliding;
@@ -69,10 +73,10 @@ export function createSliderMachine(
     },
     save() {
       const parts = [saveSprings([travel]), thumb.save()];
-      const before = { initialized, upperLimit, returning, seeking, seekTarget, glide };
+      const before = { initialized, upperLimit, returning, seeking, seekTarget, glide, settling };
       return () => {
         for (const restore of parts) restore();
-        ({ initialized, upperLimit, returning, seeking, seekTarget, glide } = before);
+        ({ initialized, upperLimit, returning, seeking, seekTarget, glide, settling } = before);
       };
     },
     press(now, rtl = false, followTouch = false, weight, seek = false, mouse = false) {
@@ -83,9 +87,10 @@ export function createSliderMachine(
       direct = factor === 0;
       follow = { ...slider.follow, response: Math.max(0.001, slider.follow.response * factor) };
       direction = rtl ? -1 : 1;
-      returning = false;
+      returning = settling = false;
       seeking = seek;
       seekTarget = null;
+      steady.reset();
       gliding = glide = mouse && seek;
       if (!gliding) thumb.press(now, mouse);
     },
@@ -102,9 +107,10 @@ export function createSliderMachine(
         return null;
       return clamp(travel.value / rail + distance / track, 0, 1);
     },
-    release(now) {
+    release(now, settle = false) {
       revision += 1;
       returning = true;
+      settling = settle;
       gliding = false;
       thumb.release(now);
     },
@@ -124,16 +130,17 @@ export function createSliderMachine(
       if (
         !initialized ||
         reduced ||
-        (direct && !glide) ||
+        (direct && !glide && !settling) ||
         (!held && !travel.active && !returning && !seeking)
       ) {
-        springSet(travel, target);
+        springSet(travel, direct && held && !reduced ? steady.advance(target, dt) : target);
       } else if (target !== travel.target) {
-        const spring = glide ? slider.mouseSeek : seeking ? slider.seek : follow;
+        const spring = settling ? slider.follow : glide ? slider.mouseSeek : seeking ? slider.seek : follow;
         springTo(travel, target, spring);
       }
       initialized = true;
       if (!held) {
+        if (!travel.active) settling = false;
         returning = false;
         seeking = false;
       }
@@ -158,7 +165,7 @@ export function createSliderMachine(
         position: at,
         pull,
         lensOffset: frame.lensOffset ?? 0,
-        moving: travel.active || frame.moving,
+        moving: travel.active || (held && steady.moving) || frame.moving,
       };
     },
   };
