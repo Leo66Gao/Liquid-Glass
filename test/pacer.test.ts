@@ -267,6 +267,8 @@ test("high-Hz display skips sub-minFrameMs idle wants() polls, wakes immediately
 });
 
 test("30 Hz and missed frames advance by elapsed time without integrating a long pause", () => {
+  // A busy computer must not let real time slip in between the display and the pacer.
+  vi.useFakeTimers({ toFake: ["performance"] });
   for (const hz of [30, 20, 1]) {
     const run = display(hz);
     let elapsed = 0;

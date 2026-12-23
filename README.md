@@ -1,6 +1,6 @@
 # mizu-glass
 
-![Koi pond example with a lifted tab bar lens](docs/koi-pond.jpg)
+![The showcase: glass controls and two clear drops over a photo of a pier at sunset](showcase/preview.jpg)
 
 Liquid Glass for the web: refraction, frost, rim light and springy motion, drawn by one WebGL2
 renderer in a worker. It runs in Chromium, Electron, WebKit and Gecko and targets up to
@@ -19,7 +19,7 @@ npm install github:Leo66Gao/Liquid-Glass
 It isn't on the npm registry. The built files are in the repository, so nothing is compiled on
 install.
 
-To try the koi pond example or change the glass:
+To open the showcase or change the glass:
 
 ```sh
 git clone https://github.com/Leo66Gao/Liquid-Glass.git
@@ -31,7 +31,7 @@ npm run dev
 `npm test` runs the tests. Run `npm run build` and commit `dist` after changing `src`.
 
 This is a fork of [unzoid/liquid-glass](https://github.com/unzoid/liquid-glass), see
-[UPSTREAM.md](UPSTREAM.md). It isn't made or endorsed by Apple.
+[CREDITS.md](CREDITS.md). It isn't made or endorsed by Apple.
 
 React 19 is an optional peer dependency (only for `mizu-glass/react`). No bundler
 setup is needed: the worker ships inlined.
@@ -442,13 +442,7 @@ color the glass should assume where the page is transparent).
 With `prefers-reduced-motion: reduce`, presses, lenses and thumbs move without springs and
 stretch.
 
-### Measuring the pond
-
-Open the koi pond with `?fps=1` and tap the readout to reset it before each interaction.
-It reports page callbacks per second, glass worker completions per second, the longest
-page gap, and the share of gaps over 20 ms, matching the 60 Hz lag script. Check the
-worker is active before recording. These counters do not measure display scanout.
-Returning from a hidden tab starts a fresh sample.
+## More components
 
 ### Resizable sheets
 
@@ -468,8 +462,8 @@ Drag the handle or use Up, Down, Home and End. The body scrolls independently.
 Stops are fractions of available height. Pass `detent` and `onDetentChange` to control the stop,
 or `defaultDetent` for the initial stop. Pass `resizeLabel` to localize the handle.
 The defaults follow Apple's [medium and large detents](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detent).
-The spring, nearest-stop release and fade to an opaque full sheet are web choices.
-Their timing and appearance are unverified on iPhone.
+The spring is fitted to a recording of UIKit on macOS. The sheet has not been compared with an
+iPhone.
 
 ### Sidebar and stepper
 
@@ -491,14 +485,6 @@ Pass `header` and `footer` to place content outside the scrollable list.
 As in Apple's [stepper guidance](https://developer.apple.com/design/human-interface-guidelines/steppers),
 show the value beside the buttons. Shift-click changes ten steps. Up and Down change one.
 Use `incrementLabel` and `decrementLabel` for translations. The default range is 0–100.
-
-### Motion lab
-
-Run `node_modules/.bin/vite examples/controls --config vite.example.config.ts --port 5190`.
-Use the sidebar to change the backdrop and the stepper to vary its layers.
-Open Appearance to try the sheet and switch between system, light and dark.
-For a screenshot of local browser frame intervals, run the six-second check while
-dragging and tapping. It counts animation callbacks, not GPU presentation or touch latency.
 
 ### Navigation bar
 
@@ -526,8 +512,19 @@ Use `expanded` and `onExpandedChange` to coordinate results with the field.
 Escape clears a query first, then closes the field. Closing clears the query.
 Set `label`, `placeholder`, `clearLabel` and `closeLabel` for localization.
 The field and tab fold retain their existing springs, unverified on iPhone.
-Run `node_modules/.bin/vite examples/navigation --config vite.example.config.ts --port 5191`
-to try both navigation components.
+
+### Dragging tabs and switches
+
+Tab and segmented control drags commit the visible column under the release point immediately. Overshooting
+the ends lands on the outer tab. A diagonal drag that starts on the tab bar stays with
+the bar. A tap can drift slightly without interrupting the traveling lens. Drag release
+lowers the lens immediately, while taps keep their lift animation. These are web gesture
+rules. The Mac segmented control has no equivalent lifted tab lens.
+
+On a mouse or trackpad, the lifted switch stays at a stop until the pointer crosses
+the midpoint from the thumb side. The two travel curves were fitted separately to
+AppKit NSSwitch on macOS 27.3. Reversing preserves velocity. Touch retains continuous
+travel and the provisional midpoint choice. iPhone motion remains unverified.
 
 ### Optional haptics
 
@@ -545,11 +542,6 @@ names to milliseconds on supporting browsers. Unmapped and unsupported events ar
 An exposed API does not guarantee a physical pulse. Native apps can route selection changes
 to [UISelectionFeedbackGenerator](https://developer.apple.com/documentation/uikit/uiselectionfeedbackgenerator/selectionchanged%28%29).
 The event mapping is a web convention. Exact hardware feedback is unverified.
-
-On a mouse or trackpad, the lifted switch stays at a stop until the pointer crosses
-the midpoint from the thumb side. The two travel curves were fitted separately to
-AppKit NSSwitch on macOS 27.3. Reversing preserves velocity. Touch retains continuous
-travel and the provisional midpoint choice. iPhone motion remains unverified.
 
 ### In-app notifications
 
@@ -570,12 +562,6 @@ the right, fading and sharpening on one spring, and `onDismiss` is called once i
 again. Place it in a `position: fixed` corner so the slide adds no scrolling. Touch keeps a short
 drop from above, which has not been measured.
 
-Tab and segmented control drags commit the visible column under the release point immediately. Overshooting
-the ends lands on the outer tab. A diagonal drag that starts on the tab bar stays with
-the bar. A tap can drift slightly without interrupting the traveling lens. Drag release
-lowers the lens immediately, while taps keep their lift animation. These are web gesture
-rules. The Mac segmented control has no equivalent lifted tab lens.
-
 ### Tab accessory
 
 Pass `accessory={inline => <Player compact={inline} />}` to GlassTabBar, with or without
@@ -591,7 +577,7 @@ parent. Allow extra scroll padding at the bottom for the accessory and keep its 
 
 ### Inspectors and split actions
 
-The [controls example](examples/controls/main.tsx) uses a nonmodal `GlassInspector` as a detail pane.
+`GlassInspector` is a nonmodal detail pane.
 Give it a `title`, optional `footer` and an `onClose` callback for a dismiss button. The parent
 owns visibility and restores focus. Place the inspector at the trailing edge using logical layout.
 Short sidebars support dragging directly between button rows. Overflowing lists preserve touch scrolling.

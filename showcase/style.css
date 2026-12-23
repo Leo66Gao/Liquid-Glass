@@ -1,0 +1,153 @@
+body {
+  margin: 0;
+  background: #2b2350;
+  font: 500 16px/1.35 -apple-system, system-ui, sans-serif;
+}
+.scene {
+  --edge: max(20px, env(safe-area-inset-left));
+  --drop: clamp(104px, 21vmin, 168px);
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+}
+.photo,
+.shade,
+.ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.photo {
+  object-fit: cover;
+  transition: opacity 0.45s;
+}
+.shade {
+  background: #000;
+}
+.ground {
+  outline-offset: -4px;
+}
+
+/* The clock, and the drops that lie over it. */
+h1 {
+  position: absolute;
+  inset: 15% 0 auto;
+  margin: 0;
+  color: #fff;
+  font: 600 clamp(104px, 25vmin, 216px) / 1 -apple-system, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  text-align: center;
+  pointer-events: none;
+}
+.drops {
+  position: absolute;
+  top: calc(15% + clamp(36px, 7.5vmin, 72px));
+  left: 50%;
+  width: min(720px, 100% - 32px);
+  height: calc(var(--drop) * 2);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.drop {
+  position: absolute;
+  width: var(--drop);
+  height: var(--drop);
+  border-radius: 50%;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+.drop:active {
+  cursor: grabbing;
+}
+
+.tools {
+  position: absolute;
+  top: max(20px, env(safe-area-inset-top));
+  right: var(--edge);
+  display: flex;
+  gap: 12px;
+}
+.round {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.round svg {
+  width: 22px;
+  height: 22px;
+}
+.notes {
+  position: fixed;
+  top: calc(max(20px, env(safe-area-inset-top)) + 60px);
+  right: var(--edge);
+  width: min(344px, 100% - 2 * var(--edge));
+}
+
+.dock {
+  position: absolute;
+  inset: auto 0 max(24px, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+.dock > * {
+  pointer-events: auto;
+}
+.light {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(336px, 100% - 2 * var(--edge));
+  height: 48px;
+  padding: 0 16px;
+}
+.light > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.light > [data-lg-slider] {
+  flex: 1;
+}
+.panel {
+  display: grid;
+  gap: 16px;
+  padding: 12px 8px 0;
+}
+.panel > :first-child {
+  padding-inline: 0;
+}
+.panel [data-lg-segment] {
+  flex: 1;
+}
+.panel [data-lg-segmented] {
+  display: flex;
+}
+.panel label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: -10px;
+  font-size: 13px;
+  opacity: 0.7;
+}
+@media (max-height: 640px) {
+  h1,
+  .drops {
+    margin-top: -40px;
+  }
+}
