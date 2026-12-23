@@ -1,4 +1,5 @@
 import { TONE_FADE_S } from "../core/tone";
+import { formStyles } from "./form-styles";
 
 /**
  * The library's only CSS, injected once per document, first in <head>.
@@ -491,30 +492,8 @@ const css = `
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
   [data-lg-navigation]:not([data-lg-edge=none])::before{background:Canvas;opacity:1}
 }
-:where([data-lg-text]){
-  min-height:44px;min-width:0;max-width:100%;padding-inline:12px;box-sizing:border-box;font:inherit;
-  background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;border:0;border-radius:12px
-}
-:where([data-lg-choice]){display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;min-width:44px}
-:where([data-lg-choice])>input{width:16px;height:16px;margin:0;cursor:inherit}
-:where([data-lg-text]:disabled,[data-lg-choice]:has(:disabled)){cursor:default;opacity:.5}
-:where([data-lg-toggle]){min-width:44px;min-height:44px}
-:where([data-lg-toggle][aria-pressed=true]){box-shadow:inset 0 0 0 2px currentColor}
-:where([data-lg-progress],[data-lg-gauge]){max-width:100%;vertical-align:middle}
-:where([data-lg-activity]){display:inline-block;width:32px;height:32px;vertical-align:middle}
-/* NSProgressIndicator on macOS, 32 pt, eight steps per 800 ms revolution. */
-@keyframes lg-spin{to{transform:rotate(1turn)}}
-@media (prefers-reduced-motion:no-preference){:where([data-lg-activity])>svg{animation:lg-spin 800ms steps(8) infinite}}
-@media (prefers-contrast:more),(forced-colors:active),(prefers-reduced-transparency:reduce){
-  [data-lg-text]{color:CanvasText;background:Canvas;border:1px solid CanvasText}
-  [data-lg-toggle][aria-pressed=true]{outline:2px solid Highlight}
-}
-:where([data-lg-date]){
-  color-scheme:inherit;min-height:44px;min-width:0;max-width:100%;padding-inline:10px;box-sizing:border-box;
-  font:inherit;color:inherit;background:color-mix(in srgb,currentColor 8%,transparent);border:0;border-radius:12px
-}
-:where([data-lg-date]):disabled{opacity:.5}
-:where([data-lg-date],[data-lg-notification]>button):focus-visible{outline:2px solid Highlight;outline-offset:1px}
+${formStyles}
+:where([data-lg-notification]>button):focus-visible{outline:2px solid Highlight;outline-offset:1px}
 :where([data-lg-notification]){
   display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:8px 10px 8px 16px;
   min-height:60px;border-radius:22px;font:400 15px/1.35 -apple-system,system-ui,sans-serif
@@ -527,12 +506,12 @@ const css = `
 }
 :where([data-lg-notification])>button:is(:focus-visible,:active){background:color-mix(in srgb,currentColor 14%,transparent)}
 @media(hover:hover){
-  :where([data-lg-notification])>button:hover,:where([data-lg-date]):enabled:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+  :where([data-lg-notification])>button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
 }
 :where([data-lg-notifications],[data-lg-notifications]>div){display:grid;gap:10px;--lg-button-height:44px}
 :where([data-lg-notifications])>[data-lg-button]{justify-self:center}
 @media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active){
-  :is([data-lg-notification],[data-lg-date]){background:Canvas;color:CanvasText;outline:1px solid CanvasText}
+  [data-lg-notification]{background:Canvas;color:CanvasText;outline:1px solid CanvasText}
   [data-lg-notification]>[data-lg-canvas]{visibility:hidden}
 }
 [data-lg-sheet] > [data-lg-dialog-content]{height:100%;padding:0;overflow:hidden;color-scheme:light;background:color-mix(in srgb, Canvas calc(100% * var(--lg-sheet-opacity)), transparent)}

@@ -132,16 +132,16 @@ export { GlassNavigationBar } from "./navigation-bar";
 export type { GlassNavigationBarProps } from "./navigation-bar";
 export { useGlassHaptic, vibrationFeedback } from "./haptics";
 export type { GlassHaptic, GlassHapticHandler } from "./haptics";
-export { GlassDatePicker } from "./date-picker";
-export type { GlassDatePickerProps } from "./date-picker";
+export { GlassCalendar, GlassDatePicker } from "./date-picker";
+export type { GlassCalendarProps, GlassDatePickerProps } from "./date-picker";
 export { GlassNotification, GlassNotificationStack } from "./notification";
 export type { GlassNotificationProps, GlassNotificationStackProps } from "./notification";
 export {
-  GlassTextField, GlassComboBox, GlassCheckbox, GlassRadio, GlassToggleButton,
+  GlassTextField, GlassComboBox, GlassProgressRing, GlassCheckbox, GlassRadio, GlassToggleButton,
   GlassProgress, GlassGauge, GlassActivityIndicator,
 } from "./form-controls";
 export type {
-  GlassTextFieldProps, GlassComboBoxProps, GlassChoiceProps, GlassToggleButtonProps,
+  GlassTextFieldProps, GlassComboBoxProps, GlassChoiceProps, GlassCheckboxProps, GlassProgressRingProps, GlassToggleButtonProps,
 } from "./form-controls";
 export { GlassInspector, type GlassInspectorProps } from "./inspector";
 export { GlassSplitButton, type GlassSplitButtonProps } from "./split-button";

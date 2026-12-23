@@ -444,3 +444,25 @@ test("one frame between a coalesced move and release preserves travel and moment
     }
   }
 });
+
+for (const profile of ["tabBar", "segmented"] as const) {
+  test(`a dragged ${profile} lens centres on the pointer, wherever it was grabbed`, () => {
+    const bar = { x: 0, y: 0, width: 344, height: 62 };
+    const segments = [0, 1, 2, 3].map((i) => ({ x: i * 86, y: 4, width: 86, height: 54 }));
+    for (const [selected, from, to] of [[0, 80, 215], [3, 43, 215], [0, 43, 215]] as const) {
+      const machine = createLensMachine({ bar, segments, dpr: 2 }, selected, { profile });
+      machine.advance(1 / hz, 0);
+      machine.press(Math.floor(from / 86), { x: from, y: 30 }, 0);
+      let frame = machine.advance(1 / hz, 1000 / hz);
+      for (let i = 1; i <= hz / 2; i++) {
+        const x = from + ((to - from) * i) / (hz / 2);
+        machine.move({ x, y: 30 });
+        frame = machine.advance(1 / hz, (1000 * (i + 1)) / hz);
+        if (i > hz / 5) expect(Math.abs(centreOf(frame.lens) - x)).toBeLessThan(5);
+      }
+      expect(machine.release(true, 520)).toBe(2);
+      // It settles from where it was drawn.
+      expect(Math.abs(centreOf(machine.advance(1 / hz, 528).lens) - centreOf(frame.lens))).toBeLessThan(8);
+    }
+  });
+}

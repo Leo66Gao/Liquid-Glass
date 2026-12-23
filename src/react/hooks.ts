@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { Ref, RefCallback } from "react";
+import type { Ref, RefCallback, RefObject } from "react";
 import type { Appearance, Radii, Rect, Shape } from "../protocol";
 import type { GlassScene, GlassSurfaceHandle, GlassTone, SurfaceOptions } from "../scene/scene";
 import type { DragPadHandlers } from "../scene/ios/drag-pad";
@@ -622,4 +622,19 @@ export function runMotion(
     if (tick(now)) frame = requestAnimationFrame(step);
   }
   return () => cancelAnimationFrame(frame);
+}
+
+/** Go back to the starting value when the field's form is reset. A controlled field's owner decides. */
+export function useFormReset(field: RefObject<HTMLInputElement | null>, reset: (() => void) | null): void {
+  const latest = useRef(reset);
+  latest.current = reset;
+  useEffect(() => {
+    const form = field.current?.form;
+    if (!form) return;
+    const onReset = (event: Event) => {
+      if (!event.defaultPrevented) latest.current?.();
+    };
+    form.addEventListener("reset", onReset);
+    return () => form.removeEventListener("reset", onReset);
+  }, [field]);
 }

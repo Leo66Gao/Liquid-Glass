@@ -3,7 +3,10 @@ export const press = { pullLimit: 32, actionLimit: 4 } as const;
 
 export const lens = {
   settle: { dampingRatio: 0.85, response: 0.4 },
-  follow: { dampingRatio: 0.85, response: 0.2 },
+  /** Seconds in which a dragged lens closes most of its distance to the pointer. */
+  catchUp: 0.03,
+  /** The fastest a release may throw the lens, px/s. */
+  maxSpeed: 1800,
   size: { dampingRatio: 1, response: 0.25 },
   releaseDistance: 8,
 } as const;

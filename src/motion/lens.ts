@@ -134,7 +134,7 @@ export function createLensMachine(
   const x = createSpring(centre(selected));
   const width = createSpring(faceAt(x.value).width);
   const hover = { index: null as number | null, alpha: createSpring(), x: createSpring(x.value) };
-  let contact: { index: number; origin: number; highlighted: number; dragged: boolean; painted: boolean; visibleX: number; visibleWidth: number } | null =
+  let contact: { index: number; origin: number; highlighted: number; dragged: boolean; painted: boolean; target: number; lag: number } | null =
     null;
   let waitingForArrival = false;
   let releaseAfterFrame = false;
@@ -147,6 +147,19 @@ export function createLensMachine(
       if (x.target !== target || x.active) springTo(x, target, spring);
       if (width.target !== nextWidth) springTo(width, nextWidth, config.size);
     }
+  }
+
+  /** One frame of a drag. Only frames move the lens, so a release settles from what was drawn. */
+  function follow(dt: number) {
+    if (!contact || !(dt > 0)) return;
+    contact.lag *= Math.exp(-dt / config.catchUp);
+    if (Math.abs(contact.lag) < 0.25) contact.lag = 0;
+    const next = contact.target + contact.lag;
+    // The speed carries into the settle, within what the bar can show.
+    const speed = clamp((next - x.value) / dt, -config.maxSpeed, config.maxSpeed);
+    x.velocity += (speed - x.velocity) * Math.min(1, dt / 0.03);
+    x.value = x.target = next;
+    x.active = contact.lag !== 0 || Math.abs(x.velocity) > 1;
   }
 
   function hit(px: number) {
@@ -208,7 +221,7 @@ export function createLensMachine(
       waitingForArrival = false;
       releaseAfterFrame = false;
       contact = { index, origin: point.x, highlighted: index, dragged: false,
-        painted: false, visibleX: x.value, visibleWidth: width.value };
+        painted: false, target: x.value, lag: 0 };
       springSet(hover.alpha, 0);
       if (!quiet && !reduced())
         platter.press({ x: point.x - layout.bar.x, y: point.y - layout.bar.y });
@@ -227,27 +240,31 @@ export function createLensMachine(
       // not replace an in-flight tap spring with an immediate position write.
       if (!contact.dragged && (delta === 0 || (next === contact.index &&
           Math.abs(delta) <= thumb.tapSlop && x.active))) return;
-      contact.dragged = true;
-      const raw = centre(contact.index) + delta;
-      const edge = clamp(raw, first(), last());
+      // The lens centres on the pointer, wherever the segment was grabbed, so what is under the
+      // pointer is what a release selects.
+      const edge = clamp(point.x, first(), last());
       const half = width.target / 2;
       const target = quiet
-        ? edge + (first() === last() || reduced() ? 0 : rubberBand(raw - edge, 12))
-        : clamp(raw, bar.x + half, Math.max(bar.x + half, bar.x + bar.width - half));
-      // Continuous samples track directly. A coalesced jump past the edge
-      // of the painted pill needs intermediate frames, even if a single
-      // animation frame slips in before pointerup.
-      const distance = Math.abs(target - contact.visibleX);
-      const bridge = distance > contact.visibleWidth / 2 || (x.active && distance > config.releaseDistance);
-      travel(contact.highlighted, target, config.follow, bridge);
+        ? edge + (first() === last() || reduced() ? 0 : rubberBand(point.x - edge, 12))
+        : clamp(point.x, bar.x + half, Math.max(bar.x + half, bar.x + bar.width - half));
+      // Continuous samples track exactly. The distance to the pointer when a drag starts, and a
+      // jump too long to be one step of a drag, are caught up over the next few frames.
+      if (!contact.dragged) contact.lag = x.value - target;
+      else if (Math.abs(target - contact.target) > half) contact.lag += contact.target - target;
+      contact.dragged = true;
+      contact.target = target;
+      const wide = layout.segments[contact.highlighted]?.width ?? width.value;
+      if (reduced()) {
+        springSet(x, target);
+        springSet(width, wide);
+      } else {
+        x.active = true;
+        if (width.target !== wide) springTo(width, wide, config.size);
+      }
     },
     release(commit, now = performance.now()) {
       if (!contact) return selected;
       const { highlighted, dragged, painted } = contact;
-      // A release can be the first move, or land between two frames. Settle
-      // from what was drawn, never from a follow position nobody saw.
-      if (dragged && x.value !== contact.visibleX) springSet(x, contact.visibleX);
-      if (dragged && width.value !== contact.visibleWidth) springSet(width, contact.visibleWidth);
       contact = null;
       if (!quiet) platter.release();
       if (commit && !layout.disabled?.[highlighted] && layout.segments[highlighted]) {
@@ -281,7 +298,8 @@ export function createLensMachine(
         springSet(x, x.target);
         springSet(width, width.target);
       }
-      stepSpring(x, dt);
+      if (contact?.dragged && !reduced()) follow(dt);
+      else stepSpring(x, dt);
       stepSpring(width, dt);
       if (waitingForArrival && Math.abs(x.value - x.target) < config.releaseDistance) {
         waitingForArrival = false;
@@ -294,8 +312,6 @@ export function createLensMachine(
       }
       if (contact) {
         contact.painted = true;
-        contact.visibleX = x.value;
-        contact.visibleWidth = width.value;
       }
       stepHover(dt);
       const bar = layout.bar;

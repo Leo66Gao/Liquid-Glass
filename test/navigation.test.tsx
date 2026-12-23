@@ -221,6 +221,11 @@ import {
   GlassGauge, GlassProgress, GlassActivityIndicator,
 } from "../src/react/form-controls";
 
+const type = (input: HTMLInputElement, text: string) => act(() => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
 test("form controls keep native submission, radio exclusion and reset", () => {
   const host = mount(<form>
     <GlassCheckbox name="show" defaultChecked>Show</GlassCheckbox>
@@ -234,8 +239,11 @@ test("form controls keep native submission, radio exclusion and reset", () => {
   act(() => items[2].click());
   expect(new FormData(form).get("size")).toBe("2");
   expect(items[1].checked).toBe(false);
-  expect(items[4].list?.options).toHaveLength(2);
-  form.reset();
+  type(items[4], "Something else");
+  expect(new FormData(form).get("choice")).toBe("Something else");
+  act(() => host.querySelector<HTMLButtonElement>("[data-lg-combo]>button")!.click());
+  expect(document.querySelectorAll("[role=menuitemradio]")).toHaveLength(2);
+  act(() => form.reset());
   expect(Object.fromEntries(new FormData(form))).toEqual({show:"on",size:"1",title:"Title",choice:"B"});
 });
 
@@ -347,4 +355,31 @@ test("tooltip preserves descriptions and Escape dismisses help without moving fo
   key(button, "Escape");
   expect(tip.hidden).toBe(true);
   expect(document.activeElement).toBe(button);
+});
+
+import { GlassCalendar } from "../src/react/date-picker";
+
+test("the calendar lays out a month, keeps to its bounds and moves by keyboard", () => {
+  const picked: string[] = [];
+  const host = mount(<GlassCalendar defaultValue="2026-12-22" locale="en-GB" weekStart={1} min="2026-12-05"
+    onValueChange={d => picked.push(d)} />);
+  const days = () => [...host.querySelectorAll<HTMLButtonElement>("td>button")];
+  expect(days().map(d => d.textContent).slice(0, 3)).toEqual(["30", "1", "2"]);
+  expect(days()).toHaveLength(42);
+  expect(days()[4]!.disabled).toBe(true);
+  expect(host.querySelector("[aria-pressed=true]")!.textContent).toBe("22");
+  key(host.querySelector("table")!, "PageDown");
+  expect(host.querySelector("strong")!.textContent).toBe("January 2027");
+  expect(document.activeElement!.textContent).toBe("22");
+  key(host.querySelector("table")!, "ArrowDown");
+  act(() => (document.activeElement as HTMLElement).click());
+  expect(picked).toEqual(["2027-01-29"]);
+});
+
+test("date arrows step a day over a month's end and stop at the limit", () => {
+  const values: string[] = [];
+  const host = mount(<GlassDatePicker aria-label="Day" defaultValue="2024-02-28" max="2024-03-01" onValueChange={v => values.push(v)} />);
+  const [later] = host.querySelectorAll<HTMLButtonElement>("[data-lg-arrows]>button");
+  for (let i = 0; i < 4; i++) act(() => later!.click());
+  expect(values).toEqual(["2024-02-29", "2024-03-01"]);
 });
