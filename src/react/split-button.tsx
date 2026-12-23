@@ -1,7 +1,7 @@
 import type { ReactNode, MouseEventHandler } from "react";
 import { GlassToolbar, GlassToolbarButton, GlassToolbarSeparator, type GlassToolbarProps } from "./toolbar";
 import { GlassMenu, GlassMenuTrigger, GlassMenuPopup } from "./menu";
-import { desktopPointer, useGlassScene } from "./hooks";
+import { macLike, useGlassScene } from "./hooks";
 
 export interface GlassSplitButtonProps extends Omit<GlassToolbarProps, "orientation" | "onClick"> {
   label: string;
@@ -16,7 +16,7 @@ export function GlassSplitButton({
   label, onAction, menuLabel, children, disabled, ...props
 }: GlassSplitButtonProps) {
   // On a Mac the menu hangs from the arrow, its edge against the bar's; on touch it grows over it.
-  const mac = !useGlassScene()?.controllers && desktopPointer();
+  const mac = macLike(useGlassScene());
   return <GlassToolbar aria-label={label} {...props} data-lg-split="">
     <GlassToolbarButton disabled={disabled} onClick={onAction}>{label}</GlassToolbarButton>
     <GlassToolbarSeparator />

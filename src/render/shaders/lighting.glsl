@@ -17,7 +17,7 @@ const float EDGE_DEPTH = 12.0;
 
 // Light from straight above and below, fixed to the screen: a sharp edge one point deep and a
 // soft glow that fades over eight. The glow keeps to edges that face the light more squarely.
-vec3 edgeLight(vec3 seen, vec2 n, float d, float gain) {
+vec3 edgeLight(vec3 seen, vec2 n, float d, float gain, vec2 light) {
   float within = max(-d, 0.0);
   if (within >= 8.0) return seen;
   float facing = abs(dot(n, uLight.xy));
@@ -25,7 +25,7 @@ vec3 edgeLight(vec3 seen, vec2 n, float d, float gain) {
   float fade = 1.0 - within * 0.125;
   float edge = 0.84 * clamp(1.2 - within, 0.0, 1.0) * clamp((facing - 0.174) / 0.826, 0.0, 1.0);
   float glow = 0.26 * fade * fade * sqrt(fade) * narrow / (1.0 + 3.0 * (1.0 - narrow));
-  return min(seen + gain * (edge + glow) * (uLighting.x + uLighting.y * seen), vec3(1.0));
+  return min(seen + gain * (edge + glow) * (light.x + light.y * seen), vec3(1.0));
 }
 
 // The dark line in the half point outside the edge, strongest on the flanks. It darkens what is
@@ -34,7 +34,16 @@ float edgeLine(vec2 p, vec2 n, float d) {
   float band = coverage(d - 0.5) - coverage(d);
   if (band <= 0.0) return 0.0;
   float lobe;
-  if (uLighting.w < 0.0) {
+  float luma = dot(sharpAt(p), LUMA);
+  float strength = min(uLighting.z * (3.0 - 2.0 * luma), 0.58);
+  if (uTouch > 0.5) {
+    // An iPhone draws it darker, and further around the corners. (Measured on iOS 27.3.)
+    bool dark = uLighting.w < 0.0 && uLighting.w > -5.0;
+    strength = dark ? 0.605 : min(0.305 * (3.0 - 2.0 * luma), 0.605);
+  }
+  if (uLighting.w < 0.0 && uTouch > 0.5) {
+    lobe = mix(uLighting.w > -5.0 ? 0.0 : 0.31, 1.0, pow(abs(n.x), 2.5));
+  } else if (uLighting.w < 0.0) {
     // Regular glass: faint around the curve, deepening only where the edge stands upright. From
     // 3 on dark glass to 8 on light, whose line also keeps a third of itself at the top.
     lobe = mix(0.064 * clamp(-uLighting.w - 3.0, 0.0, 5.0), 1.0, pow(abs(n.x), -uLighting.w));
@@ -42,7 +51,7 @@ float edgeLine(vec2 p, vec2 n, float d) {
     lobe = clamp((abs(n.x) - uLighting.w) / (1.0 - uLighting.w), 0.0, 1.0);
     lobe /= 1.0 + 0.5 * (1.0 - lobe);
   }
-  return band * lobe * min(uLighting.z * (3.0 - 2.0 * dot(sharpAt(p), LUMA)), 0.58);
+  return band * lobe * strength;
 }
 
 // The lighting on a thumb: a faint shade inside the lit edge and along the flanks, a sheen

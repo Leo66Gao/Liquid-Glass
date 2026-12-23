@@ -59,6 +59,7 @@ const UNIFORMS = [
   "uLighting",
   "uSharp",
   "uLight",
+  "uTouch",
   "uTint",
   "uSolid",
   "uShadow",
@@ -401,6 +402,7 @@ function sameMaterial(a: Material, b: Material): boolean {
     a.hairline !== b.hairline ||
     a.hairlineCap !== b.hairlineCap ||
     a.dim !== b.dim ||
+    !!a.touch !== !!b.touch ||
     (a.solid ?? 0) !== (b.solid ?? 0)
   )
     return false;
@@ -968,7 +970,7 @@ export class GlassPass {
     if (set.lensEnd > set.bodyEnd) {
       const lens = set.lensEnd === set.bodyEnd + 1 ? set.shapes[set.bodyEnd] : null;
       const lensKind =
-        lens?.role === "slider" ? 1 : lens?.role === "thumb" ? 2 : lens?.selectionLens ? 3 : 0;
+        lens?.role === "slider" ? (lens.selectionLens ? 4 : 1) : lens?.role === "thumb" ? 2 : lens?.selectionLens ? 3 : 0;
       if (lensKind === 2 || lensKind === 3)
         gl.uniform1f(u.uLensExpansion, lens?.expansion ?? lens?.lift ?? 0);
       if (held.lensKind !== lensKind) {
@@ -1022,6 +1024,7 @@ export class GlassPass {
       if (glassTint) gl.uniform4f(u.uTint, glassTint[0], glassTint[1], glassTint[2], glassTint[3]);
       else gl.uniform4f(u.uTint, 0, 0, 0, 0);
       gl.uniform1f(u.uSolid, material.solid ?? 0);
+      gl.uniform1f(u.uTouch, material.touch ? 1 : 0);
       gl.uniform4f(
         u.uShadow,
         shadow?.x ?? 0,

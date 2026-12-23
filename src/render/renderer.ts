@@ -1801,6 +1801,9 @@ export class Renderer {
     this.recentCount = 0;
     this.drawJobs(gpu, [job], viewport);
     this.gl.disable(this.gl.SCISSOR_TEST);
+    // WebKit may show a picture before the GPU has drawn it. Its memory last held another
+    // surface's, whose glass then flashed up in this one for a frame.
+    this.gl.finish();
     const whole = { x: 0, y: 0, dx: 0, dy: 0, width, height };
     return this.take([{ slot, ...whole, canvasWidth: width, canvasHeight: height }]);
   }
@@ -2407,6 +2410,7 @@ function hashMaterial(h: Hash, material: Material): void {
   h.json(material.hairlineCap);
   h.numbers(material.tint);
   h.json(material.dim);
+  h.json(material.touch ? 1 : 0);
   h.optional(material.solid);
   hashShadow(h, material.shadow);
   h.optional(material.lightAngle);

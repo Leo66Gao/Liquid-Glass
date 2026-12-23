@@ -10,7 +10,7 @@ import {
 import { useControllable, useMergedRef, useIsomorphicLayoutEffect } from "./hooks";
 import { GlassSurface } from "./surface";
 import { GlassSearchField, type GlassSearchFieldProps } from "./fields";
-import { GlassSegmented, GlassSegmentedItem } from "./segmented";
+import { SegmentedBar, GlassSegmentedItem } from "./segmented";
 import { useTabBarFold } from "./tabbar-fold";
 import type { GlassSegmentedItemProps, GlassSegmentedProps } from "./segmented";
 
@@ -153,7 +153,7 @@ function Tabs({
   }, [folded, nativeLabels]);
 
   return (
-    <GlassSegmented
+    <SegmentedBar
       {...props}
       ref={merged}
       material={material}
@@ -183,7 +183,7 @@ function Tabs({
       data-lg-tabbar=""
     >
       {compactLayout ? [active] : tabs}
-    </GlassSegmented>
+    </SegmentedBar>
   );
 }
 

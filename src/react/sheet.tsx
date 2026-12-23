@@ -78,7 +78,7 @@ export function GlassSheetPopup({
   return <GlassDialogPopup {...props} placement="bottom" width={width} radius={radius}
     data-lg-sheet="" style={{ ...style, "--lg-sheet-inset": 8*(1-full)+"px",
       // A full sheet runs its lower corners off the edge.
-      "--lg-sheet-under": radius*full+"px", height: `calc(${height*100}% + var(--lg-sheet-under))`, } as React.CSSProperties} solid={Math.max(0, 2 * height - 1)}>
+      "--lg-sheet-under": radius*full+"px", height: `calc(${height*100}% + var(--lg-sheet-under) + ${1-full} * var(--_lg-sheet-extra,0px))`, } as React.CSSProperties} solid={Math.max(0, 2 * height - 1)}>
     {stops.length > 1 && <div role="slider" aria-label={resizeLabel} tabIndex={0}
       aria-orientation="vertical" aria-valuemin={stops[0]*100} aria-valuemax={stops[stops.length-1]*100}
       aria-valuenow={height*100} aria-valuetext={Math.round(height*100)+"%"} data-lg-grabber=""

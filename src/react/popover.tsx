@@ -15,7 +15,7 @@ import {
   useDialog,
 } from "./dialog";
 import {
-  desktopPointer,
+  macLike,
   GroupContext,
   glideStyle,
   PopoverPortals,
@@ -28,7 +28,8 @@ import {
 } from "./hooks";
 import type { Shape } from "../protocol";
 import { fixedContainer, frameOf, intoFrame } from "./fixed-frame";
-import { placePanel } from "./menu";
+import { InsideModal, useModal } from "./modal";
+import { VIEWPORT_MARGIN, placePanel } from "./menu";
 import { usePanelTransition } from "./panel-transition";
 
 export const GlassPopover = GlassDialog;
@@ -133,6 +134,7 @@ function Panel({
   const inside = useRef(new WeakSet<Event>());
   const wasOpen = useRef(false);
   if (open && !shown) setShown(true);
+  useModal(open);
 
   useIsomorphicLayoutEffect(() => {
     if (!shown) return;
@@ -222,7 +224,9 @@ function Panel({
       const frame = frameOf(container);
       const r = intoFrame(frame, seen);
       const below = frame.height - r.y - r.height;
-      const preferred = side === "auto" ? (r.y > below ? "top" : "bottom") : side;
+      // An iPhone opens it above whenever it fits there.
+      const above = r.y - 13 - VIEWPORT_MARGIN >= Math.min(maxHeight, body.offsetHeight);
+      const preferred = side !== "auto" ? side : macLike(scene) ? (r.y > below ? "top" : "bottom") : above ? "top" : "bottom";
       const rtl = getComputedStyle(node).direction === "rtl";
       const logical =
         rtl && (preferred === "top" || preferred === "bottom") && align !== "center"
@@ -230,7 +234,7 @@ function Panel({
             ? "end"
             : "start"
           : align;
-      const gap = offset ?? (replaceTrigger ? 0 : arrow ? (!scene?.controllers && desktopPointer() ? 14 : 12) : 6);
+      const gap = offset ?? (replaceTrigger ? 0 : arrow ? (macLike(scene) ? 14 : 13) : 6);
       // Glass canvases and gesture pads overhang their controls. Their painted
       // bounds change while menus open and must never reposition a top popover.
       const natural = Math.min(maxHeight, body.offsetHeight);
@@ -505,7 +509,9 @@ function Panel({
           {/* Clip the moving scroller, so the content spring cannot grow its scroll range. */}
           <div data-lg-popover-clip="" ref={clip}>
             <div data-lg-popover-scroll="" ref={inner}>
-              <div data-lg-popover-content="">{children}</div>
+              <div data-lg-popover-content="">
+                <InsideModal value={true}>{children}</InsideModal>
+              </div>
             </div>
           </div>
         </PopoverPortals>

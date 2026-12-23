@@ -2,7 +2,7 @@ import { useCallback, useRef, type RefObject } from "react";
 import type { Rect, Shape } from "../protocol";
 import type { GlassSurfaceHandle } from "../scene/scene";
 import { calloutShapes, tipRect } from "./callout";
-import { glideStyle, useGlassScene, useIsomorphicLayoutEffect } from "./hooks";
+import { glideStyle, macLike, useGlassScene, useIsomorphicLayoutEffect } from "./hooks";
 import { createGlassFollower, holdControls, type PanelGeometry } from "./panel-morph";
 import { useGlassTransition } from "./transition";
 
@@ -28,12 +28,13 @@ export function growingCallout(
   { panel, button }: PanelGeometry,
   radius: number,
   arrow: boolean,
+  ios = false,
 ): Shape[] {
   const scale = grownBy(v, SEED);
   const origin = { x: button.x + button.width / 2, y: button.y + button.height / 2 };
   const corner = Math.min(radius, panel.width / 2, panel.height / 2);
   const tip = arrow ? tipRect(panel, radius, button) : null;
-  return calloutShapes(panel, [corner, corner, corner, corner], tip).map((shape) => ({
+  return calloutShapes(panel, [corner, corner, corner, corner], tip, ios).map((shape) => ({
     ...shape,
     rect: scaled(shape.rect, origin, scale),
     radii: shape.radii.map((r) => r * scale) as unknown as Shape["radii"],
@@ -83,14 +84,12 @@ export function usePanelTransition({
   onClosed: () => void;
 }) {
   const scene = useGlassScene();
+  const ios = !macLike(scene);
   const live = enabled && !replace && !!scene?.controllers && !scene.error;
   // AppKit NSPopover, macOS 27.3 at 2x. Scale and alpha were measured
   // together. Leave the existing touch and replacement paths alone.
   const desktop =
-    !replace &&
-    !scene?.controllers &&
-    typeof matchMedia === "function" &&
-    matchMedia("(pointer: fine)")?.matches;
+    !replace && macLike(scene);
   const release = useRef<(() => void) | null>(null);
   const follower = useRef<ReturnType<typeof createGlassFollower<number>> | null>(null);
   useIsomorphicLayoutEffect(() => {
@@ -112,12 +111,12 @@ export function usePanelTransition({
     const drawn = held.current;
     held.current = null;
     if (drawn && surface?.element.isConnected) {
-      surface.setShapes(at && arrow ? growingCallout(1, at, radius, true) : [], "callout");
+      surface.setShapes(at && arrow ? growingCallout(1, at, radius, true, ios) : [], "callout");
     }
     release.current?.();
     release.current = null;
     if (mask.current) mask.current.style.clipPath = mask.current.style.opacity = "";
-  }, [surface, geometry, held, mask, radius, arrow]);
+  }, [surface, geometry, held, mask, radius, arrow, ios]);
   const restNow = useRef(rest);
   useIsomorphicLayoutEffect(() => {
     restNow.current = rest;
@@ -137,7 +136,7 @@ export function usePanelTransition({
     let shown: number | undefined = v;
     if (scene && surface) {
       release.current ??= holdControls(scene, surface.element);
-      held.current = growingCallout(v, at, radius, arrow);
+      held.current = growingCallout(v, at, radius, arrow, ios);
       surface.setShapes(held.current, "callout");
       // Growing, the content waits for the glass it lies on. Shrinking, it must not outlast it.
       if (open) {
@@ -200,8 +199,8 @@ export function usePanelTransition({
       movesLayout: !live,
       openResponse: desktop ? 0.31 : replace ? 0.36 : 0.38,
       openDamping: desktop ? 0.79 : replace ? 0.74 : 0.82,
-      closeResponse: desktop ? 0.345 : undefined,
-      closeDamping: desktop ? 0.89 : undefined,
+      closeResponse: desktop ? 0.345 : replace ? undefined : 0.62,
+      closeDamping: desktop ? 0.89 : replace ? undefined : 1,
       waitForGlass: desktop ? panel : undefined,
       onRest: () => {
         if (!open) onClosed();

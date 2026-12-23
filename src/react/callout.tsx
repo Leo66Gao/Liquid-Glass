@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, RefObject } from "react";
 import type { Appearance, MaterialKind, Radii, Rect, Shape } from "../protocol";
 import {
+  macLike,
   pressBodies,
   rectIn,
   SurfaceContext,
@@ -51,11 +52,28 @@ export function tipRect(size: { width: number; height: number }, radius: number,
   return { x: -reach, y: at, width: reach + 1, height: width };
 }
 
+/**
+ * An iPhone's tip is a sharp one with straight sides: a square on its corner, centered on the
+ * panel's edge. Half its diagonal, how round its point is and how softly it leaves the edge, px.
+ * (Measured on iOS 27.3.)
+ */
+const POINT = { half: 13.7, round: 2.7, merge: 4 };
+
+/** The iPhone's tip where `tipRect` put a Mac's. */
+export function pointRect(size: { width: number; height: number }, tip: Rect): Rect {
+  const { half } = POINT;
+  const beside = tip.width > tip.height;
+  const x = beside ? (tip.x < 0 ? 0 : size.width) : tip.x + tip.width / 2;
+  const y = beside ? tip.y + tip.height / 2 : tip.y < 0 ? 0 : size.height;
+  return { x: x - half, y: y - half, width: 2 * half, height: 2 * half };
+}
+
 /** The panel and its tip in one field, so the rim runs continuously around both. */
 export function calloutShapes(
   size: { width: number; height: number },
   radii: Radii,
   tip: Rect | null,
+  ios = false,
 ): Shape[] {
   const body: Shape = {
     role: "body",
@@ -68,6 +86,11 @@ export function calloutShapes(
     tint: null,
     light: 0,
   };
+  if (tip && ios) {
+    const panel = { ...body, merge: POINT.merge };
+    const r = -POINT.round;
+    return [panel, { ...panel, rect: pointRect(size, tip), radii: [r, r, r, r] }];
+  }
   return tip ? [body, { ...body, rect: tip, radii: [5, 5, 5, 5] }] : [body];
 }
 
@@ -131,6 +154,7 @@ export function useCalloutSurface({
   });
   const merged = useMergedRef<HTMLDivElement>(surfaceRef, ref);
   const scene = useGlassScene();
+  const ios = !macLike(scene);
   useIsomorphicLayoutEffect(() => scene?.requestFrame(), [scene, pointAt]);
 
   // The tip is placed again each frame the layout may have moved, so it follows the panel as it
@@ -151,7 +175,7 @@ export function useCalloutSurface({
         radius,
         pressed ? { ...pressed, x: target.x + pressed.x, y: target.y + pressed.y } : target,
       );
-      return { shapes: calloutShapes(s.size, s.radii, tip), moving: false };
+      return { shapes: calloutShapes(s.size, s.radii, tip, ios), moving: false };
     },
     "layout",
     { anchor: pointAt },

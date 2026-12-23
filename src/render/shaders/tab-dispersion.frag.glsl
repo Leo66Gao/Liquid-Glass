@@ -14,6 +14,7 @@ uniform vec4 uSplits;
 uniform float uSmoothing;
 uniform vec2 uLight;
 uniform vec4 uLighting;
+uniform float uTouch;
 uniform vec4 uOptics;
 uniform bool uSegment;
 uniform float uLift;

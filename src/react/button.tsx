@@ -5,6 +5,7 @@ import type { PressMachine } from "../motion/press";
 import type { RadiusSpec } from "../core/geometry";
 import { shape as shapeOf } from "../motion/shape";
 import type { GlassSurfaceHandle } from "../scene/scene";
+import { useBehindModal } from "./modal";
 import { forecast, lookAhead } from "../scene/ios/forecast";
 import {
   GroupContext,
@@ -38,6 +39,9 @@ function ringRadius({ width, height }: Rect, radii: Radii) {
   const axis = (length: number) => radii.map((r) => `${(r / length) * 100}%`).join(" ");
   return `${axis(width)} / ${axis(height)}`;
 }
+
+/** What is left of a tint on the page behind an alert, a sheet or a popover on an iPhone. */
+const COLORLESS = "rgb(128 128 132 / .26)";
 
 export interface GlassButtonProps extends ComponentPropsWithRef<"button"> {
   /**
@@ -94,6 +98,7 @@ export function GlassButton({
   const engine = useGlassEngine();
   const scene = useGlassScene();
   const group = useContext(GroupContext);
+  const behind = useBehindModal();
   const {
     ref: surfaceRef,
     surface,
@@ -102,7 +107,7 @@ export function GlassButton({
     specular,
     radius,
     material,
-    tint,
+    tint: behind && tint ? COLORLESS : tint,
     labelsInGlass,
     bleed,
     appearance,
@@ -224,7 +229,8 @@ export function GlassButton({
       type={type}
       ref={mergedRef}
       data-lg-button=""
-      data-lg-prominent={variant === "prominent" || undefined}
+      data-lg-prominent={(variant === "prominent" && !behind) || undefined}
+      data-lg-colorless={behind ? (tint ? "tint" : "") : undefined}
       onPointerDown={chain((event: PointerEvent<HTMLButtonElement>) => {
         if (event.defaultPrevented || event.button !== 0 || pointer.current !== null) return;
         pointer.current = event.pointerId;

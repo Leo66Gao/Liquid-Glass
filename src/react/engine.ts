@@ -10,7 +10,7 @@ export { resolveRadii } from "../core/geometry";
 export { resolveColor } from "../core/color";
 export { press, slider, thumb } from "../motion/constants";
 export { createPressMachine, pressShapes } from "../motion/press";
-export { createLensMachine, lensRoom, lensShapes } from "../motion/lens";
+export { createLensMachine, lensRoom, lensShapes, liftedShapes } from "../motion/lens";
 export { createHighlightMachine, highlightShapes } from "../motion/highlight";
 export { createSwitchMachine } from "../motion/switch";
 export { createSliderMachine } from "../motion/slider";

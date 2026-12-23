@@ -51,7 +51,7 @@ import {
   useGlassSurface,
   useIsomorphicLayoutEffect,
   useMergedRef,
-  desktopPointer,
+  macLike,
 } from "./hooks";
 
 /**
@@ -440,7 +440,7 @@ const SWITCH_DELAY = 150;
 /** How long typed letters keep adding up to one search, ms. */
 const TYPEAHEAD_MS = 600;
 /** The room a panel keeps from the window's edges, px. */
-const VIEWPORT_MARGIN = 8;
+export const VIEWPORT_MARGIN = 8;
 /** The same for menus under a mouse, as on a Mac. */
 const MAC_MARGIN = 6;
 // Mobile browsers can include the canvas's shadow overhang in innerHeight.
@@ -612,7 +612,7 @@ export function MenuPopup(props: PanelProps & { container?: HTMLElement | null }
 
 function MenuPanel({
   side = "bottom",
-  align = "start",
+  align: ownAlign,
   offset: ownOffset,
   alignOffset: ownAlignOffset,
   material,
@@ -635,10 +635,13 @@ function MenuPanel({
   const menu = useMenu("GlassMenuPopup");
   const scene = useGlassScene();
   /** Under a mouse menus open as on a Mac: there at once, beside a trigger that stays. */
-  const mac = !scene?.controllers && desktopPointer();
+  const mac = macLike(scene);
   const dropped = mac && !menu.sub && !menu.point && !alignItem && !keep;
   const keepTrigger = keep || (mac && !menu.sub && !menu.point);
   const margin = mac ? MAC_MARGIN : VIEWPORT_MARGIN;
+  // An iPhone centers a button's menu on it.
+  const centered = !mac && !menu.sub && !menu.point && !alignItem;
+  const align = ownAlign ?? (centered ? "center" : "start");
   const offset = ownOffset ?? (dropped ? MAC_DROP : 0);
   const alignOffset =
     ownAlignOffset ?? (dropped ? MAC_OUTSET : mac && alignItem && !menu.sub ? -PANEL_INSET : 0);
@@ -1660,7 +1663,7 @@ export function GlassMenuSubmenu({
   const parent = useMenu("GlassMenuSubmenu");
   const scene = useGlassScene();
   const presentation =
-    ownPresentation ?? (!scene?.controllers && desktopPointer() ? "side" : "stack");
+    ownPresentation ?? (macLike(scene) ? "side" : "stack");
   const host = useContext(SubHost);
   const id = useId();
   const changed = useRef(onOpenChange);

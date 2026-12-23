@@ -164,7 +164,7 @@ const css = `
 :where([data-lg-button-ring]){position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 :where([data-lg-button]):focus-visible{outline:none}
 :where([data-lg-button]):focus-visible>[data-lg-button-ring]{outline:var(--lg-focus-ring,2px solid Highlight);outline-offset:2px}
-:where([data-lg-segmented]){--_lg-selection:var(--lg-segment-selected-color,var(--lg-accent,#0091ff));display:inline-flex;align-items:stretch;box-sizing:border-box;padding:var(--lg-segmented-padding,2px);border-radius:var(--lg-segmented-radius,999px);-webkit-tap-highlight-color:transparent;touch-action:none}
+:where([data-lg-segmented]){--_lg-selection:var(--_lg-colorless,var(--lg-segment-selected-color,var(--lg-accent,#0091ff)));display:inline-flex;align-items:stretch;box-sizing:border-box;padding:var(--lg-segmented-padding,2px);border-radius:var(--lg-segmented-radius,999px);-webkit-tap-highlight-color:transparent;touch-action:none}
 :where([data-lg-segment]){display:inline-flex;align-items:center;justify-content:center;gap:var(--lg-segment-gap,6px);flex:1 1 0;min-width:0;min-height:var(--lg-segment-height,28px);box-sizing:border-box;padding:0 var(--lg-segment-padding,9px);margin:0;border:0;border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:-3px}
 :where([data-lg-segment]):disabled{cursor:default;opacity:var(--lg-disabled-opacity,.45)}
 :where([data-lg-segmented]):active [data-lg-segment]:focus,[data-lg-segment]:focus:not(:focus-visible){outline:none}
@@ -219,7 +219,7 @@ const css = `
 }
 /* A circular end eases into a longer, continuous shoulder over 1.6 radii.
    Clip the paint only, leaving the raised lens, shadow and hit area intact. */
-:where([data-lg-switch-track]),:where([data-lg-switch-thumb]>[data-lg-thumb-face])::before{
+:where([data-lg-switch-track]),:where([data-lg-switch-thumb]>[data-lg-thumb-face])::before,:where([data-lg-segment-face])::before{
   --_lg-a:calc(.105 * var(--_lg-r));--_lg-b:calc(.293 * var(--_lg-r));
   --_lg-c:calc(.544 * var(--_lg-r));--_lg-d:calc(.75 * var(--_lg-r));--_lg-e:calc(1.6 * var(--_lg-r));
   clip-path:shape(from 0 50%,
@@ -253,7 +253,7 @@ const css = `
   /* Follow the centre of the thumb, easing into a completely empty or full track at the ends. */
   --_lg-end:calc(var(--_lg-half) * min(1,var(--_lg-progress) * 50,(1 - var(--_lg-progress)) * 50));
   width:calc(var(--_lg-end) + (100% - 2 * var(--_lg-end)) * var(--_lg-progress));
-  height:100%;background:var(--lg-slider-fill,var(--lg-accent,light-dark(#0088ff,#0091ff)));border-radius:inherit
+  height:100%;background:var(--lg-slider-fill,var(--_lg-colorless,var(--lg-accent,light-dark(#0088ff,#0091ff))));border-radius:inherit
 }
 :where([data-lg-slider-rail]){position:absolute;top:0;bottom:0;inset-inline:var(--_lg-half);pointer-events:none}
 :where([data-lg-slider-thumb]){
@@ -316,7 +316,7 @@ const css = `
 :where([data-lg-tabbar][data-lg-ink] [data-lg-tab-icon]){transform:translateX(var(--_lg-tab-start,0px));will-change:transform}
 /* UITabBar sets four tabs or more closer together, under a pill that keeps its width. */
 :where([data-lg-many]){--_lg-tab-step:78px;--_lg-tab-ends:24px}
-:where([data-lg-tabbar]){touch-action:none;--_lg-selection:var(--lg-tab-selected-color,var(--lg-accent,#0091ff));--lg-segmented-padding:4px;padding-inline:calc(var(--_lg-tab-ends,16px) / 2);--lg-segment-height:54px;--lg-segment-padding:2px;--lg-segment-gap:0px;width:calc(var(--lg-tab-count,5) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px));max-width:100%;font-size:10px;font-weight:600;letter-spacing:.01em}
+:where([data-lg-tabbar]){touch-action:none;--_lg-selection:var(--_lg-colorless,var(--lg-tab-selected-color,var(--lg-accent,#0091ff)));--lg-segmented-padding:4px;padding-inline:calc(var(--_lg-tab-ends,16px) / 2);--lg-segment-height:54px;--lg-segment-padding:2px;--lg-segment-gap:0px;width:calc(var(--lg-tab-count,5) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px));max-width:100%;font-size:10px;font-weight:600;letter-spacing:.01em}
 :where([data-lg-tab]){flex:1 1 0;min-width:0;flex-direction:column;gap:var(--lg-tab-gap,1px);padding-top:1px}
 [data-lg-segmented]:is([data-lg-native-labels],[data-lg-fallback],[data-lg-ink]) [data-lg-segment][data-selected]{color:var(--_lg-selection)!important}
 :where([data-lg-segmented][data-lg-fallback] [data-lg-segment][data-selected]){background:rgb(0 0 0 / .075)}
@@ -643,6 +643,45 @@ const css = `
 :where([data-lg-color-knob],[data-lg-color-point]){position:absolute;translate:-50% -50%;border-radius:50%;pointer-events:none}
 :where([data-lg-color-knob]){width:14px;height:14px;background:var(--lg-color);box-shadow:0 0 0 2px #fff,0 1px 4px rgb(0 0 0 / .3)}
 :where([data-lg-color-point]){width:6px;height:6px;background:var(--lg-color);box-shadow:0 0 0 1.5px rgb(255 255 255 / .95),0 0 0 2.5px rgb(0 0 0 / .16)}
+/* An iPhone's sizes and colors, measured on iOS 27.3. */
+[data-lg-platform=ios][data-lg-behind]{--_lg-colorless:light-dark(#888,#929292)}
+[data-lg-platform=ios] :is([data-lg-dialog-popup],[data-lg-popover]){--_lg-colorless:initial}
+/* Dark labels turn gray while their button is held. */
+[data-lg-platform=ios] [data-lg-button][data-lg-press=held][data-lg-appearance=light]:not([data-lg-prominent])>[data-lg-button-face]{opacity:.6}
+[data-lg-platform=ios] [data-lg-tabbar]{--_lg-selection:var(--_lg-colorless,var(--lg-tab-selected-color,var(--lg-accent,#0071e2)))}
+[data-lg-platform=ios] [data-lg-tabbar][data-lg-appearance=dark]{--_lg-selection:var(--_lg-colorless,var(--lg-tab-selected-color,var(--lg-accent,#0091ff)))}
+[data-lg-platform=ios] [data-lg-prominent]{--lg-prominent-tint:var(--lg-accent,#0088ff)}
+[data-lg-platform=ios] [data-lg-prominent][data-lg-appearance=dark]{--lg-prominent-tint:var(--lg-accent,#0091ff)}
+/* Behind an alert, a sheet or a popover the page loses its accent color, and buttons their contrast. */
+:where([data-lg-platform=ios]) :where([data-lg-button][data-lg-colorless]>[data-lg-button-face]){opacity:.26}
+:where([data-lg-platform=ios]) :where([data-lg-button][data-lg-colorless=tint]>[data-lg-button-face]){opacity:.35}
+:where([data-lg-platform=ios]) :where([data-lg-menu-popup],[data-lg-dialog-popup],[data-lg-dialog-title],[data-lg-dialog-action]){letter-spacing:normal}
+@media (prefers-reduced-motion:no-preference){:where([data-lg-platform=ios]) :where([data-lg-button]>[data-lg-button-face]){transition:opacity .2s}}
+:where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup])){--lg-menu-padding:10px;--lg-menu-row:42px;--lg-menu-destructive:light-dark(#f83337,#ff898d)}
+:where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-item]){padding-inline:18px 12px}
+:where([data-lg-platform=ios]) :where([data-lg-menu-content]:has([data-lg-menu-check],[aria-checked])>[data-lg-menu-item]){padding-inline-start:38px}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-overlay]:not([data-placement=bottom])){padding-block:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom))}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-popup]:not([data-lg-sheet],[data-lg-action-sheet])){--lg-dialog-width:320px;--lg-dialog-padding:22px 16px 16px;--lg-dialog-action-height:48px}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-title],[data-lg-dialog-description]){padding-inline:15px}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-title]){font-weight:600}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-description]){margin-top:5px;font-size:15px;opacity:.6}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-actions]){gap:8px;margin-top:19px}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-action]){font-size:17px;font-weight:500}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-action=destructive]){color:var(--lg-dialog-destructive,light-dark(#d91d1f,#ff898d));background:var(--lg-dialog-action-bg,var(--_lg-dialog-sec))}
+:where([data-lg-platform=ios]) :where([data-lg-sheet]){--_lg-sheet-extra:calc(14px + env(safe-area-inset-top) / 2)}
+[data-lg-platform=ios] [data-lg-grabber]{height:28px;place-items:start center;padding-top:5.5px;box-sizing:border-box}
+[data-lg-platform=ios] [data-lg-grabber]::before{width:57px;height:4px}
+:where([data-lg-platform=ios]) :where([data-lg-switch-track]:not([data-lg-switch-track=on])){background:var(--lg-switch-off,light-dark(rgb(60 60 67 / .3),rgb(235 235 245 / .3)))}
+/* An iPhone's segmented control: a solid pill on a plain track, glass only while touched. */
+:where([data-lg-segmented][data-lg-solid]){position:relative;isolation:isolate;gap:5px;letter-spacing:-.016em;--lg-segment-height:32px;touch-action:pan-y;background:var(--lg-segmented-track,light-dark(rgb(118 118 128 / .12),rgb(118 118 128 / .24)))}
+:where([data-lg-solid]:has(>[data-lg-appearance=dark])){color-scheme:dark}
+:where([data-lg-solid]:has(>[data-lg-appearance=light])){color-scheme:light}
+:where([data-lg-solid]>[data-lg-segment]){position:relative;font:var(--lg-segment-font,500 13px/18px -apple-system,system-ui,sans-serif);color:light-dark(#000,#fff)}
+:where([data-lg-solid]>[data-lg-segment][data-selected]){font-weight:600}
+:where([data-lg-solid]:has(>[data-lg-held])>[data-lg-segment][data-selected]:not([data-lg-held])){font-weight:500}
+:where([data-lg-solid]>[data-lg-held]){font-weight:600}
+:where([data-lg-segment-face]){position:absolute;left:0;top:0;border-radius:999px;opacity:0;pointer-events:none;--_lg-r:16px}
+:where([data-lg-segment-face])::before{content:"";position:absolute;inset:0;background:var(--lg-segmented-pill,light-dark(#fff,rgb(235 235 245 / .3)))}
 /* After control resets so background:none on buttons cannot erase the fallback. */
 :where([data-lg-fallback],[data-lg-group]:not([data-lg-entered]) [data-lg-button]){
   background-color:var(--lg-fallback-light,rgb(250 250 252 / .82));

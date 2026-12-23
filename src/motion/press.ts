@@ -18,7 +18,7 @@ export interface PressFrame {
   /** Corner scale including the pull. Defaults to the uniform press scale. */
   readonly radiusScale?: number;
   readonly light: number;
-  /** Light around the pointer of a mouse press, in the button's px. */
+  /** Light around the pointer or the finger of a press, in the button's px. */
   readonly glow?: { readonly x: number; readonly y: number; readonly strength: number };
   readonly moving: boolean;
 }
@@ -154,6 +154,7 @@ export function createPressMachine(options: PressOptions = {}): PressMachine {
         spot = origin;
       } else {
         springSet(glow, 0);
+        spot = origin;
         target(true);
       }
     },
@@ -167,6 +168,7 @@ export function createPressMachine(options: PressOptions = {}): PressMachine {
         spot = { x: clamp(point.x, 0, width), y: clamp(point.y, 0, height) };
         return;
       }
+      spot = { x: clamp(point.x, 0, width), y: clamp(point.y, 0, height) };
       if (reduced()) return;
       revision += 1;
       target(true, point);
@@ -232,6 +234,7 @@ export function createPressMachine(options: PressOptions = {}): PressMachine {
         scale,
         radiusScale: short > 0 ? Math.min(body.width, body.height) / short : 1,
         light: light.value,
+        ...(light.value > 0 && { glow: { ...spot, strength: light.value } }),
         moving: channels.some((s) => s.active),
       };
     },

@@ -80,6 +80,8 @@ uniform float uSmoothing[MAX_SHAPES];
 // 1 for dark glass, then the rim's bend: depth it runs (CSS px), inward pull at the edge as a
 // share of the corner radius, and the falloff's power
 uniform vec4 uOptics;
+// 1 for iPhone glass, which takes tints in its own way
+uniform float uTouch;
 // The color spilling onto the rim from outside, the dimming layer between the backdrop and the glass (0..1, clear
 // glass over bright content), and the shadow's alpha
 uniform vec3 uParams;
@@ -120,8 +122,33 @@ Corner shapeCorner(int i, vec2 p) {
   return cornerOf(p, uBox[i], uRadii[i], uSplits[i], uSmoothing[i]);
 }
 
+// The tip of an iPhone's popover: a square standing on its corner, rounded by the negative of its
+// radii. Its box is as wide and tall as the square before rounding.
+bool pointed(int i) {
+  return uRadii[i].x < 0.0;
+}
+float tipDistance(int i, vec2 p, out vec2 n) {
+  vec2 q = p - uBox[i].xy;
+  vec2 way = vec2(q.x < 0.0 ? -1.0 : 1.0, q.y < 0.0 ? -1.0 : 1.0);
+  q = abs(q);
+  float r = -uRadii[i].x;
+  float a = max(uBox[i].z - r * 1.41421356, 1e-3);
+  float t = clamp((q.y - q.x + a) / (2.0 * a), 0.0, 1.0);
+  vec2 off = q - vec2(a * (1.0 - t), a * t);
+  float past = q.x + q.y - a;
+  float far = length(off);
+  n = way * (far > 1e-3 && past > 0.0 ? off / far : vec2(0.70710678));
+  // Its sides are lit and outlined as if they stood steeper than they do.
+  n = normalize(n * vec2(2.0, 1.0));
+  return (past > 0.0 ? far : -far) - r;
+}
+
 // The same distance as cornerDistance, without the normal.
 float shapeDistanceOnly(int i, vec2 p) {
+#if defined(GLASS_MULTI) || defined(GLASS_EXTENDED)
+  vec2 n;
+  if (pointed(i)) return tipDistance(i, p, n);
+#endif
   Corner c = shapeCorner(i, p);
   float d = c.edge;
   if (inCurve(c)) {
@@ -147,6 +174,14 @@ Field shapeField(int i, vec2 p) {
   Field f;
   f.d = cornerDistance(c, uOptics.y, f.n);
   f.r = c.quadrant;
+#if defined(GLASS_MULTI) || defined(GLASS_EXTENDED)
+  if (pointed(i)) {
+    f.d = tipDistance(i, p, f.n);
+    // Away from its sides the tip is as deep as the panel, or its own bend would show inside it.
+    f.d -= 24.0 * smoothstep(1.5, 7.0, -f.d);
+    f.r = uBox[i].z;
+  }
+#endif
   f.c = uBox[i].xy;
   f.h = uBox[i].zw;
   f.lift = uShape[i].x;
@@ -350,9 +385,22 @@ vec3 face(vec3 seen) {
 // dark glass lifts it. Fitted to ten tints of NSButton's glass over black, gray and white.
 const mat3 TINT_LIGHT = mat3(1.363, -0.137, -0.085, -0.343, 1.149, -0.065, -0.029, -0.041, 1.143);
 const mat3 TINT_DARK = mat3(1.277, -0.038, -0.008, -0.194, 1.12, -0.072, 0.018, 0.038, 1.198);
+// The iPhone's, fitted to nine tints of UIButton's glass on iOS 27.3 the same way: over white, light
+// glass is the tint itself, and dark glass is over black.
+vec3 touchTint(vec3 tint, float behind) {
+  float hi = max(tint.r, max(tint.g, tint.b));
+  float lo = min(tint.r, min(tint.g, tint.b));
+  vec4 of = vec4(dot(tint, vec3(0.2126, 0.7152, 0.0722)), hi, lo, 1.0);
+  return uOptics.x > 0.5
+    ? tint * (1.0377 - 0.2535 * behind)
+        + dot(of, vec4(-0.0118, -0.026, -0.0545, 0.0056) + vec4(-0.0009, 0.2406, 0.2589, -0.0339) * behind)
+    : tint * (0.8736 + 0.1302 * behind)
+        + dot(of, vec4(0.119, -0.1638, 0.3203, -0.1539) + vec4(-0.1216, 0.1109, -0.3189, 0.2009) * behind);
+}
 vec3 tintedP3(vec3 seen, vec4 tint) {
-  vec3 base = toP3(tint.rgb);
   float behind = dot(seen, LUMA_P3);
+  if (uTouch > 0.5) return mix(seen, toP3(clamp(touchTint(tint.rgb, behind), 0.0, 1.0)), tint.a);
+  vec3 base = toP3(tint.rgb);
   if (uOptics.x > 0.5) {
     base = TINT_DARK * base - 0.087;
     base += (1.0 - base) * 0.179 * behind;
@@ -412,6 +460,15 @@ vec3 pressLight(vec3 faceColor, float light, float tabLift) {
   }
   float dark = selectionBar() ? mix(0.14, 0.22, tabLift) : 0.18;
   return faceColor + (1.0 - faceColor) * light * (uOptics.x > 0.5 ? dark : 0.3);
+}
+
+// A finger on an iPhone's glass makes its color richer and lights it around the finger. `light` is
+// how far the press is, `near` the share of it left here.
+vec3 touchGlow(vec3 faceColor, float light, float near) {
+  if (light <= 0.0) return faceColor;
+  vec3 rich = mix(vec3(dot(faceColor, vec3(0.2126, 0.7152, 0.0722))), faceColor, 1.0 + 0.26 * light) + 0.041 * light;
+  rich = clamp(rich, 0.0, 1.0);
+  return rich + (1.0 - rich) * near * 0.375;
 }
 
 // The light around a mouse press, filmed on macOS 27.3 over grays from 30 to 225: the face
@@ -488,12 +545,22 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
     seen = toP3(seen);
     if (uTint.a > 0.0) seen = tintedP3(seen, uTint);
     if (f.tint.a > 0.0) seen = tintedP3(seen, f.tint);
-    seen = mouseGlow(pressLight(seen, f.light, tabLift), f.glow);
-    lit = max(edgeLight(pastSrgb(seen), f.n, f.d, uOptics.x > 0.5 ? 1.06 : 1.45), 0.0);
+    if (uTouch < 0.5) seen = mouseGlow(pressLight(seen, f.light, tabLift), f.glow);
+    // An iPhone's deepens the glass's own color, a Mac's is whiter.
+    bool touch = uTouch > 0.5;
+    vec2 light = touch ? (uOptics.x > 0.5 ? vec2(0.015, 0.21) : vec2(0.05, 0.21)) : uLighting.xy;
+    lit = max(edgeLight(pastSrgb(seen), f.n, f.d, touch ? 1.0 : (uOptics.x > 0.5 ? 1.06 : 1.45), light), 0.0);
     seen = fromP3(seen);
+    if (touch) {
+      vec3 held = touchGlow(seen, f.light, f.glow);
+      lit += held - seen;
+      seen = held;
+    }
   } else {
-    seen = mouseGlow(pressLight(seen, f.light, tabLift), f.glow);
-    lit = edgeLight(seen, f.n, f.d, 1.0);
+    seen = uTouch > 0.5 ? touchGlow(seen, f.light, f.glow) : mouseGlow(pressLight(seen, f.light, tabLift), f.glow);
+    // Controls on an iPhone are a touch darker than its panels.
+    if (uTouch > 0.5 && uFrosted == 1 && halfMin < 36.0) seen *= 0.985;
+    lit = edgeLight(seen, f.n, f.d, 1.0, uLighting.xy);
   }
   if (uSolid > 0.0) {
     seen = solidified(seen);
@@ -666,7 +733,10 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       Field g = f;
       if (part == 0) g.d = -EDGE_DEPTH;
       body = bodyColor(p, g, tabLift);
-      if (part == 0) rim = (0.79 + 0.07 * abs(f.n.y)) * body;
+      if (part == 0 && uTouch > 0.5) {
+        float dim = (0.225 - 0.15 * dot(sharpAt(p), LUMA)) * (1.0 - 0.3 * abs(f.n.y));
+        rim = max(body - dim, 0.0);
+      } else if (part == 0) rim = (0.79 + 0.07 * abs(f.n.y)) * body;
     }
     if (line > 0.0) {
       if (cover <= 0.0) body = vec3(0.0);
@@ -704,6 +774,8 @@ vec4 composeThumb(vec2 p) {
 #else
   const bool toggle = false;
 #endif
+  // An iPhone's segmented control lifts into a lens as clear as a switch's.
+  bool clear = toggle || uLensKind == 4;
   Field f;
   f.d = 1e6;
   f.n = vec2(0.0, -1.0);
@@ -741,9 +813,9 @@ vec4 composeThumb(vec2 p) {
     float sigma = mix(1.0, 3.0, lift);
     float drop = shapeDistanceOnly(0, p - vec2(0.0, 8.0));
     // The shadow is a ring, and the clear thumb shows the part of it that lies underneath.
-    ring = thumbShadow(drop, sigma, toggle) * lift;
+    ring = thumbShadow(drop, sigma, clear) * lift * (clear && !toggle ? 0.3 : 1.0);
     shade = clamp(ring * f.alpha * (1.0 - cover), 0.0, 1.0);
-    shade += thumbOutline(p, f.n, f.d) * lift * f.alpha * (1.0 - shade);
+    shade += thumbOutline(p, f.n, f.d) * lift * f.alpha * (1.0 - shade) * (clear && !toggle ? 0.6 : 1.0);
   }
 
   vec4 result = vec4(0.0, 0.0, 0.0, shade);
@@ -757,9 +829,8 @@ vec4 composeThumb(vec2 p) {
     vec2 image = f.c + (p - f.c) / max(f.magnify, 1e-3);
     vec2 at = image + shift;
     seen = sharpAt(at);
-#ifdef GLASS_SWITCH
     // Seven images side by side along the rim, red to blue, fading out over its outer third.
-    float split = clamp(1.07 - within / (0.398 * halfMin), 0.0, 1.0) * lift;
+    float split = clear ? clamp(1.07 - within / (0.398 * halfMin), 0.0, 1.0) * lift : 0.0;
     if (split > 0.0) {
       vec2 stepAt = mat2(0.312, -0.523, -1.053, -0.158) * f.n * (size * lift / 39.0);
       vec3 sum = vec3(0.0, seen.g * 3.0, 0.0);
@@ -774,8 +845,7 @@ vec4 composeThumb(vec2 p) {
       }
       seen = mix(seen, sum / vec3(6.0, 9.0, 6.0), split);
     }
-#endif
-    seen = thumbGlass(seen, toggle) * (1.0 - ring);
+    seen = thumbGlass(seen, clear) * (1.0 - ring);
   }
   // A thumb's tint is its paint (a white knob at rest), so it covers rather than colors.
   if (f.tint.a > 0.0) seen = mix(seen, f.tint.rgb, f.tint.a);

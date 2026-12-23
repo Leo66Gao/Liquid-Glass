@@ -2,10 +2,10 @@ import { HapticContext, type GlassHapticHandler } from "./haptics";
 import { useInsertionEffect, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef } from "react";
 import type { TintAmount } from "../core/material";
-import type { Appearance, MaterialKind } from "../protocol";
+import type { Appearance, MaterialKind, Platform } from "../protocol";
 import type { GlassScene as Scene } from "../scene/scene";
 import { injectStyles } from "../scene/styles";
-import { SceneContext, useIsomorphicLayoutEffect, useMergedRef } from "./hooks";
+import { SceneContext, desktopPointer, useIsomorphicLayoutEffect, useMergedRef } from "./hooks";
 import type { Engine, SceneContextValue } from "./hooks";
 
 export interface GlassSceneProps extends ComponentPropsWithRef<"div"> {
@@ -32,12 +32,19 @@ export interface GlassSceneProps extends ComponentPropsWithRef<"div"> {
   /** Count frames and timings for `useGlassTelemetry`. Default: false. */
   telemetry?: boolean;
   /**
-   * Adapt glass to what is behind it (small regular glass flips light/dark, clear glass dims
-   * bright content, labels follow `data-lg-tone`). Default: true.
+   * Adapt glass to what is behind it (its shadow and veil deepen over text). Default: true.
    */
   adaptive?: boolean;
-  /** Whether small regular glass changes appearance over contrasting content. */
+  /**
+   * Go further than Apple for readability: small regular glass turns light or dark with what is
+   * behind it, and clear glass dims bright content. Default: "auto", as Apple does: neither.
+   */
   toneFlips?: "auto" | boolean;
+  /**
+   * Whose version of the glass: a Mac's or an iPhone's colors, sizes, pop-up places and motion.
+   * Default: "auto", the iPhone's on touch screens and the Mac's under a mouse.
+   */
+  platform?: Platform | "auto";
   /** Highlights that follow the pointer (or device tilt) on every surface. Default: false. */
   specular?: boolean;
 }
@@ -98,6 +105,7 @@ export function sameSceneOptions(a: SceneOptions, b: SceneOptions): boolean {
     Object.is(a.telemetry, b.telemetry) &&
     Object.is(a.adaptive, b.adaptive) &&
     Object.is(a.toneFlips, b.toneFlips) &&
+    Object.is(a.platform, b.platform) &&
     Object.is(a.specular, b.specular)
   );
 }
@@ -119,6 +127,7 @@ export function GlassScene({
   telemetry = false,
   adaptive = true,
   toneFlips = "auto",
+  platform = "auto",
   specular = false,
   children,
   ref,
@@ -127,7 +136,7 @@ export function GlassScene({
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const [loaded, setLoaded] = useState<{ scene: Scene; engine: Engine } | null>(null);
   const mergedRef = useMergedRef<HTMLDivElement>(setRoot, ref);
-  const options = { material, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, specular };
+  const options = { material, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, platform, specular };
   const latest = useRef(options);
   useIsomorphicLayoutEffect(() => {
     latest.current = options;
@@ -139,6 +148,12 @@ export function GlassScene({
   // The components' CSS goes in before anything is laid out, so they have their size and look
   // on the first paint, long before the engine arrives.
   useInsertionEffect(() => injectStyles(), []);
+
+  // The platform's sizes hold from the first paint too. The scene keeps them up to date from there.
+  useIsomorphicLayoutEffect(() => {
+    if (!root || loadedEngine) return;
+    root.setAttribute("data-lg-platform", platform === "auto" ? (desktopPointer() ? "mac" : "ios") : platform);
+  }, [root, platform]);
 
   useIsomorphicLayoutEffect(() => {
     if (!root) return;
@@ -176,10 +191,10 @@ export function GlassScene({
     if (!scene) return;
     const made = fresh.current;
     fresh.current = null;
-    const next = { material, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, specular };
+    const next = { material, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, platform, specular };
     if (made?.scene === scene && sameSceneOptions(made.options, next)) return;
     scene.configure(next);
-  }, [scene, material, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, specular]);
+  }, [scene, material, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, platform, specular]);
 
   const fallbackAppearance: Appearance | null = scene
     ? null

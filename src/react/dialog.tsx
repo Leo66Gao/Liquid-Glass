@@ -27,8 +27,10 @@ import { panelSampleHz, playTracks } from "../scene/ios/panel";
 import { ActionButton, GlassButton } from "./button";
 import type { GlassButtonProps } from "./button";
 import { mergeProps } from "./surface";
+import { InsideModal, useModal } from "./modal";
 import {
   glideStyle,
+  macLike,
   runMotion,
   GroupContext,
   SceneContext,
@@ -167,6 +169,9 @@ function sheetFrames(state: DialogMotion, opening: boolean) {
   }
   return frames;
 }
+
+/** How far the page behind an alert or a sheet is darkened. Their glass shows it dark too. */
+const SCRIM: Readonly<Record<Appearance, number>> = { light: 0.23, dark: 0.48 };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -408,6 +413,8 @@ function DialogPanel({
 }: Omit<GlassDialogPopupProps, "container">) {
   const dialog = useDialog("GlassDialogPopup");
   const scene = useGlassScene();
+  const ios = !macLike(scene);
+  useModal(dialog.open);
   const [shown, setShown] = useState(dialog.open);
   const popup = useRef<HTMLDivElement | null>(null);
   const content = useRef<HTMLDivElement | null>(null);
@@ -426,6 +433,7 @@ function DialogPanel({
     material,
     tint,
     solid,
+    dim: ios && backdrop ? SCRIM[appearance ?? scene?.appearance ?? "light"] : 0,
     appearance,
     adaptive,
     radius,
@@ -447,9 +455,7 @@ function DialogPanel({
     const state = (motionRef.current ??= createDialogMotion(
       travel,
       !sheet &&
-        !scene?.controllers &&
-        typeof matchMedia === "function" &&
-        !!matchMedia("(hover:hover) and (pointer:fine)")?.matches,
+        macLike(scene),
     ));
     const instant = prefersReducedMotion();
     const useGlassBody = Boolean(surface && scene && !scene.error);
@@ -657,6 +663,7 @@ function DialogPanel({
         ref={scrim}
         data-lg-dialog-backdrop=""
         data-dim={backdrop ? "" : undefined}
+        style={{ colorScheme: appearance ?? scene?.appearance }}
         data-lg-ignore=""
         aria-hidden="true"
         onClick={(event) => {
@@ -694,7 +701,7 @@ function DialogPanel({
       >
         <SurfaceContext value={surface}>
           <div ref={content} data-lg-dialog-content="" data-lg-ignore="">
-            {children}
+            <InsideModal value={true}>{children}</InsideModal>
           </div>
         </SurfaceContext>
       </div>

@@ -208,6 +208,7 @@ export function useGlassSurface(options: SurfaceOptions): {
     lensHeight,
     floating,
     solid,
+    dim,
     shadowLift,
     appearance,
     adaptive,
@@ -247,6 +248,7 @@ export function useGlassSurface(options: SurfaceOptions): {
     lensHeight,
     floating,
     solid,
+    dim,
     shadowLift,
     appearance,
     adaptive,
@@ -273,6 +275,7 @@ const optionKeys = [
   "lensHeight",
   "floating",
   "solid",
+  "dim",
   "shadowLift",
   "appearance",
   "adaptive",
@@ -609,6 +612,10 @@ export function glideStyle(
 /** Whether the page is used with a mouse or trackpad, as a Mac is. */
 export const desktopPointer = () =>
   globalThis.matchMedia?.("(hover:hover) and (pointer:fine)")?.matches ?? false;
+
+/** Whether glass looks and moves as on a Mac here, rather than as on an iPhone. */
+export const macLike = (scene: GlassScene | null) =>
+  scene ? scene.platform === "mac" : desktopPointer();
 
 export function runMotion(
   scene: ReturnType<typeof useGlassScene>,

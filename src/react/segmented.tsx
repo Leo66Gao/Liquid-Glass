@@ -1,8 +1,7 @@
 import { useGlassHaptic } from "./haptics";
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useMemo, useRef, useState } from "react";
 import type {
   ComponentPropsWithRef,
-  KeyboardEvent,
   MouseEvent,
   PointerEvent,
   RefObject,
@@ -12,10 +11,13 @@ import type { RadiusSpec } from "../core/geometry";
 import type { LensLayout, LensMachine } from "../motion/lens";
 import { tabAt } from "../motion/selection";
 import type { BarFold } from "./tabbar-fold";
+import { SegmentedContext, moveSegmentFocus, segmentSelector, type SegmentedState } from "./segmented-context";
+import { TouchSegmented } from "./segmented-touch";
 import {
   SurfaceContext,
   captureDrag,
   chain,
+  macLike,
   pointIn,
   prefersReducedMotion,
   rectIn,
@@ -30,16 +32,6 @@ import {
   useSurfaceMotion,
 } from "./hooks";
 
-interface SegmentedContext {
-  readonly value: string | null;
-  readonly kind: "tabs" | "radio";
-  readonly disabled: boolean;
-  readonly select: (value: string) => void;
-  /** True (once) right after a pointer gesture chose a segment: the click that follows is ignored. */
-  readonly consumeClick: () => boolean;
-}
-
-const Context = createContext<SegmentedContext | null>(null);
 
 export interface GlassSegmentedProps extends Omit<
   ComponentPropsWithRef<"div">,
@@ -78,8 +70,6 @@ export interface GlassSegmentedProps extends Omit<
   name?: string;
 }
 
-const segmentSelector = "[data-lg-segment]";
-
 // Here rather than from core/, which the React entry loads only with the engine.
 const contains = (r: Rect, x: number, y: number): boolean =>
   x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height;
@@ -88,8 +78,32 @@ const contains = (r: Rect, x: number, y: number): boolean =>
  * A segmented control or tab bar. The selected segment sits on a glass pill; pressing lifts it
  * into a magnifying lens that can be dragged between segments, stretching the bar at its ends,
  * and settles on the nearest segment. Keyboard: arrows, Home and End move and select.
+ *
+ * On an iPhone it is Apple's there: a solid pill on a plain track, glass only while touched. Give
+ * it a material, tint or radius, or make it floating, for a bar of glass.
  */
 export function GlassSegmented({
+  value: valueProp,
+  defaultValue = null,
+  onValueChange,
+  ...props
+}: GlassSegmentedProps) {
+  const scene = useGlassScene();
+  // Held here, so it outlives a change of platform.
+  const [value, setValue] = useControllable<string | null>(valueProp, defaultValue, (next) => {
+    if (next !== null) onValueChange?.(next);
+  });
+  const solid =
+    scene !== null &&
+    !macLike(scene) &&
+    !props.floating &&
+    [props.material, props.tint, props.radius, props.segmentRadius].every((v) => v == null);
+  const Control = solid ? TouchSegmented : SegmentedBar;
+  return <Control {...props} value={value} onValueChange={setValue} />;
+}
+
+/** @internal The bar of glass, which tab bars are made of too. */
+export function SegmentedBar({
   value: valueProp,
   defaultValue = null,
   onValueChange,
@@ -288,7 +302,7 @@ export function GlassSegmented({
     colors.observe(bar, { attributes: true, attributeFilter: ["style", "class", "data-lg-tone"] });
     // The color is often set further up, on the scene or the page.
     for (let up = bar.parentElement; up; up = up.parentElement)
-      colors.observe(up, { attributes: true, attributeFilter: ["style", "class"] });
+      colors.observe(up, { attributes: true, attributeFilter: ["style", "class", "data-lg-behind"] });
     return () => {
       colors.disconnect();
       resize?.disconnect();
@@ -400,7 +414,7 @@ export function GlassSegmented({
   }, !disabled);
 
   const select = useCallback((next: string) => setValue(next), [setValue]);
-  const context = useMemo<SegmentedContext>(
+  const context = useMemo<SegmentedState>(
     () => ({ value, kind, disabled, select, consumeClick: clickGuard.consume }),
     [value, kind, disabled, select, clickGuard],
   );
@@ -414,45 +428,6 @@ export function GlassSegmented({
     if (first) first.tabIndex = 0;
   });
 
-  const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.defaultPrevented || !bar) return;
-    const items = [...bar.querySelectorAll<HTMLButtonElement>(segmentSelector)].filter(
-      (item) => !item.disabled && item.closest("[data-lg-segmented]") === bar,
-    );
-    const current = items.findIndex((item) => item === document.activeElement);
-    if (current < 0) return;
-    const rtl = getComputedStyle(bar).direction === "rtl";
-    let next: number;
-    switch (event.key) {
-      case "ArrowRight":
-        next = current + (rtl ? -1 : 1);
-        break;
-      case "ArrowLeft":
-        next = current + (rtl ? 1 : -1);
-        break;
-      case "ArrowDown":
-        next = current + 1;
-        break;
-      case "ArrowUp":
-        next = current - 1;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = items.length - 1;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    const target = items[(next + items.length) % items.length];
-    if (!target) return;
-    target.focus();
-    const nextValue = target.dataset.value;
-    if (nextValue !== undefined) setValue(nextValue);
-  };
-
   return (
     <>
       <div
@@ -463,7 +438,7 @@ export function GlassSegmented({
         aria-disabled={disabled || undefined}
         data-lg-segmented=""
         data-lg-native-labels={!labelsInGlass || undefined}
-        onKeyDown={chain(keyDown, onKeyDown)}
+        onKeyDown={chain((event) => moveSegmentFocus(event, bar, setValue), onKeyDown)}
         onPointerDown={chain((event: PointerEvent<HTMLDivElement>) => {
           // Touches on iOS go to the 120 Hz pad laid over the bar.
           if (event.defaultPrevented || event.isPrimary === false || event.button !== 0 || pointer.current !== null || !bar)
@@ -507,7 +482,7 @@ export function GlassSegmented({
         }, onLostPointerCapture)}
       >
         <SurfaceContext value={surface}>
-          <Context value={context}>{children}</Context>
+          <SegmentedContext value={context}>{children}</SegmentedContext>
         </SurfaceContext>
       </div>
       {kind === "radio" && name !== undefined && (
@@ -532,7 +507,7 @@ export function GlassSegmentedItem({
   children,
   ...props
 }: GlassSegmentedItemProps) {
-  const context = useContext(Context);
+  const context = useContext(SegmentedContext);
   if (!context) throw new Error("GlassSegmentedItem must be inside a GlassSegmented.");
   const selected = context.value === value;
   const off = disabled || context.disabled;

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode, type ComponentProps
 import { GlassSurface, type GlassSurfaceProps } from "./surface";
 import { ActionButton } from "./button";
 import { GlassButton } from "./button";
-import { glideStyle, prefersReducedMotion, runMotion, useControllable, useGlassScene, useIsomorphicLayoutEffect, useMergedRef } from "./hooks";
+import { macLike, glideStyle, prefersReducedMotion, runMotion, useControllable, useGlassScene, useIsomorphicLayoutEffect, useMergedRef } from "./hooks";
 import { useGlassTransition } from "./transition";
 
 /** A macOS notification's slide, filmed on macOS 27.3: place, fade and blur share one spring. */
@@ -28,8 +28,7 @@ export function GlassNotification({
   const merged = useMergedRef<HTMLDivElement>(node, ref as React.Ref<HTMLDivElement>);
   const [leaving, leave] = useState(false);
   // Measured on the Mac only. Touch keeps the short drop from above.
-  const slides = !scene?.controllers && typeof matchMedia === "function" &&
-    !!matchMedia("(hover:hover) and (pointer:fine)")?.matches;
+  const slides = macLike(scene);
   useIsomorphicLayoutEffect(() => {
     node.current?.toggleAttribute("data-lg-slides", slides);
   }, [slides]);

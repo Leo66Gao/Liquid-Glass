@@ -9,6 +9,7 @@
  */
 
 import type {
+  Platform,
   Appearance,
   Material,
   MaterialKind,
@@ -95,8 +96,17 @@ export interface GlassSceneOptions {
    * reports the tone its labels should take (`data-lg-tone`, `onTone`). Default: true.
    */
   readonly adaptive?: boolean;
-  /** In auto mode, fine pointers keep system tone and coarse pointers retain adaptive flips. */
+  /**
+   * Go further than Apple's glass for readability: small regular glass turns light or dark with what
+   * is behind it, and clear glass dims bright content. "auto" is what Apple does, on the Mac and the
+   * iPhone alike: neither. Default: "auto".
+   */
   readonly toneFlips?: boolean | "auto";
+  /**
+   * Whose version of the glass: colors, sizes, pop-up places and motion of a Mac or of an iPhone.
+   * "auto" picks the iPhone's on touch screens and the Mac's under a mouse. Default: "auto".
+   */
+  readonly platform?: Platform | "auto";
   /**
    * Every surface's default for `specular`: highlights that follow the pointer, or the device's
    * tilt. Apple's glass doesn't do this on the Mac. Default: false.
@@ -134,6 +144,8 @@ export interface SurfaceOptions {
   readonly floating?: Floating;
   /** 0..1: how far the glass has turned into a solid page, as a tall sheet does. */
   readonly solid?: number;
+  /** 0..1: how dark the page behind a modal panel is, which its glass shows. */
+  readonly dim?: number;
   /**
    * Light or dark glass for this surface whatever the scene's appearance (a media viewer that
    * is always dark). Default: the scene's.
@@ -202,6 +214,8 @@ export interface GlassScene {
   readonly reducedMotion: boolean;
   /** Whether input can come from 120 Hz controllers (iOS, iPadOS). */
   readonly controllers: boolean;
+  /** Whose glass this is: see the `platform` option. */
+  readonly platform: Platform;
   /** Why glass is unavailable, once the renderer has failed (surfaces then fall back to CSS). */
   readonly error: string | null;
   addSurface(element: HTMLElement, options?: SurfaceOptions): GlassSurfaceHandle;
@@ -282,6 +296,7 @@ interface SurfaceRecord {
     lensHeight: number;
     floating: Floating;
     solid: number;
+    dim: number;
     appearance: Appearance | null;
     body: boolean;
     adaptive: boolean | null;
@@ -403,6 +418,7 @@ interface MaterialInputs {
   tint: Rgba | null;
   floating: Floating;
   solid: number;
+  dim: number;
   exiting: boolean;
   flipping: boolean;
   mix: number;
@@ -536,6 +552,12 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
   const motionQuery = safeMatchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = safeMatchMedia("(pointer: fine)");
   let toneFlips = options.toneFlips ?? "auto";
+  let platformOption = options.platform ?? "auto";
+  const platform = (): Platform =>
+    platformOption !== "auto" ? platformOption : !gesture && finePointer.matches ? "mac" : "ios";
+  /** The components' CSS follows the platform too. */
+  const syncPlatform = () => root.setAttribute("data-lg-platform", platform());
+  syncPlatform();
   const touchQuery = safeMatchMedia("(pointer: coarse)");
   let appearanceOption = options.appearance ?? "auto";
   let material: MaterialKind = options.material ?? "regular";
@@ -555,7 +577,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
    * nothing to measure.
    */
   const flipsOf = (record: SurfaceRecord): boolean =>
-    (toneFlips === "auto" ? !finePointer.matches : toneFlips) &&
+    toneFlips === true &&
     (record.options.material ?? material) === "regular" &&
     record.options.appearance === null &&
     record.options.tint === null &&
@@ -595,6 +617,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     kind: record.options.material ?? material,
     appearance: lookOf(record),
     flips: flipsOf(record),
+    dims: toneFlips === true,
     tintTone: resolvedTintOf(record).tone,
   });
 
@@ -1309,7 +1332,9 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
   };
   colorScheme.addEventListener?.("change", onScheme);
   const onPointerMode = () => {
-    if (toneFlips !== "auto") return;
+    if (platformOption !== "auto") return;
+    syncPlatform();
+    for (const record of surfaces.values()) record.material = null;
     groupsDirty = true;
     scene.requestFrame();
   };
@@ -1461,14 +1486,15 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     // Variables follow the theme, so a dynamic tint like `var(--accent)` is resolved once per frame;
     // static tints are parsed once and reused across frames.
     const tint = resolvedTintOf(record).rgba;
-    const { floating, solid, overhang, lensHeight, shadowLift } = record.options;
+    const { floating, solid, dim, overhang, lensHeight, shadowLift } = record.options;
     // Popups become inert at dismissal, before the first return frame. Keep the
     // normal bleed below so dropping the shadow never resizes the worker canvas.
     const exiting =
       !!floating && record.element.hasAttribute("inert") && record.element.matches(PANELS);
     const adapts = adaptsOf(record);
     const { mix, shown, tone, labels } = record.adapt;
-    const levels = adapts ? shown : null;
+    // Clear glass takes nothing from what is behind it, unless it is asked to.
+    const levels = adapts && (kind !== "clear" || toneFlips === true) ? shown : null;
     const flipping = adapts && flipsOf(record.adaptParent ?? record);
     // The key is made of these alone: when none changed since it was last built, it is the same.
     const last = record.materialInputs;
@@ -1481,6 +1507,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       sameTint(last.tint, tint) &&
       last.floating === floating &&
       last.solid === solid &&
+      last.dim === dim &&
       last.exiting === exiting &&
       last.flipping === flipping &&
       last.mix === mix &&
@@ -1504,6 +1531,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     last.tint = tint;
     last.floating = floating;
     last.solid = solid;
+    last.dim = dim;
     last.exiting = exiting;
     last.flipping = flipping;
     last.mix = mix;
@@ -1515,7 +1543,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     const levelsKey = levels
       ? `${levels.luma.toFixed(3)},${levels.contrast.toFixed(3)},${levels.bright.toFixed(3)},${levels.detail.toFixed(3)}`
       : "";
-    const key = `${kind}|${String(tintAmount)}|${look}|${width}|${height}|${tint?.join(",") ?? ""}|${floating}|${solid}|${exiting}|${flipping ? mix.toFixed(3) : ""}|${levelsKey}|${tone}|${adapts ? labels.toFixed(3) : ""}|${shadowLift.toFixed(3)}`;
+    const key = `${kind}|${String(tintAmount)}|${look}|${width}|${height}|${tint?.join(",") ?? ""}|${floating}|${solid}|${dim}|${platform()}|${exiting}|${flipping ? mix.toFixed(3) : ""}|${levelsKey}|${tone}|${adapts ? labels.toFixed(3) : ""}|${shadowLift.toFixed(3)}`;
     if (!record.material || key !== record.materialKey) {
       const resolve = (appearance: Appearance) =>
         resolveMaterial({
@@ -1526,6 +1554,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
           tint,
           floating,
           solid,
+          dim,
+          touch: platform() === "ios",
           tintAmount,
           shadowLift,
         });
@@ -2167,6 +2197,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         }
         if ("floating" in next) o.floating = next.floating ?? false;
         if ("solid" in next) o.solid = next.solid ?? 0;
+        if ("dim" in next) o.dim = next.dim ?? 0;
         if ("appearance" in next) {
           o.appearance = next.appearance ?? null;
           element.setAttribute("data-lg-appearance", lookOf(record));
@@ -2252,6 +2283,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         lensHeight: surfaceOptions.lensHeight ?? 0,
         floating: surfaceOptions.floating ?? false,
         solid: surfaceOptions.solid ?? 0,
+        dim: surfaceOptions.dim ?? 0,
         appearance: surfaceOptions.appearance ?? null,
         body: surfaceOptions.body ?? true,
         adaptive: surfaceOptions.adaptive ?? null,
@@ -2297,6 +2329,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         tint: null,
         floating: false,
         solid: 0,
+        dim: 0,
         exiting: false,
         flipping: false,
         mix: Number.NaN,
@@ -2368,6 +2401,9 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       return motionQuery.matches;
     },
     controllers: gesture,
+    get platform() {
+      return platform();
+    },
     get error() {
       return error;
     },
@@ -2432,6 +2468,10 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       if (next.appearance !== undefined) appearanceOption = next.appearance;
       if (next.telemetry !== undefined) telemetry.setEnabled(next.telemetry);
       if (next.toneFlips !== undefined) toneFlips = next.toneFlips;
+      if (next.platform !== undefined) {
+        platformOption = next.platform;
+        syncPlatform();
+      }
       if (next.adaptive !== undefined) adaptiveOption = next.adaptive;
       if (next.specular !== undefined) {
         specularOption = next.specular;

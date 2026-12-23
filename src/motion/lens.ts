@@ -41,6 +41,10 @@ export interface LensFrame {
   readonly hoverPill: Rect | null;
   readonly hoverAlpha: number;
   readonly selected: number;
+  /** The segment a finger is over, or the selected one. */
+  readonly highlighted: number;
+  /** Held up as a lens, or on its way there. */
+  readonly raised: boolean;
   readonly moving: boolean;
 }
 
@@ -354,6 +358,8 @@ export function createLensMachine(
         hoverPill: hoverAlpha > 0.001 ? fromBox(hoverBox) : null,
         hoverAlpha,
         selected,
+        highlighted: contact?.highlighted ?? selected,
+        raised: lift.raised,
         moving:
           !!press?.moving ||
           x.active ||
@@ -428,6 +434,18 @@ export function lensShapes(
       }),
     );
   return shapes;
+}
+
+/** The clear lens an iPhone's solid pill turns into, alone: its track and pill are the page's. */
+export function liftedShapes(frame: LensFrame): Shape[] {
+  if (frame.lensAlpha <= 0.001) return [];
+  return [
+    shape("slider", frame.lens, resolveRadii("capsule", frame.lens), {
+      alpha: frame.lensAlpha,
+      lift: frame.lift,
+      selectionLens: "segment",
+    }),
+  ];
 }
 
 /** A pill's corners: as given, or the bar's less the pill's inset (concentric). */
