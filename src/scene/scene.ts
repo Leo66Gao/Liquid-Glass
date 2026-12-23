@@ -49,7 +49,7 @@ import type { DragPad, DragPadHandlers } from "./ios/drag-pad";
 import { createGlide, inlineGlide } from "./ios/glide";
 import type { GlidePlan, GlideStyle } from "./ios/glide";
 import { createPacer, loop } from "./pacer";
-import { rankSurfaces, transformOnlyChange } from "./stacking";
+import { rankSurfaces, restacks, transformOnlyChange } from "./stacking";
 import { freshClass, injectStyles, internalScroll } from "./styles";
 import {
   canvasGeometry,
@@ -1139,6 +1139,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
   const mutations = new MutationObserver((records) => {
     let relevant = false;
     let restyled = false;
+    const inlined = new Set<HTMLElement>();
     for (const record of records) {
       if (ours(record.target) || isRevealStyle(record)) continue;
       // Press elevation changes the order of independent canvases too.
@@ -1183,6 +1184,12 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         if (surface) {
           surface.cssRadii = null;
           surface.styleDirty = true;
+        } else if (
+          record.attributeName === "style" ||
+          (record.attributeName?.startsWith("aria-value") ?? false)
+        ) {
+          // Seen by what is inside it alone.
+          if (!restyled) inlined.add(target);
         } else if (!restyled && target.querySelector("[data-lg-surface]")) {
           // Only a change on something that contains surfaces can restack or restyle them.
           ranksDirty = true;
@@ -1193,6 +1200,13 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     if (!relevant) return;
     activity.hint();
     if (restyled) for (const surface of surfaces.values()) surface.styleDirty = true;
+    else
+      for (const target of inlined) {
+        let holds = false;
+        for (const surface of surfaces.values())
+          if (target.contains(surface.element)) holds = surface.styleDirty = true;
+        if (holds && !ranksDirty) ranksDirty = restacks(target, surfaces.keys());
+      }
     measureAll = true;
     scene.requestFrame();
   });

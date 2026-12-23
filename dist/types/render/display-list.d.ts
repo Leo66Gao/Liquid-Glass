@@ -126,8 +126,9 @@ export declare class DisplayList {
      * Hand `write` numbers that change whenever scrolling moves something of `owner` that shows in
      * `read` (screen CSS px). Without `read` it answers for a surface's own items, wherever they
      * are, relative to the surface: one that is only carried along by a scroller stays the same.
+     * With `x` and `y`, what `read` holds counts from that point.
      */
-    scrollStamp(owner: number, offsets: Float32Array, read: Box | null, write: (value: number) => void): void;
+    scrollStamp(owner: number, offsets: Float32Array, read: Box | null, write: (value: number) => void, x?: number, y?: number): void;
     private buildMoving;
     /** Everything drawn inside `changed` clips, or clips nested in them. */
     private bumpClipped;

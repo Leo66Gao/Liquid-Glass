@@ -9,6 +9,12 @@
  * this matches CSS painting order for everything a surface can be inside. A surface nested in
  * another paints above it.
  */
+/**
+ * Whether a new inline style on `changed` may paint `surfaces` in another order than
+ * `rankSurfaces` last found: it reaches only `changed` and what is inside it. Far cheaper than
+ * ranking everything again, which a slider writing a variable on its root would do every frame.
+ */
+export declare function restacks(changed: Element, surfaces: Iterable<HTMLElement>): boolean;
 export declare function rankSurfaces(surfaces: readonly HTMLElement[]): Map<HTMLElement, number>;
 /**
  * Whether an inline `style` changed from `before` to `after` in transform values alone

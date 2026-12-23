@@ -66,6 +66,9 @@ interface ItemSlot {
 
 /** Items of one owner that one scroller moves and one chain of clips cuts. */
 interface Moving {
+  /** The clip and scroller they name: unlike a place in a list, the same from patch to patch. */
+  readonly clip: number;
+  readonly within: number;
   readonly scroller: number;
   /** The clips around them, innermost first, each with the scroller that moves it. */
   readonly clips: readonly { readonly scroller: number; readonly rect: Rect }[];
@@ -524,17 +527,20 @@ export class DisplayList {
    * Hand `write` numbers that change whenever scrolling moves something of `owner` that shows in
    * `read` (screen CSS px). Without `read` it answers for a surface's own items, wherever they
    * are, relative to the surface: one that is only carried along by a scroller stays the same.
+   * With `x` and `y`, what `read` holds counts from that point.
    */
   scrollStamp(
     owner: number,
     offsets: Float32Array,
     read: Box | null,
     write: (value: number) => void,
+    x = 0,
+    y = 0,
   ): void {
     this.ensureTables();
     const base = read ? -1 : (this.baseScroller.get(owner) ?? 0);
-    const bx = base < 0 ? 0 : (offsets[base * 4] ?? 0);
-    const by = base < 0 ? 0 : (offsets[base * 4 + 1] ?? 0);
+    const bx = base < 0 ? x : (offsets[base * 4] ?? 0);
+    const by = base < 0 ? y : (offsets[base * 4 + 1] ?? 0);
     const groups = this.moving.get(owner) ?? [];
     for (let at = 0; at < groups.length; at += 1) {
       const group = groups[at]!;
@@ -556,12 +562,13 @@ export class DisplayList {
         }
         if (x0 >= x1 || y0 >= y1) continue;
       }
-      write(at);
-      write(dx - bx);
-      write(dy - by);
+      write(group.clip);
+      write(group.within);
+      write(Math.round((dx - bx) * 64));
+      write(Math.round((dy - by) * 64));
       for (const { scroller } of group.clips) {
-        write((offsets[scroller * 4] ?? 0) - bx);
-        write((offsets[scroller * 4 + 1] ?? 0) - by);
+        write(Math.round(((offsets[scroller * 4] ?? 0) - bx) * 64));
+        write(Math.round(((offsets[scroller * 4 + 1] ?? 0) - by) * 64));
       }
     }
   }
@@ -581,6 +588,8 @@ export class DisplayList {
           clip = clip.parent === clip.id ? undefined : this.clips.get(clip.parent);
         }
         group = {
+          clip: item.clip,
+          within: item.scroller,
           scroller: this.scrollerIndex.get(item.scroller) ?? 0,
           clips,
           x0: Infinity,

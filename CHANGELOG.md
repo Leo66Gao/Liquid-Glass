@@ -17,6 +17,9 @@
   their row, a select's chosen row on its button, and all of them at the window's edges. Touch keeps
   the iPhone's way of growing over the button.
 - Scrolling redraws only the glass that shows what moved, so long panels scroll smoother in Safari.
+- Glass that scrolls together with everything it shows, like cards on a scrolling page, keeps its
+  picture instead of being redrawn on every frame.
+- Dragging a slider no longer works out the stacking order of all glass on every frame.
 - `AGENTS.md`, a guide for coding agents with a tested example of every component. The long README
   is now a short one and three guides in `docs`.
 - The React entry is marked `"use client"`, so it works in Next.js.

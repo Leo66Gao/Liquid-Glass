@@ -15,6 +15,36 @@ interface Info {
   readonly z: number;
 }
 
+/** What the last ranking read of each element around the surfaces, for `restacks`. */
+const ranked = new WeakMap<Element, Info>();
+
+function readInfo(element: Element, styleOf: (element: Element) => CSSStyleDeclaration): Info {
+  const style = styleOf(element);
+  const parent = element.parentElement ? styleOf(element.parentElement) : null;
+  const z = style.zIndex !== "auto" && zApplies(style, parent) ? parseInt(style.zIndex, 10) || 0 : 0;
+  return { context: createsContext(element, style, parent), z };
+}
+
+/**
+ * Whether a new inline style on `changed` may paint `surfaces` in another order than
+ * `rankSurfaces` last found: it reaches only `changed` and what is inside it. Far cheaper than
+ * ranking everything again, which a slider writing a variable on its root would do every frame.
+ */
+export function restacks(changed: Element, surfaces: Iterable<HTMLElement>): boolean {
+  const seen = new Set<Element>();
+  for (const surface of surfaces) {
+    if (!changed.contains(surface)) continue;
+    for (let node: Element | null = surface; node && !seen.has(node); node = node.parentElement) {
+      seen.add(node);
+      const before = ranked.get(node);
+      const now = readInfo(node, getComputedStyle);
+      if (!before || before.context !== now.context || before.z !== now.z) return true;
+      if (node === changed) break;
+    }
+  }
+  return false;
+}
+
 const zApplies = (style: CSSStyleDeclaration, parent: CSSStyleDeclaration | null): boolean =>
   style.position !== "static" ||
   (parent !== null && /^(inline-)?(flex|grid)$/.test(parent.display));
@@ -58,12 +88,9 @@ export function rankSurfaces(surfaces: readonly HTMLElement[]): Map<HTMLElement,
   const infoOf = (element: Element): Info => {
     let info = infos.get(element);
     if (!info) {
-      const style = styleOf(element);
-      const parent = element.parentElement ? styleOf(element.parentElement) : null;
-      const z =
-        style.zIndex !== "auto" && zApplies(style, parent) ? parseInt(style.zIndex, 10) || 0 : 0;
-      info = { context: createsContext(element, style, parent), z };
+      info = readInfo(element, styleOf);
       infos.set(element, info);
+      ranked.set(element, info);
     }
     return info;
   };
@@ -71,6 +98,7 @@ export function rankSurfaces(surfaces: readonly HTMLElement[]): Map<HTMLElement,
   const chains = new Map<HTMLElement, Element[]>();
   for (const surface of surfaces) {
     const chain: Element[] = [surface];
+    infoOf(surface);
     for (let node = surface.parentElement; node; node = node.parentElement)
       if (infoOf(node).context) chain.push(node);
     chains.set(surface, chain);

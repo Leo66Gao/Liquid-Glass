@@ -189,27 +189,39 @@ function b(e, t) {
 	};
 }
 // src/scene/stacking.ts
-var x = (e, t) => e.position !== "static" || t !== null && /^(inline-)?(flex|grid)$/.test(t.display);
-function S(e, t, n) {
-	return !!(e === e.ownerDocument.documentElement || t.position === "fixed" || t.position === "sticky" || t.zIndex !== "auto" && x(t, n) || parseFloat(t.opacity) < 1 || t.transform !== "none" || t.translate !== "none" || t.rotate !== "none" || t.scale !== "none" || t.filter !== "none" || (t.backdropFilter ?? "none") !== "none" || t.clipPath !== "none" || (t.maskImage ?? "none") !== "none" || t.mixBlendMode !== "normal" || t.isolation === "isolate" || /\b(transform|opacity|filter|translate|rotate|scale)\b/.test(t.willChange) || /\b(layout|paint|strict|content)\b/.test(t.contain) || t.containerType === "size" || t.containerType === "inline-size");
+var x = /* @__PURE__ */ new WeakMap();
+function S(e, t) {
+	let n = t(e), r = e.parentElement ? t(e.parentElement) : null, i = n.zIndex !== "auto" && w(n, r) && parseInt(n.zIndex, 10) || 0;
+	return {
+		context: T(e, n, r),
+		z: i
+	};
 }
-function C(e) {
+function C(e, t) {
+	let n = /* @__PURE__ */ new Set();
+	for (let r of t) if (e.contains(r)) for (let t = r; t && !n.has(t); t = t.parentElement) {
+		n.add(t);
+		let r = x.get(t), i = S(t, getComputedStyle);
+		if (!r || r.context !== i.context || r.z !== i.z) return !0;
+		if (t === e) break;
+	}
+	return !1;
+}
+var w = (e, t) => e.position !== "static" || t !== null && /^(inline-)?(flex|grid)$/.test(t.display);
+function T(e, t, n) {
+	return !!(e === e.ownerDocument.documentElement || t.position === "fixed" || t.position === "sticky" || t.zIndex !== "auto" && w(t, n) || parseFloat(t.opacity) < 1 || t.transform !== "none" || t.translate !== "none" || t.rotate !== "none" || t.scale !== "none" || t.filter !== "none" || (t.backdropFilter ?? "none") !== "none" || t.clipPath !== "none" || (t.maskImage ?? "none") !== "none" || t.mixBlendMode !== "normal" || t.isolation === "isolate" || /\b(transform|opacity|filter|translate|rotate|scale)\b/.test(t.willChange) || /\b(layout|paint|strict|content)\b/.test(t.contain) || t.containerType === "size" || t.containerType === "inline-size");
+}
+function E(e) {
 	let t = /* @__PURE__ */ new Map(), n = /* @__PURE__ */ new Map(), r = (e) => {
 		let t = n.get(e);
 		return t || (t = getComputedStyle(e), n.set(e, t)), t;
 	}, i = (e) => {
 		let n = t.get(e);
-		if (!n) {
-			let i = r(e), a = e.parentElement ? r(e.parentElement) : null, o = i.zIndex !== "auto" && x(i, a) && parseInt(i.zIndex, 10) || 0;
-			n = {
-				context: S(e, i, a),
-				z: o
-			}, t.set(e, n);
-		}
-		return n;
+		return n || (n = S(e, r), t.set(e, n), x.set(e, n)), n;
 	}, a = /* @__PURE__ */ new Map();
 	for (let t of e) {
 		let e = [t];
+		i(t);
 		for (let n = t.parentElement; n; n = n.parentElement) i(n).context && e.push(n);
 		a.set(t, e);
 	}
@@ -224,13 +236,13 @@ function C(e) {
 	}, s = [...e].sort(o);
 	return new Map(s.map((e, t) => [e, t + 1]));
 }
-var w = [
+var D = [
 	"transform",
 	"translate",
 	"rotate",
 	"scale"
-], T = (e) => w.includes(e);
-function E(e, t) {
+], O = (e) => D.includes(e);
+function k(e, t) {
 	let n = 0, r = 0;
 	for (let i = t; i < e.length; i += 1) {
 		let t = e.charCodeAt(i);
@@ -243,19 +255,19 @@ function E(e, t) {
 	}
 	return e.length;
 }
-function D(e) {
+function A(e) {
 	let t = {
 		rest: [],
 		transforms: {}
 	};
 	for (let n = 0;;) {
-		let r = E(e, n), i = e.slice(n, r), a = i.indexOf(":"), o = (a < 0 ? "" : i.slice(0, a)).trim().toLowerCase();
-		if (T(o) ? t.transforms[o] = i.slice(a + 1).trim() : i.trim() && t.rest.push(i.trim()), r >= e.length) return t;
+		let r = k(e, n), i = e.slice(n, r), a = i.indexOf(":"), o = (a < 0 ? "" : i.slice(0, a)).trim().toLowerCase();
+		if (O(o) ? t.transforms[o] = i.slice(a + 1).trim() : i.trim() && t.rest.push(i.trim()), r >= e.length) return t;
 		n = r + 1;
 	}
 }
-var O = (e) => e >= 9 && e <= 13 || e === 32 || e === 160 || e === 5760 || e >= 8192 && e <= 8202 || e === 8232 || e === 8233 || e === 8239 || e === 8287 || e === 12288 || e === 65279;
-function k(e, t, n, r) {
+var j = (e) => e >= 9 && e <= 13 || e === 32 || e === 160 || e === 5760 || e >= 8192 && e <= 8202 || e === 8232 || e === 8233 || e === 8239 || e === 8287 || e === 12288 || e === 65279;
+function M(e, t, n, r) {
 	if (n - t !== r.length) return !1;
 	for (let n = 0; n < r.length; n += 1) {
 		let i = e.charCodeAt(t + n);
@@ -263,16 +275,16 @@ function k(e, t, n, r) {
 	}
 	return !0;
 }
-function A(e, t, n) {
+function N(e, t, n) {
 	let r = e.indexOf("/*", t);
 	if (r >= 0 && r + 2 <= n) return !0;
 	for (let r = e.indexOf("(", t + 3); r >= 0 && r < n;) {
-		if (k(e, r - 3, r, "var")) return !0;
+		if (M(e, r - 3, r, "var")) return !0;
 		r = e.indexOf("(", r + 1);
 	}
 	return !1;
 }
-var j = [
+var P = [
 	"none",
 	"initial",
 	"inherit",
@@ -280,73 +292,73 @@ var j = [
 	"revert",
 	"revert-layer"
 ];
-function M(e, t, n) {
-	for (; t < n && O(e.charCodeAt(t));) t += 1;
-	for (; n > t && O(e.charCodeAt(n - 1));) --n;
-	if (n - t >= 9 && k(e, n - 9, n, "important")) {
+function F(e, t, n) {
+	for (; t < n && j(e.charCodeAt(t));) t += 1;
+	for (; n > t && j(e.charCodeAt(n - 1));) --n;
+	if (n - t >= 9 && M(e, n - 9, n, "important")) {
 		let r = n - 9;
-		for (; r > t && O(e.charCodeAt(r - 1));) --r;
-		if (r > t && e.charCodeAt(r - 1) === 33) for (n = r - 1; n > t && O(e.charCodeAt(n - 1));) --n;
+		for (; r > t && j(e.charCodeAt(r - 1));) --r;
+		if (r > t && e.charCodeAt(r - 1) === 33) for (n = r - 1; n > t && j(e.charCodeAt(n - 1));) --n;
 	}
 	if (t === n) return !1;
-	for (let r of j) if (k(e, t, n, r)) return !1;
-	return !A(e, t, n);
+	for (let r of P) if (M(e, t, n, r)) return !1;
+	return !N(e, t, n);
 }
-function N(e, t, n) {
+function I(e, t, n) {
 	let r = e.indexOf(":", t);
 	if (r < 0 || r >= n) return -1;
-	for (; t < r && O(e.charCodeAt(t));) t += 1;
-	for (; r > t && O(e.charCodeAt(r - 1));) --r;
-	for (let n = 0; n < w.length; n += 1) if (k(e, t, r, w[n])) return n;
+	for (; t < r && j(e.charCodeAt(t));) t += 1;
+	for (; r > t && j(e.charCodeAt(r - 1));) --r;
+	for (let n = 0; n < D.length; n += 1) if (M(e, t, r, D[n])) return n;
 	return -1;
 }
-function P(e, t, n, r, i, a) {
-	for (; t < n && O(e.charCodeAt(t));) t += 1;
-	for (; n > t && O(e.charCodeAt(n - 1));) --n;
-	for (; i < a && O(r.charCodeAt(i));) i += 1;
-	for (; a > i && O(r.charCodeAt(a - 1));) --a;
+function L(e, t, n, r, i, a) {
+	for (; t < n && j(e.charCodeAt(t));) t += 1;
+	for (; n > t && j(e.charCodeAt(n - 1));) --n;
+	for (; i < a && j(r.charCodeAt(i));) i += 1;
+	for (; a > i && j(r.charCodeAt(a - 1));) --a;
 	if (n - t !== a - i) return !1;
 	for (let a = 0; t + a < n; a += 1) if (e.charCodeAt(t + a) !== r.charCodeAt(i + a)) return !1;
 	return !0;
 }
-function F(e, t) {
+function R(e, t) {
 	let n = Math.min(e.length, t.length), r = 0;
 	for (; r < n && e.charCodeAt(r) === t.charCodeAt(r);) r += 1;
 	let i = 0;
 	for (; i < n - r && e.charCodeAt(e.length - 1 - i) === t.charCodeAt(t.length - 1 - i);) i += 1;
 	let a = -1, o = -1, s = 0, c = 0, l = -1;
 	for (let t = 0;;) {
-		let n = E(e, t), i = N(e, t, n);
+		let n = k(e, t), i = I(e, t, n);
 		if (i >= 0 && (s & 1 << i && (c |= 1 << i), s |= 1 << i), a < 0 && n >= r && (a = t, o = n, l = i), n >= e.length) break;
 		t = n + 1;
 	}
 	let u = e.length - i;
 	if (o < u) return;
-	let d = E(t, a);
+	let d = k(t, a);
 	if (d - (t.length - i) !== o - u) return;
-	let f = N(t, a, d);
-	if (l < 0 && f < 0) return P(e, a, o, t, a, d);
+	let f = I(t, a, d);
+	if (l < 0 && f < 0) return L(e, a, o, t, a, d);
 	if (l !== f || c & 1 << l) return;
 	let p = e.indexOf(":", a) + 1, m = t.indexOf(":", a) + 1;
-	return P(e, p, o, t, m, d) || M(e, p, o) && M(t, m, d);
+	return L(e, p, o, t, m, d) || F(e, p, o) && F(t, m, d);
 }
-function I(e, t) {
+function z(e, t) {
 	if (e === t) return !0;
 	if (e !== null && t !== null) {
-		let n = F(e, t);
+		let n = R(e, t);
 		if (n !== void 0) return n;
 	}
-	let n = D(e ?? ""), r = D(t ?? "");
+	let n = A(e ?? ""), r = A(t ?? "");
 	if (n.rest.length !== r.rest.length) return !1;
 	for (let e = 0; e < n.rest.length; e += 1) if (n.rest[e] !== r.rest[e]) return !1;
-	for (let e of w) {
+	for (let e of D) {
 		let t = n.transforms[e], i = r.transforms[e];
-		if (t !== i && !(t !== void 0 && i !== void 0 && M(t, 0, t.length) && M(i, 0, i.length))) return !1;
+		if (t !== i && !(t !== void 0 && i !== void 0 && F(t, 0, t.length) && F(i, 0, i.length))) return !1;
 	}
 	return !0;
 }
-function L(e) {
+function B(e) {
 	let t = e.rect, n = Math.max(e.magnify, .05), r = n < 1 ? (1 / n - 1) * Math.max(t.width, t.height) * .5 : 0, i = Math.min(t.width, t.height), a = e.expansion ?? e.lift, o = 0;
 	return e.role === "body" && (o = Math.max(60, .25 * i)), e.role === "thumb" && (o = Math.abs(50 - 41 * a) * e.lift), e.role === "lens" && (o = e.selectionLens ? (9 * Math.abs(a) + i / 19) * e.lift : .101 * i * e.lift), 4 + r + o;
 }
-export { y as a, h as c, b as i, v as l, C as n, e as o, I as r, g as s, L as t };
+export { b as a, g as c, z as i, h as l, E as n, y as o, C as r, e as s, B as t, v as u };

@@ -278,3 +278,33 @@ test("startup never waits for a link where links can be watched, and warms varia
   expect(renderer.warm(["thumb"])).toBe(false);
   renderer.dispose();
 });
+
+test("glass that scrolls with all it shows is not redrawn on the way", () => {
+  const { renderer, update } = setup();
+  renderer.display({
+    reset: true,
+    scrollers: [{ id: 5, parent: 0 }],
+    clips: [],
+    upsert: [item(1, 200, 300), item(2, 230, 310)],
+    remove: [],
+    bitmaps: [],
+    releaseBitmaps: [],
+    backdrop: [1, 1, 1, 1],
+  });
+  renderer.complete(update(210, { material, shapes }));
+  /** The page scrolled by `y`, the glass with it unless it is `fixed`. */
+  const drawn = (y: number, fixed = false) =>
+    renderer.render(
+      renderer.complete({
+        ...update(210, { screen: { x: 210, y: fixed ? 300 : 300 - y, width: 100, height: 40 } }),
+        scroll: Float32Array.of(5, 0, y),
+      }),
+    ).surfaces;
+  expect(drawn(0)).toBe(1);
+  for (const y of [10, 25, 120]) expect(drawn(y)).toBe(0);
+  // On its way out over the window's top edge it already has its whole picture.
+  expect(drawn(290)).toBe(0);
+  // Held in place, the page moves under it.
+  expect(drawn(100, true)).toBe(1);
+  expect(drawn(110, true)).toBe(1);
+});

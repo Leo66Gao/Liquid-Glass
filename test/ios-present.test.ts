@@ -205,9 +205,10 @@ test("a frosted panel waits with changes under it that its blur hides, and no ot
   expect(render(frame({ light })).presented).toEqual([]);
   // Half the blur is 4 px: a button that moves further shows through it at once.
   now += 8;
-  expect(drawn(render(frame({ light, x: 153 })).presented)).toEqual(["1"]);
+  // (The button itself, on an even page, looks the same wherever it is.)
+  expect(drawn(render(frame({ light, x: 153 })).presented)).toEqual([]);
   now += 8;
-  expect(drawn(render(frame({ light, x: 156 })).presented)).toEqual(["1", "2", "3"]);
+  expect(drawn(render(frame({ light, x: 156 })).presented)).toEqual(["2", "3"]);
   // And a change of its own never waits.
   now += 8;
   expect(drawn(render(frame({ light, x: 157, panel: 0.1 })).presented)).toContain("2");
@@ -224,7 +225,7 @@ test("a control on a frosted panel waits with changes that the panel's blur hide
   render(frame(150));
   now += 8;
   // More than half the control's own blur, but it sees the button through the panel.
-  expect(drawn(render(frame(153)).presented)).toEqual(["1"]);
+  expect(drawn(render(frame(153)).presented)).toEqual([]);
   now += 8;
-  expect(drawn(render(frame(156)).presented)).toEqual(["1", "2", "3"]);
+  expect(drawn(render(frame(156)).presented)).toEqual(["2", "3"]);
 });

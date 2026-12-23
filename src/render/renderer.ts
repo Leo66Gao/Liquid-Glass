@@ -99,6 +99,8 @@ const UNDER_GLASS_MS = 400;
  * than they are get one of their own size (see `handOver`).
  */
 const SETTLE_MS = 300;
+/** How long after the last scroll what only the window's edge changed is drawn, ms. */
+const EDGE_MS = 150;
 /** As many handovers in one frame are worth resizing the GL canvas for (see `tighten`). */
 const TIGHTEN_FROM = 3;
 /** The blur hides glass under it that moved less than this many sigma. */
@@ -128,6 +130,11 @@ interface Slot {
   stretched: boolean;
   /** Hash of the inputs of what the placeholder shows (NaN: nothing); equal inputs skip drawing. */
   signatureLo: number;
+  /** As in `Plan`, when it was last drawn. */
+  nearLo: number;
+  nearHi: number;
+  cutX: number;
+  cutY: number;
   signatureHi: number;
   /** The same without the glass below it, and when it was drawn (see `UNDER_GLASS_MS`). */
   stillLo: number;
@@ -258,6 +265,18 @@ interface Plan {
   /** The same with its own items, which glass above it sees whoever draws them. */
   fullLo: number;
   fullHi: number;
+  /** `full` without where it is. */
+  partLo: number;
+  partHi: number;
+  /** Where it is if the window cuts what it reads, across and down; NaN if it does not. */
+  cutX: number;
+  cutY: number;
+  /**
+   * What it shows, but for what the window cuts and what glass under it shows in turn: that lies
+   * on the same page, and where only the window's edge changes it, it is too little to see.
+   */
+  nearLo: number;
+  nearHi: number;
   lo: number;
   hi: number;
   backdropLo: number;
@@ -319,6 +338,7 @@ export class Renderer {
   private sceneWidth = 0;
   private sceneHeight = 0;
   private scrollVersion = 0;
+  private scrolledAt = -Infinity;
   private lastOffsets: Float32Array = new Float32Array(0);
   private frameIndex = 0;
   private compactedAt = -Infinity;
@@ -414,6 +434,10 @@ export class Renderer {
       direct: null,
       stretched: false,
       signatureLo: NaN,
+      nearLo: NaN,
+      nearHi: NaN,
+      cutX: NaN,
+      cutY: NaN,
       signatureHi: NaN,
       stillLo: NaN,
       stillHi: NaN,
@@ -631,10 +655,11 @@ export class Renderer {
     const scrolled = this.list.scrollOffsets(frame.scroll);
     if (!sameFloats(scrolled, this.lastOffsets)) {
       this.scrollVersion += 1;
-      if (this.lastOffsets.length !== scrolled.length)
-        this.lastOffsets = new Float32Array(scrolled.length);
+      if (this.lastOffsets.length === scrolled.length) this.scrolledAt = now;
+      else this.lastOffsets = new Float32Array(scrolled.length);
       this.lastOffsets.set(scrolled);
     }
+    const scrolling = now - this.scrolledAt < EDGE_MS - 20;
     const offsets = this.lastOffsets;
     this.list.assignAnchors(frame.surfaces, offsets);
     this.list.assignAnchors(frame.offscreen, offsets);
@@ -669,6 +694,13 @@ export class Renderer {
       hash.begin();
       hash.pair(plan.selfLo, plan.selfHi);
       if (!labelsInGlass) this.hashItems(id);
+      hash.finish();
+      plan.partLo = hash.lo;
+      plan.partHi = hash.hi;
+      hash.begin();
+      hash.pair(plan.partLo, plan.partHi);
+      hash.exact(plan.surface.screen.x);
+      hash.exact(plan.surface.screen.y);
       hash.finish();
       plan.fullLo = hash.lo;
       plan.fullHi = hash.hi;
@@ -775,23 +807,50 @@ export class Renderer {
         plan.stillLo = hash.lo;
         plan.stillHi = hash.hi;
       }
+      // Positions count from the surface itself: glass scrolling together with all it reads (a
+      // card on a page that scrolls with its background) shows the same picture all the way.
+      // Where the window cuts what it reads, that also depends on where it is.
+      const { screen } = plan.surface;
+      const { cutX, cutY } = plan;
       hash.begin();
       hash.exact(stamp);
-      this.list.scrollStamp(0, this.lastOffsets, plan.paint, exact);
+      this.list.scrollStamp(0, this.lastOffsets, plan.paint, exact, screen.x, screen.y);
+      // Where it falls between device pixels.
+      hash.exact(sixtyFourths((screen.x * dpr) % 1));
+      hash.exact(sixtyFourths((screen.y * dpr) % 1));
       for (const lower of plans) {
         if (lower === plan) break;
         if (!isUnder(lower, plan)) continue;
-        hash.pair(lower.lo, lower.hi);
-        hash.pair(lower.fullLo, lower.fullHi);
+        hash.pair(lower.partLo, lower.partHi);
+        hash.exact(sixtyFourths(lower.surface.screen.x - screen.x));
+        hash.exact(sixtyFourths(lower.surface.screen.y - screen.y));
+      }
+      hash.finish();
+      const relLo = hash.lo;
+      const relHi = hash.hi;
+      hash.begin();
+      hash.pair(relLo, relHi);
+      hash.pair(plan.selfLo, plan.selfHi);
+      hash.exact(dpr);
+      hash.exact(this.sceneWidth);
+      hash.exact(this.sceneHeight);
+      hash.finish();
+      plan.nearLo = hash.lo;
+      plan.nearHi = hash.hi;
+      // To the last bit it also depends on what the window cuts from the glass under it.
+      hash.begin();
+      hash.pair(relLo, relHi);
+      hash.exact(cutX);
+      hash.exact(cutY);
+      for (const lower of plans) {
+        if (lower === plan) break;
+        if (isUnder(lower, plan)) hash.pair(lower.lo, lower.hi);
       }
       hash.finish();
       const readLo = hash.lo;
       const readHi = hash.hi;
-      const screen = plan.surface.screen;
       hash.begin();
       hash.pair(readLo, readHi);
-      hash.exact(screen.x);
-      hash.exact(screen.y);
       hash.exact(screen.width);
       hash.exact(screen.height);
       hash.exact(this.sceneWidth);
@@ -819,6 +878,18 @@ export class Renderer {
         return false;
       }
       if (slot.signatureLo === plan.lo && slot.signatureHi === plan.hi) return false;
+      // Only the window's edge cuts differently into glass under it, or now cuts what was drawn
+      // whole: too little to see while the page scrolls, so it is drawn once that stops.
+      if (
+        scrolling &&
+        slot.nearLo === plan.nearLo &&
+        slot.nearHi === plan.nearHi &&
+        (slot.cutX !== slot.cutX || slot.cutX === plan.cutX) &&
+        (slot.cutY !== slot.cutY || slot.cutY === plan.cutY)
+      ) {
+        timings.held = EDGE_MS;
+        return false;
+      }
       if (
         !this.desynchronized ||
         plan.sigma <= 0 ||
@@ -835,7 +906,10 @@ export class Renderer {
       waiting.sort((a, b) => a.slot.drawnAt - b.slot.drawnAt);
       const due = (slot: Slot) => slot.drawnAt + UNDER_GLASS_MS - now;
       if (due(waiting[0]!.slot) <= 0) dirty.push(waiting.shift()!.plan);
-      if (waiting[0]) timings.held = Math.max(1, due(waiting[0].slot));
+      if (waiting[0]) {
+        const left = Math.max(1, due(waiting[0].slot));
+        timings.held = timings.held ? Math.min(timings.held, left) : left;
+      }
     }
     // Once nothing moves, placeholders drawn larger than they are get their own size.
     const settling = dirty.length === 0 && now - this.drewAt >= SETTLE_MS;
@@ -856,6 +930,10 @@ export class Renderer {
       const region = this.changedRegion(plan, slot);
       if (isEmpty(region) && !settling) {
         slot.signatureLo = plan.lo;
+        slot.nearLo = plan.nearLo;
+        slot.nearHi = plan.nearHi;
+        slot.cutX = plan.cutX;
+        slot.cutY = plan.cutY;
         slot.signatureHi = plan.hi;
         continue;
       }
@@ -989,6 +1067,10 @@ export class Renderer {
           frostKey: frost ? this.textureKey(frost.texture) : -1,
         };
         slot.signatureLo = plan.lo;
+        slot.nearLo = plan.nearLo;
+        slot.nearHi = plan.nearHi;
+        slot.cutX = plan.cutX;
+        slot.cutY = plan.cutY;
         slot.signatureHi = plan.hi;
         slot.stillLo = plan.stillLo;
         slot.stillHi = plan.stillHi;
@@ -1858,10 +1940,13 @@ function finishGpu(gl: GL, starting: Starting): Gpu {
 
 function planSurface(surface: SurfaceFrame, facts: Facts, view: Box, dpr: number): Plan {
   const scale = surfaceScale(surface);
-  const read = intersect(toScreen(surface, scale, facts.shapes.read), view);
+  const reads = toScreen(surface, scale, facts.shapes.read);
+  const read = intersect(reads, view);
   const { sigma, gamma, frostReach } = facts.material;
   // Frost reaches 2.5 sigma and a cell past what glass reads (see frost.ts).
   const paint = sigma > 0 ? intersect(expand(read, frostReach), view) : read;
+  // The margin is the painter's (see `DisplayList.scrollStamp`).
+  const area = expand(reads, sigma > 0 ? frostReach : 0);
   const [top, right, bottom, left] = surface.bleed;
   const footprint = intersect(
     toScreen(surface, scale, [
@@ -1891,6 +1976,12 @@ function planSurface(surface: SurfaceFrame, facts: Facts, view: Box, dpr: number
     selfHi: 0,
     fullLo: 0,
     fullHi: 0,
+    partLo: 0,
+    partHi: 0,
+    cutX: area[0] >= view[0] && area[2] <= view[2] ? NaN : surface.screen.x,
+    cutY: area[1] >= view[1] && area[3] <= view[3] ? NaN : surface.screen.y,
+    nearLo: 0,
+    nearHi: 0,
     lo: 0,
     hi: 0,
     backdropLo: 0,
@@ -1899,6 +1990,9 @@ function planSurface(surface: SurfaceFrame, facts: Facts, view: Box, dpr: number
     stillHi: 0,
   };
 }
+
+/** To the 64th of a px, as layout is: sums of positions differ in their last bits. */
+const sixtyFourths = (value: number) => Math.round(value * 64) / 64;
 
 /** Whether `lower` can show in what `plan` reads. */
 const isUnder = (lower: Plan, plan: Plan): boolean =>
@@ -2012,6 +2106,7 @@ function shapeFacts(surface: SurfaceFrame): ShapeFacts {
 /** The placeholder shows nothing known: its next draw is whole. */
 function forget(slot: Slot): void {
   slot.signatureLo = NaN;
+  slot.nearLo = NaN;
   slot.signatureHi = NaN;
   slot.stillLo = NaN;
   slot.stillHi = NaN;
@@ -2236,9 +2331,11 @@ export function hashSurface(h: Hash, surface: SurfaceFrame): void {
   hashMaterial(part, surface.material);
   part.finish();
   hashSurfaceWith(h, surface, shapesLo, shapesHi, part.lo, part.hi);
+  h.json(surface.screen.x);
+  h.json(surface.screen.y);
 }
 
-/** `hashSurface`, given the hashes of the surface's shapes and material. */
+/** `hashSurface` but for where it is, given the hashes of its shapes and material. */
 function hashSurfaceWith(
   h: Hash,
   surface: SurfaceFrame,
@@ -2249,8 +2346,6 @@ function hashSurfaceWith(
 ): void {
   h.json(surface.id);
   h.json(surface.rank);
-  h.json(surface.screen.x);
-  h.json(surface.screen.y);
   h.json(surface.screen.width);
   h.json(surface.screen.height);
   h.json(surface.size.width);

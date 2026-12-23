@@ -37,6 +37,7 @@ export declare class Renderer {
     private sceneWidth;
     private sceneHeight;
     private scrollVersion;
+    private scrolledAt;
     private lastOffsets;
     private frameIndex;
     private compactedAt;
