@@ -4,7 +4,11 @@ import type { GlassButtonProps } from "./button";
 export type DialogRole = "dialog" | "alertdialog";
 export type DialogActionVariant = "secondary" | "primary" | "destructive";
 export type DialogActionsDirection = "horizontal" | "vertical";
-export declare const SHIFT_OPEN: {
+/**
+ * UISheetPresentationController, recorded frame by frame: opening, changing detent and closing
+ * all follow this spring, within a point. The sheet only slides. It neither fades nor blurs.
+ */
+export declare const SHEET: {
     dampingRatio: number;
     response: number;
 };

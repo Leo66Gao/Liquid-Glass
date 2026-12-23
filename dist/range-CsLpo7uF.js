@@ -415,10 +415,11 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
 [data-lg-labels],[data-lg-labels] *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}
 [data-lg-labels] svg,[data-lg-labels] svg *{fill:transparent!important;stroke:transparent!important}
 [data-lg-labels] :is(img,picture,video){opacity:0!important}
-/* Base text follows the resolved material even in a host with a different color scheme. */
+:where([data-lg-button]){position:relative;-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--lg-button-gap,4px);box-sizing:border-box;min-height:var(--lg-button-height,28px);padding:0 var(--lg-button-padding,10px);margin:0;border:0;border-radius:var(--lg-button-radius,999px);background:none;color:inherit;font:inherit;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* Base text follows the resolved material even in a host with a different color scheme. After the
+   button's own rule, whose inherited color would otherwise win. */
 :where([data-lg-surface],[data-lg-fallback]):where([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone])){color:var(--lg-label-dark,#fff);color-scheme:dark}
 :where([data-lg-surface],[data-lg-fallback]):where([data-lg-tone=light],[data-lg-appearance=light]:not([data-lg-tone])){color:var(--lg-label-light,#000);color-scheme:light}
-:where([data-lg-button]){position:relative;-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--lg-button-gap,4px);box-sizing:border-box;min-height:var(--lg-button-height,28px);padding:0 var(--lg-button-padding,10px);margin:0;border:0;border-radius:var(--lg-button-radius,999px);background:none;color:inherit;font:inherit;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 [data-lg-prominent]{--lg-prominent-tint:#007aff;--lg-label-light:white;--lg-label-dark:white}
 [data-lg-prominent][data-lg-appearance=dark]{--lg-prominent-tint:#007aff}
 [data-lg-tip-anchor]{display:inline-flex;max-width:100%}
@@ -438,9 +439,9 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
   --lg-dock-size:calc(var(--lg-segment-height,54px) + 2 * var(--lg-segmented-padding,4px));
   --lg-dock-gap:8px;
   position:relative;display:flex;align-items:center;min-height:var(--lg-dock-size);
-  width:calc(var(--lg-tab-count) * var(--lg-tab-width,86px) + 16px + var(--lg-dock-size) + var(--lg-dock-gap));max-width:100%
+  width:calc(var(--lg-tab-count) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px) + var(--lg-dock-size) + var(--lg-dock-gap));max-width:100%
 }
-[data-lg-search-tabs][data-no-search]{width:calc(var(--lg-tab-count) * var(--lg-tab-width,86px) + 16px)}
+[data-lg-search-tabs][data-no-search]{width:calc(var(--lg-tab-count) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px))}
 [data-lg-search-tabs][data-no-search]>[data-lg-tabbar]{width:100%}
 :where([data-lg-tab-accessory]){
   position:absolute;bottom:calc(100% + var(--lg-dock-gap));inset-inline:0;box-sizing:border-box;
@@ -532,7 +533,7 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
 :where([data-lg-switch]:has(>[data-lg-appearance=light])){color-scheme:light}
 :where([data-lg-switch-track]){
   position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:var(--lg-switch-off,light-dark(#e9e9ea,#59595e));
+  background:var(--lg-switch-off,light-dark(rgb(0 0 0 / .114),rgb(255 255 255 / .1)));
   --_lg-r:min(31.25%,calc(var(--lg-switch-height,28px) / 2))
 }
 :where([data-lg-switch-track=on]){background:var(--lg-switch-on,light-dark(#34c759,#30d158))}
@@ -552,7 +553,10 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
 :where([data-lg-switch-thumb]>[data-lg-thumb-face]){background:none;box-shadow:var(--lg-thumb-shadow,0 1px 4px rgb(0 0 0 / .1))}
 :where([data-lg-switch-thumb]>[data-lg-thumb-face])::before{
   content:"";position:absolute;inset:0;border-radius:inherit;background:var(--lg-switch-thumb,#fff);
-  --_lg-r:31.25%
+  opacity:var(--_lg-band,1);--_lg-r:31.25%
+}
+:where([data-lg-switch-thumb]>[data-lg-thumb-face])::after{
+  content:"";position:absolute;inset:9%;border-radius:999px;background:var(--lg-switch-thumb,#fff)
 }
 @supports (clip-path:shape(from 0 0,hline to 100%,vline to 100%,close)){
   :where([data-lg-switch-thumb]>[data-lg-thumb-face])::before{border-radius:0}
@@ -654,7 +658,9 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
 :where([data-lg-tabbar][data-minimized] [data-lg-tab-label]){opacity:0}
 :where([data-lg-tabbar][data-minimized] [data-lg-tab-icon]){transform:translateY(calc((12px + var(--lg-tab-gap,1px))/2))}
 :where([data-lg-tabbar][data-lg-ink] [data-lg-tab-icon]){transform:translateX(var(--_lg-tab-start,0px));will-change:transform}
-:where([data-lg-tabbar]){touch-action:none;--_lg-selection:var(--lg-tab-selected-color,#0091ff);--lg-segmented-padding:4px;padding-inline:8px;--lg-segment-height:54px;--lg-segment-padding:2px;--lg-segment-gap:0px;width:calc(var(--lg-tab-count,5) * var(--lg-tab-width,86px) + 16px);max-width:100%;font-size:10px;font-weight:600;letter-spacing:.01em}
+/* UITabBar sets four tabs or more closer together, under a pill that keeps its width. */
+:where([data-lg-many]){--_lg-tab-step:78px;--_lg-tab-ends:24px}
+:where([data-lg-tabbar]){touch-action:none;--_lg-selection:var(--lg-tab-selected-color,#0091ff);--lg-segmented-padding:4px;padding-inline:calc(var(--_lg-tab-ends,16px) / 2);--lg-segment-height:54px;--lg-segment-padding:2px;--lg-segment-gap:0px;width:calc(var(--lg-tab-count,5) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px));max-width:100%;font-size:10px;font-weight:600;letter-spacing:.01em}
 :where([data-lg-tab]){flex:1 1 0;min-width:0;flex-direction:column;gap:var(--lg-tab-gap,1px);padding-top:1px}
 [data-lg-segmented]:is([data-lg-native-labels],[data-lg-fallback],[data-lg-ink]) [data-lg-segment][data-selected]{color:var(--_lg-selection)!important}
 :where([data-lg-segmented][data-lg-fallback] [data-lg-segment][data-selected]){background:rgb(0 0 0 / .075)}
@@ -859,8 +865,11 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
 }
 [data-lg-sheet] > [data-lg-dialog-content]{height:100%;padding:0;overflow:hidden;color-scheme:light}
 [data-lg-sheet]:is([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone]))>[data-lg-dialog-content]{color-scheme:dark}
+/* The overlay's own padding stops at the sheet, which keeps its distance from the edges itself. */
+:where([data-lg-dialog-overlay]:has(>[data-lg-sheet])){padding:env(safe-area-inset-top) 0 0}
+:where([data-lg-sheet]){box-sizing:border-box;max-width:calc(100% - 2 * var(--lg-sheet-inset,8px));margin-bottom:calc(var(--lg-sheet-inset,8px) - var(--lg-sheet-under,0px))}
 [data-lg-sheet-body]:first-child{padding-top:20px}
-[data-lg-sheet-body]{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:0 20px 20px}
+[data-lg-sheet-body]{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:0 20px calc(max(20px,env(safe-area-inset-bottom)) + var(--lg-sheet-under,0px))}
 [data-lg-grabber]{display:grid;place-items:center;flex:none;height:44px;cursor:ns-resize;touch-action:none;user-select:none;outline-offset:-5px}
 [data-lg-grabber]::before{content:"";width:36px;height:5px;border-radius:4px;background:currentColor;opacity:.4}
 [data-lg-grabber]:is(:focus-visible,:hover,:active)::before{opacity:1}

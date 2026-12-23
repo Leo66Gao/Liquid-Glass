@@ -333,7 +333,7 @@ vec3 face(vec3 seen) {
 
 // Tinted glass is a richer version of the tint, in P3. Light glass darkens it by what is behind,
 // dark glass lifts it. Fitted to ten tints of NSButton's glass over black, gray and white.
-const mat3 TINT_LIGHT = mat3(1.363, -0.107, -0.085, -0.343, 1.149, -0.065, -0.029, -0.041, 1.143);
+const mat3 TINT_LIGHT = mat3(1.363, -0.137, -0.085, -0.343, 1.149, -0.065, -0.029, -0.041, 1.143);
 const mat3 TINT_DARK = mat3(1.277, -0.038, -0.008, -0.194, 1.12, -0.072, 0.018, 0.038, 1.198);
 vec3 tintedP3(vec3 seen, vec4 tint) {
   vec3 base = toP3(tint.rgb);

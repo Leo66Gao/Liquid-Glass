@@ -9,10 +9,13 @@ export interface ThumbFrame {
     /** Size follows a separate spring and may overshoot. */
     readonly expansion?: number;
     readonly crossScale?: number;
+    /** 0..1: how far the glass has formed, where that runs ahead of the knob's fade. */
+    readonly clarity?: number;
     readonly moving: boolean;
 }
 export interface ThumbMachine {
-    press(now: number): void;
+    /** `mouse` takes AppKit's timing instead of the touch springs. */
+    press(now: number, mouse?: boolean): void;
     release(now: number): void;
     /** `position` is where the thumb is along its path (px), for its speed. */
     advance(dt: number, now: number, position: number, size?: {

@@ -53,6 +53,10 @@ export declare const slider: {
         readonly dampingRatio: 0.8;
         readonly response: 0.4;
     };
+    readonly mouseSeek: {
+        readonly dampingRatio: 1;
+        readonly response: 0.3;
+    };
     readonly pullLimit: 12;
     readonly trackSqueeze: number;
     readonly stretch: 0.73;
@@ -80,6 +84,10 @@ export declare const thumb: {
     readonly wellOff: {
         readonly dampingRatio: 1;
         readonly response: 0.4;
+    };
+    readonly pointerWell: {
+        readonly dampingRatio: 1;
+        readonly response: 0.3;
     };
     readonly pullLimit: 12;
     readonly tapSlop: 6;

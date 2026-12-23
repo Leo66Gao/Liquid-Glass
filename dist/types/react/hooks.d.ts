@@ -128,7 +128,9 @@ export declare function animationsRunningAt(now: number, doc: Document): boolean
 export declare function fitFace(face: HTMLElement | null, size: {
     width: number;
     height: number;
-}, shapes: readonly Shape[]): void;
+}, shapes: readonly Shape[], 
+/** Keep this many px inside the lens, so its outline shows around the fading knob. */
+within?: number): void;
 /** An element's border box in another element's px (before either's transforms). */
 export declare function rectIn(element: Element, container: HTMLElement): Rect;
 /** A pointer event's position in an element's px (before its transforms). */
