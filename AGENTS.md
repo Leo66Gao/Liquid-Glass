@@ -193,7 +193,8 @@ Put these inside the scene.
 ## Working on this repository
 
 - `src/react` components, `src/scene` page side, `src/render` the WebGL2 worker and its shaders,
-  `src/capture` reads the page, `src/motion` springs, `showcase` the demo, `test` the tests.
+  `src/capture` reads the page, `src/motion` springs, `showcase` the demo, `site` the docs site,
+  `test` the tests. A new component gets a page in `site/pages.ts` and a demo in `site/demos`.
 - Run `npm run typecheck`, `npm test` and `npm run build`. `dist` is committed because installs come
   straight from GitHub, so commit it with every change to `src`.
 - Tests can't compile shaders. After a shader change run `npm run dev` and look.

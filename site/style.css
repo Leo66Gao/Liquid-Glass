@@ -1,0 +1,319 @@
+.site {
+  --page: #fff;
+  --ink: #000;
+  --soft: #6e6e73;
+  --line: #e3e3e6;
+  --block: #f5f5f7;
+  color-scheme: light;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 800px);
+  justify-content: center;
+  gap: 72px;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 0 32px;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 17px/1.5 -apple-system, system-ui, sans-serif;
+}
+.site[data-theme="dark"] {
+  --page: #000;
+  --ink: #fff;
+  --soft: #98989d;
+  --line: #2c2c2e;
+  --block: #161617;
+  color-scheme: dark;
+}
+/* An iPhone's buttons are taller. */
+.site[data-lg-platform="ios"] {
+  --lg-button-height: 44px;
+  --lg-button-padding: 18px;
+}
+body {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+a:focus-visible,
+pre:focus-visible,
+.code button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Pages */
+.site > header {
+  display: none;
+}
+.name {
+  font-weight: 700;
+  text-decoration: none;
+}
+.site > nav {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  height: 100dvh;
+  padding: 40px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  font-size: 15px;
+}
+.site > nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site > nav .name {
+  display: block;
+  margin-bottom: 20px;
+  font-size: 17px;
+}
+.site > nav h2 {
+  margin: 22px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.site > nav section + ul {
+  margin-top: 22px;
+}
+.site > nav li a {
+  display: block;
+  padding: 3px 0;
+  color: var(--soft);
+  text-decoration: none;
+}
+.site > nav li a:hover,
+.site > nav a[aria-current] {
+  color: var(--ink);
+}
+.site > nav a[aria-current] {
+  font-weight: 600;
+}
+
+/* The page */
+main {
+  min-width: 0;
+  padding: 40px 0 96px;
+}
+main > h1 {
+  margin: 0;
+  outline: none;
+  font-size: clamp(36px, 6vw, 56px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+main > h2,
+main > section > h2 {
+  margin: 56px 0 12px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.about {
+  max-width: 34em;
+  margin: 12px 0 28px;
+  color: var(--soft);
+  font-size: 20px;
+  line-height: 1.4;
+}
+.stage {
+  position: relative;
+  height: 460px;
+  border-radius: 28px;
+  overflow: clip;
+}
+.stage[data-big] {
+  height: 520px;
+}
+.stage > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.demo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 24px;
+}
+.looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0 32px;
+}
+.looks [data-lg-segmented] {
+  flex: 1 1 150px;
+}
+.notes {
+  display: grid;
+  gap: 6px;
+  max-width: 40em;
+  margin: 0 0 28px;
+  padding-left: 1.1em;
+}
+.notes ::marker {
+  color: var(--soft);
+}
+.index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.index a {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 4px 20px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+.index span {
+  color: var(--soft);
+}
+.index a:hover strong {
+  text-decoration: underline;
+}
+main > footer {
+  margin-top: 64px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.next {
+  margin-top: 56px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* Code and props */
+code,
+pre {
+  font: 13.5px/1.6 ui-monospace, "SF Mono", Menlo, monospace;
+}
+.code {
+  position: relative;
+  margin: 16px 0;
+  border-radius: 18px;
+  background: var(--block);
+}
+.code pre {
+  margin: 0;
+  padding: 20px 88px 20px 22px;
+  overflow-x: auto;
+  border-radius: inherit;
+  tab-size: 2;
+}
+.code .note,
+.code .word {
+  color: var(--soft);
+}
+.code .tag {
+  font-weight: 700;
+}
+.code .text {
+  color: light-dark(#0a6b2d, #7ee2a0);
+}
+.code button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--line);
+  color: var(--ink);
+  font: 600 13px -apple-system, system-ui, sans-serif;
+  cursor: pointer;
+}
+.props h3 {
+  margin: 28px 0 8px;
+  font-size: 17px;
+}
+.props dl {
+  margin: 0;
+}
+.props dl > div {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.props dt code {
+  font-weight: 700;
+}
+.props dt em {
+  margin-left: 8px;
+  color: var(--soft);
+  font-size: 13px;
+  font-style: normal;
+}
+.props dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.props dd p {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.props dd > code {
+  color: var(--soft);
+}
+
+/* The overview's drops */
+.drops {
+  --drop: clamp(110px, 24vw, 168px);
+  position: absolute;
+  inset: 24px;
+}
+.drop {
+  position: absolute;
+  width: var(--drop);
+  height: var(--drop);
+  cursor: grab;
+  touch-action: none;
+}
+
+@media (max-width: 860px) {
+  .site {
+    display: block;
+    padding: 0 max(20px, env(safe-area-inset-left));
+  }
+  .site > nav {
+    display: none;
+  }
+  .site > header {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  .pages {
+    position: fixed !important;
+    z-index: 20;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(20px, env(safe-area-inset-right));
+  }
+  main {
+    padding-top: 36px;
+  }
+  .stage,
+  .stage[data-big] {
+    height: 440px;
+    margin-inline: -8px;
+  }
+  .props dl > div,
+  .index a {
+    grid-template-columns: 1fr;
+  }
+}

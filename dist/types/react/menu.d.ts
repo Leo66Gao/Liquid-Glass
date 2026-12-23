@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 import type { Appearance, MaterialKind, Rect } from "../protocol";
 import type { GlassButtonProps } from "./button";
+import { type RowAt } from "./menu-slide";
 /** Where focus goes as a panel opens; "selected" is its chosen row, or else its first. */
 export type FocusOnOpen = "first" | "last" | "selected" | "panel" | "none";
 type Side = "top" | "bottom" | "left" | "right";
@@ -37,6 +38,10 @@ interface MenuContext {
      */
     readonly point: Point | null;
     readonly focusOnOpen: React.RefObject<FocusOnOpen | null>;
+    /** Lights and finds the open panel's row under a finger (see `followFinger`). */
+    readonly rows: React.RefObject<RowAt | null>;
+    /** Whether a finger's press opened the menu, not the keyboard or the page. */
+    readonly pressed: React.RefObject<boolean>;
     /** Proxy element inside the open/closing popup where the trigger's face animates above the glass canvas. */
     readonly faceHost: HTMLDivElement | null;
     readonly setFaceHost: (node: HTMLDivElement | null) => void;
@@ -73,7 +78,7 @@ export interface GlassMenuTriggerProps extends Omit<GlassButtonProps, "specular"
     render?: ReactElement;
 }
 /** The button that opens the menu: a `GlassButton`, or the element given as `render`. */
-export declare function GlassMenuTrigger({ ref, onClick, onKeyDown, render, ...props }: GlassMenuTriggerProps): import("react").JSX.Element;
+export declare function GlassMenuTrigger({ ref, onClick, onKeyDown, onPointerDown, render, ...props }: GlassMenuTriggerProps): import("react").JSX.Element;
 export interface GlassContextMenuTriggerProps extends ComponentPropsWithRef<"div"> {
     /** Render this element as the region instead of a `div`, with the trigger's props merged in. */
     render?: ReactElement;

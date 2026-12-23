@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- On an iPhone, press a menu's button, slide to a row and let go to choose it. Selects, split buttons and
+  held context menus do the same. Timed on iOS 27.3.
+- iPhone menus: the row under the finger sits on a full capsule, submenus have Apple's height and place,
+  and a pressed menu lines up with its swollen button.
+- A docs site in `site`, with a live demo, its code and every prop of each component. Run `npm run docs`.
+- A split button can be centered in a grid.
+- The table of sizes and colors in `docs/components.md` is back.
+
 ## 0.2.0
 
 ### New

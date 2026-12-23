@@ -9,5 +9,5 @@
       "mizu-glass/react": ["./src/react/index.ts"]
     }
   },
-  "include": ["src", "showcase"]
+  "include": ["src", "showcase", "site"]
 }

@@ -15,7 +15,7 @@ the types under `dist/types/react`.
 | `GlassToolbar`, `GlassToolbarButton`, `GlassToolbarSeparator`, `GlassToolbarSpacer` | A row of tools on one piece of glass, with a pill under the tool being pointed at. A spacer (`sizing="fixed"` or `"flexible"`) splits the bar into separate pieces of glass. Arrow keys, Home and End move between tools. |
 | `GlassTabBar`, `GlassTab` | A floating tab bar of tabs (`icon` over `label`), whose selection lifts into a lens that follows a drag and stretches the bar at its ends. |
 | `GlassSegmented`, `GlassSegmentedItem` | Tabs or a choice: the selected segment sits on a pill concentric with the bar; pressing lifts a lens a third of its height past each end, which follows the pointer and glides to a tapped segment; a hovering mouse shows a faint pill. Keyboard: arrows, Home, End. |
-| `GlassMenu`, `GlassMenuTrigger`, `GlassMenuPopup`, `GlassMenuItem`, `GlassMenuSeparator`, `GlassMenuHeading`, `GlassMenuSubmenu`, `GlassMenuSubmenuTrigger`, `GlassMenuSubmenuPopup` | With a mouse, the menu drops below its button at once and fades away, placed as on a Mac. On touch the trigger morphs into it, centred on a button in the middle of the screen, else lined up with the button's outer edge, 27 px from the sides. Opening upwards there, the order turns round as on an iPhone, so the first item stays by the finger. Set `width`, `maxHeight`, `radius`, `material` and `tint` on `GlassMenuPopup`. A submenu flies out beside its row with a mouse and expands over it on touch; `presentation` (`"side"` or `"stack"`) picks one. Items support `subtitle`, `destructive`, `checked` with `role="menuitemradio"` or `role="menuitemcheckbox"`, links via `render`, and `closeOnSelect={false}`. Navigate with arrows, Home, End or typeahead. Escape closes one level. |
+| `GlassMenu`, `GlassMenuTrigger`, `GlassMenuPopup`, `GlassMenuItem`, `GlassMenuSeparator`, `GlassMenuHeading`, `GlassMenuSubmenu`, `GlassMenuSubmenuTrigger`, `GlassMenuSubmenuPopup` | With a mouse, the menu drops below its button at once and fades away, placed as on a Mac. On touch the trigger morphs into it, centred on a button in the middle of the screen, else lined up with the button's outer edge, 27 px from the sides. Opening upwards there, the order turns round as on an iPhone, so the first item stays by the finger. Set `width`, `maxHeight`, `radius`, `material` and `tint` on `GlassMenuPopup`. A submenu flies out beside its row with a mouse and expands over it on touch; `presentation` (`"side"` or `"stack"`) picks one. Items support `subtitle`, `destructive`, `checked` with `role="menuitemradio"` or `role="menuitemcheckbox"`, links via `render`, and `closeOnSelect={false}`. On touch, press the button, slide to a row and let go to choose it. Navigate with arrows, Home, End or typeahead. Escape closes one level. |
 | `GlassMenuActions` | Groups related menu items into a row of icons and labels. Left and Right cycle through the actions. |
 | `GlassContextMenu`, `GlassContextMenuTrigger` | The same menu for a region: right-clicking, long-pressing or the menu key opens it at the pointer, growing out of that point (under a mouse it is there at once and fades away, as on a Mac). On an iPhone a copy of the region lifts off the darkened page with the menu below it; live glass, canvases and video inside the region are not drawn in that copy. `ignore` leaves matching descendants to handle right-clicks and long presses. |
 | `GlassSelect`, `GlassSelectTrigger`, `GlassSelectPopup`, `GlassSelectOption`, `GlassSelectGroup`, `GlassSelectLabel`, `GlassSelectSeparator` | A select on the menu's glass: the trigger shows the chosen option (with its `icon`, or `placeholder`) and chevron, supports `size="sm"`, `invalid` (`aria-invalid`), `disabled`, `required` and `name` for forms. `GlassSelectPopup` supports `alignItemWithTrigger` (default true; false opens beside the trigger), scrollable long lists with edge cues, option `description`s, disabled options, groups, labels and separators. Arrows, Home, End, typeahead, Enter or Space to choose, Escape or a click outside to close. |
@@ -220,26 +220,27 @@ The library injects one small stylesheet. Its component defaults live in
 are custom properties:
 
 | Property | Default |
+| Property | Default |
 | --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
-| --- | --- |
+| `--lg-button-height`, `--lg-button-padding`, `--lg-button-gap`, `--lg-button-radius` | 28px, 10px, 4px, 999px |
+| `--lg-toolbar-padding`, `--lg-toolbar-gap`, `--lg-toolbar-item-size`, `--lg-toolbar-space` | 3px, 4px, 22px, 8px |
+| `--lg-segmented-padding`, `--lg-segmented-radius` | 2px, 999px |
+| `--lg-segment-height`, `--lg-segment-padding`, `--lg-segment-gap` | 28px, 9px, 6px |
+| `--lg-accent` | one theme color for prominent and toggled buttons, selections, sliders and switches; plain glass ignores it, as on macOS |
+| `--lg-segment-selected-color` | #0091ff |
+| `--lg-tab-width`, `--lg-tab-icon-size`, `--lg-tab-selected-color` | 86px (78px from 4 tabs), 28px, #0091ff |
+| `--lg-menu-width`, `--lg-menu-padding`, `--lg-menu-row`, `--lg-menu-row-radius` | 256px, 6px, 44px, 13px |
+| `--lg-select-width`, `--lg-select-height`, `--lg-select-height-sm`, `--lg-select-row` | 180px, 36px, 30px, 36px |
+| `--lg-dialog-width`, `--lg-dialog-padding`, `--lg-dialog-action-height` | 300px, 20px 14px 14px, 42px |
+| `--lg-dialog-primary`, `--lg-dialog-destructive`, `--lg-dialog-backdrop` | #0088ff, #ff3b30/#ff453a, 20%/48% black |
+| `--lg-switch-width`, `--lg-switch-height` | 63px, 28px |
+| `--lg-switch-on`, `--lg-switch-off` | #34c759, 11% black (dark #30d158, 10% white) |
+| `--lg-slider-height`, `--lg-slider-thumb-width`, `--lg-slider-thumb-height` | 44px, 37px, 24px |
+| `--lg-slider-track-height`, `--lg-slider-thumb` | 6px, #fff |
+| `--lg-slider-track` | 10% black (light), 10% white (dark) |
+| `--lg-slider-fill` | #0088ff (light), #0091ff (dark) |
+| `--lg-disabled-opacity`, `--lg-focus-ring` | .45 (.5 for sliders), 2px solid Highlight |
+| `--lg-label-light`, `--lg-label-dark` | #000, #fff: text on glass whose tone flipped |
 
 Give glass elements a transparent background: the glass is drawn behind the element's content,
 above its own background.

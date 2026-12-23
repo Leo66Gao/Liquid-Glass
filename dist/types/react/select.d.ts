@@ -54,7 +54,7 @@ export interface GlassSelectTriggerProps extends Omit<GlassButtonProps, "specula
     icon?: ReactNode;
 }
 /** The button that opens the options, showing the chosen one and a chevron. */
-export declare function GlassSelectTrigger({ placeholder, size, invalid, icon, tint, ref, onClick, onKeyDown, disabled, children, ...props }: GlassSelectTriggerProps): import("react").JSX.Element;
+export declare function GlassSelectTrigger({ placeholder, size, invalid, icon, tint, ref, onClick, onKeyDown, onPointerDown, disabled, children, ...props }: GlassSelectTriggerProps): import("react").JSX.Element;
 export interface GlassSelectPopupProps extends GlassMenuPopupProps {
     /**
      * Open with the chosen option over the trigger. With touch the trigger morphs into the panel. When false, the

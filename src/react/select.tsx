@@ -3,9 +3,10 @@ import type { ComponentPropsWithRef, KeyboardEvent, MouseEvent, ReactNode } from
 import { createPortal } from "react-dom";
 import { GlassButton, useActionPress } from "./button";
 import type { GlassButtonProps } from "./button";
-import { chain, useControllable, useMergedRef } from "./hooks";
+import { chain, macLike, useControllable, useGlassScene, useMergedRef } from "./hooks";
 import { GlassMenu, GlassMenuSeparator, MenuPopup, useMenu } from "./menu";
 import type { GlassMenuPopupProps } from "./menu";
+import { useHoldToOpen } from "./menu-slide";
 
 /**
  * A select is a menu whose rows are options: it opens from its trigger on the same glass, with the
@@ -161,6 +162,7 @@ export function GlassSelectTrigger({
   ref,
   onClick,
   onKeyDown,
+  onPointerDown,
   disabled,
   children,
   ...props
@@ -173,6 +175,8 @@ export function GlassSelectTrigger({
   );
   const empty = select.value === null;
   const isDisabled = disabled ?? select.disabled;
+  const mac = macLike(useGlassScene());
+  const hold = useHoldToOpen(!mac && !menu.open && !isDisabled, menu.rows, () => menu.setOpen(true, "selected"));
   const ariaInvalidProp = props["aria-invalid"];
   const ariaInvalid =
     ariaInvalidProp !== undefined && ariaInvalidProp !== false && ariaInvalidProp !== "false";
@@ -223,6 +227,7 @@ export function GlassSelectTrigger({
         if (isDisabled || event.defaultPrevented) return;
         menu.setOpen(!menu.open, "selected");
       }, onClick)}
+      onPointerDown={chain(hold, onPointerDown)}
       onKeyDown={chain((event: KeyboardEvent<HTMLButtonElement>) => {
         if (isDisabled || event.defaultPrevented || menu.open) return;
         // Enter and Space press the button, which opens it.

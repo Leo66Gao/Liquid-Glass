@@ -54,6 +54,7 @@ import {
   useMergedRef,
   macLike,
 } from "./hooks";
+import { followFinger, useHoldToOpen, type RowAt } from "./menu-slide";
 
 /**
  * The menu opens and closes on springs: it grows out of its button, overshooting a touch, and its
@@ -105,6 +106,10 @@ interface MenuContext {
    */
   readonly point: Point | null;
   readonly focusOnOpen: React.RefObject<FocusOnOpen | null>;
+  /** Lights and finds the open panel's row under a finger (see `followFinger`). */
+  readonly rows: React.RefObject<RowAt | null>;
+  /** Whether a finger's press opened the menu, not the keyboard or the page. */
+  readonly pressed: React.RefObject<boolean>;
   /** Proxy element inside the open/closing popup where the trigger's face animates above the glass canvas. */
   readonly faceHost: HTMLDivElement | null;
   readonly setFaceHost: (node: HTMLDivElement | null) => void;
@@ -153,6 +158,8 @@ export function GlassMenu({
   const [point, setPoint] = useState<Point | null>(null);
   const [faceHost, setFaceHost] = useState<HTMLDivElement | null>(null);
   const focusOnOpen = useRef<FocusOnOpen | null>(null);
+  const rows = useRef<RowAt | null>(null);
+  const pressed = useRef(false);
   const id = useId();
   const setOpen = useCallback(
     (next: boolean, focus?: FocusOnOpen | "trigger", at?: Point) => {
@@ -178,6 +185,8 @@ export function GlassMenu({
       trigger,
       point,
       focusOnOpen,
+      rows,
+      pressed,
       faceHost,
       setFaceHost,
     }),
@@ -208,10 +217,16 @@ export function GlassMenuTrigger({
   ref,
   onClick,
   onKeyDown,
+  onPointerDown,
   render,
   ...props
 }: GlassMenuTriggerProps) {
   const menu = useMenu("GlassMenuTrigger");
+  const mac = macLike(useGlassScene());
+  const hold = useHoldToOpen(!mac && !menu.open && !props.disabled, menu.rows, () => {
+    menu.pressed.current = true;
+    menu.setOpen(true, "panel");
+  });
   const mergedRef = useMergedRef<HTMLButtonElement>(
     menu.trigger as React.RefObject<HTMLButtonElement | null>,
     ref,
@@ -225,11 +240,14 @@ export function GlassMenuTrigger({
     "data-lg-menu-open": menu.open ? "" : undefined,
     onClick: chain((event: MouseEvent<HTMLButtonElement>) => {
       if (event.defaultPrevented) return;
+      menu.pressed.current = event.detail > 0;
       menu.setOpen(!menu.open, event.detail === 0 ? "first" : "panel");
     }, onClick),
+    onPointerDown: chain(hold, onPointerDown),
     onKeyDown: chain((event: KeyboardEvent<HTMLButtonElement>) => {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
+        menu.pressed.current = false;
         menu.setOpen(true, event.key === "ArrowDown" ? "first" : "last");
       }
     }, onKeyDown),
@@ -310,6 +328,12 @@ export function GlassContextMenuTrigger({
   );
   const feedback = useGlassHaptic();
   const openAt = (x: number, y: number, focus: FocusOnOpen) => menu.setOpen(true, focus, { x, y });
+  /** Open under a finger that is still down, which can slide on to a row. */
+  const openUnder = (id: number, x: number, y: number) => {
+    openAt(x, y, "panel");
+    const node = menu.trigger.current;
+    if (node) followFinger(node.ownerDocument, id, { x, y }, menu.rows);
+  };
   const accepts = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target instanceof Element ? event.target : null;
     return (
@@ -335,8 +359,10 @@ export function GlassContextMenuTrigger({
       // elsewhere that reach it through the component tree, nor on what it leaves alone.
       if (!accepts(event)) return;
       event.preventDefault();
+      const held = press.current;
       cancelPress();
-      openAt(event.clientX, event.clientY, "panel");
+      if (held) openUnder(held.id, held.x, held.y);
+      else openAt(event.clientX, event.clientY, "panel");
     }, onContextMenu),
     onKeyDown: chain((event: KeyboardEvent<HTMLDivElement>) => {
       if (disabled) return;
@@ -353,7 +379,7 @@ export function GlassContextMenuTrigger({
     onPointerDown: chain((event: ReactPointerEvent<HTMLDivElement>) => {
       if (event.pointerType !== "touch" || !accepts(event)) return;
       cancelPress();
-      const { clientX: x, clientY: y } = event;
+      const { clientX: x, clientY: y, pointerId: id } = event;
       press.current = {
         x,
         y,
@@ -361,7 +387,7 @@ export function GlassContextMenuTrigger({
         start: performance.now(),
         timer: window.setTimeout(() => {
           press.current = null;
-          openAt(x, y, "panel");
+          openUnder(id, x, y);
           feedback?.("longPress");
         }, LONG_PRESS),
       };
@@ -449,6 +475,11 @@ export const VIEWPORT_MARGIN = 8;
  */
 const TOUCH_MARGIN = 27;
 const TOUCH_MIDDLE = 20;
+/** A finger's press swells the button, and its menu lines up with the swollen edge, px. */
+const TOUCH_SWELL = 2.3;
+/** How far an iPhone's submenu starts above its row, px; elsewhere, how far a stacked one does. */
+const TOUCH_STACK = 15;
+const STACK = 10;
 /** The same for menus under a mouse, as on a Mac. */
 const MAC_MARGIN = 6;
 // Mobile browsers can include the canvas's shadow overhang in innerHeight.
@@ -785,7 +816,7 @@ function MenuPanel({
         scroller && anchorElement.offsetParent === scroller
           ? parent.offsetTop + anchorElement.offsetTop - scroller.scrollTop
           : anchor.y;
-      anchor = { ...anchor, x: parent.offsetLeft, width: parent.offsetWidth, y: rowTop - 10 };
+      anchor = { ...anchor, x: parent.offsetLeft, width: parent.offsetWidth, y: rowTop - (mac ? STACK : TOUCH_STACK) };
       node.style.width = `${anchor.width}px`;
     } else if (menu.sub && anchorElement) {
       // Beside its row, measured from the menu's edge rather than the row's inset one, and from
@@ -879,6 +910,11 @@ function MenuPanel({
     } else if (dropped && ownOffset === undefined && next.side === "top") {
       // Above its button a Mac's menu touches it.
       placedTop += MAC_DROP;
+    } else if (touched && ownOffset === undefined && menu.pressed.current) {
+      placedTop = Math.min(
+        Math.max(margin, placedTop + (next.side === "top" ? TOUCH_SWELL : -TOUCH_SWELL)),
+        frame.height - margin - next.maxHeight,
+      );
     }
     const top = Math.round(placedTop);
     node.style.left = `${left}px`;
@@ -1226,6 +1262,27 @@ function MenuPanel({
     }
     setActive(target);
   }, []);
+
+  // A finger that opened the menu lights the row it slides over (see `followFinger`).
+  const { rows, sub: nested } = menu;
+  useIsomorphicLayoutEffect(() => {
+    if (nested || !menu.open) return;
+    const at: RowAt = (point) => {
+      const node = panel.current;
+      const root = node?.getRootNode();
+      const hit = point && (root instanceof Document || root instanceof ShadowRoot)
+        ? root.elementFromPoint(point.x, point.y)?.closest<HTMLElement>(itemSelector)
+        : null;
+      const row = hit && hit.closest("[data-lg-menu-popup]") === node ? hit : null;
+      if (row) node?.setAttribute("data-lg-pointer", "");
+      setActive(row);
+      return row;
+    };
+    rows.current = at;
+    return () => {
+      if (rows.current === at) rows.current = null;
+    };
+  }, [menu.open, nested, rows]);
 
   // Focus on open, and close on a press outside.
   useEffect(() => {
@@ -1782,6 +1839,8 @@ export function GlassMenuSubmenu({
       trigger,
       point: null,
       focusOnOpen,
+      rows: parent.rows,
+      pressed: parent.pressed,
       faceHost: null,
       setFaceHost: () => {},
     }),
@@ -1790,6 +1849,8 @@ export function GlassMenuSubmenu({
       setOpen,
       parent.rootId,
       parent.closeAll,
+      parent.rows,
+      parent.pressed,
       host?.swapped,
       host?.closing,
       id,

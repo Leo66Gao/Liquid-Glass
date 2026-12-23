@@ -1,0 +1,232 @@
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  GlassMenu,
+  GlassMenuHeading,
+  GlassMenuItem,
+  GlassMenuPopup,
+  GlassMenuTrigger,
+  GlassScene,
+  GlassSegmented,
+  GlassSegmentedItem,
+} from "mizu-glass/react";
+import props from "virtual:props";
+import { Drops } from "../showcase/Drops";
+import { PHOTOS } from "../showcase/photos";
+import { Code, Text } from "./code";
+import { PAGES, SECTIONS, type Page } from "./pages";
+import "./style.css";
+
+const demos = import.meta.glob<ComponentType>("./demos/*.tsx", { eager: true, import: "default" });
+const sources = import.meta.glob<string>("./demos/*.tsx", { eager: true, import: "default", query: "?raw" });
+
+const REPO = "https://github.com/Leo66Gao/Liquid-Glass";
+const INSTALL = "npm install github:Leo66Gao/Liquid-Glass";
+const START = `import { GlassButton, GlassScene } from "mizu-glass/react";
+
+export function App() {
+  return (
+    <GlassScene style={{ minHeight: "100dvh" }}>
+      <img src="/photo.jpg" alt="" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+      <GlassButton>Hello</GlassButton>
+    </GlassScene>
+  );
+}`;
+
+const looks = {
+  platform: { label: "Mac or iPhone", mac: "Mac", ios: "iPhone" },
+  material: { label: "Kind of glass", regular: "Regular", clear: "Clear" },
+  appearance: { label: "Light or dark", light: "Light", dark: "Dark" },
+} as const;
+interface Look {
+  platform: "mac" | "ios";
+  material: "regular" | "clear";
+  appearance: "light" | "dark";
+}
+const matches = (query: string) => matchMedia(query).matches;
+
+function useRoute() {
+  const read = () => location.hash.replace(/^#\/?/, "");
+  const [route, setRoute] = useState(read);
+  useEffect(() => {
+    const change = () => {
+      setRoute(read());
+      scrollTo(0, 0);
+    };
+    addEventListener("hashchange", change);
+    return () => removeEventListener("hashchange", change);
+  }, []);
+  return route;
+}
+
+function App() {
+  const route = useRoute();
+  const [look, setLook] = useState<Look>(() => ({
+    platform: matches("(pointer: coarse)") ? "ios" : "mac",
+    material: "regular",
+    appearance: matches("(prefers-color-scheme: dark)") ? "dark" : "light",
+  }));
+  const page = PAGES.find(({ id }) => id === route);
+  const title = page?.title ?? (route === "start" ? "Getting started" : "Overview");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    document.title = `${title} · mizu-glass`;
+    // After following a link, reading starts at the new page's title.
+    if (!first.current) heading.current?.focus({ preventScroll: true });
+    first.current = false;
+  }, [title]);
+
+  const stage = (photo: Page["photo"], children: ReactNode, big = false) => (
+    <>
+      <div className="stage" data-big={big || undefined}>
+        <img src={PHOTOS.find(({ id }) => id === photo)!.src} alt="" />
+        <div className="demo">{children}</div>
+      </div>
+      <div className="looks">
+        {(Object.keys(looks) as (keyof Look)[]).map((key) => {
+          const { label, ...choices } = looks[key];
+          return (
+            <GlassSegmented key={key} kind="radio" aria-label={label} value={look[key]} material="regular" onValueChange={(value) => setLook({ ...look, [key]: value })}>
+              {Object.entries(choices).map(([value, name]) => <GlassSegmentedItem key={value} value={value}>{name}</GlassSegmentedItem>)}
+            </GlassSegmented>
+          );
+        })}
+      </div>
+    </>
+  );
+
+  return (
+    <GlassScene className="site" data-theme={look.appearance} {...look} backdrop={look.appearance === "dark" ? "#000" : "#fff"}>
+      <header>
+        <a className="name" href="#/">mizu-glass</a>
+        <GlassMenu>
+          <GlassMenuTrigger className="pages">Components</GlassMenuTrigger>
+          <GlassMenuPopup width={240} aria-label="Pages">
+            <GlassMenuItem current={!route} onSelect={() => { location.hash = "#/"; }}>Overview</GlassMenuItem>
+            <GlassMenuItem current={route === "start"} onSelect={() => { location.hash = "#/start"; }}>Getting started</GlassMenuItem>
+            {SECTIONS.map((section) => (
+              <div key={section.title} role="group" aria-label={section.title}>
+                <GlassMenuHeading>{section.title}</GlassMenuHeading>
+                {section.pages.map(({ id, title }) => (
+                  <GlassMenuItem key={id} current={id === route} onSelect={() => { location.hash = `#/${id}`; }}>{title}</GlassMenuItem>
+                ))}
+              </div>
+            ))}
+          </GlassMenuPopup>
+        </GlassMenu>
+      </header>
+
+      <nav aria-label="Pages">
+        <a className="name" href="#/">mizu-glass</a>
+        <ul>
+          <Link id="" route={route}>Overview</Link>
+          <Link id="start" route={route}>Getting started</Link>
+        </ul>
+        {SECTIONS.map((section) => (
+          <section key={section.title}>
+            <h2>{section.title}</h2>
+            <ul>{section.pages.map(({ id, title }) => <Link key={id} id={id} route={route}>{title}</Link>)}</ul>
+          </section>
+        ))}
+        <ul>
+          <li><a href={REPO}>GitHub</a></li>
+        </ul>
+      </nav>
+
+      <main>
+        <h1 ref={heading} tabIndex={-1}>{page || route === "start" ? title : "Liquid Glass for the web"}</h1>
+        {page ? <Component key={page.id} page={page} stage={stage} /> : route === "start" ? <Start /> : (
+          <>
+            <p className="about">Matched to macOS and iOS, piece by piece. Every page here is live: press, drag and hold anything.</p>
+            {stage("pier", <Drops />, true)}
+            <Code label="Install">{INSTALL}</Code>
+            {SECTIONS.map((section) => (
+              <section key={section.title}>
+                <h2>{section.title}</h2>
+                <ul className="index">
+                  {section.pages.map(({ id, title, about }) => (
+                    <li key={id}><a href={`#/${id}`}><strong>{title}</strong><span>{about}</span></a></li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <footer>
+              Photos from Unsplash by {PHOTOS.map(({ by, page: link }, index) => (
+                <span key={by}>{index ? ", " : ""}<a href={link}>{by}</a></span>
+              ))}. This project isn't made or endorsed by Apple.
+            </footer>
+          </>
+        )}
+      </main>
+    </GlassScene>
+  );
+}
+
+function Link({ id, route, children }: { id: string; route: string; children: ReactNode }) {
+  return <li><a href={`#/${id}`} aria-current={id === route ? "page" : undefined}>{children}</a></li>;
+}
+
+function Component({ page, stage }: { page: Page; stage: (photo: Page["photo"], children: ReactNode) => ReactNode }) {
+  const Demo = demos[`./demos/${page.id}.tsx`]!;
+  const all = PAGES;
+  const next = all[(all.indexOf(page) + 1) % all.length]!;
+  return (
+    <>
+      <p className="about">{page.about}</p>
+      {stage(page.photo, <Demo />)}
+      <ul className="notes">{page.notes.map((note) => <li key={note}><Text>{note}</Text></li>)}</ul>
+      <Code>{sources[`./demos/${page.id}.tsx`]!}</Code>
+      <h2>Props</h2>
+      {page.props.map((name) => (
+        <section key={name} className="props">
+          <h3>{name.replace(/(Own)?Props$/, "")}</h3>
+          <dl>
+            {props[name]!.map((prop) => (
+              <div key={prop.name}>
+                <dt><code>{prop.name}</code>{prop.required && <em>required</em>}</dt>
+                <dd>{prop.about && <p><Text>{prop.about}</Text></p>}<code>{prop.type}</code></dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+      <p className="next"><a href={`#/${next.id}`}>Next: {next.title}</a></p>
+    </>
+  );
+}
+
+function Start() {
+  return (
+    <>
+      <p className="about">One install, one wrapper. There is no stylesheet to import and nothing to set up in your bundler.</p>
+      <h2>Install</h2>
+      <Code label="Install">{INSTALL}</Code>
+      <p>You need React 19. Without React, import from <code>mizu-glass</code> instead and read <a href={`${REPO}/blob/main/docs/advanced.md`}>Advanced</a>.</p>
+      <h2>Wrap your app</h2>
+      <Code>{START}</Code>
+      <p>Put everything inside one <code>GlassScene</code>, the background too. Glass can only bend what is in its scene.</p>
+      <h2>Good to know</h2>
+      <ul className="notes">
+        <li>Glass needs something behind it. It looks best over photos, color or content.</li>
+        <li>Touch screens get the iPhone's version and a mouse gets the Mac's. Set <code>platform</code> to choose.</li>
+        <li>Without WebGL2 the same components show a see-through CSS background.</li>
+        <li>Using a coding agent? Point it at <a href={`${REPO}/blob/main/AGENTS.md`}>AGENTS.md</a>.</li>
+      </ul>
+      <h2>GlassScene</h2>
+      <section className="props">
+        <dl>
+          {props.GlassSceneProps!.map((prop) => (
+            <div key={prop.name}>
+              <dt><code>{prop.name}</code></dt>
+              <dd>{prop.about && <p><Text>{prop.about}</Text></p>}<code>{prop.type}</code></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <p className="next"><a href={`#/${PAGES[0]!.id}`}>Next: {PAGES[0]!.title}</a></p>
+    </>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<App />);

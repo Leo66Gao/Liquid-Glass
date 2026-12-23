@@ -923,7 +923,7 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 [data-lg-inspector-heading]>h2{font:inherit;font-weight:650;margin:0;overflow-wrap:anywhere}
 [data-lg-inspector-heading]>button{border:none;border-radius:50%;background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;font-size:22px;width:36px;height:36px;cursor:pointer}
 [data-lg-inspector-body]{min-height:0;overflow:auto;overscroll-behavior:contain}
-[data-lg-split]{justify-self:start;--lg-toolbar-item-size:36px;--lg-toolbar-gap:1px}
+[data-lg-split]{width:fit-content;--lg-toolbar-item-size:36px;--lg-toolbar-gap:1px}
 [data-lg-split]>:not([data-lg-canvas]){transition:opacity .15s}
 [data-lg-split][data-lg-hidden]>:not([data-lg-canvas]){opacity:0}
 [data-lg-split]>button:first-of-type{padding-inline:14px 10px}
@@ -1098,11 +1098,14 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 :where([data-lg-platform=ios]) :where([data-lg-button][data-lg-colorless=tint]>[data-lg-button-face]){opacity:.35}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup],[data-lg-dialog-popup],[data-lg-dialog-title],[data-lg-dialog-action]){letter-spacing:normal}
 @media (prefers-reduced-motion:no-preference){:where([data-lg-platform=ios]) :where([data-lg-button]>[data-lg-button-face]){transition:opacity .2s}}
-:where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup])){--lg-menu-padding:10px;--lg-menu-row:42px;--lg-menu-destructive:light-dark(#f83337,#ff898d)}
+:where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup])){--lg-menu-padding:10px;--lg-menu-row:42px;--lg-menu-row-radius:21px;--lg-menu-destructive:light-dark(#f83337,#ff898d)}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-item]){padding-inline:18px 12px}
 :where([data-lg-platform=ios]) :where([data-lg-menu-content]:has([data-lg-menu-check],[aria-checked])>[data-lg-menu-item]){padding-inline-start:35px;gap:13px}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-check]){width:15.5px;height:15.5px;inset-inline-start:10.4px}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-separator]){margin-inline:14px}
+:where([data-lg-platform=ios]) :where([data-lg-menu-active]){background:var(--lg-row-tint,color-mix(in srgb,currentColor 11%,transparent))}
+:where([data-lg-platform=ios]) :where([data-lg-menu-back]){min-height:42px}
+:where([data-lg-platform=ios]) :where([data-lg-menu-back]+[data-lg-menu-separator]){margin-block-end:9px}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup] [data-lg-menu-actions]>[data-lg-menu-item]){padding-inline:1px;gap:3.4px;min-height:56.4px}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-subtitle]){opacity:.46}
 :where([data-lg-platform=ios][data-lg-scheme=dark]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-subtitle]){opacity:.6}

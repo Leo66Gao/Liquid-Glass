@@ -16,6 +16,8 @@
   },
   "scripts": {
     "dev": "vite showcase",
+    "docs": "vite site",
+    "docs:build": "vite build site",
     "build": "vite build && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

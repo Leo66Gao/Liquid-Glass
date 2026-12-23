@@ -82,8 +82,8 @@ npm install
 npm run dev
 ```
 
-`npm run dev` opens the showcase. Run `npm test`, `npm run typecheck` and `npm run build` after
-changing `src`, and commit `dist` with it.
+`npm run dev` opens the showcase and `npm run docs` the docs, with a live demo of every component. Run
+`npm test`, `npm run typecheck` and `npm run build` after changing `src`, and commit `dist` with it.
 
 MIT licensed. A fork of [unzoid/liquid-glass](https://github.com/unzoid/liquid-glass), see
 [CREDITS.md](CREDITS.md). Not made or endorsed by Apple.
