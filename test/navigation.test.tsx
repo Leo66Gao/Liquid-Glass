@@ -201,3 +201,17 @@ test("notification stack expands, dispatches independent actions and collapses",
   expect(events).toEqual(["undo","dismiss"]);
   expect(host.querySelector("#b")).toBeNull();
 });
+
+test("accessory stays mounted as the tab bar folds and yields to search", () => {
+  const host = mount(<GlassTabBar defaultValue="a" defaultMinimized search={{}}
+    accessory={inline => <span>{inline ? "Mini" : "Player"}</span>}>
+    <GlassTab value="a" label="All" icon="A" />
+    <GlassTab value="b" label="Saved" icon="B" />
+  </GlassTabBar>);
+  const part = host.querySelector("[data-lg-tab-accessory]")!;
+  expect(part.textContent).toBe("Mini");
+  act(() => host.querySelector<HTMLButtonElement>("[data-lg-tab]")!.click());
+  expect(part.textContent).toBe("Player");
+  act(() => host.querySelector<HTMLButtonElement>("[aria-expanded]")!.click());
+  expect(host.querySelector("[data-lg-tab-accessory]")).toBeNull();
+});

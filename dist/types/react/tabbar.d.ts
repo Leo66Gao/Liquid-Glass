@@ -2,6 +2,8 @@ import { type ReactNode } from "react";
 import { type GlassSearchFieldProps } from "./fields";
 import type { GlassSegmentedItemProps, GlassSegmentedProps } from "./segmented";
 export interface GlassTabBarProps extends Omit<GlassSegmentedProps, "kind" | "floating"> {
+    /** Persistent content above the tabs, inline when minimized. */
+    accessory?: ReactNode | ((inline: boolean) => ReactNode);
     /** A separate search button that expands beside the current tab. */
     search?: Omit<GlassSearchFieldProps, "expandable" | "expandFromEnd">;
     /** Show only the selected tab. Activate it to request expansion. */

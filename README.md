@@ -575,3 +575,11 @@ the ends lands on the outer tab. A diagonal drag that starts on the tab bar stay
 the bar. A tap can drift slightly without interrupting the traveling lens. Drag release
 lowers the lens immediately, while taps keep their lift animation. These are web gesture
 rules. The Mac segmented control has no equivalent lifted tab lens.
+
+### Tab accessory
+
+Pass `accessory={inline => <Player compact={inline} />}` to GlassTabBar, with or without
+search. The accessory sits above the bar and moves beside the selected tab when minimized,
+following Apple's [tab bar guidance](https://developer.apple.com/design/human-interface-guidelines/tab-bars).
+Search temporarily unmounts the accessory. Keep playback and other persistent state in the
+parent. Allow extra scroll padding at the bottom for the accessory and keep its inline view short.

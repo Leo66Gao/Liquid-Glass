@@ -36,6 +36,7 @@ function Gallery(){
   const [tab,setTab] = useState("Library");
   const [query,filter] = useState("");
   const [open,expand] = useState(false);
+  const [last,remember] = useState<number | null>(null);
   const [favorites,save] = useState([0,2,5,8,10,14]);
   const [edge,setEdge] = useState<"soft"|"hard"|"none">("soft");
   const [theme,setTheme] = useState<"light"|"dark"|"auto">("auto");
@@ -56,7 +57,10 @@ function Gallery(){
       <div className="grid">
         {items.map(({title,i})=><button type="button" className="print" key={i}
           aria-label={title} aria-pressed={favorites.includes(i)}
-          onClick={()=>save(favorites.includes(i)?favorites.filter(n=>n!==i):[...favorites,i])}>
+          onClick={()=>{
+            remember(i);
+            save(favorites.includes(i)?favorites.filter(n=>n!==i):[...favorites,i]);
+          }}>
           <Cover index={i}/><span>{title}</span><b aria-hidden="true">{favorites.includes(i)?"♥":"♡"}</b>
         </button>)}
       </div>
@@ -64,6 +68,14 @@ function Gallery(){
     </div>
     <div className="dock">
       <GlassTabBar aria-label="Prints" value={tab} onValueChange={v=>{setTab(v);top();}}
+        minimizeOnScroll={last !== null} scrollTarget={list.current}
+        accessory={last === null ? undefined : inline => <>
+          <span>{inline ? titles[last] : titles[last] + (favorites.includes(last) ? " saved" : " removed")}</span>
+          <button type="button" onClick={()=>{
+            save(favorites.includes(last)?favorites.filter(n=>n!==last):[...favorites,last]);
+            remember(null);
+          }}>Undo</button>
+        </>}
         search={{value:query, onValueChange:q=>{filter(q);top();},expanded:open,
           onExpandedChange:v=>{expand(v);top();},placeholder:"Find prints"}}>
         {(["Library","Favorites","Recent"] as const).map(name=>

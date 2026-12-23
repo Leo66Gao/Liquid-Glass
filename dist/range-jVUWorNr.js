@@ -437,6 +437,17 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
   position:relative;display:flex;align-items:center;min-height:var(--lg-dock-size);
   width:calc(var(--lg-tab-count) * var(--lg-tab-width,86px) + 16px + var(--lg-dock-size) + var(--lg-dock-gap));max-width:100%
 }
+[data-lg-search-tabs][data-no-search]{width:calc(var(--lg-tab-count) * var(--lg-tab-width,86px) + 16px)}
+[data-lg-search-tabs][data-no-search]>[data-lg-tabbar]{width:100%}
+:where([data-lg-tab-accessory]){
+  position:absolute;bottom:calc(100% + var(--lg-dock-gap));inset-inline:0;box-sizing:border-box;
+  min-height:44px;padding-inline:16px;display:flex;align-items:center;gap:8px;border-radius:999px;
+  --lg-button-height:44px
+}
+[data-lg-search-tabs][data-inline]>[data-lg-tab-accessory]{
+  bottom:auto;inset-inline:calc(var(--lg-dock-size) + var(--lg-dock-gap));height:var(--lg-dock-size)
+}
+[data-lg-search-tabs][data-inline][data-no-search]>[data-lg-tab-accessory]{inset-inline-end:0}
 :where([data-lg-search-tabs])>[data-lg-tabbar]{width:calc(100% - var(--lg-dock-size) - var(--lg-dock-gap))}
 :where([data-lg-search-tabs])>[data-lg-field]{
   position:absolute;inset-inline-end:0;width:calc(100% - var(--lg-dock-size) - var(--lg-dock-gap));

@@ -1,5 +1,5 @@
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p } from "react";
-import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-C6DwE6xD.js";
+import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-jVUWorNr.js";
 import { Fragment as j, jsx as M, jsxs as N } from "react/jsx-runtime";
 import { createPortal as P } from "react-dom";
 // src/react/haptics.ts
@@ -289,9 +289,9 @@ function en(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var tn = null, nn = null, rn = () => tn ??= Promise.all([
-	import("./engine-rIwaNlpQ.js"),
+	import("./engine-BqVCxbny.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-CymS8Q6T.js")
+	import("./capture-c6227gyv.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), nn = e), (e) => {
 	throw tn = null, e;
 }), an = () => {
@@ -4714,40 +4714,55 @@ function l1(e, t, n, r) {
 // src/react/tabbar.tsx
 var u1 = "calc(var(--lg-segment-height,54px) + 2 * var(--lg-segmented-padding,4px))";
 function d1({ search: e, ...t }) {
-	return e ? /* @__PURE__ */ M(e0, {
+	return e || t.accessory != null ? /* @__PURE__ */ M(e0, {
 		...t,
 		search: e
 	}) : /* @__PURE__ */ M(t0, { ...t });
 }
-function e0({ search: t, ...n }) {
-	let [r, i] = et(t.expanded, !!(t.value ?? t.defaultValue), t.onExpandedChange), [a, o] = et(t.value, t.defaultValue ?? "", t.onValueChange), [s, c] = et(n.minimized, n.defaultMinimized ?? !1, n.onMinimizedChange), l = f(null), u = (e) => {
-		e || o(""), i(e);
+function e0({ search: t, accessory: n, ...r }) {
+	let i = t ?? {}, [a, o] = et(i.expanded, !!(i.value ?? i.defaultValue), i.onExpandedChange), [s, c] = et(i.value, i.defaultValue ?? "", i.onValueChange), [l, u] = et(r.minimized, r.defaultMinimized ?? !1, r.onMinimizedChange), d = f(null), p = (e) => {
+		e || c(""), o(e);
 	};
 	return /* @__PURE__ */ N("div", {
-		ref: l,
+		ref: d,
 		"data-lg-search-tabs": "",
-		"data-searching": r || void 0,
-		style: { "--lg-tab-count": e.count(n.children) },
-		children: [/* @__PURE__ */ M(t0, {
-			...n,
-			minimized: r || s,
-			minimizeOnScroll: !r && n.minimizeOnScroll,
-			onMinimizedChange: (e) => {
-				r && !e ? (u(!1), l.current?.querySelector("[data-lg-field] button")?.focus()) : c(e);
-			}
-		}), /* @__PURE__ */ M(dh, {
-			adaptive: !1,
-			appearance: n.appearance,
-			material: n.material,
-			...t,
-			disabled: n.disabled || t.disabled,
-			expandable: !0,
-			expandFromEnd: !0,
-			expanded: r,
-			onExpandedChange: u,
-			value: a,
-			onValueChange: o
-		})]
+		"data-no-search": !t || void 0,
+		"data-inline": l && !a || void 0,
+		"data-searching": a || void 0,
+		style: { "--lg-tab-count": e.count(r.children) },
+		children: [
+			/* @__PURE__ */ M(t0, {
+				...r,
+				minimized: a || l,
+				minimizeOnScroll: !a && r.minimizeOnScroll,
+				onMinimizedChange: (e) => {
+					a && !e ? (p(!1), d.current?.querySelector("[data-lg-field] button")?.focus()) : u(e);
+				}
+			}),
+			n != null && !a && /* @__PURE__ */ M(sr, {
+				"data-lg-tab-accessory": "",
+				floating: !0,
+				adaptive: !1,
+				radius: "capsule",
+				appearance: r.appearance,
+				material: r.material,
+				tint: r.tint,
+				children: typeof n == "function" ? n(l) : n
+			}),
+			t && /* @__PURE__ */ M(dh, {
+				adaptive: !1,
+				appearance: r.appearance,
+				material: r.material,
+				...i,
+				disabled: r.disabled || i.disabled,
+				expandable: !0,
+				expandFromEnd: !0,
+				expanded: a,
+				onExpandedChange: p,
+				value: s,
+				onValueChange: c
+			})
+		]
 	});
 }
 function t0({ material: t = "regular", minimized: n, defaultMinimized: r = !1, onMinimizedChange: a, minimizeOnScroll: o = !1, scrollTarget: c, value: l, defaultValue: u = null, onValueChange: d, children: m, onClick: h, ...g }) {
