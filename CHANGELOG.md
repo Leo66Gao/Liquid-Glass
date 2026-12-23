@@ -11,6 +11,9 @@
 - Smoother first use: shaders are smaller, start linking sooner and are only finished while nothing
   moves. Large same-origin photos are decoded off the page's thread.
 - When a notification goes, the ones below it and the button under the stack glide up.
+- `AGENTS.md`, a guide for coding agents with a tested example of every component. The long README
+  is now a short one and three guides in `docs`.
+- The React entry is marked `"use client"`, so it works in Next.js.
 
 ## 0.1.0
 
