@@ -61,7 +61,7 @@ export function GlassSidebar({
     if (value !== null) select(value);
   };
   return (
-    <GlassSurface as="nav" radius={24} floating adaptive={false} {...props} data-lg-sidebar="">
+    <GlassSurface as="nav" radius={24} floating="sidebar" adaptive={false} {...props} data-lg-sidebar="">
       {header}
       <div ref={listRef} data-lg-sidebar-list=""
         onPointerDown={event => {

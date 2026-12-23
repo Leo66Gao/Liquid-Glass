@@ -509,11 +509,13 @@ export function fitFace(
   face: HTMLElement | null,
   size: { width: number; height: number },
   shapes: readonly Shape[],
+  /** Keep this many px inside the lens, so its outline shows around the fading knob. */
+  within = 0,
 ): void {
   if (!face) return;
   const rect = shapes[0]?.rect;
   const inset = rect
-    ? `${rect.y}px ${size.width - rect.x - rect.width}px ${size.height - rect.y - rect.height}px ${rect.x}px`
+    ? `${rect.y + within}px ${size.width - rect.x - rect.width + within}px ${size.height - rect.y - rect.height + within}px ${rect.x + within}px`
     : "0px";
   if (faceInsets.size === 0) queueMicrotask(flushFaces);
   faceInsets.set(face, inset);

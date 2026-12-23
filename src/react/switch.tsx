@@ -194,7 +194,7 @@ export function GlassSwitch({
       if (s.size.width !== thumbSize.width || s.size.height !== thumbSize.height)
         setThumbSize(s.size);
       const shapes = engine.thumbShapes(s.size, frame);
-      fitFace(face.current, s.size, shapes);
+      fitFace(face.current, s.size, shapes, frame.clarity);
       return { shapes, moving: frame.moving };
     },
     "still",

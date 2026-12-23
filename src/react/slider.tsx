@@ -273,7 +273,7 @@ export function GlassSlider({
       if (s.size.height !== thumbSize.height || s.size.width !== thumbSize.width)
         setThumbSize(s.size);
       const shapes = engine.thumbShapes(s.size, frame, false, "slider");
-      fitFace(face.current, s.size, shapes);
+      fitFace(face.current, s.size, shapes, frame.clarity);
       return { shapes, moving: frame.moving };
     },
     "still",

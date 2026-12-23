@@ -149,7 +149,6 @@ export function GlassSegmented({
     overhang,
     body: true,
     floating: floating && !floatingControl,
-    shadowLift: floatingControl ? 1 : 0,
     appearance,
     steady: !!fold,
   });
@@ -217,14 +216,18 @@ export function GlassSegmented({
     if (!measured || !engine || !bar) return null;
     const index = Math.max(0, measured.values.indexOf(valueRef.current ?? ""));
     selectionColor.current = engine.resolveColor("var(--_lg-selection, #0091ff)", bar) ?? undefined;
-    // The pill extends four points past each column. Hit testing splits the overlap.
+    // The pill reaches past its column, up to four points from the bar's end. Hit testing
+    // splits the overlap.
+    const over = tabBar
+      ? Math.max(4, (Number.parseFloat(getComputedStyle(bar).paddingInlineStart) || 8) - 4)
+      : 0;
     const layout = tabBar
       ? {
           ...measured.layout,
           segments: measured.layout.segments.map((r) => ({
             ...r,
-            x: r.x - 4,
-            width: r.width + 8,
+            x: r.x - over,
+            width: r.width + over * 2,
           })),
         }
       : measured.layout;

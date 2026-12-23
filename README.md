@@ -159,7 +159,7 @@ are custom properties:
 | `--lg-segmented-padding`, `--lg-segmented-radius`                                          | 2px, 999px                                   |
 | `--lg-segment-height`, `--lg-segment-padding`, `--lg-segment-gap`                          | 28px, 9px, 6px                               |
 | `--lg-segment-selected-color`                                                              | #0091ff                                      |
-| `--lg-tab-width`, `--lg-tab-icon-size`, `--lg-tab-selected-color`                          | 86px, 28px, #0091ff                          |
+| `--lg-tab-width`, `--lg-tab-icon-size`, `--lg-tab-selected-color`                          | 86px (78px from 4 tabs), 28px, #0091ff       |
 | `--lg-menu-width`, `--lg-menu-padding`, `--lg-menu-row`, `--lg-menu-row-radius`            | 256px, 6px, 44px, 13px                       |
 | `--lg-select-width`, `--lg-select-height`, `--lg-select-height-sm`, `--lg-select-row`      | 180px, 36px, 30px, 36px                      |
 | `--lg-dialog-width`, `--lg-dialog-padding`, `--lg-dialog-action-height`                    | 300px, 20px 14px 14px, 42px                  |

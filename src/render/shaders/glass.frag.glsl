@@ -236,15 +236,15 @@ vec3 behindAt(vec2 local) {
 
 // A haze too narrow for the frost's cells: a Gaussian of 2.25 px. Its 16 samples are spaced so
 // that they also follow the Gaussian along each axis, which keeps straight lines free of steps.
-vec3 hazeAt(vec2 local) {
-  vec3 sum = sharpAt(local + vec2(-4.361, -1.356)) + sharpAt(local + vec2(-3.086, 3.086))
-           + sharpAt(local + vec2(-2.364, 1.356)) + sharpAt(local + vec2(-1.818, -1.818))
-           + sharpAt(local + vec2(-1.356, -0.184)) + sharpAt(local + vec2(-0.942, -4.361))
-           + sharpAt(local + vec2(-0.555, 1.818)) + sharpAt(local + vec2(-0.184, -0.555))
-           + sharpAt(local + vec2(0.184, -2.364)) + sharpAt(local + vec2(0.555, 0.184))
-           + sharpAt(local + vec2(0.942, 2.364)) + sharpAt(local + vec2(1.356, 4.361))
-           + sharpAt(local + vec2(1.818, -0.942)) + sharpAt(local + vec2(2.364, 0.942))
-           + sharpAt(local + vec2(3.086, -3.086)) + sharpAt(local + vec2(4.361, 0.555));
+vec3 hazeAt(vec2 local, float r) {
+  vec3 sum = sharpAt(local + r * vec2(-4.361, -1.356)) + sharpAt(local + r * vec2(-3.086, 3.086))
+           + sharpAt(local + r * vec2(-2.364, 1.356)) + sharpAt(local + r * vec2(-1.818, -1.818))
+           + sharpAt(local + r * vec2(-1.356, -0.184)) + sharpAt(local + r * vec2(-0.942, -4.361))
+           + sharpAt(local + r * vec2(-0.555, 1.818)) + sharpAt(local + r * vec2(-0.184, -0.555))
+           + sharpAt(local + r * vec2(0.184, -2.364)) + sharpAt(local + r * vec2(0.555, 0.184))
+           + sharpAt(local + r * vec2(0.942, 2.364)) + sharpAt(local + r * vec2(1.356, 4.361))
+           + sharpAt(local + r * vec2(1.818, -0.942)) + sharpAt(local + r * vec2(2.364, 0.942))
+           + sharpAt(local + r * vec2(3.086, -3.086)) + sharpAt(local + r * vec2(4.361, 0.555));
   return sum / 16.0;
 }
 
@@ -265,6 +265,9 @@ vec2 bendNormal(vec2 p, Field f) {
   return normalize(q) * vec2(rel.x < 0.0 ? -1.0 : 1.0, rel.y < 0.0 ? -1.0 : 1.0);
 }
 
+// How far the selected tab's pill covers this point: it hazes what the bar shows sharply.
+float pillHaze = 0.0;
+
 // What the glass transmits: the image bent to `at`, under a veil of unbent frost at `p`.
 vec3 transmitted(vec2 at, vec2 p, float detail) {
   float share = max(uSharp.x, detail);
@@ -272,16 +275,19 @@ vec3 transmitted(vec2 at, vec2 p, float detail) {
   if (uFrosted == 0) {
     seen = softAt(at);
     if (uSharp.z > 0.0) {
-      seen = mix(seen, hazeAt(at), uSharp.z);
+      seen = mix(seen, hazeAt(at, 1.0), uSharp.z);
     }
     return seen;
   }
   // From sharp through haze to frost as glass grows.
-  if (share >= 1.0) seen = softAt(at);
-  else if (share > 0.5) seen = mix(hazeAt(at), softAt(at), share * 2.0 - 1.0);
+  if (share >= 1.0) {
+    seen = softAt(at);
+    if (pillHaze > 0.0) seen = mix(seen, hazeAt(at, 0.92), pillHaze);
+  }
+  else if (share > 0.5) seen = mix(hazeAt(at, 1.0), softAt(at), share * 2.0 - 1.0);
   else {
     seen = frostAt(at);
-    if (share > 1e-3) seen = mix(seen, hazeAt(at), share * 2.0);
+    if (share > 1e-3) seen = mix(seen, hazeAt(at, 1.0), share * 2.0);
   }
   vec3 veil = veilAt(p);
   vec3 kept = uSharp.y > 0.0 ? max(seen, veil) : min(seen, veil);
@@ -469,8 +475,18 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
 }
 
 #if defined(GLASS_PILLS) || defined(GLASS_BAR) || defined(GLASS_EXTENDED)
-vec4 pillsAt(vec2 p, out float selected) {
+// The selected tab's pill deepens the bar under it, richer in color. Measured from UITabBar over
+// eight flat colors: 1.13x - 0.195 on light glass, 0.87x - 0.069 on dark.
+vec3 settledTab(vec3 body) {
+  vec3 seen = toP3(body);
+  float l = dot(seen, LUMA_P3);
+  vec3 k = uOptics.x > 0.5 ? vec3(-0.069, 0.868, 1.33) : vec3(-0.195, 1.13, 1.151);
+  return fromP3(clamp(k.x + k.y * l + (seen - l) * k.z, 0.0, 1.0));
+}
+
+vec4 pillsAt(vec2 p, out float selected, out float settled) {
   selected = 0.0;
+  settled = 0.0;
   vec4 sum = vec4(0.0);
 #if defined(GLASS_PILLS) && !defined(GLASS_COMPACT_BAR)
   const int firstPill = 1;
@@ -485,9 +501,11 @@ vec4 pillsAt(vec2 p, out float selected) {
     // changes the ink. Its mask remains solid during the glass handoff.
     if (i == uPillEnd - 1) selected = mask;
     vec4 tint = uShapeTint[i].a > 0.0 ? uShapeTint[i] : (uOptics.x > 0.5 ? vec4(1.0, 1.0, 1.0, 0.12) : vec4(0.0, 0.0, 0.0, 0.075));
-    // The same ink whether the bar's labels are in the glass or on the page, which can change hands.
-    if (selectionBar() && uShapeTint[i].a == 0.0 && uOptics.x > 0.5)
-      tint = vec4(0.0, 0.0, 0.0, 0.34);
+    // The same whether the bar's labels are in the glass or on the page, which can change hands.
+    if (i == uPillEnd - 1 && selectionBar() && uShapeTint[i].a == 0.0) {
+      settled = c;
+      continue;
+    }
     // On light glass the pill is a touch lighter at the top, like a lit groove.
     float lift = uOptics.x > 0.5 ? 1.0 : 1.0 + 0.17 * clamp(-(p.y - uBox[i].y) / max(uBox[i].w, 1.0), -1.0, 1.0);
     vec4 ink = vec4(clamp(tint.rgb * lift, 0.0, 1.0) * tint.a, tint.a) * c;
@@ -538,6 +556,9 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
   vec3 body = vec3(0.0);
   float cover = 0.0;
   float dark = 0.0;
+  float selected = 0.0;
+  float settled = 0.0;
+  vec4 ink = vec4(0.0);
   // A lone body's distance is never less than how far the point is outside its box.
   vec2 outBox = abs(p - uBox[0].xy) - uBox[0].zw;
 #if defined(GLASS_SINGLE) || defined(GLASS_PILLS)
@@ -550,6 +571,10 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
     float rMax = max(max(uRadii[0].x, uRadii[0].y), max(uRadii[0].z, uRadii[0].w));
     float reach = rMax * (1.0 + SQUIRCLE);
     if ((inBox.x > rMax && inBox.y > rMax) || inBox.x > reach || inBox.y > reach) {
+#ifdef GLASS_PILLS
+      ink = pillsAt(p, selected, settled);
+      pillHaze = settled;
+#endif
       vec2 at = uBox[0].xy + (p - uBox[0].xy) / max(uShape[0].y, 1e-3);
       body = transmitted(at, at, detailShare(uShapeLight[0], tabLift));
       body = face(body * (1.0 - uParams.y));
@@ -595,6 +620,12 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       // The shadow fills the remaining area outside both the face and the hairline.
       dark += (1.0 - cover - dark) * uParams.z * shade * f.alpha;
     }
+#if defined(GLASS_PILLS) || defined(GLASS_BAR) || defined(GLASS_EXTENDED)
+    if (cover > 0.0) {
+      ink = pillsAt(p, selected, settled);
+      pillHaze = settled;
+    }
+#endif
     if (cover > 0.0) body = bodyColor(p, f, tabLift);
     // Light tinted glass ends in a darker line of its own color, all the way round.
     float tint = uOptics.x > 0.5 ? 0.0 : max(uTint.a, f.tint.a);
@@ -609,10 +640,9 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
     }
   }
   if (cover > 0.0) {
-    float selected = 0.0;
 #if defined(GLASS_PILLS) || defined(GLASS_BAR) || defined(GLASS_EXTENDED)
-    vec4 pill = pillsAt(p, selected);
-    body = pill.rgb + body * (1.0 - pill.a);
+    if (settled > 0.0) body = mix(body, settledTab(body), settled);
+    body = ink.rgb + body * (1.0 - ink.a);
 #ifdef GLASS_COMPACT_BAR
     selected = max(selected, lensSelection);
 #endif

@@ -91,9 +91,9 @@ const css = `
   --lg-dock-size:calc(var(--lg-segment-height,54px) + 2 * var(--lg-segmented-padding,4px));
   --lg-dock-gap:8px;
   position:relative;display:flex;align-items:center;min-height:var(--lg-dock-size);
-  width:calc(var(--lg-tab-count) * var(--lg-tab-width,86px) + 16px + var(--lg-dock-size) + var(--lg-dock-gap));max-width:100%
+  width:calc(var(--lg-tab-count) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px) + var(--lg-dock-size) + var(--lg-dock-gap));max-width:100%
 }
-[data-lg-search-tabs][data-no-search]{width:calc(var(--lg-tab-count) * var(--lg-tab-width,86px) + 16px)}
+[data-lg-search-tabs][data-no-search]{width:calc(var(--lg-tab-count) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px))}
 [data-lg-search-tabs][data-no-search]>[data-lg-tabbar]{width:100%}
 :where([data-lg-tab-accessory]){
   position:absolute;bottom:calc(100% + var(--lg-dock-gap));inset-inline:0;box-sizing:border-box;
@@ -310,7 +310,9 @@ const css = `
 :where([data-lg-tabbar][data-minimized] [data-lg-tab-label]){opacity:0}
 :where([data-lg-tabbar][data-minimized] [data-lg-tab-icon]){transform:translateY(calc((12px + var(--lg-tab-gap,1px))/2))}
 :where([data-lg-tabbar][data-lg-ink] [data-lg-tab-icon]){transform:translateX(var(--_lg-tab-start,0px));will-change:transform}
-:where([data-lg-tabbar]){touch-action:none;--_lg-selection:var(--lg-tab-selected-color,#0091ff);--lg-segmented-padding:4px;padding-inline:8px;--lg-segment-height:54px;--lg-segment-padding:2px;--lg-segment-gap:0px;width:calc(var(--lg-tab-count,5) * var(--lg-tab-width,86px) + 16px);max-width:100%;font-size:10px;font-weight:600;letter-spacing:.01em}
+/* UITabBar sets four tabs or more closer together, under a pill that keeps its width. */
+:where([data-lg-many]){--_lg-tab-step:78px;--_lg-tab-ends:24px}
+:where([data-lg-tabbar]){touch-action:none;--_lg-selection:var(--lg-tab-selected-color,#0091ff);--lg-segmented-padding:4px;padding-inline:calc(var(--_lg-tab-ends,16px) / 2);--lg-segment-height:54px;--lg-segment-padding:2px;--lg-segment-gap:0px;width:calc(var(--lg-tab-count,5) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px));max-width:100%;font-size:10px;font-weight:600;letter-spacing:.01em}
 :where([data-lg-tab]){flex:1 1 0;min-width:0;flex-direction:column;gap:var(--lg-tab-gap,1px);padding-top:1px}
 [data-lg-segmented]:is([data-lg-native-labels],[data-lg-fallback],[data-lg-ink]) [data-lg-segment][data-selected]{color:var(--_lg-selection)!important}
 :where([data-lg-segmented][data-lg-fallback] [data-lg-segment][data-selected]){background:rgb(0 0 0 / .075)}

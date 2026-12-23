@@ -39,7 +39,7 @@ const COMPACT_WIDTH = "calc(var(--lg-segment-height,54px) + 2 * var(--lg-segment
  * tabs of a 28 px icon over a 10 px label, the selected one on a pill that lifts into a lens under a finger, follows a
  * drag and stretches the bar at its ends.
  *
- * It sizes itself for any number of tabs: each asks for `--lg-tab-width` (86 px) and they all
+ * It sizes itself for any number of tabs: each asks for `--lg-tab-width` (86 px, 78 from four tabs) and they all
  * shrink evenly when that is more than the room the bar has, so two tabs make a short bar and
  * five fill a phone's width. Give the bar a `width` to have it fill a space instead.
  */
@@ -58,7 +58,7 @@ function SearchTabs({ search: options, accessory, ...props }: GlassTabBarProps) 
     expand(next);
   };
   return (
-    <div ref={wrapper} data-lg-search-tabs="" data-no-search={!options || undefined}
+    <div ref={wrapper} data-lg-search-tabs="" data-lg-many={Children.count(props.children) > 3 || undefined} data-no-search={!options || undefined}
       data-inline={compact && !open || undefined} data-searching={open || undefined}
       style={{ "--lg-tab-count": Children.count(props.children) } as CSSProperties}>
       <Tabs {...props}
@@ -162,6 +162,7 @@ function Tabs({
       data-minimizable={
         minimizeOnScroll || minimized !== undefined || defaultMinimized || undefined
       }
+      data-lg-many={(tabs.length > 3 && !compactLayout) || undefined}
       data-minimized={compactLayout || undefined}
       data-expanding={(!folded && nativeLabels && !folding) || undefined}
       onClick={(event) => {

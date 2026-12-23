@@ -24,7 +24,8 @@ export interface MaterialOptions {
   readonly solid?: number;
   /**
    * Glass that floats above the content (menus, dialogs) casts the deeper shadow those cast;
-   * "popover" is the closer one of a popover with a tip.
+   * "popover" is the closer one of a popover with a tip. "sidebar" is the softer, thicker
+   * glass of a sidebar, which casts none.
    */
   readonly floating?: Floating;
   /** How tinted regular glass is (see `TintAmount`). Default: "default", 0.5. */
@@ -37,7 +38,7 @@ export interface MaterialOptions {
 }
 
 /** Glass above the content, and which shadow it casts. */
-export type Floating = boolean | "popover";
+export type Floating = boolean | "popover" | "sidebar";
 
 /**
  * How tinted regular glass is: from 0, "clear" (more of what is behind shows through), to 1,
@@ -129,6 +130,30 @@ export function resolveMaterial(options: MaterialOptions): Material {
   const flat = dark ? 0.5 * high : 0.2 * low + 0.3 * high;
   const black = dark ? lerp(0.125, 0.108, panel) : 0.407;
   const white = dark ? 1.125 : lerp(0.995, 1.05, panel);
+  if (options.floating === "sidebar") {
+    // Measured from UISplitViewController's sidebar over eight flat colors and four patterns.
+    const [base, slope, bend, color] = dark
+      ? [0.092, 0.484, 0.167, 0.776]
+      : [0.532, 0.544, 0.266, 1.174];
+    return {
+      ...common,
+      frost: dark ? 10 : 8,
+      ...rim(shorter, false),
+      bleed: 0,
+      sharp: 0,
+      lighten: 0,
+      fill: 0,
+      lift: base * (1 - flat) + (dark ? base : 1) * flat,
+      gain: slope * (1 - flat),
+      curve: bend,
+      saturation: color * (1 - flat),
+      shine: 0.155,
+      sheen: 0,
+      hairline: dark ? 0.3 : 0.25,
+      hairlineCap: dark ? 0.26 : -0.276,
+      shadow: null,
+    };
+  }
   const ceiling = lerp(0.6, lerp(0.45, 0.35, low), ramp(size, 64, 104));
   return {
     ...common,
