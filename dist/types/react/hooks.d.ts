@@ -1,5 +1,5 @@
 import { useLayoutEffect } from "react";
-import type { Ref, RefCallback } from "react";
+import type { Ref, RefCallback, RefObject } from "react";
 import type { Appearance, Rect, Shape } from "../protocol";
 import type { GlassScene, GlassSurfaceHandle, GlassTone, SurfaceOptions } from "../scene/scene";
 import type { DragPadHandlers } from "../scene/ios/drag-pad";
@@ -153,3 +153,5 @@ export declare function useDragPad(scene: GlassScene | null, element: HTMLElemen
  */
 export declare function glideStyle(scene: GlassScene | null, element: HTMLElement, style: GlideStyle | null, plan?: GlidePlan): void;
 export declare function runMotion(scene: ReturnType<typeof useGlassScene>, tick: (now: number) => boolean, movesLayout?: boolean): () => void;
+/** Go back to the starting value when the field's form is reset. A controlled field's owner decides. */
+export declare function useFormReset(field: RefObject<HTMLInputElement | null>, reset: (() => void) | null): void;

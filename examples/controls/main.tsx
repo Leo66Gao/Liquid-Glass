@@ -2,11 +2,10 @@ import { DeviceCheck } from "./DeviceCheck";
 import { createRoot } from "react-dom/client";
 import { useRef, useState } from "react";
 import {
-  GlassCheckbox, GlassRadio, GlassTextField, GlassComboBox, GlassToggleButton,
-  GlassGauge, GlassProgress, GlassActivityIndicator,
+  GlassToggleButton,
   GlassScene, GlassSidebar, GlassSlider, GlassStepper, GlassSwitch, GlassSegmented,
   GlassSegmentedItem, GlassSheet, GlassSheetPopup, GlassSheetTrigger, GlassSheetTitle,
-  GlassSheetClose, GlassInspector, GlassButton, GlassTooltip, GlassWheelPicker, GlassSplitButton, GlassMenuItem, GlassLevelSlider, GlassDatePicker, GlassNotificationStack,
+  GlassSheetClose, GlassInspector, GlassButton, GlassSplitButton, GlassMenuItem, GlassNotificationStack,
 } from "mizu-glass/react";
 import "./style.css";
 
@@ -22,7 +21,6 @@ function Lab() {
   const [lines, show] = useState(true);
   const [appearance, mode] = useState<"auto"|"light"|"dark">("auto");
   const serial = useRef(0);
-  const [day, selectDay] = useState("");
   const [history, update] = useState<{id:string; title:string; children:string}[]>([]);
   const [,base,mid,tip] = palettes.find(p => p[0] === palette)!;
   return <GlassScene captureRoot={document.body} adaptive={false} appearance={appearance} className="lab">
@@ -62,9 +60,8 @@ function Lab() {
                 <GlassSegmentedItem value="dark">Dark</GlassSegmentedItem>
               </GlassSegmented>
               <div className="preview">
-                <label>Preview date <GlassDatePicker value={day} onValueChange={selectDay}/></label>
-                <button type="button" className="add" disabled={!day} onClick={() => {
-                  const item = { id: "preview-" + ++serial.current, title: palette, children: day };
+                <button type="button" className="add" onClick={() => {
+                  const item = { id: "preview-" + ++serial.current, title: palette, children: layers + " layers, " + angle + "°" };
                   update(items => [item,...items]);
                 }}>Preview notification</button>
                 <GlassNotificationStack items={history.map(item => ({
@@ -80,30 +77,11 @@ function Lab() {
             <GlassSheetPopup defaultDetent={1}>
               <GlassSheetTitle>Controls</GlassSheetTitle>
               <div className="inputs">
-                <label>Study name<GlassTextField placeholder="Untitled" /></label>
-                <label>Collection<GlassComboBox options={["Sketches","Prints","Experiments"]} placeholder="Choose or type" /></label>
-                <GlassCheckbox checked={lines} onCheckedChange={show}>Outlines</GlassCheckbox>
-                <fieldset><legend>Palette</legend>
-                  {palettes.map(([name]) => <GlassRadio key={name} name="palette"
-                    value={name} checked={palette===name} onCheckedChange={()=>change(name)}>{name}</GlassRadio>)}
-                </fieldset>
                 <GlassToggleButton pressed={lines} onPressedChange={show}>Outlines</GlassToggleButton>
-                <label>Rotation · {angle}° <GlassProgress max={180} value={angle} /></label>
-                <label>Layers · {layers} <GlassGauge min={1} max={14} value={layers} /></label>
                 <GlassSplitButton label="Reset rotation" menuLabel="Rotation presets" onAction={()=>rotate(0)}>
                   {[45,90,135].map(n=><GlassMenuItem key={n} onSelect={()=>rotate(n)}>{n}°</GlassMenuItem>)}
                 </GlassSplitButton>
-                <div className="row">
-                  <GlassLevelSlider orientation="vertical" aria-label="Layer level" icon="≡"
-                    min={1} max={14} value={layers} onValueChange={count}/>
-                  <GlassLevelSlider aria-label="Rotation level" icon="↻" max={180} value={angle} onValueChange={rotate}/>
-                </div>
-                <GlassWheelPicker aria-label="Layer count" value={String(layers)} onValueChange={v=>count(Number(v))}
-                  options={Array.from({length:14},(_,i)=>({label:(i+1)+(i?" layers":" layer"),value:String(i+1)}))}/>
-                <GlassTooltip text="Restore six layers and a 36° rotation">
                   <GlassButton variant="prominent" onClick={()=>{ count(6); rotate(36); }}>Restore defaults</GlassButton>
-                </GlassTooltip>
-                <div className="row">Activity preview <GlassActivityIndicator /></div>
               </div>
               <GlassSheetClose>Done</GlassSheetClose>
             </GlassSheetPopup>

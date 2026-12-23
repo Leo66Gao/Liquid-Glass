@@ -8,10 +8,10 @@ export declare const lens: {
         readonly dampingRatio: 0.85;
         readonly response: 0.4;
     };
-    readonly follow: {
-        readonly dampingRatio: 0.85;
-        readonly response: 0.2;
-    };
+    /** Seconds in which a dragged lens closes most of its distance to the pointer. */
+    readonly catchUp: 0.03;
+    /** The fastest a release may throw the lens, px/s. */
+    readonly maxSpeed: 1800;
     readonly size: {
         readonly dampingRatio: 1;
         readonly response: 0.25;

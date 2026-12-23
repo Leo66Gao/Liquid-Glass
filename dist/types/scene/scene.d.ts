@@ -8,7 +8,7 @@
  * after posting.
  */
 import type { Appearance, MaterialKind, PreparedMotion, Radii, Shape } from "../protocol";
-import type { TintAmount } from "../core/material";
+import type { Floating, TintAmount } from "../core/material";
 import type { RadiusSpec } from "../core/geometry";
 import type { DragPad, DragPadHandlers } from "./ios/drag-pad";
 import type { GlidePlan, GlideStyle } from "./ios/glide";
@@ -74,7 +74,7 @@ export interface SurfaceOptions {
     /** The height of the tallest lifted lens the surface shows, so its shadow ring fits. */
     readonly lensHeight?: number;
     /** Glass floating above content (menus, popovers, dialogs): panel look and deeper shadow. */
-    readonly floating?: boolean;
+    readonly floating?: Floating;
     /**
      * Light or dark glass for this surface whatever the scene's appearance (a media viewer that
      * is always dark). Default: the scene's.

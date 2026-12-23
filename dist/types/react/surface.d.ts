@@ -1,3 +1,4 @@
+import type { Floating } from "../core/material";
 import type { ComponentPropsWithRef, CSSProperties, ElementType, ReactElement, ReactNode, Ref } from "react";
 import type { Appearance, MaterialKind } from "../protocol";
 import type { RadiusSpec } from "../core/geometry";
@@ -17,7 +18,7 @@ export interface GlassSurfaceOwnProps {
     /** How far the glass may draw outside the element, px. Default: room for its shadow. */
     bleed?: number;
     /** Glass floating above content (menus, popovers, dialogs). */
-    floating?: boolean;
+    floating?: Floating;
     /** Light or dark glass whatever the scene's appearance (a media viewer that is always dark). */
     appearance?: Appearance;
     /** Adapt to what is behind (tone flips, dimming, shadow). Default: the scene's `adaptive`. */

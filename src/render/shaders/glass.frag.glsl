@@ -348,8 +348,8 @@ float lensProfile(float within, float band) {
 // opposite: it shows everything a little smaller, and folds back over the last few points.
 vec2 thumbRefraction(vec2 normal, float within, float size, float lift, bool toggle) {
   if (toggle) {
-    float outward = 0.325 * max(0.5 * size - within, 0.0);
-    return normal * lift * max(outward - 0.3 * size * lensProfile(within, 0.05 * size), -0.03 * size);
+    float outward = 0.346 * max(0.5 * size - within, 0.0);
+    return normal * lift * max(outward - 0.11 * size * lensProfile(within, 0.096 * size), -0.03 * size);
   }
   return normal * (-min(60.0, 0.3 * size) * lift * lensProfile(within, min(20.0, 0.18 * size) * lift));
 }
@@ -681,17 +681,17 @@ vec4 composeThumb(vec2 p) {
     seen = sharpAt(at);
 #ifdef GLASS_SWITCH
     // Seven images side by side along the rim, red to blue, fading out over its outer third.
-    float split = clamp(1.2 - within / (0.325 * halfMin), 0.0, 1.0) * lift;
+    float split = clamp(1.07 - within / (0.398 * halfMin), 0.0, 1.0) * lift;
     if (split > 0.0) {
-      vec2 stepAt = mat2(0.258819, -0.965926, -0.965926, -0.258819) * f.n * (size * lift / 39.0);
+      vec2 stepAt = mat2(0.312, -0.523, -1.053, -0.158) * f.n * (size * lift / 39.0);
       vec3 sum = vec3(0.0, seen.g * 3.0, 0.0);
       for (int i = 1; i <= 3; ++i) {
         float k = float(i);
         // An image taken from past the rim is dimmer. That leaves the rim brown where blue is
         // lost and cyan where red is, by turns around the four corners.
         float past = 0.6 * k * dot(stepAt, f.n);
-        vec3 warm = sharpAt(at + k * stepAt) * (1.0 - 0.2 * smoothstep(-0.4, 0.4, past - within));
-        vec3 cool = sharpAt(at - k * stepAt) * (1.0 - 0.2 * smoothstep(-0.4, 0.4, -past - within));
+        vec3 warm = sharpAt(at + k * stepAt) * (1.0 - 0.37 * smoothstep(-0.4, 0.4, past - within));
+        vec3 cool = sharpAt(at - k * stepAt) * (1.0 - 0.37 * smoothstep(-0.4, 0.4, -past - within));
         sum += vec3(k * warm.r, (3.0 - k) * (warm.g + cool.g), k * cool.b);
       }
       seen = mix(seen, sum / vec3(6.0, 9.0, 6.0), split);

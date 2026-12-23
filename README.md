@@ -551,12 +551,7 @@ the midpoint from the thumb side. The two travel curves were fitted separately t
 AppKit NSSwitch on macOS 27.3. Reversing preserves velocity. Touch retains continuous
 travel and the provisional midpoint choice. iPhone motion remains unverified.
 
-### Compact dates and in-app notifications
-
-Use `<GlassDatePicker aria-label="Day" type="date" min="2024-01-01" />` inside a panel.
-It is a native browser input styled for glass. It supports `date`, `time`, and `datetime-local`,
-form validation, locale-aware display, native `onChange` and string `onValueChange`.
-The browser supplies the calendar and wheel where available. See Apple's [picker guidance](https://developer.apple.com/design/human-interface-guidelines/pickers).
+### In-app notifications
 
 ```tsx
 <GlassNotificationStack items={[
@@ -584,25 +579,12 @@ following Apple's [tab bar guidance](https://developer.apple.com/design/human-in
 Search temporarily unmounts the accessory. Keep playback and other persistent state in the
 parent. Allow extra scroll padding at the bottom for the accessory and keep its inline view short.
 
-### Forms and status on glass
+### Toggle buttons
 
-Place native controls inside a panel or sheet. Each forwards its input ref and native props.
-Label text fields, progress indicators and gauges with a label or aria-label.
+`GlassToggleButton` is a glass action with `pressed`, `defaultPressed` and
+`onPressedChange`. Keep the label stable as the state changes.
 
-- `GlassTextField` accepts text, email, password, URL, tel and number types.
-  `GlassComboBox options={names}` pairs an editable field with a native datalist.
-  Both support `onValueChange`. Browser suggestion menus vary by platform.
-- `GlassCheckbox` and `GlassRadio` wrap the input and label together. Use a shared
-  `name` for a radio group. Both support `onCheckedChange`.
-- `GlassToggleButton` is a glass action with `pressed`, `defaultPressed` and
-  `onPressedChange`. Keep the label stable as the state changes.
-- `GlassProgress` uses progress, and `GlassGauge` uses meter. Use
-  `GlassActivityIndicator` for unknown durations. Its eight spokes follow the
-  800 ms cycle recorded from AppKit. Reduced motion leaves the indicator still.
-
-See the Controls sheet in the Motion Lab.
-
-### Inspectors, split actions and level sliders
+### Inspectors and split actions
 
 The [controls example](examples/controls/main.tsx) uses a nonmodal `GlassInspector` as a detail pane.
 Give it a `title`, optional `footer` and an `onClose` callback for a dismiss button. The parent
@@ -611,28 +593,15 @@ Short sidebars support dragging directly between button rows. Overflowing lists 
 
 Use `GlassSplitButton` for one default action and a menu of alternatives. The primary
 button runs `onAction`. The adjacent button opens the menu with a click or Down Arrow.
-Use `GlassLevelSlider` for a thick continuous fill, optionally with a decorative icon.
-It uses a native range input, increases upward in vertical mode and follows text direction
-horizontally. Use `--lg-level-color` and `--lg-level-height` to customize it.
 
 ```tsx
 <GlassInspector title="Playback">
-  <GlassLevelSlider aria-label="Volume" orientation="vertical" defaultValue={60} icon="♪" />
   <GlassSplitButton label="Play" menuLabel="Playback options" onAction={play}>
     <GlassMenuItem onSelect={shuffle}>Shuffle</GlassMenuItem>
   </GlassSplitButton>
 </GlassInspector>
 ```
 
-`GlassWheelPicker` is a single-column listbox for short choices. Pass `options` as unique
-`{ value, label }` strings, an accessible name, a `value` or `defaultValue`, and `onValueChange`.
-Use `name` for form submission. Scroll or drag to select, or use arrows, Page Up, Page Down,
-Home and End. Native scrolling supplies touch momentum. Use separate labelled columns for
-independent values. The control sits on a surface and does not add another glass layer.
-
 Use `<GlassButton variant="prominent">` for the primary action, or `variant="plain"`
 for standard glass. A custom `tint` overrides the prominent blue. Check label contrast
-against your content. `GlassTooltip` takes one control that forwards `aria-describedby`
-and a short `text` description. It shows on keyboard focus or mouse hover and closes
-with Escape. Keep the control's own accessible label and any essential instructions
-visible without hover. The default `delay` is 500 ms, a web default.
+against your content.
