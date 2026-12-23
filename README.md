@@ -623,3 +623,9 @@ horizontally. Use `--lg-level-color` and `--lg-level-height` to customize it.
   </GlassSplitButton>
 </GlassInspector>
 ```
+
+`GlassWheelPicker` is a single-column listbox for short choices. Pass `options` as unique
+`{ value, label }` strings, an accessible name, a `value` or `defaultValue`, and `onValueChange`.
+Use `name` for form submission. Scroll or drag to select, or use arrows, Page Up, Page Down,
+Home and End. Native scrolling supplies touch momentum. Use separate labelled columns for
+independent values. The control sits on a surface and does not add another glass layer.

@@ -316,3 +316,18 @@ test("vertical levels use native range semantics and disabled split buttons bloc
   for (const button of host.querySelectorAll("button")) expect(button.disabled).toBe(true);
   expect(values).toEqual([65]);
 });
+
+import { GlassWheelPicker } from "../src/react/wheel-picker";
+test("wheel picker supports direct selection, keyboard bounds and form values", () => {
+  const host = mount(<GlassWheelPicker name="size" defaultValue="M"
+    options={["S","M","L"].map(value => ({value, label:value}))}/>);
+  const wheel = host.querySelector<HTMLElement>('[role="listbox"]')!;
+  const field = host.querySelector("input")!;
+  expect(field.value).toBe("M");
+  key(wheel, "ArrowDown");
+  key(wheel, "End");
+  expect(field.value).toBe("L");
+  act(() => host.querySelector<HTMLElement>('[role="option"]')!.click());
+  expect(field.value).toBe("S");
+  expect(wheel.getAttribute("aria-activedescendant")).toBe(host.querySelector("[aria-selected=true]")!.id);
+});

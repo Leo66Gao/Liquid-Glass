@@ -59,3 +59,4 @@ export type { GlassTextFieldProps, GlassComboBoxProps, GlassChoiceProps, GlassTo
 export { GlassInspector, type GlassInspectorProps } from "./inspector";
 export { GlassSplitButton, type GlassSplitButtonProps } from "./split-button";
 export { GlassLevelSlider, type GlassLevelSliderProps } from "./level-slider";
+export { GlassWheelPicker, type GlassWheelPickerProps } from "./wheel-picker";
