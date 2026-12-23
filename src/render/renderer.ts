@@ -9,6 +9,7 @@ import type {
   Shape,
   SurfaceFrame,
 } from "../protocol";
+import { VEIL_SPREAD } from "../core/material";
 import { Atlas } from "./atlas";
 import { DisplayList, surfaceScale } from "./display-list";
 import { FrostCache, frostReach, type Frost } from "./frost";
@@ -2263,6 +2264,7 @@ function hashShape(h: Hash, shape: Shape): void {
   h.text(shape.selectionLens ?? "");
   h.flag(!!shape.stretchLabels);
   h.json(shape.light);
+  if (shape.glow) h.numbers([shape.glow.x, shape.glow.y, shape.glow.strength]);
 }
 
 function hashMaterial(h: Hash, material: Material): void {
@@ -2276,6 +2278,7 @@ function hashMaterial(h: Hash, material: Material): void {
   h.json(material.sharp);
   h.json(material.lighten);
   h.json(material.fill);
+  h.json(material.spread ?? VEIL_SPREAD);
   h.json(material.lift);
   h.json(material.gain);
   h.json(material.curve);

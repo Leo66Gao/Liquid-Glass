@@ -18,13 +18,16 @@ export interface PressFrame {
   /** Corner scale including the pull. Defaults to the uniform press scale. */
   readonly radiusScale?: number;
   readonly light: number;
+  /** Light around the pointer of a mouse press, in the button's px. */
+  readonly glow?: { readonly x: number; readonly y: number; readonly strength: number };
   readonly moving: boolean;
 }
 
 export interface PressMachine {
   /** The button's own size, in its px. */
   size(width: number, height: number): void;
-  press(point?: { x: number; y: number }, desktop?: boolean): void;
+  /** `desktop`: a mouse press. `shade`: its face also darkens (light) or brightens (dark). */
+  press(point?: { x: number; y: number }, desktop?: boolean, shade?: boolean): void;
   /** Where the finger is now, in the button's px. */
   move(point: { x: number; y: number }): void;
   release(): void;
@@ -55,6 +58,22 @@ export function pressScale(width: number, height = 0): number {
   return flexSize(width, height).scale;
 }
 
+/**
+ * A mouse press on macOS 27.3 glass, filmed on SwiftUI and AppKit buttons and toolbars from 21 to
+ * 191 pt: every kind of glass takes its pressed look at once, 3 pt longer and lit around the
+ * pointer, and eases back when let go. Past 120 pt the light fades, down to a tenth.
+ */
+const mouse = {
+  growth: 3,
+  release: { response: 0.24, dampingRatio: 1 },
+  fade: { response: 0.5, dampingRatio: 1 },
+  away: { share: 0.62, spring: { response: 0.2, dampingRatio: 1 } },
+};
+function mouseLight(long: number) {
+  const t = clamp((long - 122) / 48, 0, 1);
+  return 1 - 0.9 * t * t * (3 - 2 * t);
+}
+
 export function createPressMachine(options: PressOptions = {}): PressMachine {
   let width = 0,
     height = 0;
@@ -62,14 +81,17 @@ export function createPressMachine(options: PressOptions = {}): PressMachine {
   let held = false,
     sampled = false;
   let desktop = false;
+  let shaded = false;
   let origin = { x: 0, y: 0 };
   let revision = 0;
   const growth = createSpring(1);
   const x = createSpring(),
     y = createSpring(),
     strain = createSpring(),
-    light = createSpring();
-  const channels = [growth, x, y, strain, light];
+    light = createSpring(),
+    glow = createSpring();
+  let spot = { x: 0, y: 0 };
+  const channels = [growth, x, y, strain, light, glow];
   const limit = options.pullLimit ?? config.pullLimit;
   const reduced = () => options.reducedMotion?.() ?? false;
   function target(active: boolean, point = origin) {
@@ -116,21 +138,33 @@ export function createPressMachine(options: PressOptions = {}): PressMachine {
       spec = flexSize(w, h);
       if (held && !desktop) target(true);
     },
-    press(point, mouse = false) {
-      desktop = mouse;
+    press(point, isMouse = false, shade = true) {
+      desktop = isMouse;
+      shaded = shade;
       revision += 1;
       origin = point ?? { x: width / 2, y: height / 2 };
       sampled = false;
       held = true;
       if (desktop) {
-        for (const channel of channels) springSet(channel, channel === growth ? 1 : 0);
-        springSet(light, -1);
-      } else target(true);
+        const long = Math.max(width, height);
+        for (const channel of channels) springSet(channel, 0);
+        springSet(growth, reduced() ? 1 : (options.scale ?? (long > 0 ? 1 + mouse.growth / long : 1)));
+        springSet(light, shaded ? -1 : 0);
+        springSet(glow, mouseLight(long));
+        spot = origin;
+      } else {
+        springSet(glow, 0);
+        target(true);
+      }
     },
     move(point) {
       if (!held) return;
       if (desktop) {
-        springSet(light, point.x >= 0 && point.x < width && point.y >= 0 && point.y < height ? -1 : 0);
+        const inside = point.x >= 0 && point.x < width && point.y >= 0 && point.y < height;
+        revision += 1;
+        springSet(light, inside && shaded ? -1 : 0);
+        springTo(glow, mouseLight(Math.max(width, height)) * (inside ? 1 : mouse.away.share), mouse.away.spring);
+        spot = { x: clamp(point.x, 0, width), y: clamp(point.y, 0, height) };
         return;
       }
       if (reduced()) return;
@@ -141,12 +175,25 @@ export function createPressMachine(options: PressOptions = {}): PressMachine {
       if (!held) return;
       revision += 1;
       held = false;
-      if (desktop) springSet(light, 0);
+      if (desktop) {
+        springSet(light, 0);
+        springTo(growth, 1, mouse.release);
+        springTo(glow, 0, mouse.fade);
+      }
       else if (sampled || reduced()) target(false);
     },
     advance(dt) {
       if (desktop) {
-        return { body: { x: 0, y: 0, width, height }, scale: 1, light: light.value, moving: false };
+        if (reduced()) for (const s of [growth, glow]) springSet(s, s.target);
+        else for (const s of [growth, glow]) stepSpring(s, dt);
+        const scale = growth.value;
+        return {
+          body: fromBox({ x: width / 2, y: height / 2, width: width * scale, height: height * scale }),
+          scale,
+          light: light.value,
+          glow: { ...spot, strength: glow.value },
+          moving: growth.active || glow.active,
+        };
       }
       if (reduced()) {
         for (const s of channels) springSet(s, s === growth ? 1 : s === light ? Number(held) : 0);
@@ -199,6 +246,7 @@ export const pressShapes = (frame: PressFrame, radii: Radii): Shape[] => [
     fitRadii(scaleRadii(radii, frame.radiusScale ?? frame.scale), frame.body),
     {
       light: frame.light,
+      glow: frame.glow?.strength ? frame.glow : undefined,
       stretchLabels: true,
     },
   ),

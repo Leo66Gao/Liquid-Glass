@@ -3,6 +3,8 @@ import type { ComponentPropsWithRef, KeyboardEvent, PointerEvent } from "react";
 import type { Appearance, MaterialKind, Radii, Rect } from "../protocol";
 import type { PressMachine } from "../motion/press";
 import type { RadiusSpec } from "../core/geometry";
+import { shape as shapeOf } from "../motion/shape";
+import type { GlassSurfaceHandle } from "../scene/scene";
 import { forecast, lookAhead } from "../scene/ios/forecast";
 import {
   GroupContext,
@@ -56,12 +58,15 @@ export interface GlassButtonProps extends ComponentPropsWithRef<"button"> {
   /** Adapt to what is behind this button. Default: the scene's. */
   adaptive?: boolean;
   /**
-   * Scale at full press. By default, the long side grows by up to 16 px.
+   * Scale at full press. By default the long side grows by 3 px under a mouse, up to 16 px under a finger.
    */
   pressScale?: number;
 }
 
-/** A real `<button>` that is glass: regular mouse presses shade the face, touch presses stretch and rebound. */
+/**
+ * A real `<button>` that is glass. A mouse press swells and lights it at once, as on a Mac, whatever
+ * its material or tint. A touch press stretches with the finger and rebounds.
+ */
 export function GlassButton({
   specular,
   material,
@@ -128,7 +133,7 @@ export function GlassButton({
       if (!machine || !engine) return { shapes: [], moving: false };
       machine.size(s.size.width, s.size.height);
       const frame = machine.advance(dt);
-      const resting = !frame.moving && !machine.pressed && frame.light === 0 && frame.scale === 1;
+      const resting = !frame.moving && !machine.pressed && frame.light === 0 && !frame.glow?.strength && frame.scale === 1;
       const shapes = resting ? [] : engine.pressShapes(frame, s.radii);
       const { width, height } = s.size;
       const transform = faceTransform(frame.body, width, height);
@@ -184,7 +189,7 @@ export function GlassButton({
   const start = (point?: { x: number; y: number }, mouse = false) => {
     if (props.disabled || !machine) return;
     element?.setAttribute("data-lg-press", "held");
-    machine.press(point, mouse && pressScale === undefined && (!tint || variant === "prominent") && (material ?? scene?.material) === "regular");
+    machine.press(point, mouse);
     wake();
   };
   const end = useCallback(() => {
@@ -255,7 +260,7 @@ export function GlassButton({
         if (event.pointerId === pointer.current) end();
       }, onLostPointerCapture)}
       onKeyDown={chain((event: KeyboardEvent<HTMLButtonElement>) => {
-        if (!event.repeat && (event.key === " " || event.key === "Enter")) start();
+        if (!event.repeat && (event.key === " " || event.key === "Enter")) start(undefined, finePointer());
       }, onKeyDown)}
       onKeyUp={chain((event: KeyboardEvent<HTMLButtonElement>) => {
         if (event.key === " " || event.key === "Enter") end();
@@ -302,8 +307,11 @@ export function ActionButton({
   );
 }
 
+/** Whether the page is used with a mouse or trackpad, for presses that come from the keyboard. */
+const finePointer = () => globalThis.matchMedia?.("(hover: hover) and (pointer: fine)").matches ?? false;
+
 /** Animate the entire element for native actions and custom pressable surfaces. */
-export function useActionPress(disabled = false, kind: "action" | "surface" | "row" = "action") {
+export function useActionPress(disabled = false, kind: "action" | "surface" | "row" = "action", surface: GlassSurfaceHandle | null = null) {
   const scene = useGlassScene();
   const engine = useGlassEngine();
   const current = useRef<PressMachine | null>(null);
@@ -315,7 +323,7 @@ export function useActionPress(disabled = false, kind: "action" | "surface" | "r
       stop.current?.();
       current.current = null;
     },
-    [scene, engine, kind],
+    [scene, engine, kind, surface],
   );
   useIsomorphicLayoutEffect(() => {
     if (disabled) end.current?.();
@@ -332,9 +340,12 @@ export function useActionPress(disabled = false, kind: "action" | "surface" | "r
       prefersReducedMotion()
     )
       return;
+    // Only glass itself moves under a mouse: a tool or a row on it keeps its size, as on a Mac.
+    const mouse = event.pointerType === "mouse";
+    if (mouse && kind !== "surface") return;
     const { currentTarget: node, pointerId } = event;
     if (node.matches(":disabled,[aria-disabled=true]")) return;
-    if (kind === "surface" && event.target instanceof Element) {
+    if (kind === "surface" && !node.hasAttribute("data-lg-stepper") && event.target instanceof Element) {
       const inner = event.target.closest(
         "button,a,input,select,textarea,[role=button],[data-lg-segmented],[data-lg-slider]",
       );
@@ -386,7 +397,7 @@ export function useActionPress(disabled = false, kind: "action" | "surface" | "r
     view.addEventListener("pointercancel", up, true);
     view.addEventListener("blur", release);
     machine.size(width, height);
-    machine.press(pointIn(event, node));
+    machine.press(pointIn(event, node), mouse, false);
     // Do not replace an author's own inline transform.
     const playback =
       scene.controllers &&
@@ -409,6 +420,14 @@ export function useActionPress(disabled = false, kind: "action" | "surface" | "r
         else if (transform && node.style.getPropertyValue("--_lg-action-transform") !== transform)
           node.style.setProperty("--_lg-action-transform", transform);
         else if (!transform) node.style.removeProperty("--_lg-action-transform");
+        // The element carries the growth; its glass only needs the light.
+        if (surface && frame.glow)
+          surface.setShapes(
+            frame.glow.strength
+              ? [shapeOf("body", { x: 0, y: 0, width, height }, surface.radii, { glow: frame.glow })]
+              : [],
+            "press",
+          );
         if (!machine.pressed && !frame.moving) stop.current?.();
         return frame.moving;
       },
@@ -416,6 +435,7 @@ export function useActionPress(disabled = false, kind: "action" | "surface" | "r
     );
     stop.current = () => {
       cancel();
+      surface?.setShapes([], "press");
       if (playback) {
         scene.glide(node, null);
         node.style.transform = "";

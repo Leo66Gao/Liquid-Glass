@@ -222,6 +222,9 @@ export function GlassGroup({
           stretchLabels: false,
           containerSpacing: container && groupedBody && s.role === "body" ? Math.max(0, spacing) : undefined,
           taperMerge: morph && groupedBody && s.role === "body",
+          ...(s.glow && {
+            glow: { ...s.glow, x: s.glow.x * scale + at.x, y: s.glow.y * scale + at.y },
+          }),
           rect: {
             x: s.rect.x * scale + at.x,
             y: s.rect.y * scale + at.y,

@@ -120,10 +120,12 @@ export function GlassSurface<T extends ElementType = "div">(props: GlassSurfaceP
     rest.role === "button" ||
     element?.props.role === "button" ||
     !!rest.onClick ||
-    !!element?.props.onClick;
+    !!element?.props.onClick ||
+    "data-lg-stepper" in rest;
   const press = useActionPress(
     !interactive || !!element?.props.disabled || !!(rest as AnyProps).disabled,
     "surface",
+    surface,
   );
   if (interactive) {
     const down = rest.onPointerDown;

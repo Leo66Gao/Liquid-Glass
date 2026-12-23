@@ -170,6 +170,10 @@ const css = `
 :where([data-lg-segment]):disabled{cursor:default;opacity:var(--lg-disabled-opacity,.45)}
 :where([data-lg-segmented]):active [data-lg-segment]:focus,[data-lg-segment]:focus:not(:focus-visible){outline:none}
 @media(hover:hover) and (pointer:fine){
+  /* A Mac draws the label of a held button a little heavier, without moving a letter. */
+  :where([data-lg-button][data-lg-press=held]>[data-lg-button-face]){-webkit-text-stroke:.3px}
+}
+@media(hover:hover) and (pointer:fine){
   :where([data-lg-fallback] [data-lg-segment]){transition:background-color 160ms ease-out}
   :where([data-lg-fallback] [data-lg-segment]:hover:not(:disabled,[data-selected])){background-color:rgb(0 0 0 / .05)}
   :where([data-lg-fallback][data-lg-appearance=dark] [data-lg-segment]:hover:not(:disabled,[data-selected])){background-color:rgb(255 255 255 / .08)}

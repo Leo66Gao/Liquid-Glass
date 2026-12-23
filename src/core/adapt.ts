@@ -1,5 +1,6 @@
 import type { Appearance, BackdropReading, Material, MaterialKind, Rgba } from "../protocol";
 import { TONE_FADE_S } from "./tone";
+import { VEIL_SPREAD } from "./material";
 
 /**
  * How glass adapts to what is behind it, so what sits on it stays readable. The worker measures
@@ -372,6 +373,7 @@ export function mixMaterials(light: Material, dark: Material, mix: number): Mate
     bleed: lerp(light.bleed, dark.bleed),
     lighten: lerp(light.lighten, dark.lighten),
     fill: lerp(light.fill, dark.fill),
+    spread: lerp(light.spread ?? VEIL_SPREAD, dark.spread ?? VEIL_SPREAD),
     lift: lerp(light.lift, dark.lift),
     gain: lerp(light.gain, dark.gain),
     curve: lerp(light.curve, dark.curve),

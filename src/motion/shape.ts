@@ -16,6 +16,7 @@ export const shape = (
     selectionLens?: Shape["selectionLens"];
     stretchLabels?: boolean;
     light?: number;
+    glow?: Shape["glow"];
     smoothing?: number;
   } = {},
 ): Shape => ({
@@ -29,6 +30,7 @@ export const shape = (
   merge: extra.merge ?? 0,
   tint: extra.tint ?? null,
   light: extra.light ?? 0,
+  ...(extra.glow && { glow: extra.glow }),
   ...(extra.stretchLabels && { stretchLabels: true }),
   ...(extra.selectionColor && { selectionColor: extra.selectionColor }),
   ...(extra.selectionLens && { selectionLens: extra.selectionLens }),
@@ -67,7 +69,10 @@ export function sameShapes(a: readonly Shape[], b: readonly Shape[], epsilon = 1
       Math.abs(p.magnify - q.magnify) > epsilon ||
       Math.abs(p.alpha - q.alpha) > epsilon ||
       Math.abs(p.merge - q.merge) > epsilon ||
-      Math.abs(p.light - q.light) > epsilon
+      Math.abs(p.light - q.light) > epsilon ||
+      Math.abs((p.glow?.strength ?? 0) - (q.glow?.strength ?? 0)) > epsilon ||
+      Math.abs((p.glow?.x ?? 0) - (q.glow?.x ?? 0)) > epsilon ||
+      Math.abs((p.glow?.y ?? 0) - (q.glow?.y ?? 0)) > epsilon
     )
       return false;
   }

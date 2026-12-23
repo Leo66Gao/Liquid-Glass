@@ -1,4 +1,5 @@
 import { backdropMargin, REFLECTION_REACH } from "../core/backdrop";
+import { VEIL_SPREAD } from "../core/material";
 import type { Material, PreparedMotion, Shape, SurfaceFrame } from "../protocol";
 import type { Frost } from "./frost";
 import {
@@ -50,6 +51,7 @@ const UNIFORMS = [
   "uShape",
   "uShapeTint",
   "uShapeLight",
+  "uShapeGlow",
   "uSmoothing",
   "uOptics",
   "uParams",
@@ -455,6 +457,7 @@ export class GlassPass {
   private readonly shape = new Float32Array(MAX_SHAPES * 4);
   private readonly tint = new Float32Array(MAX_SHAPES * 4);
   private readonly light = new Float32Array(MAX_SHAPES);
+  private readonly glow = new Float32Array(MAX_SHAPES * 3);
   private readonly smoothing = new Float32Array(MAX_SHAPES);
   private readonly empty: WebGLTexture;
   private bar: Target | null = null;
@@ -945,6 +948,9 @@ export class GlassPass {
       tint[o + 2] = color ? color[2] : 0;
       tint[o + 3] = color ? color[3] : 0;
       this.light[i] = Math.min(1, Math.max(-1, shape.light));
+      this.glow[i * 3] = shape.glow?.x ?? 0;
+      this.glow[i * 3 + 1] = shape.glow?.y ?? 0;
+      this.glow[i * 3 + 2] = Math.min(1, Math.max(0, shape.glow?.strength ?? 0));
       this.smoothing[i] = Math.min(1, Math.max(0, shape.smoothing ?? 1));
     }
     if (held.bodyEnd !== set.bodyEnd) {
@@ -977,6 +983,7 @@ export class GlassPass {
       gl.uniform4fv(u.uShape, shapeData, 0, count * 4);
       gl.uniform4fv(u.uShapeTint, tint, 0, count * 4);
       gl.uniform1fv(u.uShapeLight, this.light, 0, count);
+      gl.uniform3fv(u.uShapeGlow, this.glow, 0, count * 3);
       gl.uniform1fv(u.uSmoothing, this.smoothing, 0, count);
     }
 
@@ -1005,7 +1012,7 @@ export class GlassPass {
         Math.min(1, Math.max(0, material.dim)),
         shadow ? shadow.color[3] : 0,
       );
-      gl.uniform3f(u.uSharp, material.sharp, material.lighten, material.fill);
+      gl.uniform4f(u.uSharp, material.sharp, material.lighten, material.fill, material.spread ?? VEIL_SPREAD);
       gl.uniform4f(u.uFace, material.lift, material.gain, material.curve, material.saturation);
       const glassTint = material.tint;
       if (glassTint) gl.uniform4f(u.uTint, glassTint[0], glassTint[1], glassTint[2], glassTint[3]);

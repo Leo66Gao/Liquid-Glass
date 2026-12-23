@@ -165,6 +165,8 @@ export interface Material {
    */
   readonly lighten: number;
   readonly fill: number;
+  /** How far apart the veil reads the frost, CSS px: its width is √(frost² + spread² / 2). */
+  readonly spread?: number;
   /**
    * The face's tone on luma: lift + gain x luma, with `saturation` around it. `curve` holds
    * bright content down first (dark glass): luma x (1 - curve x luma).
@@ -234,8 +236,10 @@ export interface Shape {
   readonly selectionLens?: "tab" | "segment";
   /** Remap captured labels with a deforming button body. */
   readonly stretchLabels?: boolean;
-  /** Touch brightness 0..1, or -1 for a desktop button press. */
+  /** Touch brightness 0..1, or -1 for the shade of a button held down with a mouse. */
   readonly light: number;
+  /** Light around a mouse press: where it is, in the surface's px, and how strong, 0..1. */
+  readonly glow?: { readonly x: number; readonly y: number; readonly strength: number };
 }
 
 /** A glass surface for one frame. */

@@ -2,12 +2,16 @@ import { ActionButton } from "./button";
 import { useRef, useState } from "react";
 import type { ComponentPropsWithRef, KeyboardEvent, PointerEvent } from "react";
 import type { Appearance, MaterialKind, Radii, Rect, Shape } from "../protocol";
+import type { PressMachine } from "../motion/press";
 import type { RadiusSpec } from "../core/geometry";
 import { GlassHighlight } from "./highlight";
 import {
   SurfaceContext,
   chain,
+  pointIn,
+  prefersReducedMotion,
   rectIn,
+  useGlassEngine,
   useGlassSurface,
   useIsomorphicLayoutEffect,
   useMergedRef,
@@ -32,6 +36,10 @@ export interface GlassToolbarProps extends ComponentPropsWithRef<"div"> {
 }
 
 const itemSelector = "[data-lg-toolbar-item]";
+type Point = { readonly x: number; readonly y: number };
+const ends = ["pointerup", "pointercancel", "blur"] as const;
+const holds = (r: Rect, p: Point) =>
+  p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
 const unsplit: { shapes: Shape[]; moving: boolean } = { shapes: [], moving: false };
 const partSelector = "[data-lg-toolbar-item],[data-lg-toolbar-separator],[data-lg-toolbar-spacer]";
 
@@ -102,6 +110,7 @@ export function GlassToolbar({
   ref,
   children,
   onKeyDown,
+  onPointerDown,
   onPointerOver,
   onPointerLeave,
   onFocus,
@@ -126,6 +135,9 @@ export function GlassToolbar({
     lensHeight: undefined,
   });
   const mergedRef = useMergedRef<HTMLDivElement>(surfaceRef, ref);
+  const engine = useGlassEngine();
+  /** A mouse press on one of the bar's pieces, and where it began. */
+  const press = useRef<{ machine: PressMachine; at: Point } | null>(null);
   const vertical = orientation === "vertical";
   // The bar's own parts when a spacer splits it, else null (one piece): found again only when
   // its tools change, not every frame.
@@ -135,13 +147,16 @@ export function GlassToolbar({
   const wake = useSurfaceMotion(
     surface,
     "clusters",
-    (_now, _dt, s) => {
+    (_now, dt, s) => {
       const parts = split.current;
-      if (!parts) return unsplit;
-      const shapes: Shape[] = clusterRects(s.element, parts, vertical).map((rect) => ({
+      const held = press.current;
+      if (!parts && !held) return unsplit;
+      const { width, height } = s.size;
+      const rects = parts ? clusterRects(s.element, parts, vertical) : [{ x: 0, y: 0, width, height }];
+      const shapes: Shape[] = rects.map((rect) => ({
         role: "body",
         rect,
-        radii: radiiOf(radius, rect),
+        radii: parts ? radiiOf(radius, rect) : s.radii,
         lift: 0,
         magnify: 1,
         alpha: 1,
@@ -149,7 +164,23 @@ export function GlassToolbar({
         tint: null,
         light: 0,
       }));
-      return { shapes, moving: false };
+      // The whole piece under the pointer swells and lights up; its tools keep their size.
+      const index = held ? rects.findIndex((r) => holds(r, held.at)) : -1;
+      const piece = rects[index];
+      const rest = shapes[index];
+      if (!held || !engine || !piece || !rest) return { shapes, moving: false };
+      held.machine.size(piece.width, piece.height);
+      const frame = held.machine.advance(dt);
+      const [body] = engine.pressShapes(frame, rest.radii);
+      if (body)
+        shapes[index] = {
+          ...body,
+          stretchLabels: false,
+          rect: { ...body.rect, x: body.rect.x + piece.x, y: body.rect.y + piece.y },
+          glow: body.glow && { ...body.glow, x: body.glow.x + piece.x, y: body.glow.y + piece.y },
+        };
+      if (!frame.moving && !held.machine.pressed) press.current = null;
+      return { shapes: press.current || parts ? shapes : [], moving: frame.moving };
     },
     "layout",
   );
@@ -197,6 +228,39 @@ export function GlassToolbar({
     return item && element.contains(item) && !item.matches(":disabled") ? item : null;
   };
 
+  const pointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || event.button !== 0 || event.defaultPrevented) return;
+    if (!engine || !element || !itemOf(event.target)) return;
+    const at = pointIn(event, element);
+    const parts = split.current;
+    const { offsetWidth: width, offsetHeight: height } = element;
+    const piece = parts
+      ? clusterRects(element, parts, vertical).find((rect) => holds(rect, at))
+      : { x: 0, y: 0, width, height };
+    if (!piece) return;
+    const within = (point: Point) => ({ x: point.x - piece.x, y: point.y - piece.y });
+    const machine = engine.createPressMachine({ reducedMotion: prefersReducedMotion });
+    machine.size(piece.width, piece.height);
+    machine.press(within(at), true, false);
+    press.current = { machine, at };
+    const view = element.ownerDocument.defaultView;
+    const move = (e: globalThis.PointerEvent) => {
+      if (e.pointerId !== event.pointerId) return;
+      machine.move(within(pointIn(e, element)));
+      wake();
+    };
+    const up = (e: Event) => {
+      if (e.type !== "blur" && (e as globalThis.PointerEvent).pointerId !== event.pointerId) return;
+      view?.removeEventListener("pointermove", move, true);
+      for (const type of ends) view?.removeEventListener(type, up, true);
+      machine.release();
+      wake();
+    };
+    view?.addEventListener("pointermove", move, true);
+    for (const type of ends) view?.addEventListener(type, up, true);
+    wake();
+  };
+
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.defaultPrevented || !element) return;
     const items = [...element.querySelectorAll<HTMLElement>(itemSelector)].filter(
@@ -226,6 +290,7 @@ export function GlassToolbar({
       {...props}
       ref={mergedRef}
       onKeyDown={chain(keyDown, onKeyDown)}
+      onPointerDown={chain(pointerDown, onPointerDown)}
       onPointerOver={chain((event: PointerEvent<HTMLDivElement>) => {
         if (event.pointerType === "mouse" || event.pointerType === "pen")
           setHovered(itemOf(event.target));

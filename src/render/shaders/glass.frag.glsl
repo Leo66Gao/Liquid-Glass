@@ -72,6 +72,8 @@ uniform vec4 uShape[MAX_SHAPES];
 // straight RGBA, alpha 0 for none
 uniform vec4 uShapeTint[MAX_SHAPES];
 uniform float uShapeLight[MAX_SHAPES];
+// Light around a mouse press: where, and how strong
+uniform vec3 uShapeGlow[MAX_SHAPES];
 // 0 for circular corners, 1 for continuous ones
 uniform float uSmoothing[MAX_SHAPES];
 
@@ -86,8 +88,8 @@ uniform vec4 uFace;
 // Edge light: added, multiplied; the outer line: strength, cosine where it ends
 uniform vec4 uLighting;
 // The refracted image's sharp share, then the unrefracted veil over it: lighten (above 0) or
-// darken (below 0), and cover
-uniform vec3 uSharp;
+// darken (below 0), and cover, then how far apart the veil reads the frost
+uniform vec4 uSharp;
 // The light: its axis on screen (y down) and the strength of specular glass's highlight (0: none)
 uniform vec2 uLight;
 uniform vec4 uTint;
@@ -108,6 +110,7 @@ struct Field {
   float lift;
   float magnify;
   float light;
+  float glow;
   vec4 tint;
 };
 
@@ -132,6 +135,13 @@ float shapeDistanceOnly(int i, vec2 p) {
   return d;
 }
 
+float glowAt(int i, vec2 p) {
+  vec3 glow = uShapeGlow[i];
+  if (glow.z <= 0.0) return 0.0;
+  vec2 from = (p - glow.xy) / 40.0;
+  return glow.z * exp(-0.5 * dot(from, from));
+}
+
 Field shapeField(int i, vec2 p) {
   Corner c = shapeCorner(i, p);
   Field f;
@@ -143,6 +153,7 @@ Field shapeField(int i, vec2 p) {
   f.magnify = uShape[i].y;
   f.alpha = uShape[i].z;
   f.light = uShapeLight[i];
+  f.glow = glowAt(i, p);
   f.tint = uShapeTint[i];
   return f;
 }
@@ -167,6 +178,7 @@ Field groupField(int from, int to, vec2 p) {
   a.lift = 0.0;
   a.magnify = 1.0;
   a.light = 0.0;
+  a.glow = 0.0;
   a.tint = vec4(0.0);
   for (int i = from; i < to; i += 1) {
     Field b = shapeField(i, p);
@@ -184,6 +196,7 @@ Field groupField(int from, int to, vec2 p) {
       a.lift = mix(b.lift, a.lift, s);
       a.magnify = mix(b.magnify, a.magnify, s);
       a.light = mix(b.light, a.light, s);
+      a.glow = mix(b.glow, a.glow, s);
       a.tint = mix(b.tint, a.tint, s);
     }
   }
@@ -218,82 +231,6 @@ float gaussianEdge(float x) {
 #include "lighting.glsl"
 
 #if !defined(GLASS_SLIDER) && !defined(GLASS_SWITCH)
-vec3 frostAt(vec2 local) {
-  return textureLod(uFrost, local * uLocalToFrost.xy + uLocalToFrost.zw, 0.0).rgb;
-}
-
-// The backdrop with the slight softness sharp glass has, under half a point.
-vec3 softAt(vec2 local) {
-  // Turned off the axes, so straight lines fade in four even steps instead of two.
-  return 0.25 * (sharpAt(local + vec2(0.2, 0.6)) + sharpAt(local + vec2(-0.6, 0.2))
-               + sharpAt(local + vec2(-0.2, -0.6)) + sharpAt(local + vec2(0.6, -0.2)));
-}
-
-vec3 behindAt(vec2 local) {
-  if (uFrosted == 1) return frostAt(local);
-  return softAt(local);
-}
-
-// A haze too narrow for the frost's cells: a Gaussian of 2.25 px. Its 16 samples are spaced so
-// that they also follow the Gaussian along each axis, which keeps straight lines free of steps.
-vec3 hazeAt(vec2 local, float r) {
-  vec3 sum = sharpAt(local + r * vec2(-4.361, -1.356)) + sharpAt(local + r * vec2(-3.086, 3.086))
-           + sharpAt(local + r * vec2(-2.364, 1.356)) + sharpAt(local + r * vec2(-1.818, -1.818))
-           + sharpAt(local + r * vec2(-1.356, -0.184)) + sharpAt(local + r * vec2(-0.942, -4.361))
-           + sharpAt(local + r * vec2(-0.555, 1.818)) + sharpAt(local + r * vec2(-0.184, -0.555))
-           + sharpAt(local + r * vec2(0.184, -2.364)) + sharpAt(local + r * vec2(0.555, 0.184))
-           + sharpAt(local + r * vec2(0.942, 2.364)) + sharpAt(local + r * vec2(1.356, 4.361))
-           + sharpAt(local + r * vec2(1.818, -0.942)) + sharpAt(local + r * vec2(2.364, 0.942))
-           + sharpAt(local + r * vec2(3.086, -3.086)) + sharpAt(local + r * vec2(4.361, 0.555));
-  return sum / 16.0;
-}
-
-// The veil's wider frost: four reads of the one frost, which spread it from 5 to about 6.
-vec3 veilAt(vec2 local) {
-  const float r = 5.0;
-  return 0.25 * (frostAt(local + vec2(r, 0.0)) + frostAt(local - vec2(r, 0.0))
-               + frostAt(local + vec2(0.0, r)) + frostAt(local - vec2(0.0, r)));
-}
-
-// The direction the rim bends light in. Corners turn it earlier than the outline itself does,
-// as a circle about half as large again would (measured on nine shapes). Capsules and circles already are that circle.
-vec2 bendNormal(vec2 p, Field f) {
-  float R = min(1.55 * f.r, min(f.h.x, f.h.y));
-  vec2 rel = p - f.c;
-  vec2 q = abs(rel) - f.h + R;
-  if (min(q.x, q.y) <= 0.0) return f.n;
-  return normalize(q) * vec2(rel.x < 0.0 ? -1.0 : 1.0, rel.y < 0.0 ? -1.0 : 1.0);
-}
-
-// How far the selected tab's pill covers this point: it hazes what the bar shows sharply.
-float pillHaze = 0.0;
-
-// What the glass transmits: the image bent to `at`, under a veil of unbent frost at `p`.
-vec3 transmitted(vec2 at, vec2 p, float detail) {
-  float share = max(uSharp.x, detail);
-  vec3 seen;
-  if (uFrosted == 0) {
-    seen = softAt(at);
-    if (uSharp.z > 0.0) {
-      seen = mix(seen, hazeAt(at, 1.0), uSharp.z);
-    }
-    return seen;
-  }
-  // From sharp through haze to frost as glass grows.
-  if (share >= 1.0) {
-    seen = softAt(at);
-    if (pillHaze > 0.0) seen = mix(seen, hazeAt(at, 0.92), pillHaze);
-  }
-  else if (share > 0.5) seen = mix(hazeAt(at, 1.0), softAt(at), share * 2.0 - 1.0);
-  else {
-    seen = frostAt(at);
-    if (share > 1e-3) seen = mix(seen, hazeAt(at, 1.0), share * 2.0);
-  }
-  vec3 veil = veilAt(p);
-  vec3 kept = uSharp.y > 0.0 ? max(seen, veil) : min(seen, veil);
-  return mix(mix(seen, kept, abs(uSharp.y)), veil, uSharp.z);
-}
-
 // Apple mixes the glass in Display P3, so a pure sRGB color keeps some of its other channels:
 // green glass over (0, 255, 63) reads (73, 255, 87). Grays are the same in both.
 const mat3 TO_P3 = mat3(0.8224621, 0.0331941, 0.0170827, 0.1775380, 0.9668058, 0.0723974, 0.0, 0.0, 0.9105199);
@@ -318,9 +255,87 @@ vec3 fromP3(vec3 v) {
   return gammaOf(clamp(FROM_P3 * linearOf(max(v, 0.0)), 0.0, 1.0));
 }
 
-// The face's tone. Dark glass first holds bright content down, keeping its color.
+// The frost is kept in P3: colors have to be mixed there too, or orange blurred into teal loses
+// its red. (Measured over stripes at five positions of the system's slider.)
+vec3 frostAt(vec2 local) {
+  return textureLod(uFrost, local * uLocalToFrost.xy + uLocalToFrost.zw, 0.0).rgb;
+}
+
+// The backdrop with the slight softness sharp glass has, under half a point.
+vec3 softAt(vec2 local) {
+  // Turned off the axes, so straight lines fade in four even steps instead of two.
+  return 0.25 * (sharpAt(local + vec2(0.2, 0.6)) + sharpAt(local + vec2(-0.6, 0.2))
+               + sharpAt(local + vec2(-0.2, -0.6)) + sharpAt(local + vec2(0.6, -0.2)));
+}
+
+vec3 behindAt(vec2 local) {
+  if (uFrosted == 1) return fromP3(frostAt(local));
+  return softAt(local);
+}
+
+// A haze too narrow for the frost's cells: a Gaussian of 2.25 px. Its 16 samples are spaced so
+// that they also follow the Gaussian along each axis, which keeps straight lines free of steps.
+vec3 hazeAt(vec2 local, float r) {
+  vec3 sum = sharpAt(local + r * vec2(-4.361, -1.356)) + sharpAt(local + r * vec2(-3.086, 3.086))
+           + sharpAt(local + r * vec2(-2.364, 1.356)) + sharpAt(local + r * vec2(-1.818, -1.818))
+           + sharpAt(local + r * vec2(-1.356, -0.184)) + sharpAt(local + r * vec2(-0.942, -4.361))
+           + sharpAt(local + r * vec2(-0.555, 1.818)) + sharpAt(local + r * vec2(-0.184, -0.555))
+           + sharpAt(local + r * vec2(0.184, -2.364)) + sharpAt(local + r * vec2(0.555, 0.184))
+           + sharpAt(local + r * vec2(0.942, 2.364)) + sharpAt(local + r * vec2(1.356, 4.361))
+           + sharpAt(local + r * vec2(1.818, -0.942)) + sharpAt(local + r * vec2(2.364, 0.942))
+           + sharpAt(local + r * vec2(3.086, -3.086)) + sharpAt(local + r * vec2(4.361, 0.555));
+  return sum / 16.0;
+}
+
+// The veil's wider frost: four reads of the one frost, which spread it from 5 to about 11.
+vec3 veilAt(vec2 local) {
+  float r = uSharp.w;
+  return 0.25 * (frostAt(local + vec2(r, 0.0)) + frostAt(local - vec2(r, 0.0))
+               + frostAt(local + vec2(0.0, r)) + frostAt(local - vec2(0.0, r)));
+}
+
+// The direction the rim bends light in. Corners turn it earlier than the outline itself does,
+// as a circle about half as large again would (measured on nine shapes). Capsules and circles already are that circle.
+vec2 bendNormal(vec2 p, Field f) {
+  float R = min(1.55 * f.r, min(f.h.x, f.h.y));
+  vec2 rel = p - f.c;
+  vec2 q = abs(rel) - f.h + R;
+  if (min(q.x, q.y) <= 0.0) return f.n;
+  return normalize(q) * vec2(rel.x < 0.0 ? -1.0 : 1.0, rel.y < 0.0 ? -1.0 : 1.0);
+}
+
+// How far the selected tab's pill covers this point: it hazes what the bar shows sharply.
+float pillHaze = 0.0;
+
+// What the glass transmits, in P3: the image bent to `at`, under a veil of unbent frost at `p`.
+vec3 transmitted(vec2 at, vec2 p, float detail) {
+  float share = max(uSharp.x, detail);
+  vec3 seen;
+  if (uFrosted == 0) {
+    seen = softAt(at);
+    if (uSharp.z > 0.0) {
+      seen = mix(seen, hazeAt(at, 1.0), uSharp.z);
+    }
+    return toP3(seen);
+  }
+  // From sharp through haze to frost as glass grows.
+  if (share >= 1.0) {
+    seen = softAt(at);
+    if (pillHaze > 0.0) seen = mix(seen, hazeAt(at, 0.92), pillHaze);
+    seen = toP3(seen);
+  }
+  else if (share > 0.5) seen = toP3(mix(hazeAt(at, 1.0), softAt(at), share * 2.0 - 1.0));
+  else {
+    seen = frostAt(at);
+    if (share > 1e-3) seen = mix(seen, toP3(hazeAt(at, 1.0)), share * 2.0);
+  }
+  vec3 veil = veilAt(p);
+  vec3 kept = uSharp.y > 0.0 ? max(seen, veil) : min(seen, veil);
+  return mix(mix(seen, kept, abs(uSharp.y)), veil, uSharp.z);
+}
+
+// The face's tone, from P3 to sRGB. Dark glass first holds bright content down, keeping its color.
 vec3 face(vec3 seen) {
-  seen = toP3(seen);
   float l = dot(seen, LUMA_P3);
   if (uFace.z > 0.0) {
     float c = clamp(1.0 - l * uFace.z, 0.0, 1.0);
@@ -399,6 +414,16 @@ vec3 pressLight(vec3 faceColor, float light, float tabLift) {
   return faceColor + (1.0 - faceColor) * light * (uOptics.x > 0.5 ? dark : 0.3);
 }
 
+// The light around a mouse press, filmed on macOS 27.3 over grays from 30 to 225: the face
+// (with its shade, if held) times a gain plus an offset, the same on regular and clear glass.
+// Over color it also takes the color further from gray.
+vec3 mouseGlow(vec3 faceColor, float glow) {
+  if (glow <= 0.0) return faceColor;
+  faceColor = mix(vec3(dot(faceColor, vec3(0.2126, 0.7152, 0.0722))), faceColor, 1.0 + 0.25 * glow);
+  return uOptics.x > 0.5 ? faceColor * (1.0 + 0.288 * glow) + 0.041 * glow
+                         : faceColor * (1.0 + 0.067 * glow) + 0.0325 * glow;
+}
+
 // Gather incident color along the outward normal, independent of the specular
 // light axis. Regular glass already has a low-pass view of the scene. Average
 // in its stored gamma and decode once. On clear glass spread the taps across
@@ -411,6 +436,7 @@ vec3 ambientRim(vec3 lit, vec2 p, Field f, float wash) {
     // The far tap counts in full: a glow a finger's width away still lights the rim.
     vec3 far = frostAt(edge + ray);
     nearby = max(0.42 * frostAt(edge + ray * 0.33) + 0.34 * frostAt(edge + ray * 0.66) + 0.24 * far, 0.62 * far);
+    nearby = fromP3(nearby);
   } else {
     vec2 side = vec2(-ray.y, ray.x) * 0.10;
     nearby = 0.24 * sharpAt(edge + ray * 0.24 - side)
@@ -462,11 +488,11 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
     seen = toP3(seen);
     if (uTint.a > 0.0) seen = tintedP3(seen, uTint);
     if (f.tint.a > 0.0) seen = tintedP3(seen, f.tint);
-    seen = pressLight(seen, f.light, tabLift);
+    seen = mouseGlow(pressLight(seen, f.light, tabLift), f.glow);
     lit = max(edgeLight(pastSrgb(seen), f.n, f.d, uOptics.x > 0.5 ? 1.06 : 1.45), 0.0);
     seen = fromP3(seen);
   } else {
-    seen = pressLight(seen, f.light, tabLift);
+    seen = mouseGlow(pressLight(seen, f.light, tabLift), f.glow);
     lit = edgeLight(seen, f.n, f.d, 1.0);
   }
   if (uSolid > 0.0) {
@@ -584,16 +610,20 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       vec2 at = uBox[0].xy + (p - uBox[0].xy) / max(uShape[0].y, 1e-3);
       body = transmitted(at, at, detailShare(uShapeLight[0], tabLift));
       body = face(body * (1.0 - uParams.y));
-      if (uTint.a > 0.0) body = tinted(body, uTint);
-      if (uShapeTint[0].a > 0.0) body = tinted(body, uShapeTint[0]);
-      body = pressLight(body, uShapeLight[0], tabLift);
+      // In the same space as bodyColor, or a pressed tint shows where this shortcut ends.
+      bool isTinted = max(uTint.a, uShapeTint[0].a) > 0.0;
+      if (isTinted) body = toP3(body);
+      if (uTint.a > 0.0) body = tintedP3(body, uTint);
+      if (uShapeTint[0].a > 0.0) body = tintedP3(body, uShapeTint[0]);
+      body = mouseGlow(pressLight(body, uShapeLight[0], tabLift), glowAt(0, p));
+      if (isTinted) body = fromP3(body);
       if (uSolid > 0.0) body = solidified(body);
       cover = 1.0;
     }
   }
 #endif
   if (cover <= 0.0) {
-    Field f = Field(1e6, vec2(0.0, -1.0), vec2(0.0), vec2(1.0), 0.0, 0.0, 0.0, 1.0, 0.0, vec4(0.0));
+    Field f = Field(1e6, vec2(0.0, -1.0), vec2(0.0), vec2(1.0), 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, vec4(0.0));
     // Beyond the hairline and the refracted footprint only the shadow remains.
     float reach = HAIRLINE_WIDTH + 2.0 * uPixel + spread + 0.0625;
 #if defined(GLASS_SINGLE) || defined(GLASS_PILLS) || defined(GLASS_BAR)
@@ -684,6 +714,7 @@ vec4 composeThumb(vec2 p) {
   f.lift = 0.0;
   f.magnify = 1.0;
   f.light = 0.0;
+  f.glow = 0.0;
   f.tint = vec4(0.0);
   float cover = 0.0;
   float halfMin = 1.0;
@@ -804,6 +835,7 @@ vec4 composeWithLens(vec2 p) {
   f.lift = 0.0;
   f.magnify = 1.0;
   f.light = 0.0;
+  f.glow = 0.0;
   f.tint = vec4(0.0);
   float cover = 0.0;
   float halfMin = 1.0;

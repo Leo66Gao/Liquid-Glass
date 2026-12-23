@@ -82,6 +82,9 @@ function rim(shorter: number, clear: boolean) {
  */
 export const FROST = 5;
 
+/** How far apart the veil reads that frost, CSS px. Its four reads make a haze of about 11. */
+export const VEIL_SPREAD = 14;
+
 /** How far large-glass traits have come in between a control's size and a panel's. */
 const ramp = (size: number, from: number, to: number) => clamp01((size - from) / (to - from));
 
@@ -99,14 +102,17 @@ export function resolveMaterial(options: MaterialOptions): Material {
   const common = { kind, appearance, tint, dim: 0, solid: clamp01(options.solid ?? 0) } as const;
 
   if (kind === "clear") {
+    // Up to the default, a narrow haze over the sharp image. Past it a wide one takes over, until
+    // fully tinted clear glass shows only the colors behind it.
+    const hazy = high > 0;
     return {
       ...common,
-      frost: options.floating ? CLEAR_PANEL_FROST : 0,
+      frost: hazy ? FROST : options.floating ? CLEAR_PANEL_FROST : 0,
       ...rim(shorter, true),
       bleed: 0,
-      sharp: options.floating ? 0 : 1,
+      sharp: options.floating ? 0 : hazy ? 0.75 : 1,
       lighten: 0,
-      fill: 0.5 * low + 0.25 * high,
+      fill: hazy ? 0.93 * (1 - (1 - high) ** 1.5) : 0.5 * low,
       lift: 0.12,
       gain: 0.967,
       curve: 0,
@@ -162,7 +168,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
     ...(options.floating === "banner" ? { bezel: 20, pull: 60 / (shorter / 2), falloff: 0 } : rim(shorter, false)),
     bleed: panel * (dark ? 0.8 : 0.5),
     sharp: 1 - ramp(size, 64, 136),
-    lighten: lerp(0.675, 0.9, low) * (dark ? -1 : 1),
+    lighten: lerp(0.675, 0.92, low) * (dark ? -1 : 1),
     fill: 0.5 * low + 0.5 * high,
     lift: black * (1 - flat) + (dark ? black : 1) * flat,
     gain: (white - black) * (1 - flat),
