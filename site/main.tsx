@@ -9,6 +9,7 @@ import {
   GlassScene,
   GlassSegmented,
   GlassSegmentedItem,
+  GlassSlider,
 } from "mizu-glass/react";
 import props from "virtual:props";
 import { Drops } from "../showcase/Drops";
@@ -69,6 +70,8 @@ function App() {
   }));
   // Each page has a photo that suits it, until the reader picks a background for all of them.
   const [ground, setGround] = useState<Ground | null>(null);
+  // Apple's own setting: 0 is clear, 1 is tinted, and a Mac starts halfway.
+  const [tintAmount, setTintAmount] = useState(0.5);
   const page = PAGES.find(({ id }) => id === route);
   const title = page?.title ?? (route === "start" ? "Getting started" : "Overview");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -97,11 +100,19 @@ function App() {
           );
         })}
       </div>
+      <div className="amount">
+        <span id="amount">Liquid Glass</span>
+        <div>
+          <GlassSlider aria-labelledby="amount" min={0} max={1} step={0.01} value={tintAmount} onValueChange={setTintAmount} />
+          <span aria-hidden="true">Clear</span>
+          <span aria-hidden="true">Tinted</span>
+        </div>
+      </div>
     </>
   );
 
   return (
-    <GlassScene className="site" data-theme={look.appearance} {...look} backdrop={look.appearance === "dark" ? "#000" : "#fff"}>
+    <GlassScene className="site" data-theme={look.appearance} {...look} tintAmount={tintAmount} backdrop={look.appearance === "dark" ? "#000" : "#fff"}>
       <header>
         <a className="name" href="#/">mizu-glass</a>
         <GlassMenu>

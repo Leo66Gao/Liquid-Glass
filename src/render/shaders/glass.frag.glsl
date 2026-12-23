@@ -305,11 +305,11 @@ vec3 frostAt(vec2 local) {
   return textureLod(uFrost, local * uLocalToFrost.xy + uLocalToFrost.zw, 0.0).rgb;
 }
 
-// The backdrop with the slight softness sharp glass has, under half a point.
+// The backdrop with the slight softness sharp glass has: half a point.
 vec3 softAt(vec2 local) {
-  // Turned off the axes, so straight lines fade in four even steps instead of two.
-  return 0.25 * (sharpAt(local + vec2(0.2, 0.6)) + sharpAt(local + vec2(-0.6, 0.2))
-               + sharpAt(local + vec2(-0.2, -0.6)) + sharpAt(local + vec2(0.6, -0.2)));
+  // An edge fades over two pixels of a Retina display, a quarter and then three. (Measured on macOS 27.3.)
+  return 0.25 * (sharpAt(local + vec2(0.25, 0.25)) + sharpAt(local + vec2(-0.25, 0.25))
+               + sharpAt(local + vec2(-0.25, -0.25)) + sharpAt(local + vec2(0.25, -0.25)));
 }
 
 vec3 behindAt(vec2 local) {
@@ -354,7 +354,8 @@ float pillHaze = 0.0;
 // What the glass transmits, in P3: the image bent to `at`, under a veil of unbent frost at `p`.
 // Every step has one call site: shaders are inlined whole, and drivers take hundreds of
 // milliseconds to build one that repeats its samples in every branch.
-vec3 transmitted(vec2 at, vec2 p, float detail) {
+// `deep` is how far in `at` lies: 0 at the edge, 1 in the middle.
+vec3 transmitted(vec2 at, vec2 p, float detail, float deep) {
   float share = max(uSharp.x, detail);
   // From sharp through haze to frost as glass grows. `haze` is its share of the sharp image.
   float haze = uSharp.z;
@@ -365,6 +366,8 @@ vec3 transmitted(vec2 at, vec2 p, float detail) {
     if (share >= 1.0) width = 0.92;
     frost = share > 0.5 ? 0.0 : share > 1e-3 ? 1.0 - 2.0 * share : 1.0;
   }
+  // Clear glass is haziest in its middle. (Measured on five shapes on macOS 27.3.)
+  if (uSharp.y == 0.0) haze *= 0.573 + 0.427 * deep;
   vec3 seen = vec3(0.0);
   if (frost < 1.0) {
     if (haze < 1.0) seen = softAt(at) * (1.0 - haze);
@@ -381,12 +384,19 @@ vec3 transmitted(vec2 at, vec2 p, float detail) {
 // The face's tone, from P3 to sRGB. Dark glass first holds bright content down, keeping its color.
 vec3 face(vec3 seen) {
   float l = dot(seen, LUMA_P3);
+  float gray = l;
   if (uFace.z > 0.0) {
     float c = clamp(1.0 - l * uFace.z, 0.0, 1.0);
-    seen = c * mix(vec3(l), seen, 1.0 + 0.3 * (1.0 - c));
     l *= c;
+    // A light sidebar holds its brightness down but not its colors.
+    if (uOptics.x > 0.5) {
+      seen = c * mix(vec3(gray), seen, 1.0 + 0.3 * (1.0 - c));
+      gray = l;
+    }
   }
-  seen = clamp(vec3(uFace.x + uFace.y * l) + (seen - l) * uFace.w, 0.0, 1.0);
+  seen = clamp(vec3(uFace.x + uFace.y * l) + (seen - gray) * uFace.w, 0.0, 1.0);
+  // A Mac's large light glass stops just short of white.
+  if (uSharp.y > 0.0 && uTouch < 0.5) seen = min(seen, vec3(1.0 - 0.01 * uParams.x));
   return fromP3(seen);
 }
 
@@ -522,7 +532,7 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
 #if defined(GLASS_MULTI) || defined(GLASS_EXTENDED)
   at += f.look;
 #endif
-  vec3 seen = transmitted(pull > 0.0 ? at - bendNormal(p, f) * pull : at, at, detailShare(f.light, tabLift));
+  vec3 seen = transmitted(pull > 0.0 ? at - bendNormal(p, f) * pull : at, at, detailShare(f.light, tabLift), min((within + pull) / max(halfMin, 1.0), 1.0));
   // The outermost point of regular glass also shows what lies just outside it.
   if (uFrosted == 1 && within < 1.0) {
     float outer = max(16.0, halfMin * 0.5) * lensProfile(within, max(16.0, halfMin * 0.4));

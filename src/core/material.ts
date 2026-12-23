@@ -117,9 +117,9 @@ export function resolveMaterial(options: MaterialOptions): Material {
       frost: hazy ? FROST : options.floating ? CLEAR_PANEL_FROST : 0,
       ...rim(shorter, true),
       bleed: 0,
-      sharp: options.floating ? 0 : hazy ? 0.75 : 1,
+      sharp: options.floating ? 0 : hazy ? 0.69 : 1,
       lighten: 0,
-      fill: hazy ? 0.93 * (1 - (1 - high) ** 1.5) : 0.5 * low,
+      fill: hazy ? 0.93 * (1 - (1 - high) ** 1.5) : 0.62 * low,
       lift: 0.12,
       gain: 0.967,
       curve: 0,
@@ -143,14 +143,17 @@ export function resolveMaterial(options: MaterialOptions): Material {
       ? mixShadow(restingShadow(panel, dark), floatingShadow(dark, true), lifted)
       : restingShadow(panel, dark);
   // A flat fill thickens the face as it is tinted: white on light glass, near black on dark.
-  const flat = dark ? 0.5 * high : 0.2 * low + 0.3 * high;
-  const black = dark ? (banner ? 0.12 : options.floating ? 0.125 : lerp(0.125, 0.116, panel)) : 0.407;
+  const mac = !options.touch;
+  const flat = dark ? 0.5 * high : (mac ? lerp(0.195, 0.21, panel) : 0.2) * low + 0.3 * high;
+  // On a Mac's large light glass that white takes less of the color than of the tone.
+  const washed = mac && !dark ? lerp(flat, 0.145 * low + 0.355 * high, panel) : flat;
+  const black = dark ? (banner ? 0.12 : options.floating ? 0.125 : lerp(0.125, 0.116, panel)) : mac ? lerp(0.407, 0.411, panel) : 0.407;
   const white = dark ? 1.125 : lerp(0.995, 1.05, panel);
   if (options.floating === "sidebar") {
-    // Measured from UISplitViewController's sidebar over eight flat colors and four patterns.
+    // Measured from UISplitViewController's sidebar on screen, over three grays and four patterns.
     const [base, slope, bend, color] = dark
-      ? [0.092, 0.484, 0.167, 0.776]
-      : [0.532, 0.544, 0.266, 1.174];
+      ? [0.098, 0.4, 0, 0.566]
+      : [0.53, 0.546, 0.268, 0.904];
     return {
       ...common,
       frost: dark ? 10 : 8,
@@ -181,7 +184,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
     lift: black * (1 - flat) + (dark ? black : 1) * flat,
     gain: (white - black) * (1 - flat),
     curve: dark ? 1 - ceiling : 0,
-    saturation: (dark ? 1.28 : 1.17) * (1 - flat),
+    saturation: (dark ? 1.28 : 1.17) * (1 - washed),
     ...EDGE,
     hairline: dark ? (banner ? 0.22 : lerp(0.11, 0.325, clamp01(2 * panel))) : banner ? 0.27 : lerp(0.233, 0.26, clamp01(2 * panel)),
     hairlineCap: dark ? -3 : -8,

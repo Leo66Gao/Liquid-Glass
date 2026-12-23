@@ -211,10 +211,35 @@ main > section > h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 16px 0 32px;
+  margin: 16px 0;
 }
 .looks [data-lg-segmented] {
   flex: 1 1 150px;
+}
+.amount {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 32px;
+  font-size: 15px;
+}
+/* As tall as the slider, so its name sits level with the track. */
+#amount {
+  line-height: 44px;
+}
+.amount > div {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.amount [data-lg-slider] {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.amount div span {
+  color: var(--soft);
+  font-size: 13px;
 }
 .notes {
   display: grid;

@@ -32,9 +32,9 @@ function de(e) {
 			frost: t ? 5 : e.floating ? 3 : 0,
 			...ce(o, !0),
 			bleed: 0,
-			sharp: e.floating ? 0 : t ? .75 : 1,
+			sharp: e.floating ? 0 : t ? .69 : 1,
 			lighten: 0,
-			fill: t ? .93 * (1 - (1 - l) ** 1.5) : .5 * c,
+			fill: t ? .93 * (1 - (1 - l) ** 1.5) : .62 * c,
 			lift: .12,
 			gain: .967,
 			curve: 0,
@@ -48,18 +48,18 @@ function de(e) {
 	}
 	let d = e.floating === "banner" && !e.touch ? Math.max(160, o) : o, f = function(e) {
 		return N((e - 64) / 96);
-	}(d), p = N(e.shadowLift ?? 0), m = e.floating === "banner", h = e.floating && !(m && e.touch) ? nt(a, e.floating, !!e.touch) : p > 0 ? tt(et(f, a), nt(a, !0), p) : et(f, a), g = a ? .5 * l : .2 * c + .3 * l, _ = a ? m ? .12 : e.floating ? .125 : P(.125, .116, f) : .407, v = a ? 1.125 : P(.995, 1.05, f);
+	}(d), p = N(e.shadowLift ?? 0), m = e.floating === "banner", h = e.floating && !(m && e.touch) ? nt(a, e.floating, !!e.touch) : p > 0 ? tt(et(f, a), nt(a, !0), p) : et(f, a), g = !e.touch, _ = a ? .5 * l : (g ? P(.195, .21, f) : .2) * c + .3 * l, v = g && !a ? P(_, .145 * c + .355 * l, f) : _, y = a ? m ? .12 : e.floating ? .125 : P(.125, .116, f) : g ? P(.407, .411, f) : .407, b = a ? 1.125 : P(.995, 1.05, f);
 	if (e.floating === "sidebar") {
 		let [e, t, n, r] = a ? [
-			.092,
-			.484,
-			.167,
-			.776
+			.098,
+			.4,
+			0,
+			.566
 		] : [
-			.532,
-			.544,
-			.266,
-			1.174
+			.53,
+			.546,
+			.268,
+			.904
 		];
 		return {
 			...u,
@@ -69,17 +69,17 @@ function de(e) {
 			sharp: 0,
 			lighten: 0,
 			fill: 0,
-			lift: e * (1 - g) + (a ? e : 1) * g,
-			gain: t * (1 - g),
+			lift: e * (1 - _) + (a ? e : 1) * _,
+			gain: t * (1 - _),
 			curve: n,
-			saturation: r * (1 - g),
+			saturation: r * (1 - _),
 			...le,
 			hairline: a ? .11 : .233,
 			hairlineCap: a ? -3 : -8,
 			shadow: null
 		};
 	}
-	let y = P(.6, P(.45, .35, c), ue(d, 64, 104));
+	let x = P(.6, P(.45, .35, c), ue(d, 64, 104));
 	return {
 		...u,
 		frost: 5,
@@ -92,10 +92,10 @@ function de(e) {
 		sharp: 1 - ue(d, 64, 136),
 		lighten: P(.675, .92, c) * (a ? -1 : 1),
 		fill: .5 * c + .5 * l,
-		lift: _ * (1 - g) + (a ? _ : 1) * g,
-		gain: (v - _) * (1 - g),
-		curve: a ? 1 - y : 0,
-		saturation: (a ? 1.28 : 1.17) * (1 - g),
+		lift: y * (1 - _) + (a ? y : 1) * _,
+		gain: (b - y) * (1 - _),
+		curve: a ? 1 - x : 0,
+		saturation: (a ? 1.28 : 1.17) * (1 - v),
 		...le,
 		hairline: a ? m ? .22 : P(.11, .325, N(2 * f)) : m ? .27 : P(.233, .26, N(2 * f)),
 		hairlineCap: a ? -3 : -8,
@@ -105,10 +105,10 @@ function de(e) {
 		...e.touch && e.floating === !0 && !u.dim && !u.solid ? {
 			frost: 9,
 			spread: 21,
-			saturation: (a ? 1.2 : 1) * (1 - g),
+			saturation: (a ? 1.2 : 1) * (1 - _),
 			...!a && {
-				lift: _ * (1 - g) + g + .01,
-				gain: (v - _) * (1 - g) - .022
+				lift: y * (1 - _) + _ + .01,
+				gain: (b - y) * (1 - _) - .022
 			}
 		} : null
 	};
@@ -1981,7 +1981,7 @@ function as(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), rs ? Z(rs.createRenderClient, rs.createCapture) : Promise.all([import("./client-CKsv-xh4.js"), import("./capture-CLpgeydM.js")]).then(([e, t]) => {
+	return Q.wake(), rs ? Z(rs.createRenderClient, rs.createCapture) : Promise.all([import("./client-BLja39S6.js"), import("./capture-CLpgeydM.js")]).then(([e, t]) => {
 		is(e.createRenderClient, t.createCapture), Z(e.createRenderClient, t.createCapture);
 	}, (e) => cd(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }
