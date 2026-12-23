@@ -21,7 +21,8 @@ beforeAll(() => {
   Object.assign(globalThis, {
     IS_REACT_ACT_ENVIRONMENT: true,
     // Reduced motion: the panel opens and closes at once.
-    matchMedia: () => ({ matches: true }),
+    // Touch, where the trigger morphs into the panel.
+    matchMedia: (query: string) => ({ matches: !query.includes("pointer:fine") }),
     ResizeObserver: class {
       observe() {}
       unobserve() {}

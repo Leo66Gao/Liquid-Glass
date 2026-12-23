@@ -606,6 +606,10 @@ export function glideStyle(
   else if (style) writeInline(element, style);
 }
 
+/** Whether the page is used with a mouse or trackpad, as a Mac is. */
+export const desktopPointer = () =>
+  globalThis.matchMedia?.("(hover:hover) and (pointer:fine)")?.matches ?? false;
+
 export function runMotion(
   scene: ReturnType<typeof useGlassScene>,
   tick: (now: number) => boolean,

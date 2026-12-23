@@ -137,7 +137,7 @@ export declare function placePanel(anchor: Rect, size: {
 }, side: Side, align: Align, offset: number, alignOffset: number, mode: "over" | "beside", view?: {
     readonly width: number;
     readonly height: number;
-}): Placement;
+}, m?: number): Placement;
 /**
  * The menu's panel: floating glass that grows out of its trigger (or the pointer, for a context
  * menu), highlighting the row the pointer or keyboard is on. It renders over the whole
@@ -196,13 +196,13 @@ export declare function GlassMenuHeading(props: ComponentPropsWithRef<"div">): i
 /** A rule between groups of items. */
 export declare function GlassMenuSeparator(props: ComponentPropsWithRef<"div">): import("react").JSX.Element;
 export interface GlassMenuSubmenuProps extends ComponentPropsWithRef<"div"> {
-    /** Expand over the row or open a separate panel beside it. Default: "stack". */
+    /** Expand over the row or open a separate panel beside it. Default: "side" with a mouse, else "stack". */
     presentation?: "stack" | "side";
     /** Called when the submenu opens or closes. */
     onOpenChange?: (open: boolean) => void;
 }
-/** A nested menu that expands in place by default. */
-export declare function GlassMenuSubmenu({ onOpenChange, presentation, children, ...props }: GlassMenuSubmenuProps): import("react").JSX.Element;
+/** A nested menu: beside its row with a mouse, as on a Mac, expanding in place on touch. */
+export declare function GlassMenuSubmenu({ onOpenChange, presentation: ownPresentation, children, ...props }: GlassMenuSubmenuProps): import("react").JSX.Element;
 export interface GlassMenuSubmenuTriggerProps extends Omit<GlassMenuItemProps, "onSelect" | "role" | "closeOnSelect" | "checked" | "render"> {
 }
 /** The row that opens a submenu: its label, the value it holds (`detail`) and a chevron. */
@@ -211,8 +211,8 @@ export interface GlassMenuSubmenuPopupProps extends Omit<GlassMenuPopupProps, "a
     /** Which side of its row it opens on; it moves to the other when there's no room. Default: "right". */
     side?: "left" | "right";
     /**
-     * In side presentation, how far the panel sits past its menu's edge, px. Default: -8: like a
-     * desktop context menu's, it overlaps the menu a little.
+     * In side presentation, how far the panel sits past its menu's edge, px. Default: -5: as on
+     * a Mac, it overlaps the menu a little.
      */
     offset?: number;
 }

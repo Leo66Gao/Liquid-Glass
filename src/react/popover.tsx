@@ -15,6 +15,7 @@ import {
   useDialog,
 } from "./dialog";
 import {
+  desktopPointer,
   GroupContext,
   glideStyle,
   PopoverPortals,
@@ -229,7 +230,7 @@ function Panel({
             ? "end"
             : "start"
           : align;
-      const gap = offset ?? (replaceTrigger ? 0 : arrow ? 12 : 6);
+      const gap = offset ?? (replaceTrigger ? 0 : arrow ? (!scene?.controllers && desktopPointer() ? 14 : 12) : 6);
       // Glass canvases and gesture pads overhang their controls. Their painted
       // bounds change while menus open and must never reposition a top popover.
       const natural = Math.min(maxHeight, body.offsetHeight);

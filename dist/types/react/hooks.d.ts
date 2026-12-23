@@ -154,6 +154,8 @@ export declare function useDragPad(scene: GlassScene | null, element: HTMLElemen
  * inline.
  */
 export declare function glideStyle(scene: GlassScene | null, element: HTMLElement, style: GlideStyle | null, plan?: GlidePlan): void;
+/** Whether the page is used with a mouse or trackpad, as a Mac is. */
+export declare const desktopPointer: () => boolean;
 export declare function runMotion(scene: ReturnType<typeof useGlassScene>, tick: (now: number) => boolean, movesLayout?: boolean): () => void;
 /** Go back to the starting value when the field's form is reset. A controlled field's owner decides. */
 export declare function useFormReset(field: RefObject<HTMLInputElement | null>, reset: (() => void) | null): void;

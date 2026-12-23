@@ -57,7 +57,7 @@ export interface GlassSelectTriggerProps extends Omit<GlassButtonProps, "specula
 export declare function GlassSelectTrigger({ placeholder, size, invalid, icon, tint, ref, onClick, onKeyDown, disabled, children, ...props }: GlassSelectTriggerProps): import("react").JSX.Element;
 export interface GlassSelectPopupProps extends GlassMenuPopupProps {
     /**
-     * Align the chosen option over the trigger and morph the trigger into the panel. When false, the
+     * Open with the chosen option over the trigger. With touch the trigger morphs into the panel. When false, the
      * panel opens beside the trigger and leaves it visible. Default: true.
      */
     alignItemWithTrigger?: boolean;

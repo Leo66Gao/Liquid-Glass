@@ -51,6 +51,7 @@ import {
   useGlassSurface,
   useIsomorphicLayoutEffect,
   useMergedRef,
+  desktopPointer,
 } from "./hooks";
 
 /**
@@ -59,7 +60,13 @@ import {
  */
 const OPEN = { dampingRatio: 0.75, response: 0.35 };
 const CLOSE = { dampingRatio: 0.8, response: 0.49 };
-/** How long a context menu under a mouse takes to fade away, ms. */
+/**
+ * Where a Mac drops a button's menu, px: below the button and out past its edge, so that the rows
+ * line up with its label. The button stays in view. (Photographed on macOS 27.3.)
+ */
+const MAC_DROP = 3;
+const MAC_OUTSET = -5;
+/** How long a menu under a mouse takes to fade away, ms. */
 const CONTEXT_FADE_MS = 190;
 
 /** Where focus goes as a panel opens; "selected" is its chosen row, or else its first. */
@@ -434,6 +441,8 @@ const SWITCH_DELAY = 150;
 const TYPEAHEAD_MS = 600;
 /** The room a panel keeps from the window's edges, px. */
 const VIEWPORT_MARGIN = 8;
+/** The same for menus under a mouse, as on a Mac. */
+const MAC_MARGIN = 6;
 // Mobile browsers can include the canvas's shadow overhang in innerHeight.
 
 /**
@@ -510,9 +519,9 @@ export function placePanel(
   alignOffset: number,
   mode: "over" | "beside",
   view: { readonly width: number; readonly height: number } = frameOf(null),
+  m = VIEWPORT_MARGIN,
 ): Placement {
   const { width: vw, height: vh } = view;
-  const m = VIEWPORT_MARGIN;
   const vertical = side === "top" || side === "bottom";
   const start = vertical ? anchor.y : anchor.x;
   const length = vertical ? anchor.height : anchor.width;
@@ -604,8 +613,8 @@ export function MenuPopup(props: PanelProps & { container?: HTMLElement | null }
 function MenuPanel({
   side = "bottom",
   align = "start",
-  offset = 0,
-  alignOffset = 0,
+  offset: ownOffset,
+  alignOffset: ownAlignOffset,
   material,
   tint,
   appearance,
@@ -620,11 +629,19 @@ function MenuPanel({
   ref,
   role = "menu",
   alignItem = false,
-  keepTrigger = false,
+  keepTrigger: keep = false,
   ...props
 }: PanelProps) {
   const menu = useMenu("GlassMenuPopup");
   const scene = useGlassScene();
+  /** Under a mouse menus open as on a Mac: there at once, beside a trigger that stays. */
+  const mac = !scene?.controllers && desktopPointer();
+  const dropped = mac && !menu.sub && !menu.point && !alignItem && !keep;
+  const keepTrigger = keep || (mac && !menu.sub && !menu.point);
+  const margin = mac ? MAC_MARGIN : VIEWPORT_MARGIN;
+  const offset = ownOffset ?? (dropped ? MAC_DROP : 0);
+  const alignOffset =
+    ownAlignOffset ?? (dropped ? MAC_OUTSET : mac && alignItem && !menu.sub ? -PANEL_INSET : 0);
   const panel = useRef<HTMLDivElement | null>(null);
   const [shown, setShown] = useState(menu.open);
   const [active, setActive] = useState<HTMLElement | null>(null);
@@ -785,8 +802,9 @@ function MenuPanel({
       point || parent ? "start" : logical,
       point || parent ? 0 : offset,
       parent ? 0 : menu.sub ? alignOffset - PANEL_INSET : alignOffset,
-      (menu.sub && !parent) || keepTrigger ? "beside" : "over",
+      (menu.sub && !parent) || (keepTrigger && !alignItem) ? "beside" : "over",
       frame,
+      margin,
     );
     if (menu.sub)
       node.style.transformOrigin = parent ? "50% 0%" : next.side === "left" ? "100% 0%" : "0% 0%";
@@ -794,10 +812,10 @@ function MenuPanel({
     let placedTop = next.top;
     if (parent) {
       placedTop = Math.min(
-        Math.max(VIEWPORT_MARGIN, anchor.y),
-        frame.height - VIEWPORT_MARGIN - next.maxHeight,
+        Math.max(margin, anchor.y),
+        frame.height - margin - next.maxHeight,
       );
-    } else if (alignItem && !menu.sub && !point && !keepTrigger) {
+    } else if (alignItem && !menu.sub && !point) {
       const selected =
         inner.querySelector<HTMLElement>('[role="option"][aria-selected="true"]') ??
         inner.querySelector<HTMLElement>('[role="option"]:not([aria-disabled="true"])');
@@ -814,11 +832,17 @@ function MenuPanel({
         }
         const rowCenter = selected.offsetTop + selected.offsetHeight / 2 - inner.scrollTop;
         const desired = anchor.y + anchor.height / 2 - rowCenter;
-        placedTop = Math.min(
-          Math.max(VIEWPORT_MARGIN, desired),
-          frame.height - VIEWPORT_MARGIN - next.maxHeight,
-        );
+        const lowest = frame.height - margin - next.maxHeight;
+        placedTop = Math.min(Math.max(margin, desired), lowest);
+        // Without room for that, a Mac puts the whole list above its button, or level with its top.
+        if (mac && desired > lowest && anchor.y - next.maxHeight >= margin)
+          placedTop = anchor.y - next.maxHeight;
+        else if (mac && desired < margin && anchor.y <= lowest)
+          placedTop = Math.max(margin, anchor.y);
       }
+    } else if (dropped && ownOffset === undefined && next.side === "top") {
+      // Above its button a Mac's menu touches it.
+      placedTop += MAC_DROP;
     }
     const top = Math.round(placedTop);
     node.style.left = `${left}px`;
@@ -860,6 +884,10 @@ function MenuPanel({
     maxHeight,
     alignItem,
     keepTrigger,
+    mac,
+    margin,
+    dropped,
+    ownOffset,
     syncScrollCue,
   ]);
 
@@ -924,12 +952,7 @@ function MenuPanel({
       setOpenSub(null);
     }
     grownFrom.current = point;
-    // A Mac's context menu is there at once and only fades as it goes (filmed on 27.3).
-    const mac =
-      !!point &&
-      !scene?.controllers &&
-      typeof matchMedia === "function" &&
-      !!matchMedia("(hover:hover) and (pointer:fine)")?.matches;
+    // A Mac's menu is there at once and only fades as it goes (filmed on 27.3).
     if (mac && opening) node.style.opacity = "";
     if (mac && !opening && !prefersReducedMotion() && !scene?.error) {
       let start: number | null = null;
@@ -975,6 +998,7 @@ function MenuPanel({
     role,
     setOpenSub,
     keepTrigger,
+    mac,
   ]);
 
   useIsomorphicLayoutEffect(() => {
@@ -1085,7 +1109,7 @@ function MenuPanel({
       if (clip.current)
         clip.current.style.opacity = String(Math.min(1, Math.max(0, (p - 0.45) / 0.45)));
     };
-    if (prefersReducedMotion() || menu.instant || scene?.error) {
+    if (prefersReducedMotion() || menu.instant || scene?.error || (mac && !menu.stacked)) {
       springSet(state, target);
       apply();
       releaseParent();
@@ -1620,20 +1644,23 @@ export function GlassMenuSeparator(props: ComponentPropsWithRef<"div">) {
 }
 
 export interface GlassMenuSubmenuProps extends ComponentPropsWithRef<"div"> {
-  /** Expand over the row or open a separate panel beside it. Default: "stack". */
+  /** Expand over the row or open a separate panel beside it. Default: "side" with a mouse, else "stack". */
   presentation?: "stack" | "side";
   /** Called when the submenu opens or closes. */
   onOpenChange?: (open: boolean) => void;
 }
 
-/** A nested menu that expands in place by default. */
+/** A nested menu: beside its row with a mouse, as on a Mac, expanding in place on touch. */
 export function GlassMenuSubmenu({
   onOpenChange,
-  presentation = "stack",
+  presentation: ownPresentation,
   children,
   ...props
 }: GlassMenuSubmenuProps) {
   const parent = useMenu("GlassMenuSubmenu");
+  const scene = useGlassScene();
+  const presentation =
+    ownPresentation ?? (!scene?.controllers && desktopPointer() ? "side" : "stack");
   const host = useContext(SubHost);
   const id = useId();
   const changed = useRef(onOpenChange);
@@ -1812,8 +1839,8 @@ export interface GlassMenuSubmenuPopupProps extends Omit<
   /** Which side of its row it opens on; it moves to the other when there's no room. Default: "right". */
   side?: "left" | "right";
   /**
-   * In side presentation, how far the panel sits past its menu's edge, px. Default: -8: like a
-   * desktop context menu's, it overlaps the menu a little.
+   * In side presentation, how far the panel sits past its menu's edge, px. Default: -5: as on
+   * a Mac, it overlaps the menu a little.
    */
   offset?: number;
 }
@@ -1821,7 +1848,7 @@ export interface GlassMenuSubmenuPopupProps extends Omit<
 /** The nested panel. In side presentation its first row lines up with its trigger. */
 export function GlassMenuSubmenuPopup({
   side = "right",
-  offset = -8,
+  offset = -5,
   ...props
 }: GlassMenuSubmenuPopupProps) {
   return <GlassMenuPopup side={side} align="start" offset={offset} {...props} />;

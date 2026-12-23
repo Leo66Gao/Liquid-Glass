@@ -13,6 +13,10 @@
 - When a notification goes, the ones below it and the button under the stack glide up.
 - Alerts under a mouse open and close as a Mac's do, filmed on macOS 27.3, and context menus fade at
   its pace. Touch keeps the iPhone's motion.
+- With a mouse, pop-ups open where macOS 27.3 puts them: menus below their button, submenus beside
+  their row, a select's chosen row on its button, and all of them at the window's edges. Touch keeps
+  the iPhone's way of growing over the button.
+- Scrolling redraws only the glass that shows what moved, so long panels scroll smoother in Safari.
 - `AGENTS.md`, a guide for coding agents with a tested example of every component. The long README
   is now a short one and three guides in `docs`.
 - The React entry is marked `"use client"`, so it works in Next.js.

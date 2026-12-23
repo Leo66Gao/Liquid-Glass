@@ -255,6 +255,9 @@ interface Plan {
   /** This frame's hashes: the surface itself, what its placeholder shows, and its backdrop. */
   selfLo: number;
   selfHi: number;
+  /** The same with its own items, which glass above it sees whoever draws them. */
+  fullLo: number;
+  fullHi: number;
   lo: number;
   hi: number;
   backdropLo: number;
@@ -558,6 +561,12 @@ export class Renderer {
     return timings;
   }
 
+  /** Take a surface's own items into `hash`: which they are, and where scrolling has them. */
+  private hashItems(id: number): void {
+    hash.exact(this.list.ownerVersion(id));
+    this.list.scrollStamp(id, this.lastOffsets, null, exact);
+  }
+
   /** Show what the last frame drew, all of it at once. Returns ms spent. */
   present(): number {
     if (!this.pictures.length) return 0;
@@ -650,11 +659,19 @@ export class Renderer {
       const { material, shapes } = plan.facts;
       hash.begin();
       hashSurfaceWith(hash, plan.surface, shapes.lo, shapes.hi, material.lo, material.hi);
-      hash.exact(this.list.ownerVersion(plan.surface.id));
-      hash.exact(this.scrollVersion);
+      // Its items are its labels when they are drawn in the glass. Otherwise the browser shows
+      // them, and they matter only to glass above: a panel whose list scrolls looks the same.
+      const { id, labelsInGlass } = plan.surface;
+      if (labelsInGlass) this.hashItems(id);
       hash.finish();
       plan.selfLo = hash.lo;
       plan.selfHi = hash.hi;
+      hash.begin();
+      hash.pair(plan.selfLo, plan.selfHi);
+      if (!labelsInGlass) this.hashItems(id);
+      hash.finish();
+      plan.fullLo = hash.lo;
+      plan.fullHi = hash.hi;
     }
     // A surface only needs to sit a level above the lower-ranked surfaces it overlaps (it reads
     // where they are, or they read where it is). Surfaces that don't overlap share a level, so
@@ -686,13 +703,13 @@ export class Renderer {
       if (!below) {
         hash.begin();
         hash.exact(this.list.pageVersion);
-        hash.exact(this.scrollVersion);
+        this.list.scrollStamp(0, offsets, view, exact);
         hash.exact(pw);
         hash.exact(ph);
         hash.finish();
         levels.push({
           key: "page",
-          signature: `${this.list.pageVersion}:${this.scrollVersion}:${pw}x${ph}`,
+          signature: `${hash.lo}:${hash.hi}`,
           lo: hash.lo,
           hi: hash.hi,
           layer: this.page,
@@ -716,7 +733,7 @@ export class Renderer {
       hash.begin();
       hash.pair(below.lo, below.hi);
       for (const plan of lower)
-        if (reaches(plan.footprint, layer.valid, mine)) hash.pair(plan.selfLo, plan.selfHi);
+        if (reaches(plan.footprint, layer.valid, mine)) hash.pair(plan.fullLo, plan.fullHi);
       hash.finish();
       levels.push({
         key: `layer${level}`,
@@ -760,9 +777,12 @@ export class Renderer {
       }
       hash.begin();
       hash.exact(stamp);
+      this.list.scrollStamp(0, this.lastOffsets, plan.paint, exact);
       for (const lower of plans) {
         if (lower === plan) break;
-        if (isUnder(lower, plan)) hash.pair(lower.lo, lower.hi);
+        if (!isUnder(lower, plan)) continue;
+        hash.pair(lower.lo, lower.hi);
+        hash.pair(lower.fullLo, lower.fullHi);
       }
       hash.finish();
       const readLo = hash.lo;
@@ -774,7 +794,6 @@ export class Renderer {
       hash.exact(screen.y);
       hash.exact(screen.width);
       hash.exact(screen.height);
-      hash.exact(this.scrollVersion);
       hash.exact(this.sceneWidth);
       hash.exact(this.sceneHeight);
       hash.finish();
@@ -1190,10 +1209,7 @@ export class Renderer {
     // changes) shows inside the shapes, like the backdrop.
     hash.pair(material.wholeLo, material.wholeHi);
     hash.flag(surface.labelsInGlass);
-    if (surface.labelsInGlass) {
-      hash.exact(this.list.ownerVersion(surface.id));
-      hash.exact(this.scrollVersion);
-    }
+    if (surface.labelsInGlass) this.hashItems(surface.id);
     hash.exact(set.bodyEnd);
     hash.exact(set.lensEnd);
     hash.exact(count);
@@ -1485,7 +1501,10 @@ export class Renderer {
       slot.labels = createTarget(gl, width, height);
       slot.labelSignature = "";
     }
-    const signature = `${this.list.ownerVersion(surface.id)}:${this.scrollVersion}:${surface.bleed.join(",")}:${dpr}:${scale}`;
+    hash.begin();
+    this.hashItems(surface.id);
+    hash.finish();
+    const signature = `${hash.lo}:${hash.hi}:${surface.bleed.join(",")}:${dpr}:${scale}`;
     if (slot.labelSignature !== signature) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, slot.labels.framebuffer);
       gl.disable(gl.SCISSOR_TEST);
@@ -1870,6 +1889,8 @@ function planSurface(surface: SurfaceFrame, facts: Facts, view: Box, dpr: number
     level: 0,
     selfLo: 0,
     selfHi: 0,
+    fullLo: 0,
+    fullHi: 0,
     lo: 0,
     hi: 0,
     backdropLo: 0,
@@ -2200,6 +2221,7 @@ function mix32(value: number): number {
 
 /** The worker renders one frame at a time, so one hash serves every signature. */
 const hash = new Hash();
+const exact = (value: number) => hash.exact(value);
 /** For the hashes `hash` takes in as one value (a material, shapes). */
 const part = new Hash();
 

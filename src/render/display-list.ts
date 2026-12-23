@@ -1,5 +1,5 @@
 import type { Atlas } from "./atlas";
-import type { Clip, DisplayListPatch, Item, Rgba, Scroller, SurfacePlace } from "../protocol";
+import type { Clip, DisplayListPatch, Item, Rect, Rgba, Scroller, SurfacePlace } from "../protocol";
 import { type Box, isEmpty } from "./rect";
 
 /** How many page changes are remembered by place; older ones count as touching everything. */
@@ -64,6 +64,18 @@ interface ItemSlot {
   readonly page: number;
 }
 
+/** Items of one owner that one scroller moves and one chain of clips cuts. */
+interface Moving {
+  readonly scroller: number;
+  /** The clips around them, innermost first, each with the scroller that moves it. */
+  readonly clips: readonly { readonly scroller: number; readonly rect: Rect }[];
+  /** Around the items, in capture coordinates. */
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
 export class DisplayList {
   readonly items = new Map<number, Item>();
   private readonly clips = new Map<number, Clip>();
@@ -113,6 +125,9 @@ export class DisplayList {
   private offsets = new Float32Array(0);
   /** Per owner: the shallowest scroller its items use, whose movement the surface itself shows. */
   private baseScroller = new Map<number, number>();
+  /** Per owner: what of it scrolls together, inside the same clips (see `scrollStamp`). */
+  private moving = new Map<number, Moving[]>();
+  private movingStale = true;
 
   apply(patch: DisplayListPatch, atlas: Atlas): void {
     if (patch.reset) {
@@ -187,6 +202,7 @@ export class DisplayList {
           if (item.owner === 0 && item.kind === "bitmap" && item.bitmap === upload.id)
             this.bump(0, item);
     }
+    if (patch.upsert.length) this.movingStale = true;
     if (canPatchInPlace && patch.upsert.length > 0 && this.builtGeneration === atlas.generation) {
       let patchedAll = true;
       for (const item of patch.upsert) {
@@ -451,16 +467,7 @@ export class DisplayList {
     let y1 = 0;
     if (item) {
       const r = item.rect;
-      // A box's shadows paint outside it.
-      let reach = 0;
-      if (item.kind === "box")
-        for (const shadow of item.shadows)
-          reach = Math.max(
-            reach,
-            Math.max(Math.abs(shadow.x), Math.abs(shadow.y)) +
-              shadow.blur +
-              Math.max(0, shadow.spread),
-          );
+      const reach = reachOf(item);
       x0 = r.x - reach;
       y0 = r.y - reach;
       x1 = r.x + r.width + reach;
@@ -513,6 +520,89 @@ export class DisplayList {
     return this.damageFloor;
   }
 
+  /**
+   * Hand `write` numbers that change whenever scrolling moves something of `owner` that shows in
+   * `read` (screen CSS px). Without `read` it answers for a surface's own items, wherever they
+   * are, relative to the surface: one that is only carried along by a scroller stays the same.
+   */
+  scrollStamp(
+    owner: number,
+    offsets: Float32Array,
+    read: Box | null,
+    write: (value: number) => void,
+  ): void {
+    this.ensureTables();
+    const base = read ? -1 : (this.baseScroller.get(owner) ?? 0);
+    const bx = base < 0 ? 0 : (offsets[base * 4] ?? 0);
+    const by = base < 0 ? 0 : (offsets[base * 4 + 1] ?? 0);
+    const groups = this.moving.get(owner) ?? [];
+    for (let at = 0; at < groups.length; at += 1) {
+      const group = groups[at]!;
+      const dx = offsets[group.scroller * 4] ?? 0;
+      const dy = offsets[group.scroller * 4 + 1] ?? 0;
+      if (read) {
+        // As in `pageStamp`: the painter may grow boxes a little.
+        let x0 = Math.max(read[0] - 32, group.x0 + dx);
+        let y0 = Math.max(read[1] - 32, group.y0 + dy);
+        let x1 = Math.min(read[2] + 32, group.x1 + dx);
+        let y1 = Math.min(read[3] + 32, group.y1 + dy);
+        for (const { scroller, rect } of group.clips) {
+          const cx = offsets[scroller * 4] ?? 0;
+          const cy = offsets[scroller * 4 + 1] ?? 0;
+          x0 = Math.max(x0, rect.x + cx - 1);
+          y0 = Math.max(y0, rect.y + cy - 1);
+          x1 = Math.min(x1, rect.x + rect.width + cx + 1);
+          y1 = Math.min(y1, rect.y + rect.height + cy + 1);
+        }
+        if (x0 >= x1 || y0 >= y1) continue;
+      }
+      write(at);
+      write(dx - bx);
+      write(dy - by);
+      for (const { scroller } of group.clips) {
+        write((offsets[scroller * 4] ?? 0) - bx);
+        write((offsets[scroller * 4 + 1] ?? 0) - by);
+      }
+    }
+  }
+
+  private buildMoving(): void {
+    this.movingStale = false;
+    const moving = new Map<number, Moving[]>();
+    const known = new Map<string, Moving>();
+    for (const item of this.items.values()) {
+      const name = `${item.owner}|${item.scroller}|${item.clip}`;
+      let group = known.get(name);
+      if (!group) {
+        const clips: { scroller: number; rect: Rect }[] = [];
+        let clip = this.clips.get(item.clip);
+        for (let guard = 0; clip && clip.id !== 0 && guard < 64; guard += 1) {
+          clips.push({ scroller: this.scrollerIndex.get(clip.scroller) ?? 0, rect: clip.rect });
+          clip = clip.parent === clip.id ? undefined : this.clips.get(clip.parent);
+        }
+        group = {
+          scroller: this.scrollerIndex.get(item.scroller) ?? 0,
+          clips,
+          x0: Infinity,
+          y0: Infinity,
+          x1: -Infinity,
+          y1: -Infinity,
+        };
+        known.set(name, group);
+        const all = moving.get(item.owner);
+        if (all) all.push(group);
+        else moving.set(item.owner, [group]);
+      }
+      const { x, y, width, height } = item.rect;
+      const reach = reachOf(item);
+      group.x0 = Math.min(group.x0, x - reach);
+      group.y0 = Math.min(group.y0, y - reach);
+      group.x1 = Math.max(group.x1, x + width + reach);
+      group.y1 = Math.max(group.y1, y + height + reach);
+    }
+    this.moving = moving;
+  }
+
   /** Everything drawn inside `changed` clips, or clips nested in them. */
   private bumpClipped(changed: ReadonlySet<number>): void {
     const inside = new Map<number, boolean>();
@@ -539,6 +629,7 @@ export class DisplayList {
   private ensureTables(): void {
     if (this.scrollersStale) this.buildScrollers();
     if (this.clipsStale) this.buildClips();
+    if (this.movingStale) this.buildMoving();
   }
 
   private buildScrollers(): void {
@@ -576,6 +667,7 @@ export class DisplayList {
         base.set(item.owner, at);
     }
     this.baseScroller = base;
+    this.movingStale = true;
   }
 
   private buildClips(): void {
@@ -794,4 +886,16 @@ function sameClip(a: Clip, b: Clip): boolean {
     a.rect.height === b.rect.height &&
     a.radii.every((radius, index) => radius === b.radii[index])
   );
+}
+
+/** How far a box's shadows paint outside it, CSS px. */
+function reachOf(item: Item): number {
+  let reach = 0;
+  if (item.kind === "box")
+    for (const shadow of item.shadows)
+      reach = Math.max(
+        reach,
+        Math.max(Math.abs(shadow.x), Math.abs(shadow.y)) + shadow.blur + Math.max(0, shadow.spread),
+      );
+  return reach;
 }

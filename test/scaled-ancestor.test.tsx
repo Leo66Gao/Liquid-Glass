@@ -6,10 +6,13 @@ import { scaleAround } from "../src/capture/walk";
 import { fixedContainer, frameOf, intoFrame } from "../src/react/fixed-frame";
 import { GlassMenu, GlassMenuItem, GlassMenuPopup, GlassMenuTrigger } from "../src/react/menu";
 
+/** Whether the page is used with a mouse. */
+let mouse = false;
+
 beforeAll(() => {
   Object.assign(globalThis, {
     IS_REACT_ACT_ENVIRONMENT: true,
-    matchMedia: () => ({ matches: true }),
+    matchMedia: (query: string) => ({ matches: mouse || !query.includes("pointer:fine") }),
     ResizeObserver: class {
       observe() {}
       unobserve() {}
@@ -82,7 +85,13 @@ test("the scale around a scene multiplies up its ancestors, without its own", ()
   expect(scaleAround(scene)).toBeCloseTo(0.4);
 });
 
-test("a menu in a scaled screen opens at its trigger", () => {
+test.each([
+  // Touch: over its trigger, which morphs into it.
+  { pointer: false, at: ["100px", "100px"] },
+  // A mouse: below it and out past its edge, as on a Mac.
+  { pointer: true, at: ["95px", "143px"] },
+])("a menu in a scaled screen opens at its trigger ($pointer)", ({ pointer, at }) => {
+  mouse = pointer;
   const screen = phone();
   const host = screen.appendChild(document.createElement("div"));
   root = createRoot(host);
@@ -99,6 +108,6 @@ test("a menu in a scaled screen opens at its trigger", () => {
   act(() => root!.render(menu(false)));
   act(() => root!.render(menu(true)));
   const popup = document.querySelector<HTMLElement>('[aria-label="Options"]')!;
-  expect([popup.style.left, popup.style.top]).toEqual(["100px", "100px"]);
+  expect([popup.style.left, popup.style.top]).toEqual(at);
   expect(popup.style.getPropertyValue("--lg-anchor-width")).toBe("80px");
 });

@@ -33,7 +33,8 @@ const reducedMotion = { matches: true };
 beforeAll(() => {
   Object.assign(globalThis, {
     IS_REACT_ACT_ENVIRONMENT: true,
-    matchMedia: () => reducedMotion,
+    // A mouse throughout; only the motion setting changes.
+    matchMedia: (query: string) => (query.includes("pointer:fine") ? { matches: true } : reducedMotion),
     ResizeObserver: class {
       observe() {}
       disconnect() {}
@@ -294,7 +295,7 @@ test("popover tracks the content box and carries the returning select through an
   act(() => {
     window.dispatchEvent(new Event("resize"));
   });
-  expect(popup.style.top).toBe("154px");
+  expect(popup.style.top).toBe("152px");
   expect(popup.style.left).toBe("400px");
   click("[role=combobox]");
   const menu = get("[role=listbox]");
@@ -308,7 +309,7 @@ test("popover tracks the content box and carries the returning select through an
   expect(mid).toBeGreaterThan(144);
   expect(mid).toBeLessThan(400);
   expect(parseFloat(menu.style.left) - left).toBeCloseTo(mid - 400);
-  expect(popup.style.top).toBe("154px");
+  expect(popup.style.top).toBe("152px");
   frame(1100);
   expect(popup.style.left).toBe("144px");
   expect(get("[role=listbox]")).toBeNull();

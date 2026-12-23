@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import type { FrameUpdate, Material, Shape, SurfaceUpdate } from "../src/protocol";
+import type { BoxItem, Clip, FrameUpdate, Material, Shape, SurfaceUpdate } from "../src/protocol";
 import { Renderer } from "../src/render/renderer";
 import { recordingGl } from "./gl-stub";
 
@@ -154,16 +154,75 @@ test("what was sent survives a lost context, and a detached surface forgets it",
   expect(renderer.complete(update(10, { material, shapes })).surfaces).toHaveLength(1);
 });
 
-test("scrolling back where it was is a change, however the offsets are kept", () => {
+/** A box of the page (or of surface `owner`) at `x`, `y`, moved by `scroller` and cut by `clip`. */
+const item = (key: number, x: number, y: number, more: Partial<BoxItem> = {}): BoxItem => ({
+  kind: "box",
+  key,
+  owner: 0,
+  order: key,
+  scroller: 5,
+  clip: 0,
+  opacity: 1,
+  rect: { x, y, width: 60, height: 30 },
+  radii: [0, 0, 0, 0],
+  fill: [1, 0, 0, 1],
+  border: [0, 0, 0, 0],
+  borderColor: [0, 0, 0, 0],
+  shadows: [],
+  ...more,
+});
+
+/** Surface 1 over a page of `items` in scroller 5: how many surfaces a scroll to `y` redraws. */
+function scrolling(items: BoxItem[], clips: Clip[] = []) {
   const { renderer, update } = setup();
-  const scrolled = (y: number) => ({ ...update(10), scroll: Float32Array.of(0, 0, y) });
+  renderer.display({
+    reset: true,
+    scrollers: [{ id: 5, parent: 0 }],
+    clips,
+    upsert: items,
+    remove: [],
+    bitmaps: [],
+    releaseBitmaps: [],
+    backdrop: [1, 1, 1, 1],
+  });
   renderer.complete(update(10, { material, shapes }));
-  const drawn = (y: number) => renderer.render(renderer.complete(scrolled(y))).surfaces;
+  return (y: number) =>
+    renderer.render(renderer.complete({ ...update(10), scroll: Float32Array.of(5, 0, y) })).surfaces;
+}
+
+test("scrolling what is behind glass redraws it, back where it was too", () => {
+  const drawn = scrolling([item(1, 20, 20)]);
   expect(drawn(10)).toBe(1);
   expect(drawn(10)).toBe(0);
   expect(drawn(20)).toBe(1);
   expect(drawn(20)).toBe(0);
   expect(drawn(10)).toBe(1);
+  // Out from behind it, and in again.
+  expect(drawn(400)).toBe(1);
+  expect(drawn(410)).toBe(0);
+  expect(drawn(10)).toBe(1);
+});
+
+test("glass is left alone while something scrolls elsewhere, or out of sight behind a clip", () => {
+  const elsewhere = scrolling([item(1, 600, 20)]);
+  expect(elsewhere(0)).toBe(1);
+  expect(elsewhere(10)).toBe(0);
+  const clip: Clip = {
+    id: 3,
+    parent: 0,
+    scroller: 0,
+    rect: { x: 0, y: 300, width: 800, height: 200 },
+    radii: [0, 0, 0, 0],
+  };
+  const clipped = scrolling([item(1, 20, 320, { clip: 3 })], [clip]);
+  expect(clipped(0)).toBe(1);
+  expect(clipped(300)).toBe(0);
+});
+
+test("a panel whose own list scrolls keeps its glass", () => {
+  const drawn = scrolling([item(1, 20, 20, { owner: 1 }), item(2, 20, 20, { owner: 1, scroller: 0 })]);
+  expect(drawn(0)).toBe(1);
+  expect(drawn(10)).toBe(0);
 });
 
 test("startup never waits for a link where links can be watched, and warms variants after", () => {

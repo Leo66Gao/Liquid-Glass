@@ -69,6 +69,9 @@ export declare class DisplayList {
     private offsets;
     /** Per owner: the shallowest scroller its items use, whose movement the surface itself shows. */
     private baseScroller;
+    /** Per owner: what of it scrolls together, inside the same clips (see `scrollStamp`). */
+    private moving;
+    private movingStale;
     apply(patch: DisplayListPatch, atlas: Atlas): void;
     /** Clear all scene display-list state when reusing a pooled worker. */
     reset(): void;
@@ -119,6 +122,13 @@ export declare class DisplayList {
      * frame's scroll offsets. Equal stamps mean the page looks the same there.
      */
     pageStamp(read: Box, offsets: Float32Array): number;
+    /**
+     * Hand `write` numbers that change whenever scrolling moves something of `owner` that shows in
+     * `read` (screen CSS px). Without `read` it answers for a surface's own items, wherever they
+     * are, relative to the surface: one that is only carried along by a scroller stays the same.
+     */
+    scrollStamp(owner: number, offsets: Float32Array, read: Box | null, write: (value: number) => void): void;
+    private buildMoving;
     /** Everything drawn inside `changed` clips, or clips nested in them. */
     private bumpClipped;
     private bumpAll;

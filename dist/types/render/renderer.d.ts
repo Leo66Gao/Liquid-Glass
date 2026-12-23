@@ -116,6 +116,8 @@ export declare class Renderer {
      * start at once and still reach the screen on time.
      */
     render(frame: FrameMessage, hold?: boolean): Timings;
+    /** Take a surface's own items into `hash`: which they are, and where scrolling has them. */
+    private hashItems;
     /** Show what the last frame drew, all of it at once. Returns ms spent. */
     present(): number;
     /** Never show what the last frame drew. */
