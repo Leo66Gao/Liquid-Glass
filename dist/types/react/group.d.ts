@@ -7,8 +7,8 @@ export interface GlassGroupProps extends ComponentPropsWithRef<"div"> {
     /** The glass floats above content (a tab bar over a scrolling page). */
     floating?: boolean;
     /**
-     * How far apart pieces start to melt together, px: at this gap they begin to bridge, and they
-     * are fully joined by the time they touch. Default: 7.33.
+     * Container spacing in CSS px. On desktop, circular neighbours join at about
+     * half this distance. Default 7.33.
      */
     spacing?: number;
     /** Draw all members' labels in the glass instead of using native text and icons. Default: false. */

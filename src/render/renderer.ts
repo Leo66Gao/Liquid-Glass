@@ -2256,6 +2256,7 @@ function hashShape(h: Hash, shape: Shape): void {
   h.json(shape.magnify);
   h.json(shape.alpha);
   h.json(shape.merge);
+  h.json(shape.containerSpacing ?? 0);
   h.flag(!!shape.taperMerge);
   h.numbers(shape.tint);
   if (shape.selectionColor) h.numbers(shape.selectionColor);

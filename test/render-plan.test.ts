@@ -202,3 +202,18 @@ test("at most MAX_SHAPES shapes are kept, bodies first", () => {
   expect(set.lensEnd).toBe(MAX_SHAPES);
   expect(set.merge).toHaveLength(MAX_SHAPES);
 });
+
+test("desktop glass bridges track the measured AppKit container neck", () => {
+  const radius = (gap: number, containerSpacing: number) => {
+    const disk = (x: number) => ({ ...shape("body", x), containerSpacing,
+      rect: { x, y: 0, width: 64, height: 64 }, merge: 64 });
+    return arrangeShapes(frame([disk(0), disk(64 + gap)])).merge[1]!;
+  };
+  for (const [spacing, height] of [[8,22],[16,30],[24,36]] as const) {
+    const r = radius(0, spacing);
+    expect(Math.abs(Math.sqrt((64 + r / 2) ** 2 - 64 ** 2) - height)).toBeLessThan(1);
+    expect(radius(spacing / 2, spacing)).toBe(spacing);
+    expect(radius(spacing * .75, spacing)).toBeLessThan(spacing);
+    expect(radius(spacing, spacing)).toBe(0);
+  }
+});

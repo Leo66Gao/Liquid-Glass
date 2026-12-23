@@ -220,6 +220,8 @@ export interface Shape {
   readonly magnify: number;
   readonly alpha: number;
   readonly merge: number;
+  /** Desktop glass container spacing in CSS pixels. */
+  readonly containerSpacing?: number;
   /** Gradually narrow the glass joining two moving morph pieces. */
   readonly taperMerge?: boolean;
   readonly tint: Rgba | null;

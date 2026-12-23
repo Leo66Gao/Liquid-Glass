@@ -142,6 +142,20 @@ function mergeRadius(a: Shape, b: Shape): number {
     Math.abs(a.rect.y + a.rect.height / 2 - (b.rect.y + b.rect.height / 2)) -
     (a.rect.height + b.rect.height) / 2;
   const gap = Math.max(dx, dy);
+  if (a.containerSpacing !== undefined && b.containerSpacing !== undefined) {
+    // AppKit 64pt discs separate at half the container spacing. At contact
+    // the neck grows more slowly than a constant-radius smooth minimum.
+    const spacing = Math.min(a.containerSpacing, b.containerSpacing, largest);
+    if (gap >= spacing) return 0;
+    if (gap > spacing / 2) {
+      // The tips round off continuously after separation.
+      const t = 2 * (1 - gap / spacing);
+      return spacing * t * t * (3 - 2 * t);
+    }
+    const diameter = Math.min(a.rect.width, a.rect.height, b.rect.width, b.rect.height);
+    const threshold = Math.min(spacing, 2 * Math.max(0, gap));
+    return threshold + (spacing - threshold) * diameter / (diameter + 0.8 * spacing);
+  }
   if (a.taperMerge && b.taperMerge && gap > 0) {
     // At the midpoint the smooth minimum is gap/2 - radius/4. The bridge
     // breaks at radius = 2*gap. Approach that threshold quadratically so

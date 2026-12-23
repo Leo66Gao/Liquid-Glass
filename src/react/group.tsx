@@ -1,3 +1,4 @@
+import { isAppleTouchDevice } from "../scene/ios/detect";
 import { useCallback, useContext, useMemo, useRef } from "react";
 import type { ComponentPropsWithRef } from "react";
 import type { Appearance, MaterialKind, Radii, Rect, Shape } from "../protocol";
@@ -20,8 +21,8 @@ export interface GlassGroupProps extends ComponentPropsWithRef<"div"> {
   /** The glass floats above content (a tab bar over a scrolling page). */
   floating?: boolean;
   /**
-   * How far apart pieces start to melt together, px: at this gap they begin to bridge, and they
-   * are fully joined by the time they touch. Default: 7.33.
+   * Container spacing in CSS px. On desktop, circular neighbours join at about
+   * half this distance. Default 7.33.
    */
   spacing?: number;
   /** Draw all members' labels in the glass instead of using native text and icons. Default: false. */
@@ -191,6 +192,7 @@ export function GlassGroup({
     const merge = Math.max(0, spacing) * MERGE_PER_SPACING * (morphScale.get(host) ?? 1);
     const shapes: Shape[] = [];
     const morph = host.hasAttribute("data-lg-morph");
+    const container = !morph && !isAppleTouchDevice();
     for (const member of members.current.values()) {
       // A member another part draws for a while (a menu's button while it morphs) is skipped.
       if (!member.element.isConnected || member.element.hasAttribute("data-lg-hidden")) continue;
@@ -218,6 +220,7 @@ export function GlassGroup({
           ...s,
           // The texture belongs to the whole group, never one pressed member.
           stretchLabels: false,
+          containerSpacing: container && groupedBody && s.role === "body" ? Math.max(0, spacing) : undefined,
           taperMerge: morph && groupedBody && s.role === "body",
           rect: {
             x: s.rect.x * scale + at.x,
