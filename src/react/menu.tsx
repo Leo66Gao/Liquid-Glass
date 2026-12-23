@@ -60,7 +60,7 @@ import {
 const OPEN = { dampingRatio: 0.75, response: 0.35 };
 const CLOSE = { dampingRatio: 0.8, response: 0.49 };
 /** How long a context menu under a mouse takes to fade away, ms. */
-const CONTEXT_FADE_MS = 220;
+const CONTEXT_FADE_MS = 190;
 
 /** Where focus goes as a panel opens; "selected" is its chosen row, or else its first. */
 export type FocusOnOpen = "first" | "last" | "selected" | "panel" | "none";

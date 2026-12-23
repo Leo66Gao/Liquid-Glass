@@ -56,16 +56,34 @@ const ALERT = { dampingRatio: 1, response: (2 * Math.PI * ALERT_DURATION) / 9.23
  */
 export const SHEET = { dampingRatio: 1, response: 0.34 };
 
+/**
+ * NSAlert under a mouse, filmed on macOS 27.3: it grows from 90%, passes full size by 2% and settles;
+ * leaving, it shrinks toward 91% as it fades. The fade and the dimming run at a steady pace.
+ */
+const MAC_ALERT = {
+  from: 0.9,
+  to: 0.913,
+  open: { dampingRatio: 0.63, response: 0.285 },
+  close: { dampingRatio: 1, response: 0.475 },
+  /** Seconds to fade in, to fade out, and to dim or clear the page. */
+  fadeIn: 0.11,
+  fadeOut: 0.22,
+  scrim: 0.28,
+} as const;
+
 interface DialogMotion {
+  /** Moves as a Mac's alert does. */
+  readonly mac: boolean;
   readonly scale: Spring;
   readonly shift: Spring;
   readonly alpha: Spring;
   readonly scrim: Spring;
 }
 
-function createDialogMotion(shiftFrom = 0): DialogMotion {
+function createDialogMotion(shiftFrom = 0, mac = false): DialogMotion {
   return {
-    scale: createSpring(shiftFrom ? 1 : 1.2),
+    mac,
+    scale: createSpring(shiftFrom ? 1 : mac ? MAC_ALERT.from : 1.2),
     shift: createSpring(shiftFrom),
     alpha: createSpring(0),
     scrim: createSpring(0),
@@ -78,21 +96,40 @@ const gone = (motion: DialogMotion) =>
 
 function aimDialogMotion(motion: DialogMotion, opening: boolean, instant: boolean, shiftExit = 0) {
   const sheet = shiftExit !== 0;
-  springTo(motion.scale, 1, ALERT);
+  if (motion.mac)
+    springTo(motion.scale, opening ? 1 : MAC_ALERT.to, opening ? MAC_ALERT.open : MAC_ALERT.close);
+  else springTo(motion.scale, 1, ALERT);
   springTo(motion.shift, opening ? 0 : shiftExit, SHEET);
   if (sheet) springSet(motion.alpha, 1);
   else springTo(motion.alpha, Number(opening), ALERT);
   springTo(motion.scrim, Number(opening), sheet ? SHEET : ALERT);
-  if (instant) {
-    springSet(motion.scale, motion.scale.target);
-    springSet(motion.shift, motion.shift.target);
-    springSet(motion.alpha, motion.alpha.target);
-    springSet(motion.scrim, motion.scrim.target);
+  if (instant) landDialogMotion(motion);
+}
+
+function landDialogMotion({ scale, shift, alpha, scrim }: DialogMotion) {
+  for (const spring of [scale, shift, alpha, scrim]) springSet(spring, spring.target);
+}
+
+/** Move at a steady pace that covers 0 to 1 in `seconds`. Returns whether it has further to go. */
+function stepSteady(at: Spring, dt: number, seconds: number): boolean {
+  const left = at.target - at.value;
+  const step = dt / seconds;
+  if (Math.abs(left) <= step) {
+    springSet(at, at.target);
+    return false;
   }
+  at.value += Math.sign(left) * step;
+  return true;
 }
 
 function stepDialogMotion(motion: DialogMotion, dt: number): boolean {
   let moving = stepSpring(motion.scale, dt);
+  if (motion.mac) {
+    const { fadeIn, fadeOut, scrim } = MAC_ALERT;
+    const fading = stepSteady(motion.alpha, dt, motion.alpha.target ? fadeIn : fadeOut);
+    const dimming = stepSteady(motion.scrim, dt, scrim);
+    return fading || dimming || (moving && motion.alpha.target === 1);
+  }
   moving = stepSpring(motion.shift, dt) || moving;
   moving = stepSpring(motion.alpha, dt) || moving;
   moving = stepSpring(motion.scrim, dt) || moving;
@@ -102,6 +139,7 @@ function stepDialogMotion(motion: DialogMotion, dt: number): boolean {
 // Keep a sheet's slide and backdrop on the same timeline. Sample a copy so reversals can resume in place.
 function sheetFrames(state: DialogMotion, opening: boolean) {
   const sample = {
+    mac: state.mac,
     scale: { ...state.scale },
     shift: { ...state.shift },
     alpha: { ...state.alpha },
@@ -121,7 +159,7 @@ function sheetFrames(state: DialogMotion, opening: boolean) {
         sample.scrim.value >= 0.998
       : gone(sample);
     if (settled || i === panelSampleHz - 1) {
-      for (const spring of Object.values(sample)) springSet(spring, spring.target);
+      landDialogMotion(sample);
       frames.push(read());
       break;
     }
@@ -406,7 +444,13 @@ function DialogPanel({
     if (opening && scene?.controllers && !scene.error && !surface) return;
     const sheet = placement === "bottom";
     const travel = sheet ? node.offsetHeight + 40 : undefined;
-    const state = (motionRef.current ??= createDialogMotion(travel));
+    const state = (motionRef.current ??= createDialogMotion(
+      travel,
+      !sheet &&
+        !scene?.controllers &&
+        typeof matchMedia === "function" &&
+        !!matchMedia("(hover:hover) and (pointer:fine)")?.matches,
+    ));
     const instant = prefersReducedMotion();
     const useGlassBody = Boolean(surface && scene && !scene.error);
     aimDialogMotion(state, opening, instant, travel);
@@ -493,7 +537,7 @@ function DialogPanel({
           releaseOnFinish: opening,
           interrupt: (seconds) => stepDialogMotion(state, seconds),
           done: () => {
-            for (const spring of Object.values(state)) springSet(spring, spring.target);
+            landDialogMotion(state);
             finish();
           },
         },
@@ -513,7 +557,7 @@ function DialogPanel({
       last = Math.max(now, last);
       const moving = stepDialogMotion(state, dt);
       if (!sheet && (now - start) / 1000 >= ALERT_DURATION) {
-        for (const spring of Object.values(state)) springSet(spring, spring.target);
+        landDialogMotion(state);
         apply();
         finish();
         return false;
