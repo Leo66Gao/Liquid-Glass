@@ -19,6 +19,8 @@ export declare class Renderer {
     private readonly canvas;
     private gl;
     private readonly desynchronized;
+    /** A phone or tablet: its GPU pays for every pixel stored and every placeholder shown. */
+    private readonly mobile;
     readonly list: DisplayList;
     readonly atlas: Atlas;
     private gpu;
@@ -63,7 +65,9 @@ export declare class Renderer {
     private readonly textureOrder;
     private readonly ownerById;
     private ownerBuf;
-    constructor(canvas: OffscreenCanvas, gl: GL, desynchronized: boolean);
+    constructor(canvas: OffscreenCanvas, gl: GL, desynchronized: boolean, 
+    /** A phone or tablet: its GPU pays for every pixel stored and every placeholder shown. */
+    mobile?: boolean);
     /**
      * Whether the renderer can draw, taking in its startup programs once they have linked. Where
      * links can be watched (`KHR_parallel_shader_compile`) this never waits: the worker asks again

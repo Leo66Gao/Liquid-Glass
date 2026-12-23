@@ -1,7 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
+- Much less work for the GPU on Android phones: only what changed is redrawn, controls beside each other
+  no longer count as stacked glass, and the drawing buffer shrinks at once. In Android Chrome on an
+  emulator, dragging a tab bar went from 17 to 56 frames a second.
+- A drag that starts a little up or down is no longer taken by the page's scrolling, which made
+  switches and iPhone segments spring back. Small controls can be touched a little beside their edge.
+- Android no longer flashes a blue box over a tapped stepper, date picker, sidebar row or field button.
+- A pressed stepper shades its half, like Apple's, and colored iPhone buttons have Apple's edge line.
 - On an iPhone, press a menu's button, slide to a row and let go to choose it. Selects, split buttons and
   held context menus do the same. Timed on iOS 27.3.
 - iPhone menus: the row under the finger sits on a full capsule, submenus have Apple's height and place,

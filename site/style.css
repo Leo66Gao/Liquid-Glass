@@ -30,6 +30,7 @@
   --lg-button-padding: 18px;
 }
 body {
+  -webkit-tap-highlight-color: transparent;
   margin: 0;
 }
 a {

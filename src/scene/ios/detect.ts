@@ -13,3 +13,7 @@ export function isAppleTouchDevice(): boolean {
   if (/\b(iPhone|iPad|iPod)\b/.test(navigator.userAgent)) return true;
   return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
 }
+
+/** Also in a worker. */
+export const isAndroid = (): boolean =>
+  typeof navigator !== "undefined" && /\bAndroid\b/.test(navigator.userAgent);

@@ -1,6 +1,6 @@
 "use client";
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p, useSyncExternalStore as m } from "react";
-import { A as h, C as g, D as _, E as v, I as y, N as b, S as x, T as S, a as C, i as w, j as T, k as E, l as D, m as O, n as k, p as A, r as j, t as M } from "./range-DEWAI4W2.js";
+import { A as h, C as g, D as _, E as v, I as y, N as b, S as x, T as S, a as C, i as w, j as T, k as E, l as D, m as O, n as k, p as A, r as j, t as M } from "./range-CaYU0QI_.js";
 import { Fragment as N, jsx as P, jsxs as F } from "react/jsx-runtime";
 import { createPortal as I } from "react-dom";
 // src/react/haptics.ts
@@ -302,13 +302,13 @@ function dt(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var ft = null, pt = null, mt = () => ft ??= Promise.all([
-	import("./engine-Cf_PxHh8.js"),
-	import("./client-BYKI6qAf.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-D_3gzhBX.js")
+	import("./engine-C5TmOGot.js"),
+	import("./client-Bj2jBkUh.js").then((e) => (e.warmRenderWorker(), e)),
+	import("./capture-B_SYMaUh.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), pt = e), (e) => {
 	throw ft = null, e;
 }), ht = () => {
-	typeof window < "u" && (pt ? import("./client-BYKI6qAf.js").then((e) => e.warmRenderWorker()) : mt()).catch(() => {});
+	typeof window < "u" && (pt ? import("./client-Bj2jBkUh.js").then((e) => e.warmRenderWorker()) : mt()).catch(() => {});
 };
 function gt(e, t) {
 	return Object.is(e.material, t.material) && Object.is(e.appearance, t.appearance) && Object.is(e.tintAmount, t.tintAmount) && Object.is(e.backdrop, t.backdrop) && Object.is(e.telemetry, t.telemetry) && Object.is(e.adaptive, t.adaptive) && Object.is(e.toneFlips, t.toneFlips) && Object.is(e.platform, t.platform) && Object.is(e.specular, t.specular);
@@ -1537,18 +1537,14 @@ function ua({ pointAt: e, radius: t = 22, material: n, tint: r, appearance: i, a
 			shapes: ca(i.size, i.radii, null),
 			moving: !1
 		};
-		let a = ot(e, u), o = u.getBoundingClientRect().width / u.offsetWidth || 1, c = W.get(e), l = c ? {
-			...c,
-			x: a.x + c.x,
-			y: a.y + c.y
-		} : a, d = aa(i.size, t, {
-			x: l.x / o,
-			y: l.y / o,
-			width: l.width / o,
-			height: l.height / o
-		});
+		let a = ot(e, u), o = W.get(e), c = o && e.offsetWidth ? a.width / e.offsetWidth : 1, l = aa(i.size, t, o ? {
+			x: a.x + o.x * c,
+			y: a.y + o.y * c,
+			width: o.width * c,
+			height: o.height * c
+		} : a);
 		return {
-			shapes: ca(i.size, i.radii, d, m),
+			shapes: ca(i.size, i.radii, l, m),
 			moving: !1
 		};
 	}, "layout", { anchor: e }), {
@@ -6584,13 +6580,14 @@ function c1({ value: e, defaultValue: t, onValueChange: n, min: r = 0, max: i = 
 			(e.key === "ArrowUp" || e.key === "ArrowDown") && (e.preventDefault(), _(e.key === "ArrowUp" ? 1 : -1, e.shiftKey));
 		},
 		children: /* @__PURE__ */ P("svg", {
-			viewBox: "0 0 13 13",
-			width: "13",
-			height: "13",
+			viewBox: "0 0 14 14",
+			width: "14",
+			height: "14",
 			stroke: "currentColor",
-			strokeWidth: "1.7",
+			strokeWidth: "1.9",
+			strokeLinecap: "round",
 			"aria-hidden": "true",
-			children: /* @__PURE__ */ P("path", { d: e < 0 ? "M0 6.5h13" : "M0 6.5h13M6.5 0v13" })
+			children: /* @__PURE__ */ P("path", { d: e < 0 ? "M1.4 7h11.2" : "M.95 7h12.1M7 .95v12.1" })
 		})
 	}, e));
 	if (m) {

@@ -6,3 +6,5 @@
  */
 export declare const supportsIOSPacing: () => boolean;
 export declare function isAppleTouchDevice(): boolean;
+/** Also in a worker. */
+export declare const isAndroid: () => boolean;

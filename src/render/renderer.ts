@@ -75,9 +75,10 @@ const MARGIN = 64;
 const CANVAS_STEP = 128;
 /** Frames of history the GL canvas is sized for when it shrinks. */
 const SHRINK_AFTER_FRAMES = 60;
-// WebKit snapshots the whole shared buffer even for a small moving lens.
+// WebKit snapshots the whole shared buffer even for a small moving lens, and an Android GPU
+// clears and stores all of it.
 // Retire a panel-sized buffer after a sustained run of much smaller draws.
-const IOS_SHRINK_AFTER_FRAMES = 12;
+const PHONE_SHRINK_AFTER_FRAMES = 12;
 /**
  * On iOS a placeholder of at least this many device px is presented without a copy: its glass is
  * drawn alone, into a GL canvas of exactly its size, and that canvas's pixels are handed over.
@@ -87,7 +88,7 @@ const IOS_SHRINK_AFTER_FRAMES = 12;
  */
 const DIRECT_AREA = 200_000;
 /**
- * On iOS a change in the glass under a frosted placeholder that its blur hides, or in what only
+ * On a phone a change in the glass under a frosted placeholder that its blur hides, or in what only
  * its rim's reflections show (a slider dragged below a row of buttons), can wait this long, ms,
  * and then takes turns, one placeholder a frame. The button that opened a popover would
  * otherwise redraw the popover, and with it the glass inside it, on every frame of its own
@@ -254,7 +255,21 @@ interface Plan {
   readonly paint: Box;
   /** The part of `paint` where a change shows clearly: the rest only tints rims a little. */
   readonly clear: Box;
+  /**
+   * Where lower glass counts as under it: `paint`, or on a phone only the glass itself. A row of
+   * buttons there would otherwise be a stack, each a layer above the last for a trace of light on
+   * its rim.
+   */
+  readonly over: Box;
+  /** Where it counts as under other glass: all it shows, or on a phone not its faint shadow. */
+  readonly casts: Box;
   /** Screen CSS px the surface's canvas covers. */
+  readonly canvas: Box;
+  /**
+   * The part of it that can show anything: the glass with its shadow, and the element with its
+   * labels. The rest is room to stretch and grow into. Counting that as glass stacked neighbours
+   * that never touch, each in a layer of its own.
+   */
   readonly footprint: Box;
   /** Frost sigma rounded to half px (0: none). */
   readonly sigma: number;
@@ -374,6 +389,8 @@ export class Renderer {
     private readonly canvas: OffscreenCanvas,
     private gl: GL,
     private readonly desynchronized: boolean,
+    /** A phone or tablet: its GPU pays for every pixel stored and every placeholder shown. */
+    private readonly mobile = desynchronized,
   ) {
     this.atlas = new Atlas(gl);
     this.maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
@@ -680,8 +697,8 @@ export class Renderer {
     for (const surface of frame.surfaces) {
       const slot = this.slots.get(surface.id);
       if (!slot) continue;
-      const plan = planSurface(surface, this.factsFor(surface), view, dpr);
-      if (isEmpty(plan.footprint) && isEmpty(plan.paint)) continue;
+      const plan = planSurface(surface, this.factsFor(surface), view, dpr, this.mobile);
+      if (isEmpty(plan.canvas) && isEmpty(plan.paint)) continue;
       plans.push(plan);
       planned.add(surface.id);
     }
@@ -722,7 +739,7 @@ export class Renderer {
       for (let other = 0; other < index; other += 1) {
         const below = plans[other];
         if (!below || below.surface.rank >= plan.surface.rank || below.level < level) continue;
-        if (intersects(below.footprint, plan.paint) || intersects(plan.footprint, below.paint))
+        if (intersects(below.casts, plan.over) || intersects(plan.casts, below.over))
           level = below.level + 1;
       }
       plan.level = level;
@@ -801,7 +818,7 @@ export class Renderer {
     // the glass is stacked.
     for (const plan of plans) {
       const stamp = this.list.pageStamp(plan.paint, this.lastOffsets);
-      if (this.desynchronized && plan.sigma > 0) {
+      if (this.mobile && plan.sigma > 0) {
         const { screen } = plan.surface;
         hash.begin();
         hash.exact(this.list.pageStamp(plan.clear, this.lastOffsets));
@@ -881,7 +898,7 @@ export class Renderer {
       const slot = this.slots.get(plan.surface.id);
       if (!slot) return false;
       // Off screen but reading what is on it: it still shapes the plan, but has nothing to show.
-      if (isEmpty(plan.footprint)) {
+      if (isEmpty(plan.canvas)) {
         forget(slot);
         return false;
       }
@@ -899,7 +916,7 @@ export class Renderer {
         return false;
       }
       if (
-        !this.desynchronized ||
+        !this.mobile ||
         plan.sigma <= 0 ||
         slot.stillLo !== plan.stillLo ||
         slot.stillHi !== plan.stillHi
@@ -1083,10 +1100,10 @@ export class Renderer {
         slot.stillLo = plan.stillLo;
         slot.stillHi = plan.stillHi;
         slot.drawnAt = now;
-        if (this.desynchronized && plan.sigma > 0) {
+        if (this.mobile && plan.sigma > 0) {
           slot.under.clear();
           for (const lower of plans)
-            if (isUnder(lower, plan)) slot.under.set(lower.surface.id, shapesOnScreen(lower));
+            if (isNear(lower, plan)) slot.under.set(lower.surface.id, shapesOnScreen(lower));
         }
         if (direct) alone.push({ job, slot });
         else {
@@ -1877,8 +1894,8 @@ export class Renderer {
       keepWidth = Math.max(keepWidth, this.recentWidths[index] ?? 0);
       keepHeight = Math.max(keepHeight, this.recentHeights[index] ?? 0);
       if (
-        this.desynchronized &&
-        age === IOS_SHRINK_AFTER_FRAMES &&
+        this.mobile &&
+        age === PHONE_SHRINK_AFTER_FRAMES &&
         areaNow > 4 * keepWidth * keepHeight
       ) {
         this.recentCount = age;
@@ -1949,7 +1966,13 @@ function finishGpu(gl: GL, starting: Starting): Gpu {
   }
 }
 
-function planSurface(surface: SurfaceFrame, facts: Facts, view: Box, dpr: number): Plan {
+function planSurface(
+  surface: SurfaceFrame,
+  facts: Facts,
+  view: Box,
+  dpr: number,
+  mobile: boolean,
+): Plan {
   const scale = surfaceScale(surface);
   const reads = toScreen(surface, scale, facts.shapes.read);
   const read = intersect(reads, view);
@@ -1958,10 +1981,11 @@ function planSurface(surface: SurfaceFrame, facts: Facts, view: Box, dpr: number
   const paint = sigma > 0 ? intersect(expand(read, frostReach), view) : read;
   // Two sigma away the frost takes in too little of a change to see.
   const near = expand(toScreen(surface, scale, facts.shapes.near), 2 * sigma);
+  const clear = intersect(near, view);
   // The margin is the painter's (see `DisplayList.scrollStamp`).
   const area = expand(reads, sigma > 0 ? frostReach : 0);
   const [top, right, bottom, left] = surface.bleed;
-  const footprint = intersect(
+  const canvas = intersect(
     toScreen(surface, scale, [
       -left,
       -top,
@@ -1970,6 +1994,10 @@ function planSurface(surface: SurfaceFrame, facts: Facts, view: Box, dpr: number
     ]),
     view,
   );
+  const { width, height } = surface.size;
+  const shows = union(expand(facts.draw, 1), [0, 0, width, height]);
+  const footprint = intersect(toScreen(surface, scale, shows), canvas);
+  const glass = intersect(toScreen(surface, scale, facts.shapes.inside), view);
   const limit = 8192;
   return {
     surface,
@@ -1978,7 +2006,11 @@ function planSurface(surface: SurfaceFrame, facts: Facts, view: Box, dpr: number
     scale,
     read,
     paint,
-    clear: intersect(near, view),
+    clear,
+    // A wide blur takes in what is beside the glass; a button's (3 px) hardly does.
+    over: mobile ? intersect(expand(glass, Math.max(0, 2 * sigma - 6)), view) : paint,
+    casts: mobile ? glass : footprint,
+    canvas,
     footprint,
     sigma,
     gamma,
@@ -2010,6 +2042,10 @@ const sixtyFourths = (value: number) => Math.round(value * 64) / 64;
 
 /** Whether `lower` can show in what `plan` reads. */
 const isUnder = (lower: Plan, plan: Plan): boolean =>
+  lower.surface.rank < plan.surface.rank && intersects(lower.casts, plan.over);
+
+/** Whether it could, however faintly, or through a panel's blur in between. */
+const isNear = (lower: Plan, plan: Plan): boolean =>
   lower.surface.rank < plan.surface.rank && intersects(lower.footprint, plan.paint);
 
 const shapesOnScreen = ({ surface, scale, facts }: Plan): Box =>
@@ -2025,7 +2061,7 @@ function shiftUnder(plan: Plan, plans: readonly Plan[], before: Map<number, Box>
   let shift = 0;
   let count = 0;
   for (const lower of plans) {
-    if (!isUnder(lower, plan)) continue;
+    if (!isNear(lower, plan)) continue;
     count += 1;
     const was = before.get(lower.surface.id);
     if (!was) return Infinity;
@@ -2037,7 +2073,7 @@ function shiftUnder(plan: Plan, plans: readonly Plan[], before: Map<number, Box>
     for (const between of plans)
       if (
         between.sigma > sigma &&
-        isUnder(lower, between) &&
+        isNear(lower, between) &&
         isUnder(between, plan) &&
         contains(shapesOnScreen(between), own)
       )

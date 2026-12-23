@@ -6,6 +6,7 @@ import type {
   WorkerMessage,
 } from "../protocol";
 import { Renderer, type Timings } from "./renderer";
+import { isAndroid } from "../scene/ios/detect";
 
 /**
  * The render worker. It owns one WebGL2 context on its own OffscreenCanvas and the placeholder
@@ -196,7 +197,7 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
     post({ type: "ready", epoch });
   });
   try {
-    renderer = new Renderer(canvas, gl, desynchronized);
+    renderer = new Renderer(canvas, gl, desynchronized, desynchronized || isAndroid());
   } catch (error) {
     fail(messageOf(error));
     return;

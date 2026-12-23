@@ -747,7 +747,12 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       body = bodyColor(p, g, tabLift);
       if (part == 0 && uTouch > 0.5) {
         float dim = (0.225 - 0.15 * dot(sharpAt(p), LUMA)) * (1.0 - 0.3 * abs(f.n.y));
-        rim = max(body - dim, 0.0);
+        vec3 take = vec3(dim);
+        // On light glass colored blue, green or yellow it takes most from the strongest part of
+        // the color, or a blue button gets a bluer line. (Five tints of UIButton's glass.)
+        if (uTint.a > 0.0 && uOptics.x < 0.5)
+          take *= 1.0 + 1.35 * smoothstep(0.25, 0.45, body.g) * (body - 0.5);
+        rim = max(body - take, 0.0);
       } else if (part == 0) rim = (0.79 + 0.07 * abs(f.n.y)) * body;
     }
     if (line > 0.0) {

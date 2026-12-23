@@ -1,6 +1,6 @@
 {
   "name": "mizu-glass",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Liquid Glass for the web: refraction, frost, rim light and springy motion, matched to macOS and iOS.",
   "keywords": ["liquid-glass", "glass", "react", "webgl", "ui", "components", "macos", "ios"],
   "homepage": "https://github.com/Leo66Gao/Liquid-Glass#readme",

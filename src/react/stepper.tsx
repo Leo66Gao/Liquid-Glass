@@ -44,8 +44,8 @@ export function GlassStepper({
             event.preventDefault();
             move(event.key === "ArrowUp" ? 1 : -1, event.shiftKey);
           }}>
-          <svg viewBox="0 0 13 13" width="13" height="13" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-            <path d={delta < 0 ? "M0 6.5h13" : "M0 6.5h13M6.5 0v13"} />
+          <svg viewBox="0 0 14 14" width="14" height="14" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+            <path d={delta < 0 ? "M1.4 7h11.2" : "M.95 7h12.1M7 .95v12.1"} />
           </svg>
         </button>
   ));

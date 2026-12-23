@@ -177,14 +177,17 @@ const css = `
   :where([data-lg-fallback] [data-lg-segment]:hover:not(:disabled,[data-selected])){background-color:rgb(0 0 0 / .05)}
   :where([data-lg-fallback][data-lg-appearance=dark] [data-lg-segment]:hover:not(:disabled,[data-selected])){background-color:rgb(255 255 255 / .08)}
 }
+/* Android colors a tapped control in blue without this. Links and text of the page keep theirs. */
+:where([data-lg-stepper],[data-lg-sidebar],[data-lg-field],[data-lg-notice],[data-lg-notification],[data-lg-inspector-heading],[data-lg-date-picker],[data-lg-date-panel],[data-lg-edit-item],[data-lg-grabber],[data-lg-context-trigger],[data-lg-popover],[data-lg-sheet],[data-lg-dialog]){-webkit-tap-highlight-color:transparent}
 :where([data-lg-switch]){
   appearance:none;position:relative;display:inline-block;flex:none;box-sizing:border-box;
   width:var(--lg-switch-width,63px);height:var(--lg-switch-height,28px);padding:0;margin:0;border:0;border-radius:999px;
   background:none;cursor:pointer;vertical-align:middle;
   -webkit-tap-highlight-color:transparent
 }
-/* Over a page's own rule for every button: without it the browser takes a sideways drag. */
-[data-lg-switch]{touch-action:pan-y!important}
+/* Over a page's own rule for every button: without it the browser takes the drag to scroll, even
+   one that only starts a little up or down, and the thumb springs back. */
+[data-lg-switch]{touch-action:none!important}
 :where([data-lg-switch]:has(>[data-lg-appearance=dark])){color-scheme:dark}
 :where([data-lg-switch]:has(>[data-lg-appearance=light])){color-scheme:light}
 :where([data-lg-switch-track]){
@@ -258,6 +261,12 @@ const css = `
   --_lg-end:calc(var(--_lg-half) * min(1,var(--_lg-progress) * 50,(1 - var(--_lg-progress)) * 50));
   width:calc(var(--_lg-end) + (100% - 2 * var(--_lg-end)) * var(--_lg-progress));
   height:100%;background:var(--lg-slider-fill,var(--_lg-colorless,var(--lg-accent,light-dark(#0088ff,#0091ff))));border-radius:inherit
+}
+:where([data-lg-slider-thumb]){touch-action:none}
+/* A finger may start a little beside the thumb. */
+@media (pointer:coarse){
+  :where([data-lg-slider-thumb])::after{content:"";position:absolute;inset:-12px}
+  :where([data-lg-switch],[data-lg-solid])::before{content:"";position:absolute;inset:min(0px,(100% - 44px) / 2) 0}
 }
 :where([data-lg-slider-rail]){position:absolute;top:0;bottom:0;inset-inline:var(--_lg-half);pointer-events:none}
 :where([data-lg-slider-thumb]){
@@ -597,7 +606,7 @@ const css = `
   user-select:none;text-decoration:none;outline-offset:-3px
 }
 [data-lg-sidebar-list]>:is(button,a){gap:10px;text-align:start;width:100%;padding:8px 12px;border-radius:14px;overflow-wrap:anywhere}
-[data-lg-stepper]>button{justify-content:center;font:500 24px/1 system-ui;border-radius:50%}
+[data-lg-stepper]>button{justify-content:center;font:500 24px/1 system-ui}
 :is([data-lg-stepper],[data-lg-sidebar-list])>button:disabled{opacity:.45;cursor:default}
 @media (hover:hover){
   :is([data-lg-stepper],[data-lg-sidebar-list])>:is(button:enabled,a):hover{background:color-mix(in srgb,currentColor 8%,transparent)}
@@ -608,6 +617,11 @@ const css = `
 }
 [data-lg-sidebar-list]>[aria-current=page]{background:color-mix(in srgb,currentColor 14%,transparent);font-weight:650}
 :is([data-lg-stepper],[data-lg-sidebar-list])>:is(button:enabled,a):active{background:color-mix(in srgb,currentColor 24%,transparent)}
+/* A pressed half is shaded to its own edges, like UIStepper's (iOS 27.3). */
+[data-lg-stepper]>button{border-radius:0}
+[data-lg-stepper]>button:first-of-type{border-start-start-radius:999px;border-end-start-radius:999px}
+[data-lg-stepper]>button:last-of-type{border-start-end-radius:999px;border-end-end-radius:999px}
+[data-lg-stepper]>button:enabled:active{background:color-mix(in srgb,currentColor 8%,transparent)}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
   :is([data-lg-stepper],[data-lg-sidebar])>[data-lg-canvas]{visibility:hidden}
   :is([data-lg-stepper],[data-lg-sidebar]){background:Canvas!important;color:CanvasText!important;outline:1px solid CanvasText}
@@ -618,7 +632,8 @@ const css = `
 [data-lg-scheme=light] :is([data-lg-stepper=flat],[data-lg-pages=flat],[data-lg-date-picker]){color-scheme:light}
 :where([data-lg-stepper=flat],[data-lg-pages=flat],[data-lg-date-picker]){color:light-dark(#000,#fff)}
 [data-lg-stepper=flat]{height:32px;padding-inline-end:1px;background:light-dark(rgb(58 58 66 / .086),rgb(235 235 255 / .078))}
-[data-lg-stepper=flat]>button{width:46.5px;min-width:46.5px;min-height:44px;border-radius:999px}
+[data-lg-stepper=flat]>button{position:relative;width:46.5px;min-width:46.5px;height:100%;min-height:0}
+[data-lg-stepper=flat]>button::before{content:"";position:absolute;inset:-6px 0}
 [data-lg-stepper=flat]::after{height:23px;inset-inline-start:46px;border-color:light-dark(rgb(60 60 67 / .29),rgb(235 235 245 / .3));opacity:1}
 [data-lg-pages=flat]{min-height:26px;padding:0 10.3px;--lg-page-pitch:17.5px;--lg-page-active:#fff;background:light-dark(rgb(240 240 240 / .59),rgb(49 49 49 / .63));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 [data-lg-pages=flat]::before{content:"";position:absolute;inset:-9px 0}
@@ -790,7 +805,7 @@ const css = `
 /* Holding a control must not bring up iOS's text magnifier, its Copy menu or a link's preview. */
 :where([data-lg-button],[data-lg-segmented],[data-lg-switch],[data-lg-slider],[data-lg-menu-popup],[data-lg-grabber],[data-lg-dialog-action],[data-lg-dialog-title],[data-lg-toolbar],[data-lg-stepper]),:where([data-lg-button],[data-lg-segmented],[data-lg-switch],[data-lg-slider],[data-lg-menu-popup],[data-lg-dialog-action],[data-lg-toolbar],[data-lg-stepper]) :where(:not(input,textarea,[contenteditable],[contenteditable] *)){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* An iPhone's segmented control: a solid pill on a plain track, glass only while touched. */
-:where([data-lg-segmented][data-lg-solid]){position:relative;isolation:isolate;gap:5px;letter-spacing:-.016em;--lg-segment-height:32px;touch-action:pan-y;background:var(--lg-segmented-track,light-dark(rgb(118 118 128 / .12),rgb(118 118 128 / .24)))}
+:where([data-lg-segmented][data-lg-solid]){position:relative;isolation:isolate;gap:5px;letter-spacing:-.016em;--lg-segment-height:32px;background:var(--lg-segmented-track,light-dark(rgb(118 118 128 / .12),rgb(118 118 128 / .24)))}
 :where([data-lg-solid]:has(>[data-lg-appearance=dark])){color-scheme:dark}
 :where([data-lg-solid]:has(>[data-lg-appearance=light])){color-scheme:light}
 :where([data-lg-solid]>[data-lg-segment]){position:relative;font:var(--lg-segment-font,500 13px/18px -apple-system,system-ui,sans-serif);color:light-dark(#000,#fff)}
