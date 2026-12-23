@@ -234,17 +234,20 @@ export function createLensMachine(
       const target = quiet
         ? edge + (first() === last() || reduced() ? 0 : rubberBand(raw - edge, 12))
         : clamp(raw, bar.x + half, Math.max(bar.x + half, bar.x + bar.width - half));
-      travel(contact.highlighted, target, config.follow, false);
+      // Continuous samples track directly. A coalesced jump past the edge
+      // of the painted pill needs intermediate frames, even if a single
+      // animation frame slips in before pointerup.
+      const distance = Math.abs(target - contact.visibleX);
+      const bridge = distance > contact.visibleWidth / 2 || (x.active && distance > config.releaseDistance);
+      travel(contact.highlighted, target, config.follow, bridge);
     },
     release(commit, now = performance.now()) {
       if (!contact) return selected;
       const { highlighted, dragged, painted } = contact;
       // A release can be the first move, or land between two frames. Settle
       // from what was drawn, never from a follow position nobody saw.
-      if (dragged) {
-        springSet(x, contact.visibleX);
-        springSet(width, contact.visibleWidth);
-      }
+      if (dragged && x.value !== contact.visibleX) springSet(x, contact.visibleX);
+      if (dragged && width.value !== contact.visibleWidth) springSet(width, contact.visibleWidth);
       contact = null;
       if (!quiet) platter.release();
       if (commit && !layout.disabled?.[highlighted] && layout.segments[highlighted]) {

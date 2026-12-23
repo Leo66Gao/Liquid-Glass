@@ -320,8 +320,10 @@ test("travel and deformation reverse and settle at both 60 and 120 Hz", () => {
   };
   for (const rate of [60, 120]) {
     const trace = sample(rate);
-    expect(centreOf(trace[15])).toBeGreaterThanOrEqual(209);
-    expect(centreOf(trace[20])).toBeLessThanOrEqual(49);
+    expect(centreOf(trace[15])).toBeGreaterThan(49);
+    expect(centreOf(trace[15])).toBeLessThan(129);
+    expect(centreOf(trace[20])).toBeGreaterThan(129);
+    expect(centreOf(trace[24])).toBeLessThan(129);
     expect(Math.max(...trace.map((r) => r.width))).toBeGreaterThan(tabs.segments[0]!.width);
     expect(Math.min(...trace.map((r) => r.height))).toBeGreaterThan(35);
     expect(centreOf(trace[19])).toBeGreaterThan(centreOf(trace[14]));
@@ -423,5 +425,22 @@ test("a flick between frames commits immediately and still travels", () => {
     expect(centreOf(first.lens)).toBeLessThan(129);
     expect(first.moving).toBe(true);
     expect(m.advance(.016, 34).lift).toBeGreaterThan(0);
+  }
+});
+
+test("one frame between a coalesced move and release preserves travel and momentum", () => {
+  for (const profile of ["segmented", "tabBar"] as const) {
+    for (const hz of [60,120]) {
+      const m = createLensMachine(tabs, 0, { profile });
+      m.press(0, { x: 49, y: 29 }, 0);
+      m.move({ x: 209, y: 100 });
+      const first = centreOf(m.advance(1/hz, 1000/hz).lens);
+      expect(first).toBeGreaterThan(49);
+      expect(first).toBeLessThan(129);
+      expect(m.release(true, 1000/hz)).toBe(2);
+      const second = centreOf(m.advance(1/hz, 2000/hz).lens);
+      expect(second).toBeGreaterThan(first);
+      expect(second).toBeLessThan(209);
+    }
   }
 });

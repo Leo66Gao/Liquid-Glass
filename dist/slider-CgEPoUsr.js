@@ -2318,13 +2318,13 @@ function lc(e, t, n = {}) {
 				y: e.y - t.y
 			}), !C.dragged && (n === 0 || o === C.index && Math.abs(n) <= X.tapSlop && y.active)) return;
 			C.dragged = !0;
-			let s = d(C.index) + n, c = h(s, p(), m()), u = x.target / 2, f = a ? c + (p() === m() || i() ? 0 : b(s - c, 12)) : h(s, t.x + u, Math.max(t.x + u, t.x + t.width - u));
-			E(C.highlighted, f, J.follow, !1);
+			let s = d(C.index) + n, c = h(s, p(), m()), u = x.target / 2, f = a ? c + (p() === m() || i() ? 0 : b(s - c, 12)) : h(s, t.x + u, Math.max(t.x + u, t.x + t.width - u)), g = Math.abs(f - C.visibleX), _ = g > C.visibleWidth / 2 || y.active && g > J.releaseDistance;
+			E(C.highlighted, f, J.follow, _);
 		},
 		release(e, n = performance.now()) {
 			if (!C) return t;
 			let { highlighted: o, dragged: c, painted: u } = C;
-			return c && (k(y, C.visibleX), k(x, C.visibleWidth)), C = null, a || l.release(), e && !r.disabled?.[o] && r.segments[o] && (a && t !== o && !s.raised && !i() && s.press(n), t = o), E(t, d(t), J.settle), w = !a && !c && s.raised && Math.abs(y.value - y.target) >= J.releaseDistance, T = c && !u && s.raised && !i(), !w && !T && s.release(n, c), t;
+			return c && y.value !== C.visibleX && k(y, C.visibleX), c && x.value !== C.visibleWidth && k(x, C.visibleWidth), C = null, a || l.release(), e && !r.disabled?.[o] && r.segments[o] && (a && t !== o && !s.raised && !i() && s.press(n), t = o), E(t, d(t), J.settle), w = !a && !c && s.raised && Math.abs(y.value - y.target) >= J.releaseDistance, T = c && !u && s.raised && !i(), !w && !T && s.release(n, c), t;
 		},
 		select(e, n = !0) {
 			C || (t = e, E(e, d(e), J.settle, n), (!n || i()) && (w = !1, T = !1, s.reset(!1), c.reset()));
