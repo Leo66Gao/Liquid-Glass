@@ -187,6 +187,8 @@ export function GlassScene({
   }, [root, captureRoot, captureClosest]);
 
   const scene = loaded?.scene ?? null;
+  // Components read the platform off the scene as they render: a change of it renders them again.
+  const [looksLike, setLooksLike] = useState<Platform | null>(null);
   useIsomorphicLayoutEffect(() => {
     if (!scene) return;
     const made = fresh.current;
@@ -194,6 +196,7 @@ export function GlassScene({
     const next = { material, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, platform, specular };
     if (made?.scene === scene && sameSceneOptions(made.options, next)) return;
     scene.configure(next);
+    setLooksLike(scene.platform);
   }, [scene, material, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, platform, specular]);
 
   const fallbackAppearance: Appearance | null = scene
@@ -205,7 +208,7 @@ export function GlassScene({
       : appearance;
   const context = useMemo<SceneContextValue>(
     () => ({ scene, engine: loaded?.engine ?? null, fallback: fallbackAppearance, root }),
-    [scene, loaded, fallbackAppearance, root],
+    [scene, loaded, fallbackAppearance, root, looksLike],
   );
 
   return (

@@ -10,6 +10,7 @@
 - On an iPhone, popovers, sheets, alert buttons, the slider's knob and the selected tab have Apple's exact
   corners, and notifications are as see-through as Apple's. Sheets and dialogs take a `lowerRadius`.
 - Notifications can show a `time`.
+- Changing `platform` on a scene that is already up changes every component in it.
 - Pop-ups show the switches, sliders and segments beneath them.
 - Holding a control on an iPhone no longer brings up the text magnifier, and one-frame flashes of
   another control's glass are gone.

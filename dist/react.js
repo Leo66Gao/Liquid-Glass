@@ -358,7 +358,7 @@ function en({ captureRoot: e, captureClosest: t, material: n = "regular", onHapt
 		e,
 		t
 	]);
-	let O = x?.scene ?? null;
+	let O = x?.scene ?? null, [k, A] = p(null);
 	G(() => {
 		if (!O) return;
 		let e = D.current;
@@ -374,7 +374,7 @@ function en({ captureRoot: e, captureClosest: t, material: n = "regular", onHapt
 			platform: m,
 			specular: h
 		};
-		e?.scene === O && _t(e.options, t) || O.configure(t);
+		e?.scene === O && _t(e.options, t) || (O.configure(t), A(O.platform));
 	}, [
 		O,
 		n,
@@ -387,16 +387,17 @@ function en({ captureRoot: e, captureClosest: t, material: n = "regular", onHapt
 		m,
 		h
 	]);
-	let k = O ? null : i === "auto" ? typeof matchMedia == "function" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" : i, A = d(() => ({
+	let j = O ? null : i === "auto" ? typeof matchMedia == "function" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" : i, M = d(() => ({
 		scene: O,
 		engine: x?.engine ?? null,
-		fallback: k,
+		fallback: j,
 		root: y
 	}), [
 		O,
 		x,
-		k,
-		y
+		j,
+		y,
+		k
 	]);
 	return /* @__PURE__ */ F("div", {
 		...v,
@@ -404,7 +405,7 @@ function en({ captureRoot: e, captureClosest: t, material: n = "regular", onHapt
 		"data-lg-scene": "",
 		"data-lg-scheme": i,
 		children: /* @__PURE__ */ F(B, {
-			value: A,
+			value: M,
 			children: /* @__PURE__ */ F(R, {
 				value: r,
 				children: g
