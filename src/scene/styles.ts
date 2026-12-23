@@ -510,6 +510,17 @@ const css = `
   :where([data-lg-notification]){gap:13.5px;min-height:58px;padding:7px 10px 7px 13.5px;font-size:13px;line-height:17px}
   :where([data-lg-notification])>button{min-width:32px;min-height:32px;border-radius:16px}
 }
+/* An iPhone's banner and search field, measured on iOS 27.3. */
+[data-lg-platform=ios] :where([data-lg-notification])>button{margin-block:-8px}
+[data-lg-platform=ios] :where([data-lg-notification]){gap:12px;min-height:66px;padding:8px 14px;font-size:15px;line-height:18px}
+[data-lg-platform=ios] :where([data-lg-notification])>span[aria-hidden]{flex:none;width:38px;height:38px;display:grid;place-items:center}
+[data-lg-platform=ios] :where([data-lg-notification])>[role=status]{opacity:1;padding-block-end:2px}
+[data-lg-platform=ios] :where([data-lg-field=search]){gap:7.5px;padding-inline-start:13px}
+[data-lg-platform=ios] :where([data-lg-field=search])>svg{opacity:1}
+[data-lg-platform=ios] :where([data-lg-field=search])>input{font-size:17px}
+[data-lg-platform=ios] :where([data-lg-field=search])>svg{stroke-width:2.3}
+[data-lg-platform=ios][data-lg-scheme=dark] :where([data-lg-field=search])>input::placeholder{opacity:.5}
+:where([data-lg-notification])>time{align-self:flex-start;margin-block-start:4px;font-size:13px;line-height:16px;opacity:.6;white-space:nowrap}
 :where([data-lg-notification])>[role=status]{flex:1;opacity:.85;min-width:0;overflow-wrap:anywhere}
 :where([data-lg-notification]) strong{display:block;font-weight:650}
 :where([data-lg-notification])>button{
@@ -672,6 +683,8 @@ const css = `
 [data-lg-platform=ios] [data-lg-grabber]{height:28px;place-items:start center;padding-top:5.5px;box-sizing:border-box}
 [data-lg-platform=ios] [data-lg-grabber]::before{width:57px;height:4px}
 :where([data-lg-platform=ios]) :where([data-lg-switch-track]:not([data-lg-switch-track=on])){background:var(--lg-switch-off,light-dark(rgb(60 60 67 / .3),rgb(235 235 245 / .3)))}
+/* Holding a control must not bring up iOS's text magnifier, its Copy menu or a link's preview. */
+:where([data-lg-button],[data-lg-segmented],[data-lg-switch],[data-lg-slider],[data-lg-menu-popup],[data-lg-grabber],[data-lg-dialog-action],[data-lg-dialog-title],[data-lg-toolbar],[data-lg-stepper]),:where([data-lg-button],[data-lg-segmented],[data-lg-switch],[data-lg-slider],[data-lg-menu-popup],[data-lg-dialog-action],[data-lg-toolbar],[data-lg-stepper]) :where(:not(input,textarea,[contenteditable],[contenteditable] *)){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* An iPhone's segmented control: a solid pill on a plain track, glass only while touched. */
 :where([data-lg-segmented][data-lg-solid]){position:relative;isolation:isolate;gap:5px;letter-spacing:-.016em;--lg-segment-height:32px;touch-action:pan-y;background:var(--lg-segmented-track,light-dark(rgb(118 118 128 / .12),rgb(118 118 128 / .24)))}
 :where([data-lg-solid]:has(>[data-lg-appearance=dark])){color-scheme:dark}

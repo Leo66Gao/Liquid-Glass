@@ -197,7 +197,7 @@ export function usePanelTransition({
     {
       enabled,
       movesLayout: !live,
-      openResponse: desktop ? 0.31 : replace ? 0.36 : 0.38,
+      openResponse: desktop ? 0.31 : replace ? 0.43 : 0.38,
       openDamping: desktop ? 0.79 : replace ? 0.74 : 0.82,
       closeResponse: desktop ? 0.345 : replace ? undefined : 0.62,
       closeDamping: desktop ? 0.89 : replace ? undefined : 1,

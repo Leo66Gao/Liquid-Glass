@@ -10,10 +10,22 @@ const SLIDE = { openResponse: 0.317, openDamping: 1, closeResponse: 0.29, closeD
 /** How far past its own width it starts, and how soft it is there, CSS px. */
 const PAST = 16;
 const SOFT = 4;
+/**
+ * An iPhone's banner, filmed on iOS 27.3: it drops from above the screen's top edge a little too far
+ * and back, and widens from a sixth of its width on a slower spring.
+ */
+const DROP = { openResponse: 0.562, openDamping: 0.63, closeResponse: 0.372, closeDamping: 0.8 };
+const WIDEN = { openResponse: 0.865, openDamping: 0.74, closeResponse: 0.372, closeDamping: 0.8 };
+const NARROW = 0.17;
+/** How far above the screen it starts, and the longest way down for one placed lower, CSS px. */
+const ABOVE = 17;
+const LONGEST = 160;
 
 export interface GlassNotificationProps extends Omit<GlassSurfaceProps, "title" | "as"> {
   title: ReactNode;
   icon?: ReactNode;
+  /** When it came, such as "now". Shown small at the end of the title's line. */
+  time?: ReactNode;
   action?: { label: string; onClick: () => void };
   onDismiss?: () => void;
   dismissLabel?: string;
@@ -21,38 +33,61 @@ export interface GlassNotificationProps extends Omit<GlassSurfaceProps, "title" 
 
 /** Persistent in-app status. The parent owns removal. Only the message is announced. */
 export function GlassNotification({
-  title, icon, action, onDismiss, dismissLabel = "Dismiss", children, ref, ...props
+  title, icon, time, action, onDismiss, dismissLabel = "Dismiss", children, ref, ...props
 }: GlassNotificationProps) {
   const scene = useGlassScene();
   const node = useRef<HTMLDivElement>(null);
   const merged = useMergedRef<HTMLDivElement>(node, ref as React.Ref<HTMLDivElement>);
   const [leaving, leave] = useState(false);
-  // Measured on the Mac only. Touch keeps the short drop from above.
-  const slides = macLike(scene);
+  const mac = macLike(scene);
+  const drop = useRef({ shown: 0, way: 0 });
+  // On an iPhone only the first card drops in like a banner. Those a stack unfolds keep a short fall.
+  const slides = () => mac || !node.current?.previousElementSibling;
   useIsomorphicLayoutEffect(() => {
-    node.current?.toggleAttribute("data-lg-slides", slides);
-  }, [slides]);
-  useGlassTransition(!leaving, !slides, (v) => {
+    node.current?.toggleAttribute("data-lg-slides", slides());
+  }, [mac]);
+  useGlassTransition(!leaving, false, (v) => {
     const el = node.current;
-    if (!el || !slides) return;
+    if (!mac && el) {
+      // Measured before the first frame moves it, and again when it leaves.
+      if (v === 0 || v === 1) drop.current.way = Math.min(LONGEST, el.getBoundingClientRect().bottom + ABOVE);
+      drop.current.shown = v;
+    }
+  }, { ...(mac ? SLIDE : DROP), waitForGlass: node, movesLayout: false });
+  useGlassTransition(!leaving, false, (v) => {
+    const el = node.current;
+    if (!el || !slides()) return;
     const away = 1 - v;
-    const shown = Math.min(1, Math.max(0, v));
-    glideStyle(scene, el, {
-      transform: v === 1 ? "" : `translate3d(${(away * (el.offsetWidth + PAST)).toFixed(2)}px,0,0)`,
-      opacity: v === 1 ? "" : String(shown),
-    });
-    const soft = Math.round(away * SOFT * 2) / 2;
+    let soft: number;
+    if (mac) {
+      glideStyle(scene, el, {
+        transform: v === 1 ? "" : `translate3d(${(away * (el.offsetWidth + PAST)).toFixed(2)}px,0,0)`,
+        opacity: v === 1 ? "" : String(Math.min(1, Math.max(0, v))),
+      });
+      soft = away * SOFT;
+    } else {
+      const { shown, way } = drop.current;
+      const wide = NARROW + (1 - NARROW) * Math.max(0, v);
+      const rest = v === 1 && shown === 1;
+      glideStyle(scene, el, {
+        transform: rest ? "" : `translate3d(0,${(Math.max(-1, shown - 1) * way).toFixed(2)}px,0) scale(${wide.toFixed(4)},1)`,
+        opacity: rest ? "" : String(Math.min(1, Math.max(0, v * 12))),
+      });
+      soft = SOFT * Math.max(0, 1 - v / 0.6);
+    }
+    soft = Math.round(soft * 2) / 2;
     if (soft > 0) el.style.setProperty("--_lg-soft", `blur(${soft}px)`);
     else el.style.removeProperty("--_lg-soft");
-  }, { ...SLIDE, waitForGlass: node, onRest: () => { if (leaving) onDismiss?.(); } });
-  return <GlassSurface floating="banner" enter adaptive={false} radius={20} {...props} ref={merged} data-lg-notification="">
+  }, { ...(mac ? SLIDE : WIDEN), waitForGlass: node, onRest: () => { if (leaving) onDismiss?.(); } });
+  return <GlassSurface floating="banner" enter adaptive={false} radius={mac ? 20 : 23} {...props} ref={merged} data-lg-notification="">
     {icon && <span aria-hidden="true">{icon}</span>}
     <div role="status" aria-atomic="true">
       <strong>{title}</strong>
       {children}
     </div>
+    {time && <time>{time}</time>}
     {action && <ActionButton type="button" onClick={action.onClick}>{action.label}</ActionButton>}
-    {onDismiss && <ActionButton type="button" aria-label={dismissLabel} onClick={() => slides ? leave(true) : onDismiss()}>
+    {onDismiss && <ActionButton type="button" aria-label={dismissLabel} onClick={() => leave(true)}>
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
         <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>

@@ -957,7 +957,7 @@ vec4 composeWithLens(vec2 p) {
     shade = clamp(thrown * f.alpha * (1.0 - cover), 0.0, 1.0);
     // The dispersion pass adds its own outer lip after sampling this hairline.
     float line = thumb ? thumbOutline(p, f.n, f.d) * lift
-                       : min((tab ? 0.3 : 1.35) * lift * hairline(p, f.n, f.d), 0.6);
+                       : min((tab ? (uTouch > 0.5 ? 0.18 : 0.3) : 1.35) * lift * hairline(p, f.n, f.d), 0.6);
     shade += line * f.alpha * (1.0 - shade);
   }
 

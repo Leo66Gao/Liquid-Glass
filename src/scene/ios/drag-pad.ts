@@ -46,6 +46,9 @@ export interface DragPad {
   destroy(): void;
 }
 
+/** How soon after a touch iOS takes the next one for a double tap, ms. */
+const SECOND_TAP_MS = 500;
+
 /** Scroll content extent, re-centre period and idle time. */
 export const pad = { extent: 4e5, period: 120, idleMs: 150, haltFrames: 1 } as const;
 
@@ -220,10 +223,36 @@ export function createDragPad(
     const final = Array.from(event.changedTouches ?? []).find(t => t.identifier === primary);
     if (final || touches === 0) {
       primary = undefined;
+      followed = false;
+      expectSecond();
       end(event.type === "touchend", final);
       idleSoon();
     }
   };
+  // iOS takes a tap and then a hold on the same spot for selecting text, whatever `user-select`
+  // says: its magnifier comes up and takes the touch. So the default of a touch right after
+  // another is prevented. That one doesn't scroll the pad, and is followed by its own events. The
+  // listener is there only for that moment, since one that can prevent slows every touch down.
+  let again = 0;
+  let followed = false;
+  const second = (event: TouchEvent) => {
+    if (!event.cancelable || event.targetTouches.length > 1) return;
+    event.preventDefault();
+    followed = true;
+  };
+  const expectSecond = () => {
+    window.clearTimeout(again);
+    scroller.addEventListener("touchstart", second, { passive: false, signal: abort.signal });
+    again = window.setTimeout(() => scroller.removeEventListener("touchstart", second), SECOND_TAP_MS);
+  };
+  scroller.addEventListener(
+    "touchmove",
+    (event) => {
+      const touch = followed && on ? event.targetTouches[0] : undefined;
+      if (touch) handlers.move(localPoint(touch));
+    },
+    listen,
+  );
   scroller.addEventListener(
     "touchstart",
     (event) => {
