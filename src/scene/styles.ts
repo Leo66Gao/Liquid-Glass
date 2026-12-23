@@ -211,15 +211,17 @@ const css = `
   content:"";position:absolute;inset:0;border-radius:inherit;background:var(--lg-switch-thumb,#fff);
   opacity:var(--_lg-band,1);--_lg-r:31.25%
 }
-:where([data-lg-switch-thumb]>[data-lg-thumb-face])::after{
-  content:"";position:absolute;inset:9%;border-radius:999px;background:var(--lg-switch-thumb,#fff)
+/* A real element, since glass above can't see ::before. At rest it fills the knob for that. */
+:where([data-lg-switch-thumb]>[data-lg-thumb-face]>span){
+  position:absolute;inset:9%;border-radius:999px;background:var(--lg-switch-thumb,#fff)
 }
+:where([data-lg-switch-thumb]>[data-lg-thumb-face]:not([data-lg-ignore])>span){inset:.75px}
 @supports (clip-path:shape(from 0 0,hline to 100%,vline to 100%,close)){
   :where([data-lg-switch-thumb]>[data-lg-thumb-face])::before{border-radius:0}
 }
 /* A circular end eases into a longer, continuous shoulder over 1.6 radii.
    Clip the paint only, leaving the raised lens, shadow and hit area intact. */
-:where([data-lg-switch-track]),:where([data-lg-switch-thumb]>[data-lg-thumb-face])::before,:where([data-lg-segment-face])::before{
+:where([data-lg-switch-track]),:where([data-lg-switch-thumb]>[data-lg-thumb-face])::before,:where([data-lg-segment-face]){
   --_lg-a:calc(.105 * var(--_lg-r));--_lg-b:calc(.293 * var(--_lg-r));
   --_lg-c:calc(.544 * var(--_lg-r));--_lg-d:calc(.75 * var(--_lg-r));--_lg-e:calc(1.6 * var(--_lg-r));
   clip-path:shape(from 0 50%,
@@ -670,12 +672,19 @@ const css = `
 @media (prefers-reduced-motion:no-preference){:where([data-lg-platform=ios]) :where([data-lg-button]>[data-lg-button-face]){transition:opacity .2s}}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup])){--lg-menu-padding:10px;--lg-menu-row:42px;--lg-menu-destructive:light-dark(#f83337,#ff898d)}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-item]){padding-inline:18px 12px}
-:where([data-lg-platform=ios]) :where([data-lg-menu-content]:has([data-lg-menu-check],[aria-checked])>[data-lg-menu-item]){padding-inline-start:38px}
+:where([data-lg-platform=ios]) :where([data-lg-menu-content]:has([data-lg-menu-check],[aria-checked])>[data-lg-menu-item]){padding-inline-start:35px;gap:13px}
+:where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-check]){width:15.5px;height:15.5px;inset-inline-start:10.4px}
+:where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-separator]){margin-inline:14px}
+:where([data-lg-platform=ios]) :where([data-lg-menu-popup] [data-lg-menu-actions]>[data-lg-menu-item]){padding-inline:1px;gap:3.4px;min-height:56.4px}
+:where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-subtitle]){opacity:.6}
+[data-lg-menu-content][data-lg-upward]{display:flex;flex-direction:column-reverse}
+[data-lg-menu-content][data-lg-upward]>*{flex:none}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-overlay]:not([data-placement=bottom])){padding-block:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom))}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-popup]:not([data-lg-sheet],[data-lg-action-sheet])){--lg-dialog-width:320px;--lg-dialog-padding:22px 16px 16px;--lg-dialog-action-height:48px}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-title],[data-lg-dialog-description]){padding-inline:15px}
+[data-lg-platform=ios] :where([data-lg-dialog-popup]:not([data-lg-sheet],[data-lg-action-sheet],[data-lg-appearance=dark])) [data-lg-dialog-action]{--_lg-dialog-sec:light-dark(rgb(0 0 0 / .14),rgb(255 255 255 / .14))}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-title]){font-weight:600}
-:where([data-lg-platform=ios]) :where([data-lg-dialog-description]){margin-top:5px;font-size:15px;opacity:.6}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-description]){margin-top:5px;font-size:15px;opacity:.55}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-actions]){gap:8px;margin-top:19px}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-action]){font-size:17px;font-weight:500}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-action=destructive]){color:var(--lg-dialog-destructive,light-dark(#d91d1f,#ff898d));background:var(--lg-dialog-action-bg,var(--_lg-dialog-sec))}
@@ -693,8 +702,7 @@ const css = `
 :where([data-lg-solid]>[data-lg-segment][data-selected]){font-weight:600}
 :where([data-lg-solid]:has(>[data-lg-held])>[data-lg-segment][data-selected]:not([data-lg-held])){font-weight:500}
 :where([data-lg-solid]>[data-lg-held]){font-weight:600}
-:where([data-lg-segment-face]){position:absolute;left:0;top:0;border-radius:999px;opacity:0;pointer-events:none;--_lg-r:16px}
-:where([data-lg-segment-face])::before{content:"";position:absolute;inset:0;background:var(--lg-segmented-pill,light-dark(#fff,rgb(235 235 245 / .3)))}
+:where([data-lg-segment-face]){position:absolute;left:0;top:0;border-radius:999px;opacity:0;pointer-events:none;--_lg-r:16px;background:var(--lg-segmented-pill,light-dark(#fff,rgb(235 235 245 / .3)))}
 /* After control resets so background:none on buttons cannot erase the fallback. */
 :where([data-lg-fallback],[data-lg-group]:not([data-lg-entered]) [data-lg-button]){
   background-color:var(--lg-fallback-light,rgb(250 250 252 / .82));

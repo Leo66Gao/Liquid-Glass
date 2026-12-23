@@ -15,6 +15,7 @@ import {
   captureDrag,
   chain,
   fitFace,
+  seenAtRest,
   pointIn,
   prefersReducedMotion,
   useClickGuard,
@@ -173,6 +174,7 @@ export function GlassSwitch({
         applied.current.on = frame.on;
         root.toggleAttribute("data-lg-on", frame.on);
       }
+      seenAtRest(scene, root, fixed ? [thumb, face.current] : [face.current], !frame.moving && faceOpacity === 1);
       if (fixed && scene && thumb) {
         const base = rtl.current ? s.size.width - thumbSize.width : 0;
         const shapes = engine.thumbShapes(thumbSize, frame);
@@ -393,7 +395,7 @@ export function GlassSwitch({
           data-lg-switch-thumb=""
           data-lg-ignore={fixed ? "" : undefined}
         >
-          <span ref={face} data-lg-thumb-face="" data-lg-ignore="" />
+          <span ref={face} data-lg-thumb-face="" data-lg-ignore=""><span /></span>
         </span>
       </button>
       {name !== undefined && checked && (

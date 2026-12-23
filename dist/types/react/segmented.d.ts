@@ -39,8 +39,13 @@ export interface GlassSegmentedProps extends Omit<ComponentPropsWithRef<"div">, 
  * A segmented control or tab bar. The selected segment sits on a glass pill; pressing lifts it
  * into a magnifying lens that can be dragged between segments, stretching the bar at its ends,
  * and settles on the nearest segment. Keyboard: arrows, Home and End move and select.
+ *
+ * On an iPhone it is Apple's there: a solid pill on a plain track, glass only while touched. Give
+ * it a material, tint or radius, or make it floating, for a bar of glass.
  */
-export declare function GlassSegmented({ value: valueProp, defaultValue, onValueChange, kind, disabled, specular, material, tint, radius, segmentRadius, labelsInGlass, bleed, floating, appearance, name, ref, children, onPointerDown, onPointerMove, onPointerLeave, onPointerUp, onPointerCancel, onLostPointerCapture, onKeyDown, fold, ...props }: GlassSegmentedProps & {
+export declare function GlassSegmented({ value: valueProp, defaultValue, onValueChange, ...props }: GlassSegmentedProps): import("react").JSX.Element;
+/** @internal The bar of glass, which tab bars are made of too. */
+export declare function SegmentedBar({ value: valueProp, defaultValue, onValueChange, kind, disabled, specular, material, tint, radius, segmentRadius, labelsInGlass, bleed, floating, appearance, name, ref, children, onPointerDown, onPointerMove, onPointerLeave, onPointerUp, onPointerCancel, onLostPointerCapture, onKeyDown, fold, ...props }: GlassSegmentedProps & {
     /** @internal The tab bar's minimize motion, which reshapes the glass while it is set. */
     fold?: RefObject<BarFold | null>;
 }): import("react").JSX.Element;

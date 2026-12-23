@@ -12,7 +12,7 @@ export interface PressFrame {
     /** Corner scale including the pull. Defaults to the uniform press scale. */
     readonly radiusScale?: number;
     readonly light: number;
-    /** Light around the pointer of a mouse press, in the button's px. */
+    /** Light around the pointer or the finger of a press, in the button's px. */
     readonly glow?: {
         readonly x: number;
         readonly y: number;

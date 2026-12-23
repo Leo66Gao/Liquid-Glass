@@ -118,6 +118,8 @@ export interface GlassMenuPopupProps extends Omit<ComponentPropsWithRef<"div">, 
     /** Panel width in pixels. Defaults to the CSS variable --lg-menu-width or 256. */
     width?: number;
 }
+/** The room a panel keeps from the window's edges, px. */
+export declare const VIEWPORT_MARGIN = 8;
 interface Placement {
     readonly left: number;
     readonly top: number;

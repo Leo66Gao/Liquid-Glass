@@ -441,6 +441,13 @@ const SWITCH_DELAY = 150;
 const TYPEAHEAD_MS = 600;
 /** The room a panel keeps from the window's edges, px. */
 export const VIEWPORT_MARGIN = 8;
+/**
+ * A button's menu on an iPhone, measured on iOS 27.3: how far it stays from the screen's edges, and
+ * how near the middle its button must be for the menu to centre on it. Others line up with the
+ * button's outer edge.
+ */
+const TOUCH_MARGIN = 27;
+const TOUCH_MIDDLE = 20;
 /** The same for menus under a mouse, as on a Mac. */
 const MAC_MARGIN = 6;
 // Mobile browsers can include the canvas's shadow overhang in innerHeight.
@@ -638,10 +645,8 @@ function MenuPanel({
   const mac = macLike(scene);
   const dropped = mac && !menu.sub && !menu.point && !alignItem && !keep;
   const keepTrigger = keep || (mac && !menu.sub && !menu.point);
-  const margin = mac ? MAC_MARGIN : VIEWPORT_MARGIN;
-  // An iPhone centers a button's menu on it.
-  const centered = !mac && !menu.sub && !menu.point && !alignItem;
-  const align = ownAlign ?? (centered ? "center" : "start");
+  const touched = !mac && !menu.sub && !menu.point && !alignItem;
+  const align = ownAlign ?? (touched ? "center" : "start");
   const offset = ownOffset ?? (dropped ? MAC_DROP : 0);
   const alignOffset =
     ownAlignOffset ?? (dropped ? MAC_OUTSET : mac && alignItem && !menu.sub ? -PANEL_INSET : 0);
@@ -791,9 +796,17 @@ function MenuPanel({
     // Before measuring: a panel may be at least as wide as its trigger.
     node.style.setProperty("--lg-anchor-width", `${anchor.width}px`);
     const size = { width: node.offsetWidth, height: Math.min(maxHeight, inner.scrollHeight) };
+    const margin = mac
+      ? MAC_MARGIN
+      : touched
+        ? Math.max(VIEWPORT_MARGIN, Math.min(TOUCH_MARGIN, (frame.width - size.width) / 2))
+        : VIEWPORT_MARGIN;
     const rtl = getComputedStyle(node).direction === "rtl";
+    const aside = anchor.x + anchor.width / 2 - frame.width / 2;
     const logical =
-      rtl && (side === "bottom" || side === "top") && align !== "center"
+      touched && !ownAlign
+        ? Math.abs(aside) <= TOUCH_MIDDLE ? "center" : aside < 0 ? "start" : "end"
+        : rtl && (side === "bottom" || side === "top") && align !== "center"
         ? align === "start"
           ? "end"
           : "start"
@@ -852,6 +865,11 @@ function MenuPanel({
     node.style.top = `${top}px`;
     node.style.maxHeight = `${Math.floor(next.maxHeight)}px`;
     node.dataset.side = next.side;
+    // Opening upwards, an iPhone turns the order round: the first item stays nearest the finger.
+    inner.toggleAttribute(
+      "data-lg-upward",
+      touched && next.side === "top" && size.height <= next.maxHeight,
+    );
     const panelRect = { x: 0, y: 0, width: size.width, height: Math.floor(next.maxHeight) };
     let buttonRect: Rect = { ...anchor, x: anchor.x - left, y: anchor.y - top };
     if (keepTrigger) {
@@ -888,7 +906,8 @@ function MenuPanel({
     alignItem,
     keepTrigger,
     mac,
-    margin,
+    touched,
+    ownAlign,
     dropped,
     ownOffset,
     syncScrollCue,
@@ -1247,7 +1266,9 @@ function MenuPanel({
       moveTo(group[(group.indexOf(items[current]!) + delta + group.length) % group.length]);
       return;
     }
-    switch (event.key) {
+    const upward = content.current?.hasAttribute("data-lg-upward");
+    const key = !upward ? event.key : event.key === "ArrowDown" ? "ArrowUp" : event.key === "ArrowUp" ? "ArrowDown" : event.key;
+    switch (key) {
       case "ArrowDown":
         next = current < 0 ? 0 : current + 1;
         break;

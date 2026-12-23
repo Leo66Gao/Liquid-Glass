@@ -524,6 +524,24 @@ export function fitFace(
   faceInsets.set(face, inset);
 }
 
+const resting = new WeakMap<Element, boolean>();
+
+/**
+ * A knob's solid face is left out of what glass sees while it moves: its own lens lies over it, and it
+ * changes on every frame. At rest it is part of the page again, for the pop-ups that open above it.
+ */
+export function seenAtRest(
+  scene: GlassScene | null,
+  owner: HTMLElement | null,
+  parts: readonly (HTMLElement | null)[],
+  rests: boolean,
+): void {
+  if (!scene || !owner || (resting.get(owner) ?? false) === rests) return;
+  resting.set(owner, rests);
+  for (const part of parts) part?.toggleAttribute("data-lg-ignore", !rests);
+  scene.invalidate(owner);
+}
+
 /** An element's border box in another element's px (before either's transforms). */
 export function rectIn(element: Element, container: HTMLElement): Rect {
   const a = element.getBoundingClientRect();

@@ -1,6 +1,6 @@
 export { createPressMachine, pressScale, pressShapes } from "./press";
 export type { PressFrame, PressMachine, PressOptions } from "./press";
-export { createLensMachine, lensRoom, lensShapes } from "./lens";
+export { createLensMachine, lensRoom, lensShapes, liftedShapes } from "./lens";
 export type { LensFrame, LensLayout, LensMachine } from "./lens";
 export { createHighlightMachine, highlightShapes } from "./highlight";
 export type { HighlightFrame, HighlightMachine } from "./highlight";

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- An iPhone version of the glass, measured on iOS 27.3, for touch screens: colors of tinted glass,
+  edge light, the light around a finger, the segmented control, menus, popovers with their tip,
+  alerts, sheets, search fields and notifications. `platform` on the scene picks `"mac"` or `"ios"`.
+- Glass no longer turns light or dark, or dims, by itself on touch screens. `toneFlips={true}` brings
+  that back.
+- Notifications can show a `time`.
+- Pop-ups show the switches, sliders and segments beneath them.
+- Holding a control on an iPhone no longer brings up the text magnifier, and one-frame flashes of
+  another control's glass are gone.
+
 - A mouse press looks the same on every glass button, as filmed on macOS: 3 px of growth and light
   around the pointer on regular, clear, prominent and toggled glass. Toolbar pieces and clickable
   panels light up too.

@@ -19,6 +19,10 @@ export interface MaterialOptions {
     readonly width: number;
     readonly height: number;
     readonly tint: Rgba | null;
+    /** iPhone glass: it takes a tint differently than a Mac's. */
+    readonly touch?: boolean;
+    /** 0..1: how dark the page behind a modal panel is, which its glass shows. */
+    readonly dim?: number;
     /** 0..1: how far the glass has turned into a solid page, as a tall sheet does. */
     readonly solid?: number;
     /**

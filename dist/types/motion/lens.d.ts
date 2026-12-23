@@ -28,6 +28,10 @@ export interface LensFrame {
     readonly hoverPill: Rect | null;
     readonly hoverAlpha: number;
     readonly selected: number;
+    /** The segment a finger is over, or the selected one. */
+    readonly highlighted: number;
+    /** Held up as a lens, or on its way there. */
+    readonly raised: boolean;
     readonly moving: boolean;
 }
 export interface LensMachine {
@@ -82,6 +86,8 @@ export declare function lensShapes(frame: LensFrame, radius: {
     selectionColor?: Rgba;
     tabBar?: boolean;
 }): Shape[];
+/** The clear lens an iPhone's solid pill turns into, alone: its track and pill are the page's. */
+export declare function liftedShapes(frame: LensFrame): Shape[];
 /**
  * The room a lens needs around its bar: the height of the lens the surface's shadow ring is
  * sized for, and how far the lens can reach past the bar's edges at its largest.

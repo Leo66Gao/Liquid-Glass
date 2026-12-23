@@ -10,6 +10,7 @@ import { placeThumb, sliderFill, thumbTransform, useThumbStage } from "./thumb-s
 import {
   captureDrag,
   fitFace,
+  seenAtRest,
   pointIn,
   prefersReducedMotion,
   rectIn,
@@ -231,6 +232,7 @@ export function GlassSlider({
             ahead?.plan((f) => ({ opacity: String(1 - f.progress) })),
           );
         applied.current = { position, face: opacity, pull: frame.pull };
+        seenAtRest(scene, root, [thumb, face.current], !frame.moving && opacity === 1);
         const base = dir === 1 ? 0 : width;
         const travel = travelAt(progress, frame.pull);
         const shapes = engine.thumbShapes(thumbSize, frame, false, "slider");
@@ -274,6 +276,7 @@ export function GlassSlider({
         setThumbSize(s.size);
       const shapes = engine.thumbShapes(s.size, frame, false, "slider");
       fitFace(face.current, s.size, shapes, frame.clarity);
+      seenAtRest(scene, root, [face.current], !frame.moving && opacity === 1);
       return { shapes, moving: frame.moving };
     },
     "still",

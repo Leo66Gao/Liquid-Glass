@@ -7,7 +7,7 @@
  * Layout is never written between the reads and the post; canvas placement changes are applied
  * after posting.
  */
-import type { Appearance, MaterialKind, PreparedMotion, Radii, Shape } from "../protocol";
+import type { Platform, Appearance, MaterialKind, PreparedMotion, Radii, Shape } from "../protocol";
 import type { Floating, TintAmount } from "../core/material";
 import type { RadiusSpec } from "../core/geometry";
 import type { DragPad, DragPadHandlers } from "./ios/drag-pad";
@@ -39,8 +39,17 @@ export interface GlassSceneOptions {
      * reports the tone its labels should take (`data-lg-tone`, `onTone`). Default: true.
      */
     readonly adaptive?: boolean;
-    /** In auto mode, fine pointers keep system tone and coarse pointers retain adaptive flips. */
+    /**
+     * Go further than Apple's glass for readability: small regular glass turns light or dark with what
+     * is behind it, and clear glass dims bright content. "auto" is what Apple does, on the Mac and the
+     * iPhone alike: neither. Default: "auto".
+     */
     readonly toneFlips?: boolean | "auto";
+    /**
+     * Whose version of the glass: colors, sizes, pop-up places and motion of a Mac or of an iPhone.
+     * "auto" picks the iPhone's on touch screens and the Mac's under a mouse. Default: "auto".
+     */
+    readonly platform?: Platform | "auto";
     /**
      * Every surface's default for `specular`: highlights that follow the pointer, or the device's
      * tilt. Apple's glass doesn't do this on the Mac. Default: false.
@@ -77,6 +86,8 @@ export interface SurfaceOptions {
     readonly floating?: Floating;
     /** 0..1: how far the glass has turned into a solid page, as a tall sheet does. */
     readonly solid?: number;
+    /** 0..1: how dark the page behind a modal panel is, which its glass shows. */
+    readonly dim?: number;
     /**
      * Light or dark glass for this surface whatever the scene's appearance (a media viewer that
      * is always dark). Default: the scene's.
@@ -145,6 +156,8 @@ export interface GlassScene {
     readonly reducedMotion: boolean;
     /** Whether input can come from 120 Hz controllers (iOS, iPadOS). */
     readonly controllers: boolean;
+    /** Whose glass this is: see the `platform` option. */
+    readonly platform: Platform;
     /** Why glass is unavailable, once the renderer has failed (surfaces then fall back to CSS). */
     readonly error: string | null;
     addSurface(element: HTMLElement, options?: SurfaceOptions): GlassSurfaceHandle;

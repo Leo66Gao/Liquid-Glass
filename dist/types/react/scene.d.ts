@@ -1,7 +1,7 @@
 import { type GlassHapticHandler } from "./haptics";
 import type { ComponentPropsWithRef } from "react";
 import type { TintAmount } from "../core/material";
-import type { Appearance, MaterialKind } from "../protocol";
+import type { Appearance, MaterialKind, Platform } from "../protocol";
 import type { GlassScene as Scene } from "../scene/scene";
 export interface GlassSceneProps extends ComponentPropsWithRef<"div"> {
     /** Capture a wider ancestor for overlays that render in a portal, such as document.body. */
@@ -27,12 +27,19 @@ export interface GlassSceneProps extends ComponentPropsWithRef<"div"> {
     /** Count frames and timings for `useGlassTelemetry`. Default: false. */
     telemetry?: boolean;
     /**
-     * Adapt glass to what is behind it (small regular glass flips light/dark, clear glass dims
-     * bright content, labels follow `data-lg-tone`). Default: true.
+     * Adapt glass to what is behind it (its shadow and veil deepen over text). Default: true.
      */
     adaptive?: boolean;
-    /** Whether small regular glass changes appearance over contrasting content. */
+    /**
+     * Go further than Apple for readability: small regular glass turns light or dark with what is
+     * behind it, and clear glass dims bright content. Default: "auto", as Apple does: neither.
+     */
     toneFlips?: "auto" | boolean;
+    /**
+     * Whose version of the glass: a Mac's or an iPhone's colors, sizes, pop-up places and motion.
+     * Default: "auto", the iPhone's on touch screens and the Mac's under a mouse.
+     */
+    platform?: Platform | "auto";
     /** Highlights that follow the pointer (or device tilt) on every surface. Default: false. */
     specular?: boolean;
 }
@@ -52,5 +59,5 @@ export declare function sameSceneOptions(a: SceneOptions, b: SceneOptions): bool
  * loads when the first scene mounts; until then components render as plain DOM and
  * `useGlassScene()` returns null.
  */
-export declare function GlassScene({ captureRoot, captureClosest, material, onHaptic, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, specular, children, ref, ...props }: GlassSceneProps): import("react").JSX.Element;
+export declare function GlassScene({ captureRoot, captureClosest, material, onHaptic, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, platform, specular, children, ref, ...props }: GlassSceneProps): import("react").JSX.Element;
 export {};

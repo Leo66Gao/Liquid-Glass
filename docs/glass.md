@@ -25,28 +25,27 @@ glass only gets hazier with it.
 createGlassScene({ tintAmount: 0.25 }); // scene.configure({ tintAmount }) changes it live
 ```
 
+## Mac or iPhone
+
+`<GlassScene platform="auto">` gives touch screens the iPhone's version of the glass and a mouse the
+Mac's: colors of tinted glass, edge light, sizes, where pop-ups open and how everything moves. Set
+`"mac"` or `"ios"` to pick one. `scene.platform` tells which is in use, and the scene's element carries
+`data-lg-platform`. The Mac's is measured on macOS 27.3, the iPhone's on iOS 27.3 in the simulator.
+
 ## Readability: glass adapts to what is behind it
 
 The worker measures what is behind every surface it draws (mean luma, contrast, the bright
 share and fine detail, on the GPU) and the page adapts the glass:
 
-- **Small regular glass can change tone.** With the default `toneFlips="auto"`,
-  fine pointers keep the system or explicitly selected appearance. This follows the
-  Mac glass and toolbar captures. Coarse pointers retain the existing unverified
-  thresholds. Set `toneFlips={true}` for the previous behavior on every input or
-  `toneFlips={false}` to keep appearance stable without disabling shadows or dimming.
-  When enabled, controls, toolbars and tab bars (88 px or less on the shorter
-  side, not floating, not tinted, no pinned `appearance`) turn into dark glass over dark content
-  and light glass over light content, with hysteresis: in light mode dark below a
-  mean luma of 0.34 and light again above 0.48, in dark mode light above 0.63 and dark again below
-  0.46. After the first reading, changes must persist for 0.35 s and cross-fade over 0.5 s.
-  Tab bars keep their floating shadow while adapting with nearby controls.
-  Larger glass (panels, menus, sidebars) never flips, and
-  glass inside glass follows the glass it sits on.
-- **Regular glass softens busy backgrounds** by reducing contrast and saturation behind
-  labels. Its shadow deepens over text (up to 2.5×) and lightens over flat light backgrounds.
-- **Clear glass dims bright content.** A black layer under the glass at up to 35%, plus up to 25% more over busy content with bright strokes, and a σ 3 px
-  frost over dense text. Over flat, light content it takes dark labels and no dimming.
+- **Nothing changes tone by default,** on the Mac or the iPhone, as with Apple's glass.
+  `toneFlips={true}` goes further than Apple for readability. Controls, toolbars and tab bars (88 px
+  or less on the shorter side, not floating, not tinted, no pinned `appearance`) then turn dark over
+  dark content and light over light content: in light mode dark below a mean luma of 0.34 and light
+  again above 0.48, in dark mode light above 0.63 and dark again below 0.46, after 0.35 s and with a
+  0.5 s cross-fade. Clear glass then also dims bright content (up to 35%, 25% more over busy content)
+  and softens dense text.
+- **Regular glass softens busy backgrounds** on the Mac by reducing contrast and saturation behind
+  labels. An iPhone's doesn't. Shadows deepen over text and lighten over flat light backgrounds on both.
 - **Labels follow.** Each surface carries `data-lg-tone="light|dark"`: the tone its labels
   should take ("dark" glass wants light labels). By default the resolved
   appearance sets the surface text to `--lg-label-light` (default `#000`) or

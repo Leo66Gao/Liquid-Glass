@@ -8,14 +8,14 @@ the types under `dist/types/react`.
 
 | Component | What |
 | --- | --- |
-| `GlassScene` | The root. Props: `material` (`"regular"`, `"clear"`), `appearance` (`"light"`, `"dark"`, `"auto"`), `tintAmount` (`"clear"`, `"default"`, `"tinted"` or 0..1, see Materials), `backdrop` (CSS color shown where the page is transparent), `adaptive` (default true, see Readability), `specular` (default false), `telemetry`. |
+| `GlassScene` | The root. Props: `material` (`"regular"`, `"clear"`), `appearance` (`"light"`, `"dark"`, `"auto"`), `tintAmount` (`"clear"`, `"default"`, `"tinted"` or 0..1, see Materials), `backdrop` (CSS color shown where the page is transparent), `platform` (`"auto"`, `"mac"` or `"ios"`: whose version of the glass, see [glass.md](glass.md)), `adaptive` (default true, see Readability), `specular` (default false), `telemetry`. |
 | `GlassSurface` | Glass behind its children. `as` or `render` makes any element glass. Props: `material`, `appearance`, `tint`, `radius` (`"capsule"`, a number or four), `smoothing` (see Corners), `floating` (menus, popovers, dialogs: panel look, deeper shadow), `labelsInGlass`, `bleed`, `adaptive`, `specular`. |
 | `GlassButton` | A real `<button>` that is glass: a mouse press grows it 3 px and lights it around the pointer, whatever its material or tint, as on macOS. Touch presses stretch and rebound. Set `pressScale` for custom growth. |
 | `GlassHighlight` | Inside a surface: a pill that follows a target element (the hovered row), concentric with the surface's corners near them. |
 | `GlassToolbar`, `GlassToolbarButton`, `GlassToolbarSeparator`, `GlassToolbarSpacer` | A row of tools on one piece of glass, with a pill under the tool being pointed at. A spacer (`sizing="fixed"` or `"flexible"`) splits the bar into separate pieces of glass. Arrow keys, Home and End move between tools. |
 | `GlassTabBar`, `GlassTab` | A floating tab bar of tabs (`icon` over `label`), whose selection lifts into a lens that follows a drag and stretches the bar at its ends. |
 | `GlassSegmented`, `GlassSegmentedItem` | Tabs or a choice: the selected segment sits on a pill concentric with the bar; pressing lifts a lens a third of its height past each end, which follows the pointer and glides to a tapped segment; a hovering mouse shows a faint pill. Keyboard: arrows, Home, End. |
-| `GlassMenu`, `GlassMenuTrigger`, `GlassMenuPopup`, `GlassMenuItem`, `GlassMenuSeparator`, `GlassMenuHeading`, `GlassMenuSubmenu`, `GlassMenuSubmenuTrigger`, `GlassMenuSubmenuPopup` | With a mouse, the menu drops below its button at once and fades away, placed as on a Mac. On touch the trigger morphs into it. Set `width`, `maxHeight`, `radius`, `material` and `tint` on `GlassMenuPopup`. A submenu flies out beside its row with a mouse and expands over it on touch; `presentation` (`"side"` or `"stack"`) picks one. Items support `subtitle`, `destructive`, `checked` with `role="menuitemradio"` or `role="menuitemcheckbox"`, links via `render`, and `closeOnSelect={false}`. Navigate with arrows, Home, End or typeahead. Escape closes one level. |
+| `GlassMenu`, `GlassMenuTrigger`, `GlassMenuPopup`, `GlassMenuItem`, `GlassMenuSeparator`, `GlassMenuHeading`, `GlassMenuSubmenu`, `GlassMenuSubmenuTrigger`, `GlassMenuSubmenuPopup` | With a mouse, the menu drops below its button at once and fades away, placed as on a Mac. On touch the trigger morphs into it, centred on a button in the middle of the screen, else lined up with the button's outer edge, 27 px from the sides. Opening upwards there, the order turns round as on an iPhone, so the first item stays by the finger. Set `width`, `maxHeight`, `radius`, `material` and `tint` on `GlassMenuPopup`. A submenu flies out beside its row with a mouse and expands over it on touch; `presentation` (`"side"` or `"stack"`) picks one. Items support `subtitle`, `destructive`, `checked` with `role="menuitemradio"` or `role="menuitemcheckbox"`, links via `render`, and `closeOnSelect={false}`. Navigate with arrows, Home, End or typeahead. Escape closes one level. |
 | `GlassMenuActions` | Groups related menu items into a row of icons and labels. Left and Right cycle through the actions. |
 | `GlassContextMenu`, `GlassContextMenuTrigger` | The same menu for a region: right-clicking, long-pressing or the menu key opens it at the pointer, growing out of that point (under a mouse it is there at once and fades away, as on a Mac). `ignore` leaves matching descendants to handle right-clicks and long presses. |
 | `GlassSelect`, `GlassSelectTrigger`, `GlassSelectPopup`, `GlassSelectOption`, `GlassSelectGroup`, `GlassSelectLabel`, `GlassSelectSeparator` | A select on the menu's glass: the trigger shows the chosen option (with its `icon`, or `placeholder`) and chevron, supports `size="sm"`, `invalid` (`aria-invalid`), `disabled`, `required` and `name` for forms. `GlassSelectPopup` supports `alignItemWithTrigger` (default true; false opens beside the trigger), scrollable long lists with edge cues, option `description`s, disabled options, groups, labels and separators. Arrows, Home, End, typeahead, Enter or Space to choose, Escape or a click outside to close. |
@@ -76,8 +76,8 @@ Drag the handle or use Up, Down, Home and End. The body scrolls independently.
 Stops are fractions of available height. Pass `detent` and `onDetentChange` to control the stop,
 or `defaultDetent` for the initial stop. Pass `resizeLabel` to localize the handle.
 The defaults follow Apple's [medium and large detents](https://developer.apple.com/documentation/uikit/uisheetpresentationcontroller/detent).
-The spring is fitted to a recording of UIKit on macOS. The sheet has not been compared with an
-iPhone.
+The spring is fitted to a recording of UIKit on macOS. On touch its glass and
+motion are compared with iOS 27.3.
 
 ## Sidebar and stepper
 
@@ -125,7 +125,7 @@ The selected tab stays available as search expands from the trailing side.
 Use `expanded` and `onExpandedChange` to coordinate results with the field.
 Escape clears a query first, then closes the field. Closing clears the query.
 Set `label`, `placeholder`, `clearLabel` and `closeLabel` for localization.
-The field and tab fold retain their existing springs, unverified on iPhone.
+The field looks like the iPhone's on touch. The tab fold keeps its own spring.
 
 ## Dragging tabs and switches
 
@@ -138,7 +138,7 @@ rules. The Mac segmented control has no equivalent lifted tab lens.
 On a mouse or trackpad, the lifted switch stays at a stop until the pointer crosses
 the midpoint from the thumb side. The two travel curves were fitted separately to
 AppKit NSSwitch on macOS 27.3. Reversing preserves velocity. Touch retains continuous
-travel and the provisional midpoint choice. iPhone motion remains unverified.
+travel, compared with films of iOS 27.3.
 
 ## Optional haptics
 
@@ -173,8 +173,9 @@ These are in-app messages and never request operating system notification access
 
 Under a mouse it looks and moves like a macOS notification, filmed on 27.3: it slides in from
 the right, fading and sharpening on one spring, and `onDismiss` is called once it has slid off
-again. Place it in a `position: fixed` corner so the slide adds no scrolling. Touch keeps a short
-drop from above, which has not been measured.
+again. Place it in a `position: fixed` corner so the slide adds no scrolling. On touch
+the first one is an iPhone's banner, filmed on iOS 27.3: it drops from above the screen, widening, and
+leaves the same way. `time` puts a small time such as "now" at the end of the title's line.
 
 ## Tab accessory
 

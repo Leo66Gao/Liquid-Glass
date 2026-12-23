@@ -78,7 +78,7 @@ for (const hz of [60, 120]) {
       stretchLabels: true,
     });
     button.move({ x: -310, y: 35 });
-    expect(button.advance(0)).toEqual({ ...pulled, moving: true });
+    expect(button.advance(0)).toEqual({ ...pulled, glow: { ...pulled.glow, x: 0 }, moving: true });
     const other = settle();
     expect(other.body.x + other.body.width).toBeCloseTo(90 - pulled.body.x);
     button.release();

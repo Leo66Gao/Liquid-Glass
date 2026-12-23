@@ -38,6 +38,7 @@ export {
 } from "./core/geometry";
 export type { Box, RadiusSpec } from "./core/geometry";
 export type { TintAmount } from "./core/material";
+export type { Platform } from "./protocol";
 
 export type {
   Appearance,

@@ -4,7 +4,7 @@ import type { GlassSurfaceHandle } from "../scene/scene";
 import { type PanelGeometry } from "./panel-morph";
 type ElementRef = RefObject<HTMLElement | null>;
 /** The popover's glass at `v` of its way open. */
-export declare function growingCallout(v: number, { panel, button }: PanelGeometry, radius: number, arrow: boolean): Shape[];
+export declare function growingCallout(v: number, { panel, button }: PanelGeometry, radius: number, arrow: boolean, ios?: boolean): Shape[];
 /**
  * Standard popovers scale as a unit. On iOS, where the page paints at half the glass's rate, only
  * the glass does, drawn live; the content fades in where it is laid out, clipped to the glass.

@@ -131,6 +131,11 @@ export declare function fitFace(face: HTMLElement | null, size: {
 }, shapes: readonly Shape[], 
 /** Keep this many px inside the lens, so its outline shows around the fading knob. */
 within?: number): void;
+/**
+ * A knob's solid face is left out of what glass sees while it moves: its own lens lies over it, and it
+ * changes on every frame. At rest it is part of the page again, for the pop-ups that open above it.
+ */
+export declare function seenAtRest(scene: GlassScene | null, owner: HTMLElement | null, parts: readonly (HTMLElement | null)[], rests: boolean): void;
 /** An element's border box in another element's px (before either's transforms). */
 export declare function rectIn(element: Element, container: HTMLElement): Rect;
 /** A pointer event's position in an element's px (before its transforms). */
@@ -156,6 +161,8 @@ export declare function useDragPad(scene: GlassScene | null, element: HTMLElemen
 export declare function glideStyle(scene: GlassScene | null, element: HTMLElement, style: GlideStyle | null, plan?: GlidePlan): void;
 /** Whether the page is used with a mouse or trackpad, as a Mac is. */
 export declare const desktopPointer: () => boolean;
+/** Whether glass looks and moves as on a Mac here, rather than as on an iPhone. */
+export declare const macLike: (scene: GlassScene | null) => boolean;
 export declare function runMotion(scene: ReturnType<typeof useGlassScene>, tick: (now: number) => boolean, movesLayout?: boolean): () => void;
 /** Go back to the starting value when the field's form is reset. A controlled field's owner decides. */
 export declare function useFormReset(field: RefObject<HTMLInputElement | null>, reset: (() => void) | null): void;

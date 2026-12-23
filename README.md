@@ -59,8 +59,9 @@ available the same components show a translucent CSS background.
 
 ## How close to Apple's
 
-The look and the mouse motion are measured from Apple's own controls on macOS 27.3. Touch motion
-follows iPhone behavior but hasn't been compared with a real iPhone.
+There are two versions, as Apple has: the Mac's under a mouse and the iPhone's on touch screens. Both
+are measured from Apple's own controls, on macOS 27.3 and on iOS 27.3 in the simulator. Set
+`platform` on the scene to pick one yourself.
 
 ## Change the glass
 

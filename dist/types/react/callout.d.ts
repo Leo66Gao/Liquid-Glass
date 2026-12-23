@@ -27,11 +27,16 @@ export declare function tipRect(size: {
     width: number;
     height: number;
 } | null;
+/** The iPhone's tip where `tipRect` put a Mac's. */
+export declare function pointRect(size: {
+    width: number;
+    height: number;
+}, tip: Rect): Rect;
 /** The panel and its tip in one field, so the rim runs continuously around both. */
 export declare function calloutShapes(size: {
     width: number;
     height: number;
-}, radii: Radii, tip: Rect | null): Shape[];
+}, radii: Radii, tip: Rect | null, ios?: boolean): Shape[];
 /**
  * A floating panel of glass with a tip that points at what it came from (a popover's trigger).
  * The tip is part of the same glass, so the rim runs on around it. Give it its own scroller

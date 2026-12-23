@@ -417,7 +417,8 @@ export function adaptMaterial(
   }
   // Keep the frost cache shared. Compress the face toward the label's opposite pole over
   // dense strokes, in small steps so settling readings don't redraw an otherwise still bar.
-  const veil = Math.round(busy * 12) / 64;
+  // An iPhone's glass doesn't: over stripes its face is that of their average.
+  const veil = material.touch ? 0 : Math.round(busy * 12) / 64;
   const ranged =
     veil === 0
       ? material

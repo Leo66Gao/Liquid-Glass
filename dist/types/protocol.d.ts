@@ -169,6 +169,8 @@ export interface Material {
      * `core/adapt.ts` sets it from what the worker measures behind the surface.
      */
     readonly dim: number;
+    /** Colored the way iPhone glass is rather than a Mac's (see `tintedP3` in the shader). */
+    readonly touch?: boolean;
     readonly shadow: BoxShadow | null;
     /**
      * Specular glass: the axis its two moving highlights lie on, radians on screen (y down,
@@ -176,6 +178,8 @@ export interface Material {
      */
     readonly lightAngle?: number | null;
 }
+/** Whose glass: a Mac's, or an iPhone's and iPad's. */
+export type Platform = "mac" | "ios";
 export type ShapeRole = "body" | "lens" | "pill" | "thumb" | "slider";
 /**
  * One rounded rectangle of glass inside a surface, in the surface's own (untransformed) CSS px.
@@ -184,6 +188,7 @@ export type ShapeRole = "body" | "lens" | "pill" | "thumb" | "slider";
 export interface Shape {
     readonly role: ShapeRole;
     readonly rect: Rect;
+    /** Negative ones make a square rect stand on its corner, rounded by as much: a popover's tip. */
     readonly radii: Radii;
     /**
      * How the corners curve: 0 for circular arcs, 1 for continuous corners, which

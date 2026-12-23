@@ -167,6 +167,8 @@ Put these inside the scene.
 
 - **Material:** `material="regular"` (default, readable) or `"clear"` (for glass over photos and video).
   Set it on the scene or on one component.
+- **Mac or iPhone:** touch screens get the iPhone's version by themselves. `platform="mac"` or `"ios"`
+  on the scene picks one.
 - **Light or dark:** `appearance="light"`, `"dark"` or `"auto"` on the scene.
 - **How see-through:** `tintAmount` on the scene, `0` (clear) to `1` (tinted), Apple's own slider.
 - **Theme color:** `<GlassScene style={{ "--lg-accent": "#ff5a36" } as React.CSSProperties}>`. It colors
@@ -182,7 +184,7 @@ Put these inside the scene.
 | A `<canvas>` or `<video>` stays still under glass | Register it: `useGlassScene()?.addSource(element)` in an effect, and call what it returns to stop |
 | A plain CSS look for a moment at first load | The engine is loading. Call `preloadGlassEngine()` as the app starts |
 | It stays plain CSS | No WebGL2: check `useGlassScene()?.error` |
-| Labels turn light or dark by themselves | Clear glass adapts to what's behind. Turn off with `adaptive={false}` |
+| Labels are hard to read over a busy photo | Use `material="regular"`, or `toneFlips={true}` on the scene to let glass and labels turn light or dark |
 | CSS filters, blend modes or masks missing under glass | Not supported there. See [docs/glass.md](docs/glass.md) |
 
 ## Working on this repository

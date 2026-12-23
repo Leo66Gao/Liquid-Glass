@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeAll, expect, test } from "vite-plus/test";
+import { afterEach, beforeAll, expect, test, vi } from "vite-plus/test";
 import { scaleAround } from "../src/capture/walk";
 import { fixedContainer, frameOf, intoFrame } from "../src/react/fixed-frame";
 import { GlassMenu, GlassMenuItem, GlassMenuPopup, GlassMenuTrigger } from "../src/react/menu";
@@ -86,7 +86,7 @@ test("the scale around a scene multiplies up its ancestors, without its own", ()
 });
 
 test.each([
-  // Touch: over its trigger, which morphs into it.
+  // Touch: over its trigger, which morphs into it, from the edge on its side of the screen.
   { pointer: false, at: ["100px", "100px"] },
   // A mouse: below it and out past its edge, as on a Mac.
   { pointer: true, at: ["95px", "143px"] },
@@ -110,4 +110,34 @@ test.each([
   const popup = document.querySelector<HTMLElement>('[aria-label="Options"]')!;
   expect([popup.style.left, popup.style.top]).toEqual(at);
   expect(popup.style.getPropertyValue("--lg-anchor-width")).toBe("80px");
+});
+
+test.each([
+  { what: "in the middle, centred", x: 146, y: 100, left: "76px", upward: false },
+  { what: "on the right, from its right edge", x: 220, y: 100, left: "80px", upward: false },
+  { what: "at the edge, 27 px from it", x: 290, y: 100, left: "123px", upward: false },
+  { what: "at the bottom, upwards and turned round", x: 100, y: 740, left: "100px", upward: true },
+])("an iPhone's menu for a button $what", ({ x, y, left, upward }) => {
+  mouse = false;
+  const screen = document.body.appendChild(document.createElement("div"));
+  screen.style.transform = "scale(1)";
+  box(screen, 0, 0, 400, 800);
+  for (const [name, value] of Object.entries({ offsetWidth: 400, offsetHeight: 800, clientWidth: 400, clientHeight: 800 }))
+    Object.defineProperty(screen, name, { value });
+  const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(250);
+  const height = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(200);
+  root = createRoot(screen.appendChild(document.createElement("div")));
+  const menu = (open: boolean) => (
+    <GlassMenu open={open}>
+      <GlassMenuTrigger ref={(el: HTMLElement | null) => void (el && box(el, x, y, 110, 44))}>More</GlassMenuTrigger>
+      <GlassMenuPopup aria-label="Options" container={screen}><GlassMenuItem>Copy</GlassMenuItem></GlassMenuPopup>
+    </GlassMenu>
+  );
+  act(() => root!.render(menu(false)));
+  act(() => root!.render(menu(true)));
+  const popup = document.querySelector<HTMLElement>('[aria-label="Options"]')!;
+  expect(popup.style.left).toBe(left);
+  expect(popup.querySelector("[data-lg-menu-content]")!.hasAttribute("data-lg-upward")).toBe(upward);
+  width.mockRestore();
+  height.mockRestore();
 });

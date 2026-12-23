@@ -693,7 +693,7 @@ test("standard pointer popovers wait for glass, grow, and reverse without restar
     return id;
   });
   vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation((n) => { frames.delete(n); });
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: fine)" }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("pointer:fine") }));
   const render = (open: boolean) => act(() => {
     root.render(
       <GlassPopover open={open}>

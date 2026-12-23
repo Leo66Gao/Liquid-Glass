@@ -3,7 +3,7 @@ import type { PointerEvent } from "react";
 import type { LensLayout, LensMachine } from "../motion/lens";
 import type { Rect } from "../protocol";
 import { useGlassHaptic } from "./haptics";
-import {
+import { seenAtRest,
   captureDrag,
   chain,
   pointIn,
@@ -120,6 +120,7 @@ export function TouchSegmented({
         pill.style.translate = `${lens.x}px ${lens.y}px`;
         pill.style.opacity = valueRef.current === null ? "0" : String(solid.current);
       }
+      seenAtRest(scene, bar, [], !frame.moving && solid.current === 1 && lens.width > 0);
       return { shapes: engine.liftedShapes(frame), moving: frame.moving || solid.current !== rest };
     },
     "still",

@@ -47,6 +47,8 @@ export interface AdaptInput {
     readonly appearance: Appearance;
     /** Whether the surface may flip (regular, small, not floating, appearance not pinned). */
     readonly flips: boolean;
+    /** Clear glass dims bright content and picks its labels by it. Apple's does not. Default: true. */
+    readonly dims?: boolean;
     /** The tone a strong tint calls for (`tintTone`), which no backdrop overrides. */
     readonly tintTone?: Appearance | null;
 }

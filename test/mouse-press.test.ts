@@ -60,12 +60,14 @@ test("the light follows the pointer and dims outside, and nothing stretches", ()
   expect(pressShapes(away, [18, 18, 18, 18])[0]!.glow!.strength).toBeCloseTo(0.62, 2);
 });
 
-test("a toolbar's or panel's light comes without the shade, and touch has neither", () => {
+test("a toolbar's or panel's light comes without the shade, and touch has both", () => {
   const machine = createPressMachine();
   machine.size(80, 36);
   machine.press({ x: 40, y: 18 }, true, false);
   expect(machine.advance(1 / 60)).toMatchObject({ light: 0, glow: { strength: 1 } });
   machine.release();
   machine.press({ x: 40, y: 18 });
-  expect(machine.advance(1 / 60).glow).toBeUndefined();
+  const touch = machine.advance(1 / 60);
+  expect(touch.light).toBeGreaterThan(0);
+  expect(touch.glow).toEqual({ x: 40, y: 18, strength: touch.light });
 });
