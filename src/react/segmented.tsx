@@ -441,8 +441,9 @@ export function SegmentedBar({
         onKeyDown={chain((event) => moveSegmentFocus(event, bar, setValue), onKeyDown)}
         onPointerDown={chain((event: PointerEvent<HTMLDivElement>) => {
           // Touches on iOS go to the 120 Hz pad laid over the bar.
-          if (event.defaultPrevented || event.isPrimary === false || event.button !== 0 || pointer.current !== null || !bar)
-            return;
+          if (event.defaultPrevented || event.isPrimary === false || event.button !== 0 || !bar) return;
+          // The same pointer pressing again means its release was lost.
+          if (pointer.current !== null && pointer.current !== event.pointerId) return;
           if (padded && event.pointerType === "touch") return;
           hover(null);
           if (!press(pointIn(event, bar))) return;
@@ -473,12 +474,13 @@ export function SegmentedBar({
           if (event.pointerId !== pointer.current) return;
           pointer.current = null;
           if (!event.isTrusted) clickGuard.mark();
-          release(false);
+          // The system took the pointer: what was dragged so far still counts.
+          release(event.isTrusted && !!machineRef.current?.dragging);
         }, onPointerCancel)}
         onLostPointerCapture={chain((event: PointerEvent<HTMLDivElement>) => {
           if (event.pointerId !== pointer.current) return;
           pointer.current = null;
-          release(false);
+          release(event.isTrusted && !!machineRef.current?.dragging);
         }, onLostPointerCapture)}
       >
         <SurfaceContext value={surface}>

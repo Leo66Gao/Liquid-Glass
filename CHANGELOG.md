@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Drags on tab bars, segmented controls and switches land where they were heading. A short or quick pull
+  moves the selection instead of falling back, a drag past the end picks the last one, and one the system
+  interrupts still counts. Apple's go by the exact point of release; this is easier on purpose.
+- These controls can be grabbed 8 px above and below their edge, with a mouse too.
+
 ## 0.3.0
 
 - Much less work for the GPU on Android phones: only what changed is redrawn, controls beside each other

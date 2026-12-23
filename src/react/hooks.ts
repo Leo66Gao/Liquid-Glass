@@ -89,6 +89,8 @@ export function captureDrag(element: HTMLElement, pointerId: number) {
   win.addEventListener("pointerup", end, options);
   win.addEventListener("pointercancel", end, options);
   win.addEventListener("lostpointercapture", end, options);
+  // Dragging selected text or a picture would take the pointer away.
+  win.addEventListener("dragstart", (event) => event.preventDefault(), options);
   win.addEventListener("blur", cancel, { signal: listeners.signal });
   win.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;

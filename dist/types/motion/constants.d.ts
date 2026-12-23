@@ -17,6 +17,8 @@ export declare const lens: {
         readonly response: 0.25;
     };
     readonly releaseDistance: 8;
+    /** How far a pull must go to count as one, px. */
+    readonly intent: 10;
 };
 /** A faint pill on the segment under a hovering pointer, sliding between segments. */
 export declare const lensHover: {

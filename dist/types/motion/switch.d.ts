@@ -31,8 +31,8 @@ export interface SwitchMachine {
     press(x: number, now: number, touch?: boolean): void;
     drag(x: number): void;
     /**
-     * The press ended. With `commit`, returns the state the switch lands on: a drag lands where it
-     * was taken, a tap toggles. Without, it returns to the current state and returns null.
+     * The press ended. With `commit`, returns the state the switch lands on: a drag lands on the
+     * side it was taken toward, a tap toggles. Without, it returns to the current state and returns null.
      */
     release(commit: boolean, now: number, inside?: boolean): boolean | null;
     advance(dt: number, now: number): SwitchFrame;

@@ -9,6 +9,8 @@ export const lens = {
   maxSpeed: 1800,
   size: { dampingRatio: 1, response: 0.25 },
   releaseDistance: 8,
+  /** How far a pull must go to count as one, px. */
+  intent: 10,
 } as const;
 
 /** A faint pill on the segment under a hovering pointer, sliding between segments. */

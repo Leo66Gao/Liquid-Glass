@@ -611,9 +611,11 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 }
 :where([data-lg-slider-thumb]){touch-action:none}
 /* A finger may start a little beside the thumb. */
+/* Bars and switches can be grabbed a little above and below, too. */
+:where([data-lg-segmented],[data-lg-switch])::before{content:"";position:absolute;inset:-8px 0}
 @media (pointer:coarse){
   :where([data-lg-slider-thumb])::after{content:"";position:absolute;inset:-12px}
-  :where([data-lg-switch],[data-lg-solid])::before{content:"";position:absolute;inset:min(0px,(100% - 44px) / 2) 0}
+  :where([data-lg-switch],[data-lg-solid])::before{content:"";position:absolute;inset:min(-8px,(100% - 44px) / 2) 0}
 }
 :where([data-lg-slider-rail]){position:absolute;top:0;bottom:0;inset-inline:var(--_lg-half);pointer-events:none}
 :where([data-lg-slider-thumb]){

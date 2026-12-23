@@ -37,8 +37,8 @@ export interface SwitchMachine {
   press(x: number, now: number, touch?: boolean): void;
   drag(x: number): void;
   /**
-   * The press ended. With `commit`, returns the state the switch lands on: a drag lands where it
-   * was taken, a tap toggles. Without, it returns to the current state and returns null.
+   * The press ended. With `commit`, returns the state the switch lands on: a drag lands on the
+   * side it was taken toward, a tap toggles. Without, it returns to the current state and returns null.
    */
   release(commit: boolean, now: number, inside?: boolean): boolean | null;
   advance(dt: number, now: number): SwitchFrame;
@@ -60,6 +60,7 @@ export function createSwitchMachine(
   const well = createSpring(Number(checked));
   let drag: {
     x: number;
+    last: number;
     start: boolean;
     moved: boolean;
     landing: boolean;
@@ -112,11 +113,12 @@ export function createSwitchMachine(
     press(x, now, touch = false) {
       if (drag) return;
       revision += 1;
-      drag = { x, touch, start: current, moved: false, landing: current };
+      drag = { x, last: x, touch, start: current, moved: false, landing: current };
       thumb.press(now, !touch);
     },
     drag(x) {
       if (!drag || layout.travel <= 0) return;
+      drag.last = x;
       const sign = layout.rtl ? -1 : 1;
       const delta = (x - drag.x) * sign;
       // Touch provisionally shares the Mac midpoint rule. Unverified on iOS.
@@ -147,10 +149,18 @@ export function createSwitchMachine(
     },
     release(commit, now, inside = true) {
       if (!drag) return null;
-      // Releasing inside without a crossing is a click. Outside, only
-      // an actual drag can change the selection. Cancellation always wins.
-      const click = !drag.moved && (drag.touch || inside);
-      const result = commit ? (click ? !current : drag.landing) : current;
+      // A drag that crossed over lands on that side. A shorter one goes the way it was pulled,
+      // wherever it is let go. (NSSwitch drops it when it ends outside.) Anything less inside is
+      // a click. Cancellation always wins.
+      const pulled = (drag.last - drag.x) * (layout.rtl ? -1 : 1);
+      const chosen = drag.moved
+        ? drag.landing
+        : Math.abs(pulled) > config.tapSlop
+          ? pulled > 0
+          : drag.touch || inside
+            ? !current
+            : current;
+      const result = commit ? chosen : current;
       revision += 1;
       const mouse = !drag.touch;
       drag = null;

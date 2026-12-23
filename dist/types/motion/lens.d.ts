@@ -50,10 +50,10 @@ export interface LensMachine {
     move(point: {
         x: number;
         y: number;
-    }): void;
+    }, now?: number): void;
     /**
-     * The finger lifted. With `commit` the lens settles on the nearest segment after a drag, or
-     * on the pressed one after a tap; without, it returns to the selection. Returns the segment
+     * The finger lifted. With `commit` the lens settles where a drag was heading, or on the
+     * pressed segment after a tap; without, it returns to the selection. Returns the segment
      * now selected. `now` is performance.now() in ms.
      */
     release(commit: boolean, now?: number): number;

@@ -1,6 +1,6 @@
 "use client";
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p, useSyncExternalStore as m } from "react";
-import { A as h, C as g, D as _, E as v, I as y, N as b, S as x, T as S, a as C, i as w, j as T, k as E, l as D, m as O, n as k, p as A, r as j, t as M } from "./range-CaYU0QI_.js";
+import { A as h, C as g, D as _, E as v, I as y, N as b, S as x, T as S, a as C, i as w, j as T, k as E, l as D, m as O, n as k, p as A, r as j, t as M } from "./range-DhYpA9M4.js";
 import { Fragment as N, jsx as P, jsxs as F } from "react/jsx-runtime";
 import { createPortal as I } from "react-dom";
 // src/react/haptics.ts
@@ -34,7 +34,7 @@ function ee(e, t) {
 			bubbles: !0
 		})), e.hasPointerCapture?.(t) && e.releasePointerCapture(t);
 	};
-	n.addEventListener("pointerup", a, i), n.addEventListener("pointercancel", a, i), n.addEventListener("lostpointercapture", a, i), n.addEventListener("blur", o, { signal: r.signal }), n.addEventListener("keydown", (e) => {
+	n.addEventListener("pointerup", a, i), n.addEventListener("pointercancel", a, i), n.addEventListener("lostpointercapture", a, i), n.addEventListener("dragstart", (e) => e.preventDefault(), i), n.addEventListener("blur", o, { signal: r.signal }), n.addEventListener("keydown", (e) => {
 		e.key === "Escape" && (e.preventDefault(), e.stopPropagation(), o());
 	}, i);
 }
@@ -302,9 +302,9 @@ function dt(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var ft = null, pt = null, mt = () => ft ??= Promise.all([
-	import("./engine-C5TmOGot.js"),
+	import("./engine-BVWP-vly.js"),
 	import("./client-Bj2jBkUh.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-B_SYMaUh.js")
+	import("./capture-_QRrT2iK.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), pt = e), (e) => {
 	throw ft = null, e;
 }), ht = () => {
@@ -4558,7 +4558,7 @@ function am({ value: e, onValueChange: t, kind: n = "tabs", disabled: r = !1, ap
 		t && (t.tabIndex = 0);
 	});
 	let ae = (e) => (t) => {
-		t.pointerId === M.current && (e && S && q(st(t, S)), M.current = null, J(e));
+		t.pointerId === M.current && (e && S && q(st(t, S)), M.current = null, J(e || t.isTrusted && !!A.current?.dragging));
 	};
 	return /* @__PURE__ */ F(N, { children: [/* @__PURE__ */ F("div", {
 		...v,
@@ -4570,7 +4570,7 @@ function am({ value: e, onValueChange: t, kind: n = "tabs", disabled: r = !1, ap
 		"data-lg-solid": "",
 		onKeyDown: Q((e) => nm(e, S, H), _),
 		onPointerDown: Q((e) => {
-			e.defaultPrevented || e.isPrimary === !1 || e.button !== 0 || !S || M.current !== null || Y && e.pointerType === "touch" || G(st(e, S)) && (M.current = e.pointerId, ee(S, e.pointerId));
+			e.defaultPrevented || e.isPrimary === !1 || e.button !== 0 || !S || M.current !== null && M.current !== e.pointerId || Y && e.pointerType === "touch" || G(st(e, S)) && (M.current = e.pointerId, ee(S, e.pointerId));
 		}, l),
 		onPointerMove: Q((e) => {
 			S && e.pointerId === M.current && q(st(e, S));
@@ -4836,7 +4836,7 @@ function lm({ value: e, defaultValue: t = null, onValueChange: n, kind: r = "tab
 		"data-lg-native-labels": !m || void 0,
 		onKeyDown: Q((e) => nm(e, X, B), O),
 		onPointerDown: Q((e) => {
-			!e.defaultPrevented && e.isPrimary !== !1 && e.button === 0 && he.current === null && X && (pt && e.pointerType === "touch" || (ut(null), lt(st(e, X)) && (he.current = e.pointerId, ee(X, e.pointerId))));
+			e.defaultPrevented || e.isPrimary === !1 || e.button !== 0 || !X || he.current !== null && he.current !== e.pointerId || pt && e.pointerType === "touch" || (ut(null), lt(st(e, X)) && (he.current = e.pointerId, ee(X, e.pointerId)));
 		}, x),
 		onPointerMove: Q((e) => {
 			if (X) {
@@ -4852,10 +4852,10 @@ function lm({ value: e, defaultValue: t = null, onValueChange: n, kind: r = "tab
 			e.pointerId === he.current && (X && dt(st(e, X)), he.current = null, ft(!0));
 		}, T),
 		onPointerCancel: Q((e) => {
-			e.pointerId === he.current && (he.current = null, e.isTrusted || _e.mark(), ft(!1));
+			e.pointerId === he.current && (he.current = null, e.isTrusted || _e.mark(), ft(e.isTrusted && !!ce.current?.dragging));
 		}, E),
 		onLostPointerCapture: Q((e) => {
-			e.pointerId === he.current && (he.current = null, ft(!1));
+			e.pointerId === he.current && (he.current = null, ft(e.isTrusted && !!ce.current?.dragging));
 		}, D),
 		children: /* @__PURE__ */ P(H, {
 			value: Y,
@@ -5067,7 +5067,7 @@ function mm({ checked: e, defaultChecked: t = !1, onCheckedChange: n, material: 
 			if (e.pointerId === X.current) {
 				if (X.current = null, k) {
 					let { x: t, y: n } = st(e, k);
-					pe(t), he(!0, t >= 0 && t <= k.offsetWidth && n >= 0 && n <= k.offsetHeight);
+					pe(t), he(!0, t >= 0 && t <= k.offsetWidth && n >= -8 && n <= k.offsetHeight + 8);
 				} else he(!0);
 			}
 		}, _),

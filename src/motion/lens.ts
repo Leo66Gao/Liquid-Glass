@@ -60,10 +60,10 @@ export interface LensMachine {
    */
   press(index: number, point: { x: number; y: number }, now?: number): void;
   /** The finger moved (bar px). */
-  move(point: { x: number; y: number }): void;
+  move(point: { x: number; y: number }, now?: number): void;
   /**
-   * The finger lifted. With `commit` the lens settles on the nearest segment after a drag, or
-   * on the pressed one after a tap; without, it returns to the selection. Returns the segment
+   * The finger lifted. With `commit` the lens settles where a drag was heading, or on the
+   * pressed segment after a tap; without, it returns to the selection. Returns the segment
    * now selected. `now` is performance.now() in ms.
    */
   release(commit: boolean, now?: number): number;
@@ -139,7 +139,10 @@ export function createLensMachine(
   const x = createSpring(centre(selected));
   const width = createSpring(faceAt(x.value).width);
   const hover = { index: null as number | null, alpha: createSpring(), x: createSpring(x.value) };
-  let contact: { index: number; origin: number; highlighted: number; dragged: boolean; painted: boolean; target: number; lag: number } | null =
+  let contact: { index: number; origin: number; highlighted: number; dragged: boolean; painted: boolean; target: number; lag: number;
+    /** The drag began on the selection. */ held: boolean;
+    /** It has reached another segment. */ left: boolean;
+    /** Where the pointer was, over the last moments. */ trail: { x: number; at: number }[] } | null =
     null;
   const steady = createSteady();
   let waitingForArrival = false;
@@ -170,6 +173,40 @@ export function createLensMachine(
 
   function hit(px: number) {
     return tabAt(layout.segments, px);
+  }
+
+  /** The next segment from `index` that way along the bar which can be chosen. */
+  function beside(index: number, way: number): number | null {
+    let best: number | null = null;
+    layout.segments.forEach((_, i) => {
+      const gap = (centre(i) - centre(index)) * way;
+      if (gap <= 0 || layout.disabled?.[i]) return;
+      if (best === null || gap < (centre(best) - centre(index)) * way) best = i;
+    });
+    return best;
+  }
+
+  /**
+   * Where a drag was heading, which counts for more than the exact point it was let go at. Pulling
+   * the selection any clear distance moves it at least one segment, a fast drag reaches a little
+   * ahead of the pointer, and past the end it is the last one. (Apple's controls go by the point
+   * alone, so a short or quick drag falls back.)
+   */
+  function landing(from: NonNullable<typeof contact>, now: number): number {
+    const px = from.trail.at(-1)?.x ?? from.origin;
+    const moved = px - from.origin;
+    let index = from.highlighted;
+    if (from.held && !from.left) {
+      if (Math.abs(moved) >= config.intent) index = beside(index, Math.sign(moved)) ?? index;
+    } else if (Math.abs(moved) >= config.intent) {
+      const recent = from.trail.filter(({ at }) => now >= at && now - at <= 80);
+      const since = recent[0];
+      const speed = since ? (px - since.x) / Math.max(0.016, (now - since.at) / 1000) : 0;
+      const reach = (layout.segments[index]?.width ?? 0) * 0.2;
+      index = hit(px + clamp(speed * 0.06, -reach, reach));
+    }
+    if (!layout.disabled?.[index]) return index;
+    return beside(index, moved > 0 ? -1 : 1) ?? selected;
   }
 
   const hovered = (): number | null => {
@@ -227,7 +264,8 @@ export function createLensMachine(
       waitingForArrival = false;
       releaseAfterFrame = false;
       contact = { index, origin: point.x, highlighted: index, dragged: false,
-        painted: false, target: x.value, lag: 0 };
+        painted: false, target: x.value, lag: 0, held: index === selected, left: false,
+        trail: [{ x: point.x, at: now }] };
       springSet(hover.alpha, 0);
       if (!quiet && !reduced())
         platter.press({ x: point.x - layout.bar.x, y: point.y - layout.bar.y });
@@ -235,12 +273,15 @@ export function createLensMachine(
       travel(index, centre(index), config.settle);
       if (!reduced()) lift.press(now);
     },
-    move(point) {
+    move(point, now = performance.now()) {
       if (!contact) return;
+      contact.trail.push({ x: point.x, at: now });
+      if (contact.trail.length > 24) contact.trail.shift();
       const { bar } = layout;
       const delta = point.x - contact.origin;
       const next = hit(point.x);
       if (next >= 0) contact.highlighted = next;
+      if (next !== contact.index) contact.left = true;
       if (!quiet && !reduced()) platter.move({ x: point.x - bar.x, y: point.y - bar.y });
       // A tiny mouse wobble (including fractional pointerup coordinates) must
       // not replace an in-flight tap spring with an immediate position write.
@@ -273,7 +314,8 @@ export function createLensMachine(
     },
     release(commit, now = performance.now()) {
       if (!contact) return selected;
-      const { highlighted, dragged, painted } = contact;
+      const { dragged, painted } = contact;
+      const highlighted = dragged ? landing(contact, now) : contact.highlighted;
       contact = null;
       if (!quiet) platter.release();
       if (commit && !layout.disabled?.[highlighted] && layout.segments[highlighted]) {

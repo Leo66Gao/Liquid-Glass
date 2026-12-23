@@ -347,7 +347,7 @@ export function GlassSwitch({
             // A fast flick may end without a final pointermove.
             const { x, y } = pointIn(event, root);
             drag(x);
-            release(true, x >= 0 && x <= root.offsetWidth && y >= 0 && y <= root.offsetHeight);
+            release(true, x >= 0 && x <= root.offsetWidth && y >= -8 && y <= root.offsetHeight + 8);
           } else release(true);
         }, onPointerUp)}
         onPointerCancel={chain((event: PointerEvent<HTMLButtonElement>) => {

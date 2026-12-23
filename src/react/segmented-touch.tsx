@@ -246,7 +246,8 @@ export function TouchSegmented({
     if (event.pointerId !== pointer.current) return;
     if (commit && bar) move(pointIn(event, bar));
     pointer.current = null;
-    release(commit);
+    // When the system takes the pointer, what was dragged so far still counts.
+    release(commit || (event.isTrusted && !!machineRef.current?.dragging));
   };
 
   return (
@@ -262,7 +263,7 @@ export function TouchSegmented({
         onKeyDown={chain((event) => moveSegmentFocus(event, bar, choose), onKeyDown)}
         onPointerDown={chain((event: PointerEvent<HTMLDivElement>) => {
           if (event.defaultPrevented || event.isPrimary === false || event.button !== 0) return;
-          if (!bar || pointer.current !== null || (padded && event.pointerType === "touch")) return;
+          if (!bar || (pointer.current !== null && pointer.current !== event.pointerId) || (padded && event.pointerType === "touch")) return;
           if (!press(pointIn(event, bar))) return;
           pointer.current = event.pointerId;
           captureDrag(bar, event.pointerId);

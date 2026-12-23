@@ -118,12 +118,16 @@ for (const rtl of [false, true]) {
   }
 }
 
-test("Rain toggles on a short inside drag, cancels outside and commits an 18px flick", () => {
+test("Rain goes the way a short drag was pulled, and drops a mere wobble outside", () => {
   const m = createSwitchMachine(false);
   m.layout({ width: 63, travel: 22, rtl: false });
   m.press(17, 0);
-  m.drag(25);
+  m.drag(22);
   expect(m.release(true, 300, false)).toBe(false);
+  m.press(17, 310);
+  m.drag(25);
+  expect(m.release(true, 350, false)).toBe(true);
+  m.setChecked(false);
   m.press(17, 400);
   m.drag(25);
   expect(m.release(true, 700)).toBe(true);
@@ -135,7 +139,7 @@ test("Rain toggles on a short inside drag, cancels outside and commits an 18px f
   expect(m.release(false, 940)).toBeNull();
 });
 
-test("an empty-side press cancels outside until dragged a full knob span", () => {
+test("an empty-side press previews only after a full knob span, and lands the way it was pulled", () => {
   for (const [width, knob] of [[36, 21], [44, 26], [54, 32], [64, 38], [80, 47]]) {
     for (const rtl of [false, true]) {
       for (const checked of [false, true]) {
@@ -147,7 +151,8 @@ test("an empty-side press cancels outside until dragged a full knob span", () =>
         m.press(grab, 0);
         m.drag(end - direction);
         expect(m.advance(0.1, 100).on).toBe(checked);
-        expect(m.release(true, 110, false)).toBe(checked);
+        expect(m.release(true, 110, false)).toBe(!checked);
+        m.setChecked(checked, false);
         m.press(grab, 200);
         m.drag(end);
         expect(m.release(true, 310, false)).toBe(!checked);
