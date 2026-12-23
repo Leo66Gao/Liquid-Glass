@@ -25,7 +25,8 @@ export interface MaterialOptions {
   /**
    * Glass that floats above the content (menus, dialogs) casts the deeper shadow those cast;
    * "popover" is the closer one of a popover with a tip. "sidebar" is the softer, thicker
-   * glass of a sidebar, which casts none.
+   * glass of a sidebar, which casts none. "banner" is a notification: a panel's glass however
+   * short the bar is.
    */
   readonly floating?: Floating;
   /** How tinted regular glass is (see `TintAmount`). Default: "default", 0.5. */
@@ -38,7 +39,7 @@ export interface MaterialOptions {
 }
 
 /** Glass above the content, and which shadow it casts. */
-export type Floating = boolean | "popover" | "sidebar";
+export type Floating = boolean | "popover" | "sidebar" | "banner";
 
 /**
  * How tinted regular glass is: from 0, "clear" (more of what is behind shows through), to 1,
@@ -118,13 +119,13 @@ export function resolveMaterial(options: MaterialOptions): Material {
     };
   }
 
-  const panel = panelAmount(shorter);
-  const size = shorter;
+  const size = options.floating === "banner" ? Math.max(160, shorter) : shorter;
+  const panel = panelAmount(size);
   const lifted = clamp01(options.shadowLift ?? 0);
   const shadow = options.floating
-    ? floatingShadow(dark, options.floating === "popover")
+    ? floatingShadow(dark, options.floating)
     : lifted > 0
-      ? mixShadow(restingShadow(panel), floatingShadow(dark, false), lifted)
+      ? mixShadow(restingShadow(panel), floatingShadow(dark, true), lifted)
       : restingShadow(panel);
   // A flat fill thickens the face as it is tinted: white on light glass, near black on dark.
   const flat = dark ? 0.5 * high : 0.2 * low + 0.3 * high;
@@ -158,7 +159,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
   return {
     ...common,
     frost: FROST,
-    ...rim(shorter, false),
+    ...(options.floating === "banner" ? { bezel: 20, pull: 60 / (shorter / 2), falloff: 0 } : rim(shorter, false)),
     bleed: panel * (dark ? 0.8 : 0.5),
     sharp: 1 - ramp(size, 64, 136),
     lighten: lerp(0.675, 0.9, low) * (dark ? -1 : 1),
@@ -169,7 +170,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
     saturation: (dark ? 1.28 : 1.17) * (1 - flat),
     shine: dark ? 0.155 : 0.132,
     sheen: 0,
-    hairline: dark ? 0.237 : 0.233,
+    hairline: options.floating === "banner" ? (dark ? 0.6 : 0.27) : dark ? 0.237 : 0.233,
     hairlineCap: dark ? -3 : -8,
     shadow,
   };
@@ -197,9 +198,10 @@ function mixShadow(a: BoxShadow, b: BoxShadow, t: number): BoxShadow {
   };
 }
 
-/** An open menu's shadow, or a popover's: closer and tighter. */
-function floatingShadow(dark: boolean, popover: boolean): BoxShadow {
-  return popover
+/** An open menu's shadow, a popover's (closer and tighter) or a notification's (lighter). */
+function floatingShadow(dark: boolean, floating: Floating): BoxShadow {
+  if (floating === "banner") return { x: 0, y: 10, blur: 34, spread: 0, color: [0, 0, 0, dark ? 0.185 : 0.135] };
+  return floating === "popover"
     ? { x: 0, y: 5.5, blur: 16, spread: 0, color: [0, 0, 0, dark ? 0.3 : 0.25] }
     : { x: 0, y: 10.5, blur: 34, spread: 0, color: [0, 0, 0, dark ? 0.27 : 0.24] };
 }

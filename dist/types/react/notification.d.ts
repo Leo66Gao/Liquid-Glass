@@ -11,7 +11,7 @@ export interface GlassNotificationProps extends Omit<GlassSurfaceProps, "title" 
     dismissLabel?: string;
 }
 /** Persistent in-app status. The parent owns removal. Only the message is announced. */
-export declare function GlassNotification({ title, icon, action, onDismiss, dismissLabel, children, ...props }: GlassNotificationProps): import("react").JSX.Element;
+export declare function GlassNotification({ title, icon, action, onDismiss, dismissLabel, children, ref, ...props }: GlassNotificationProps): import("react").JSX.Element;
 export interface GlassNotificationStackProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
     /** Newest first. Give each item a stable ID for focus and removal. */
     items: readonly (GlassNotificationProps & {

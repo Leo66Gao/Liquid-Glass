@@ -59,6 +59,8 @@ import {
  */
 const OPEN = { dampingRatio: 0.75, response: 0.35 };
 const CLOSE = { dampingRatio: 0.8, response: 0.49 };
+/** How long a context menu under a mouse takes to fade away, ms. */
+const CONTEXT_FADE_MS = 220;
 
 /** Where focus goes as a panel opens; "selected" is its chosen row, or else its first. */
 export type FocusOnOpen = "first" | "last" | "selected" | "panel" | "none";
@@ -922,8 +924,27 @@ function MenuPanel({
       setOpenSub(null);
     }
     grownFrom.current = point;
+    // A Mac's context menu is there at once and only fades as it goes (filmed on 27.3).
+    const mac =
+      !!point &&
+      !scene?.controllers &&
+      typeof matchMedia === "function" &&
+      !!matchMedia("(hover:hover) and (pointer:fine)")?.matches;
+    if (mac && opening) node.style.opacity = "";
+    if (mac && !opening && !prefersReducedMotion() && !scene?.error) {
+      let start: number | null = null;
+      return runMotion(scene, (now) => {
+        const left = 1 - Math.min(1, Math.max(0, now - (start ??= now)) / CONTEXT_FADE_MS);
+        node.style.opacity = String(left * left);
+        if (left > 0) return true;
+        morph.current = null;
+        setShown(false);
+        return false;
+      });
+    }
     const state = (morph.current ??= createMorph());
     return animatePanelMorph({
+      immediate: mac,
       state,
       opening,
       geometry,

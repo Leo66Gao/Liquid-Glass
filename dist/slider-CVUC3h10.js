@@ -1,5 +1,5 @@
-import { c as e, i as t, l as n, n as r, r as i, t as a } from "./backdrop-Bt9O3RgU.js";
-import { A as o, B as s, D as c, F as l, G as u, H as d, K as f, L as p, M as m, R as h, T as g, V as _, X as v, _ as y, a as b, b as x, c as S, d as C, f as w, g as T, h as E, i as D, j as O, k, l as A, m as j, p as M, q as N, u as P, v as ee, x as te, z as ne } from "./range-CsLpo7uF.js";
+import { c as e, i as t, l as n, n as r, r as i, t as a } from "./backdrop-B7NVVXUO.js";
+import { A as o, B as s, D as c, F as l, G as u, H as d, K as f, L as p, M as m, R as h, T as g, V as _, X as v, _ as y, a as b, b as x, c as S, d as C, f as w, g as T, h as E, i as D, j as O, k, l as A, m as j, p as M, q as N, u as P, v as ee, x as te, z as ne } from "./range-DZHoE0Yu.js";
 // src/core/adapt.ts
 var re = [
 	"luma",
@@ -267,9 +267,9 @@ function sn(e) {
 		hairlineCap: .26,
 		shadow: null
 	};
-	let d = function(e) {
+	let d = e.floating === "banner" ? Math.max(160, o) : o, f = function(e) {
 		return R((e - 64) / 96);
-	}(o), f = o, p = R(e.shadowLift ?? 0), m = e.floating ? un(a, e.floating === "popover") : p > 0 ? ln(cn(d), un(a, !1), p) : cn(d), h = a ? .5 * l : .2 * c + .3 * l, g = a ? z(.125, .108, d) : .407, _ = a ? 1.125 : z(.995, 1.05, d);
+	}(d), p = R(e.shadowLift ?? 0), m = e.floating ? un(a, e.floating) : p > 0 ? ln(cn(f), un(a, !0), p) : cn(f), h = a ? .5 * l : .2 * c + .3 * l, g = a ? z(.125, .108, f) : .407, _ = a ? 1.125 : z(.995, 1.05, f);
 	if (e.floating === "sidebar") {
 		let [e, t, n, r] = a ? [
 			.092,
@@ -301,13 +301,17 @@ function sn(e) {
 			shadow: null
 		};
 	}
-	let v = z(.6, z(.45, .35, c), on(f, 64, 104));
+	let v = z(.6, z(.45, .35, c), on(d, 64, 104));
 	return {
 		...u,
 		frost: 5,
-		...B(o, !1),
-		bleed: d * (a ? .8 : .5),
-		sharp: 1 - on(f, 64, 136),
+		...e.floating === "banner" ? {
+			bezel: 20,
+			pull: 60 / (o / 2),
+			falloff: 0
+		} : B(o, !1),
+		bleed: f * (a ? .8 : .5),
+		sharp: 1 - on(d, 64, 136),
 		lighten: z(.675, .9, c) * (a ? -1 : 1),
 		fill: .5 * c + .5 * l,
 		lift: g * (1 - h) + (a ? g : 1) * h,
@@ -316,7 +320,7 @@ function sn(e) {
 		saturation: (a ? 1.28 : 1.17) * (1 - h),
 		shine: a ? .155 : .132,
 		sheen: 0,
-		hairline: a ? .237 : .233,
+		hairline: e.floating === "banner" ? a ? .6 : .27 : a ? .237 : .233,
 		hairlineCap: a ? -3 : -8,
 		shadow: m
 	};
@@ -351,7 +355,18 @@ function ln(e, t, n) {
 	};
 }
 function un(e, t) {
-	return t ? {
+	return t === "banner" ? {
+		x: 0,
+		y: 10,
+		blur: 34,
+		spread: 0,
+		color: [
+			0,
+			0,
+			0,
+			e ? .185 : .135
+		]
+	} : t === "popover" ? {
 		x: 0,
 		y: 5.5,
 		blur: 16,
@@ -1894,7 +1909,7 @@ function ns(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), es ? Y(es.createRenderClient, es.createCapture) : Promise.all([import("./client-CtVKRaOv.js"), import("./capture-DKsrM6O2.js")]).then(([e, t]) => {
+	return Q.wake(), es ? Y(es.createRenderClient, es.createCapture) : Promise.all([import("./client-DZS3V83q.js"), import("./capture-Ds4kocKk.js")]).then(([e, t]) => {
 		ts(e.createRenderClient, t.createCapture), Y(e.createRenderClient, t.createCapture);
 	}, (e) => rd(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }

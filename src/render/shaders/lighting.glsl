@@ -42,7 +42,7 @@ float edgeLine(vec2 p, vec2 n, float d) {
     lobe = clamp((abs(n.x) - uLighting.w) / (1.0 - uLighting.w), 0.0, 1.0);
     lobe /= 1.0 + 0.5 * (1.0 - lobe);
   }
-  return band * lobe * uLighting.z * (3.0 - 2.0 * dot(sharpAt(p), LUMA));
+  return band * lobe * min(uLighting.z * (3.0 - 2.0 * dot(sharpAt(p), LUMA)), 0.58);
 }
 
 // The lighting on a thumb: a faint shade inside the lit edge and along the flanks, a sheen

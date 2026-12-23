@@ -24,7 +24,8 @@ export interface MaterialOptions {
     /**
      * Glass that floats above the content (menus, dialogs) casts the deeper shadow those cast;
      * "popover" is the closer one of a popover with a tip. "sidebar" is the softer, thicker
-     * glass of a sidebar, which casts none.
+     * glass of a sidebar, which casts none. "banner" is a notification: a panel's glass however
+     * short the bar is.
      */
     readonly floating?: Floating;
     /** How tinted regular glass is (see `TintAmount`). Default: "default", 0.5. */
@@ -36,7 +37,7 @@ export interface MaterialOptions {
     readonly shadowLift?: number;
 }
 /** Glass above the content, and which shadow it casts. */
-export type Floating = boolean | "popover" | "sidebar";
+export type Floating = boolean | "popover" | "sidebar" | "banner";
 /**
  * How tinted regular glass is: from 0, "clear" (more of what is behind shows through), to 1,
  * "tinted" (a stronger veil and a flatter face). "default" is 0.5, like the system's own slider.

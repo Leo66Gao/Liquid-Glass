@@ -23,3 +23,29 @@ test("the face turns grays into the ones Apple's glass shows", () => {
     });
   }
 });
+
+/** Grays seen through a macOS 27.3 notification, 344 x 58 pt, at 0, 64, 128, 191 and 255. */
+test("a notification keeps a panel's tone however short it is", () => {
+  for (const [appearance, seen] of [
+    ["light", [104, 146, 188, 225, 254]],
+    ["dark", [32, 82, 122, 143, 146]],
+  ] as const) {
+    const m = resolveMaterial({
+      kind: "regular",
+      appearance,
+      tintAmount: 0,
+      floating: "banner",
+      width: 344,
+      height: 58,
+      tint: null,
+    });
+    [0, 64, 128, 191, 255].forEach((gray, index) => {
+      const luma = gray / 255;
+      const shown = Math.min(255, 255 * (m.lift + m.gain * luma * (1 - m.curve * luma)));
+      expect(Math.abs(shown - seen[index]!), `${appearance} at ${gray}`).toBeLessThan(5);
+    });
+    // The bend of a 160 pt panel: 60 pt of pull over the outer 20.
+    expect(m.pull * 29).toBeCloseTo(60);
+    expect(m.bezel).toBe(20);
+  }
+});

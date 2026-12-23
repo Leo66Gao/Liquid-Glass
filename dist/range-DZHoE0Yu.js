@@ -845,9 +845,16 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
 :where([data-lg-notification]>button):focus-visible{outline:2px solid Highlight;outline-offset:1px}
 :where([data-lg-notification]){
   display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:8px 10px 8px 16px;
-  min-height:60px;border-radius:22px;font:400 15px/1.35 -apple-system,system-ui,sans-serif
+  min-height:60px;border-radius:20px;font:400 15px/1.35 -apple-system,system-ui,sans-serif
 }
-:where([data-lg-notification])>[role=status]{flex:1;min-width:0;overflow-wrap:anywhere}
+[data-lg-notification][data-lg-slides]{animation:none}
+[data-lg-notification]>:not([data-lg-canvas]){filter:var(--_lg-soft)}
+/* The size of a macOS notification, measured on 27.3. */
+@media (hover:hover) and (pointer:fine){
+  :where([data-lg-notification]){gap:13.5px;min-height:58px;padding:7px 10px 7px 13.5px;font-size:13px;line-height:17px}
+  :where([data-lg-notification])>button{min-width:32px;min-height:32px;border-radius:16px}
+}
+:where([data-lg-notification])>[role=status]{flex:1;opacity:.85;min-width:0;overflow-wrap:anywhere}
 :where([data-lg-notification]) strong{display:block;font-weight:650}
 :where([data-lg-notification])>button{
   min-width:44px;min-height:44px;padding:4px;max-width:35%;border:0;border-radius:22px;

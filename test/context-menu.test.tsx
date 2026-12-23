@@ -129,6 +129,40 @@ test("a right-click while the menu closes grows it afresh from the new point", (
   expect(clip.style.clipPath).toBe("");
 });
 
+test("under a mouse the menu is there at once and fades away, as a Mac's does", () => {
+  reducedMotion = false;
+  const media = window.matchMedia;
+  window.matchMedia = ((query: string) => ({
+    ...(media?.call(window, query) ?? {}),
+    matches: query.includes("pointer:fine"),
+    addEventListener() {},
+    removeEventListener() {},
+  })) as unknown as typeof window.matchMedia;
+  try {
+    mount();
+    rightClick(100, 100);
+    const clip = popup()!.querySelector<HTMLElement>("[data-lg-menu-clip]")!;
+    expect(clip.style.clipPath).toBe("");
+    expect(popup()!.style.opacity).toBe("");
+    act(() => {
+      document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    });
+    step(6);
+    expect(Number(popup()!.style.opacity)).toBeGreaterThan(0.2);
+    expect(Number(popup()!.style.opacity)).toBeLessThan(0.6);
+    // Asked for again on its way out, it is whole again at once.
+    rightClick(400, 300);
+    expect(popup()!.style.opacity).toBe("");
+    act(() => {
+      document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    });
+    step(20);
+    expect(popup()).toBeNull();
+  } finally {
+    window.matchMedia = media;
+  }
+});
+
 function touch(type: string, clientX = 100) {
   const event = new MouseEvent(type, { bubbles: true, clientX, clientY: 100 });
   Object.defineProperties(event, { pointerType: { value: "touch" }, pointerId: { value: 1 } });
