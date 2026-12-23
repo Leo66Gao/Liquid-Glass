@@ -147,10 +147,10 @@ export function resolveMaterial(options: MaterialOptions): Material {
       gain: slope * (1 - flat),
       curve: bend,
       saturation: color * (1 - flat),
-      shine: 0.155,
+      shine: dark ? 0.155 : 0.132,
       sheen: 0,
-      hairline: dark ? 0.3 : 0.25,
-      hairlineCap: dark ? 0.26 : -0.276,
+      hairline: dark ? 0.237 : 0.233,
+      hairlineCap: dark ? -3 : -8,
       shadow: null,
     };
   }
@@ -167,10 +167,10 @@ export function resolveMaterial(options: MaterialOptions): Material {
     gain: (white - black) * (1 - flat),
     curve: dark ? 1 - ceiling : 0,
     saturation: (dark ? 1.28 : 1.17) * (1 - flat),
-    shine: 0.155,
+    shine: dark ? 0.155 : 0.132,
     sheen: 0,
-    hairline: dark ? 0.3 : 0.25,
-    hairlineCap: dark ? 0.26 : -0.276,
+    hairline: dark ? 0.237 : 0.233,
+    hairlineCap: dark ? -3 : -8,
     shadow,
   };
 }

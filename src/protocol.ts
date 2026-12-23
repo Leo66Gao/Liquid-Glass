@@ -176,7 +176,8 @@ export interface Material {
   /** Light on the top and bottom edges: added in full, and as a multiple of what is there. */
   readonly shine: number;
   readonly sheen: number;
-  /** The dark line just outside the edge: its strength, and the cosine its fade ends at. */
+  /** The dark line just outside the edge: its strength, and the cosine its fade ends at.
+   * Regular glass gives a negative one instead: how suddenly the line deepens at the flanks. */
   readonly hairline: number;
   readonly hairlineCap: number;
   /** Optional color laid over the body, alpha is its strength. */

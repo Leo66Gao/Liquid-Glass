@@ -463,11 +463,11 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
     if (uTint.a > 0.0) seen = tintedP3(seen, uTint);
     if (f.tint.a > 0.0) seen = tintedP3(seen, f.tint);
     seen = pressLight(seen, f.light, tabLift);
-    lit = max(edgeLight(pastSrgb(seen), f.n, f.d), 0.0);
+    lit = max(edgeLight(pastSrgb(seen), f.n, f.d, uOptics.x > 0.5 ? 1.06 : 1.45), 0.0);
     seen = fromP3(seen);
   } else {
     seen = pressLight(seen, f.light, tabLift);
-    lit = edgeLight(seen, f.n, f.d);
+    lit = edgeLight(seen, f.n, f.d, 1.0);
   }
   if (uSolid > 0.0) {
     seen = solidified(seen);
@@ -639,7 +639,7 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
     if (line > 0.0) {
       Field inside = f;
       inside.d = -EDGE_DEPTH;
-      vec3 rim = 0.79 * bodyColor(p, inside, tabLift);
+      vec3 rim = (0.79 + 0.07 * abs(f.n.y)) * bodyColor(p, inside, tabLift);
       body = (body * cover + rim * line) / (cover + line);
       cover += line;
       dark *= 1.0 - tint;

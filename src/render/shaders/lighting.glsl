@@ -17,15 +17,15 @@ const float EDGE_DEPTH = 12.0;
 
 // Light from straight above and below, fixed to the screen: a sharp edge one point deep and a
 // soft glow that fades over eight. The glow keeps to edges that face the light more squarely.
-vec3 edgeLight(vec3 seen, vec2 n, float d) {
+vec3 edgeLight(vec3 seen, vec2 n, float d, float gain) {
   float within = max(-d, 0.0);
   if (within >= 8.0) return seen;
   float facing = abs(dot(n, uLight.xy));
   float narrow = clamp((facing - 0.616) / 0.384, 0.0, 1.0);
   float fade = 1.0 - within * 0.125;
   float edge = 0.84 * clamp(1.2 - within, 0.0, 1.0) * clamp((facing - 0.174) / 0.826, 0.0, 1.0);
-  float glow = 0.24 * fade * fade * sqrt(fade) * narrow / (1.0 + 3.0 * (1.0 - narrow));
-  return min(seen + (edge + glow) * (uLighting.x + uLighting.y * seen), vec3(1.0));
+  float glow = 0.26 * fade * fade * sqrt(fade) * narrow / (1.0 + 3.0 * (1.0 - narrow));
+  return min(seen + gain * (edge + glow) * (uLighting.x + uLighting.y * seen), vec3(1.0));
 }
 
 // The dark line in the half point outside the edge, strongest on the flanks. It darkens what is
@@ -33,8 +33,15 @@ vec3 edgeLight(vec3 seen, vec2 n, float d) {
 float edgeLine(vec2 p, vec2 n, float d) {
   float band = coverage(d - 0.5) - coverage(d);
   if (band <= 0.0) return 0.0;
-  float lobe = clamp((abs(n.x) - uLighting.w) / (1.0 - uLighting.w), 0.0, 1.0);
-  lobe /= 1.0 + 0.5 * (1.0 - lobe);
+  float lobe;
+  if (uLighting.w < 0.0) {
+    // Regular glass: faint around the curve, deepening only where the edge stands upright. From
+    // 3 on dark glass to 8 on light, whose line also keeps a third of itself at the top.
+    lobe = mix(0.064 * clamp(-uLighting.w - 3.0, 0.0, 5.0), 1.0, pow(abs(n.x), -uLighting.w));
+  } else {
+    lobe = clamp((abs(n.x) - uLighting.w) / (1.0 - uLighting.w), 0.0, 1.0);
+    lobe /= 1.0 + 0.5 * (1.0 - lobe);
+  }
   return band * lobe * uLighting.z * (3.0 - 2.0 * dot(sharpAt(p), LUMA));
 }
 

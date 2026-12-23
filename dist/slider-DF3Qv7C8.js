@@ -294,10 +294,10 @@ function sn(e) {
 			gain: t * (1 - h),
 			curve: n,
 			saturation: r * (1 - h),
-			shine: .155,
+			shine: a ? .155 : .132,
 			sheen: 0,
-			hairline: a ? .3 : .25,
-			hairlineCap: a ? .26 : -.276,
+			hairline: a ? .237 : .233,
+			hairlineCap: a ? -3 : -8,
 			shadow: null
 		};
 	}
@@ -314,10 +314,10 @@ function sn(e) {
 		gain: (_ - g) * (1 - h),
 		curve: a ? 1 - v : 0,
 		saturation: (a ? 1.28 : 1.17) * (1 - h),
-		shine: .155,
+		shine: a ? .155 : .132,
 		sheen: 0,
-		hairline: a ? .3 : .25,
-		hairlineCap: a ? .26 : -.276,
+		hairline: a ? .237 : .233,
+		hairlineCap: a ? -3 : -8,
 		shadow: m
 	};
 }
@@ -1894,7 +1894,7 @@ function ns(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), es ? Y(es.createRenderClient, es.createCapture) : Promise.all([import("./client-MYibMosh.js"), import("./capture-DKsrM6O2.js")]).then(([e, t]) => {
+	return Q.wake(), es ? Y(es.createRenderClient, es.createCapture) : Promise.all([import("./client-CtVKRaOv.js"), import("./capture-DKsrM6O2.js")]).then(([e, t]) => {
 		ts(e.createRenderClient, t.createCapture), Y(e.createRenderClient, t.createCapture);
 	}, (e) => rd(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }
