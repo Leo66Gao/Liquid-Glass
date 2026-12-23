@@ -124,7 +124,12 @@ export function GlassSwitch({
   );
   const pointer = useRef<number | null>(null);
   const clickGuard = useClickGuard();
-  const applied = useRef({ offset: NaN, face: NaN, on: checked, well: NaN });
+  const applied = useRef<{ offset: number; face: number; on: boolean; well: number; clarity?: number }>({
+    offset: NaN,
+    face: NaN,
+    on: checked,
+    well: NaN,
+  });
 
   // At rest the thumb sleeps; input, layout and new props wake it.
   const wake = useSurfaceMotion(
@@ -157,6 +162,12 @@ export function GlassSwitch({
             ahead?.plan((f) => ({ opacity: String(1 - f.progress) })),
           );
         else face.current.style.opacity = String(faceOpacity);
+      }
+      if (face.current && !fixed && frame.clarity !== applied.current.clarity) {
+        applied.current.clarity = frame.clarity;
+        // AppKit's glass shows the white knob a little smaller inside it, and clears around it first.
+        if (frame.clarity === undefined) face.current.style.removeProperty("--_lg-band");
+        else face.current.style.setProperty("--_lg-band", String(faceOpacity ** 1.2));
       }
       if (root && frame.on !== applied.current.on) {
         applied.current.on = frame.on;

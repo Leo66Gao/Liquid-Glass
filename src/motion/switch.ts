@@ -76,9 +76,9 @@ export function createSwitchMachine(
       springTo(position, target, curve);
     }
   }
-  function preview(on: boolean) {
+  function preview(on: boolean, mouse = false) {
     if (well.target !== Number(on))
-      springTo(well, Number(on), on ? config.wellOn : config.wellOff, 0);
+      springTo(well, Number(on), mouse ? config.pointerWell : on ? config.wellOn : config.wellOff, 0);
   }
   return {
     get pressed() {
@@ -113,7 +113,7 @@ export function createSwitchMachine(
       if (drag) return;
       revision += 1;
       drag = { x, touch, start: current, moved: false, landing: current };
-      thumb.press(now);
+      thumb.press(now, !touch);
     },
     drag(x) {
       if (!drag || layout.travel <= 0) return;
@@ -132,7 +132,7 @@ export function createSwitchMachine(
       if (side !== drag.landing) {
         drag.moved = true;
         drag.landing = side;
-        preview(side);
+        preview(side, !drag.touch);
       }
       // AppKit holds the lifted lens at a stop until a crossing. Retargeting
       // the spring carries its velocity through a reversal. Touch is unverified.
@@ -152,10 +152,11 @@ export function createSwitchMachine(
       const click = !drag.moved && (drag.touch || inside);
       const result = commit ? (click ? !current : drag.landing) : current;
       revision += 1;
+      const mouse = !drag.touch;
       drag = null;
       thumb.release(now);
-      goTo(Number(result));
-      preview(result);
+      goTo(Number(result), mouse);
+      preview(result, mouse);
       return commit ? result : null;
     },
     advance(dt, now) {

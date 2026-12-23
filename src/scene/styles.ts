@@ -185,7 +185,7 @@ const css = `
 :where([data-lg-switch]:has(>[data-lg-appearance=light])){color-scheme:light}
 :where([data-lg-switch-track]){
   position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:var(--lg-switch-off,light-dark(#e9e9ea,#59595e));
+  background:var(--lg-switch-off,light-dark(rgb(0 0 0 / .114),rgb(255 255 255 / .1)));
   --_lg-r:min(31.25%,calc(var(--lg-switch-height,28px) / 2))
 }
 :where([data-lg-switch-track=on]){background:var(--lg-switch-on,light-dark(#34c759,#30d158))}
@@ -205,7 +205,10 @@ const css = `
 :where([data-lg-switch-thumb]>[data-lg-thumb-face]){background:none;box-shadow:var(--lg-thumb-shadow,0 1px 4px rgb(0 0 0 / .1))}
 :where([data-lg-switch-thumb]>[data-lg-thumb-face])::before{
   content:"";position:absolute;inset:0;border-radius:inherit;background:var(--lg-switch-thumb,#fff);
-  --_lg-r:31.25%
+  opacity:var(--_lg-band,1);--_lg-r:31.25%
+}
+:where([data-lg-switch-thumb]>[data-lg-thumb-face])::after{
+  content:"";position:absolute;inset:9%;border-radius:999px;background:var(--lg-switch-thumb,#fff)
 }
 @supports (clip-path:shape(from 0 0,hline to 100%,vline to 100%,close)){
   :where([data-lg-switch-thumb]>[data-lg-thumb-face])::before{border-radius:0}

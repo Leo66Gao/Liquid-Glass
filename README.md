@@ -165,7 +165,7 @@ are custom properties:
 | `--lg-dialog-width`, `--lg-dialog-padding`, `--lg-dialog-action-height`                    | 300px, 20px 14px 14px, 42px                  |
 | `--lg-dialog-primary`, `--lg-dialog-destructive`, `--lg-dialog-backdrop`                   | #0088ff, #ff3b30/#ff453a, 18%/44% black      |
 | `--lg-switch-width`, `--lg-switch-height`                                                  | 63px, 28px                                   |
-| `--lg-switch-on`, `--lg-switch-off`                                                        | #34c759, #e9e9ea (dark #30d158, #59595e)     |
+| `--lg-switch-on`, `--lg-switch-off`                                                        | #34c759, 11% black (dark #30d158, 10% white)     |
 | `--lg-slider-height`, `--lg-slider-thumb-width`, `--lg-slider-thumb-height`                | 44px, 37px, 24px                             |
 | `--lg-slider-track-height`, `--lg-slider-thumb`                                            | 6px, #fff                                    |
 | `--lg-slider-track`                                                                        | 10% black (light), 10% white (dark)          |

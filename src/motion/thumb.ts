@@ -14,11 +14,14 @@ export interface ThumbFrame {
   /** Size follows a separate spring and may overshoot. */
   readonly expansion?: number;
   readonly crossScale?: number;
+  /** 0..1: how far the glass has formed, where that runs ahead of the knob's fade. */
+  readonly clarity?: number;
   readonly moving: boolean;
 }
 
 export interface ThumbMachine {
-  press(now: number): void;
+  /** `mouse` takes AppKit's timing instead of the touch springs. */
+  press(now: number, mouse?: boolean): void;
   release(now: number): void;
   /** `position` is where the thumb is along its path (px), for its speed. */
   advance(
@@ -49,10 +52,10 @@ export function createThumbMachine(
         for (const restore of parts) restore();
       };
     },
-    press(now) {
+    press(now, mouse) {
       if (pressed) return;
       pressed = true;
-      lift.press(now);
+      lift.press(now, mouse ? (options.kind ?? "switch") : undefined);
     },
     release(now) {
       if (!pressed) return;
@@ -76,6 +79,7 @@ export function createThumbMachine(
       return {
         progress: lift.progress,
         stretch: flex.sx - 1,
+        ...(lift.clarity !== undefined && lift.progress > 0 && { clarity: lift.clarity }),
         ...(lift.expansion !== lift.progress && { expansion: lift.expansion }),
         ...((flex.sy !== 1 || flex.sx !== 1) && { crossScale: flex.sy }),
         ...(flex.offset !== 0 && { lensOffset: flex.offset }),
@@ -131,8 +135,8 @@ export function thumbShapes(
   const rect = thumbLensRect(size, frame, vertical, kind);
   return [
     shape(kind === "slider" ? "slider" : "thumb", rect, resolveRadii("capsule", rect), {
-      alpha: Math.min(1, frame.progress),
-      lift: frame.progress,
+      alpha: Math.min(1, frame.clarity ?? frame.progress),
+      lift: frame.clarity ?? frame.progress,
       expansion: kind === "switch" ? frame.expansion : undefined,
     }),
   ];

@@ -24,9 +24,9 @@ function setup(hz: number, rtl = false) {
 }
 
 for (const hz of [60, 120]) {
-  test(`a short switch tap crosses under a full lens at ${hz} Hz`, () => {
+  test(`a short touch tap crosses under a full lens at ${hz} Hz`, () => {
     const { control, run, press, release } = setup(hz);
-    press();
+    press(18, true);
     run(1 / 30);
     expect(release()).toBe(true);
     control.setChecked(true);
@@ -188,3 +188,26 @@ test("pointer pulling far beyond a stop holds the lens at the endpoint", () => {
   m.drag(-65);
   expect(m.advance(1.5, 2500).offset).toBeCloseTo(0, 3);
 });
+
+// NSSwitch filmed on macOS 27.3: how clear the knob is, by ms since the press or release.
+const filmed = [[33, 0.048], [67, 0.212], [100, 0.456], [133, 0.708], [167, 0.908], [200, 1]] as const;
+for (const hz of [60, 120]) {
+  test(`a mouse press and release fade the knob as AppKit does at ${hz} Hz`, () => {
+    const m = createSwitchMachine(true);
+    m.layout({ width: 80, travel: 27, rtl: false });
+    let now = 0;
+    m.advance(0, now);
+    m.press(55, now);
+    const play = (rising: boolean) => {
+      let i = 0;
+      for (const [ms, clear] of filmed) {
+        let frame = m.advance(0, now);
+        for (; i < Math.round((ms * hz) / 1000); i++) frame = m.advance(1 / hz, (now += 1000 / hz));
+        expect(Math.abs(frame.progress - (rising ? clear : 1 - clear))).toBeLessThan(0.06);
+      }
+    };
+    play(true);
+    m.release(true, now);
+    play(false);
+  });
+}

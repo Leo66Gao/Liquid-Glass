@@ -191,3 +191,48 @@ test("reduced motion gives immediate feedback without lag, stretch or overscroll
   slider.release(10);
   expect(slider.advance(0, 10, 240).progress).toBe(0);
 });
+
+for (const hz of [60, 120]) {
+  test(`a mouse lifts and lowers the knob in 150 ms with no overshoot at ${hz} Hz`, () => {
+    const m = createSliderMachine();
+    let now = 0;
+    const run = (ms: number) => {
+      let frame = m.advance(0, now, 80, 0, size);
+      const seen = [frame];
+      for (let i = 0; i < Math.round((ms * hz) / 1000); i++)
+        seen.push((frame = m.advance(1 / hz, (now += 1000 / hz), 80, 0, size)));
+      return seen;
+    };
+    run(20);
+    m.press(now, false, false, 0, false, true);
+    // NSSlider, macOS 27.3: 41% clear after 33 ms, 82% after 83 ms.
+    expect(run(33).at(-1)!.progress).toBeCloseTo(0.4, 1);
+    expect(run(50).at(-1)!.progress).toBeCloseTo(0.8, 1);
+    expect(run(80).at(-1)!.progress).toBe(1);
+    m.release(now);
+    const down = run(170);
+    for (let i = 1; i < down.length; i++) {
+      expect(down[i].progress).toBeLessThanOrEqual(down[i - 1].progress);
+      expect(down[i].expansion ?? down[i].progress).toBeGreaterThanOrEqual(0);
+    }
+    expect(down.at(-1)).toMatchObject({ progress: 0, moving: false });
+  });
+
+  test(`a mouse click on the track glides the solid knob at ${hz} Hz`, () => {
+    const m = createSliderMachine();
+    let now = 0;
+    m.advance(0, now, 190, 0, size);
+    m.press(now, false, false, 0, true, true);
+    const at = (ms: number) => {
+      let frame = m.advance(0, now, 0, 0, size);
+      while (now < ms - 0.01) frame = m.advance(1 / hz, (now += 1000 / hz), 0, 0, size);
+      expect(frame.progress).toBe(0);
+      return frame;
+    };
+    // NSSlider: 48% of the way left after 81 ms, 18% after 149 ms.
+    expect(at(83).position / 190).toBeCloseTo(0.48, 1);
+    m.release(now);
+    expect(at(150).position / 190).toBeCloseTo(0.18, 1);
+    expect(at(900)).toMatchObject({ position: 0, moving: false });
+  });
+}

@@ -22,7 +22,7 @@ export interface SliderFrame extends ThumbFrame {
 }
 
 export interface SliderMachine {
-  press(now: number, rtl?: boolean, direct?: boolean, weight?: number, seek?: boolean): void;
+  press(now: number, rtl?: boolean, direct?: boolean, weight?: number, seek?: boolean, mouse?: boolean): void;
   release(now: number): void;
   /** Both the snapped position and the optional excess beyond an end are in px. */
   advance(
@@ -56,23 +56,27 @@ export function createSliderMachine(
   let seeking = false;
   let seekTarget: number | null = null;
   let revision = 0;
+  // A mouse press on the track: AppKit never lifts the knob for it, even if a drag follows.
+  let gliding = false;
+  // The glide outlives the press until the knob arrives.
+  let glide = false;
   return {
     get pressed() {
-      return thumb.pressed;
+      return thumb.pressed || gliding;
     },
     get revision() {
       return revision;
     },
     save() {
       const parts = [saveSprings([travel]), thumb.save()];
-      const before = { initialized, upperLimit, returning, seeking, seekTarget };
+      const before = { initialized, upperLimit, returning, seeking, seekTarget, glide };
       return () => {
         for (const restore of parts) restore();
-        ({ initialized, upperLimit, returning, seeking, seekTarget } = before);
+        ({ initialized, upperLimit, returning, seeking, seekTarget, glide } = before);
       };
     },
-    press(now, rtl = false, followTouch = false, weight, seek = false) {
-      if (thumb.pressed) return;
+    press(now, rtl = false, followTouch = false, weight, seek = false, mouse = false) {
+      if (thumb.pressed || gliding) return;
       revision += 1;
       const factor =
         weight !== undefined && Number.isFinite(weight) ? clamp(weight, 0, 2) : followTouch ? 0 : 1;
@@ -82,7 +86,8 @@ export function createSliderMachine(
       returning = false;
       seeking = seek;
       seekTarget = null;
-      thumb.press(now);
+      gliding = glide = mouse && seek;
+      if (!gliding) thumb.press(now, mouse);
     },
     project(velocity, rail, track) {
       const distance = slider.projection * velocity * direction;
@@ -100,6 +105,7 @@ export function createSliderMachine(
     release(now) {
       revision += 1;
       returning = true;
+      gliding = false;
       thumb.release(now);
     },
     advance(dt, now, position, excess = 0, size, rail = Infinity) {
@@ -108,7 +114,9 @@ export function createSliderMachine(
       // uses rail pixels, so convert before integrating and undo it for pull.
       const scale =
         !direct && Number.isFinite(rail) && rail > 0 && size ? (rail + size.width) / rail : 1;
-      const target = position + (thumb.pressed && !reduced ? excess / scale : 0);
+      const target = position + ((thumb.pressed || gliding) && !reduced ? excess / scale : 0);
+      const held = thumb.pressed || gliding;
+      if (glide && !held && !travel.active && target === travel.target) glide = false;
       if (seeking) {
         seekTarget ??= target;
         if (target !== seekTarget) seeking = false;
@@ -116,16 +124,16 @@ export function createSliderMachine(
       if (
         !initialized ||
         reduced ||
-        direct ||
-        (!thumb.pressed && !travel.active && !returning && !seeking)
+        (direct && !glide) ||
+        (!held && !travel.active && !returning && !seeking)
       ) {
         springSet(travel, target);
       } else if (target !== travel.target) {
-        const spring = seeking ? slider.seek : follow;
+        const spring = glide ? slider.mouseSeek : seeking ? slider.seek : follow;
         springTo(travel, target, spring);
       }
       initialized = true;
-      if (!thumb.pressed) {
+      if (!held) {
         returning = false;
         seeking = false;
       }

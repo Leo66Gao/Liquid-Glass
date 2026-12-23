@@ -30,6 +30,8 @@ export const highlight = {
 export const slider = {
   follow: { dampingRatio: 1, response: 0.4 },
   seek: { dampingRatio: 0.8, response: 0.4 },
+  // NSSlider, macOS 27.3: a click on the track glides the solid knob there.
+  mouseSeek: { dampingRatio: 1, response: 0.3 },
   pullLimit: 12,
   trackSqueeze: 4 / 6,
   stretch: 0.73,
@@ -46,6 +48,8 @@ export const thumb = {
   travel: { dampingRatio: 1, response: 0.3 },
   wellOn: { dampingRatio: 1, response: 0.68 },
   wellOff: { dampingRatio: 1, response: 0.4 },
+  // The same film: the track's color crosses at one speed both ways.
+  pointerWell: { dampingRatio: 1, response: 0.3 },
   pullLimit: 12,
   tapSlop: 6,
   dragCommit: 25,

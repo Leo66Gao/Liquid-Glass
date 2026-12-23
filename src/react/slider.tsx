@@ -300,7 +300,7 @@ export function GlassSlider({
     setValue(next);
   };
 
-  const press = (x: number): boolean => {
+  const press = (x: number, mouse = false): boolean => {
     if (disabled || !root || !rail.current || !thumb || grab.current) return false;
     const rect = rectIn(rail.current, root);
     if (rect.width <= 0) return false;
@@ -327,7 +327,7 @@ export function GlassSlider({
     };
     // A pointer press focuses the thumb without the keyboard's focus ring.
     thumb.focus({ preventScroll: true, focusVisible: false });
-    machine?.press(performance.now(), rtl, false, weight, !onThumb);
+    machine?.press(performance.now(), rtl, false, weight, !onThumb, mouse);
     if (!onThumb) change(valueAt(seek, 1, range));
     wake();
     return true;
@@ -436,7 +436,7 @@ export function GlassSlider({
           return;
         // Touches on iOS go to the 120 Hz pad laid over the slider.
         if (padded && event.pointerType === "touch") return;
-        if (!press(pointIn(event, root).x)) return;
+        if (!press(pointIn(event, root).x, event.pointerType !== "touch")) return;
         pointer.current = event.pointerId;
         captureDrag(root, event.pointerId);
         // Keep focus on the thumb, and no text selection while dragging.
