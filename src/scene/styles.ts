@@ -1,3 +1,4 @@
+import type { RadiusSpec } from "../core/geometry";
 import { TONE_FADE_S } from "../core/tone";
 
 /**
@@ -65,6 +66,8 @@ const css = `
 .${padScrollerClass}::-webkit-scrollbar{display:none}
 .${padScrollerClass}>*{visibility:hidden}
 @layer liquid-glass{
+/* Before the components' own corners, which win. */
+:where([data-lg-fallback]){border-radius:var(--_lg-fallback-radius,0)}
 [data-lg-labels],[data-lg-labels] *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}
 [data-lg-labels] svg,[data-lg-labels] svg *{fill:transparent!important;stroke:transparent!important}
 [data-lg-labels] :is(img,picture,video){opacity:0!important}
@@ -817,21 +820,40 @@ const css = `
 :where([data-lg-segment-face]){position:absolute;left:0;top:0;border-radius:999px;opacity:0;pointer-events:none;--_lg-r:16px;background:var(--lg-segmented-pill,light-dark(#fff,rgb(235 235 245 / .3)))}
 /* After control resets so background:none on buttons cannot erase the fallback. */
 :where([data-lg-fallback],[data-lg-group]:not([data-lg-entered]) [data-lg-button]){
-  background-color:var(--lg-fallback-light,rgb(250 250 252 / .82));
-  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .4),0 1px 5px rgb(0 0 0 / .14);
+  background-color:var(--_lg-fallback-tint,var(--lg-fallback-light,rgb(253 253 253 / .82)));
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .4),0 0 0 .5px rgb(0 0 0 / .13),0 7px 5px rgb(0 0 0 / .012);
   -webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3)
 }
 :where([data-lg-fallback][inert]:is([data-lg-menu-popup],[data-lg-popover],[data-lg-dialog-popup])){
   box-shadow:inset 0 0 0 1px rgb(255 255 255 / .4)
 }
 :where([data-lg-fallback]:is([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone])),[data-lg-group][data-lg-appearance=dark]:not([data-lg-entered]) [data-lg-button]){
-  background-color:var(--lg-fallback-dark,rgb(44 44 46 / .82))
+  background-color:var(--_lg-fallback-tint,var(--lg-fallback-dark,rgb(38 38 38 / .82)));
+  box-shadow:inset 0 .5px .5px rgb(255 255 255 / .2),inset 0 -.5px .5px rgb(255 255 255 / .2),0 0 0 .5px rgb(0 0 0 / .25),0 7px 5px rgb(0 0 0 / .012)
 }
 [data-lg-surface][data-lg-appearance=dark][data-lg-tone=light]:not([data-lg-labels]){color:var(--lg-label-light,#000)!important}
 [data-lg-surface][data-lg-appearance=light][data-lg-tone=dark]:not([data-lg-labels]){color:var(--lg-label-dark,#fff)!important}
 [data-lg-surface][data-lg-fading]:not([data-lg-labels],[data-lg-lifted]){transition:color ${TONE_FADE_S}s cubic-bezier(.45,0,.55,1)!important}
 }
 `;
+
+/** Gives the CSS look before the engine draws a surface its corners and color ("initial": none). */
+export function dressFallback(
+  element: HTMLElement,
+  look: { readonly radius?: RadiusSpec | null; readonly tint?: string | null },
+): void {
+  const { radius, tint } = look;
+  const corners =
+    radius === "capsule"
+      ? "999px"
+      : typeof radius === "number"
+        ? `${radius}px`
+        : radius
+          ? radius.map((r) => `${r}px`).join(" ")
+          : "initial";
+  element.style.setProperty("--_lg-fallback-radius", corners);
+  element.style.setProperty("--_lg-fallback-tint", tint || "initial");
+}
 
 const injected = new WeakSet<Document>();
 

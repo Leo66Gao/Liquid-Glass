@@ -84,7 +84,7 @@ uniform vec4 uOptics;
 uniform float uTouch;
 // The color spilling onto the rim from outside, the dimming layer between the backdrop and the glass (0..1, clear
 // glass over bright content), and the shadow's alpha
-uniform vec3 uParams;
+uniform vec4 uParams;
 // The face's tone on luma: lift, gain, highlight compression, saturation
 uniform vec4 uFace;
 // Edge light: added, multiplied; the outer line: strength, cosine where it ends
@@ -490,49 +490,27 @@ vec3 mouseGlow(vec3 faceColor, float glow) {
                          : faceColor * (1.0 + 0.067 * glow) + 0.0325 * glow;
 }
 
-// Gather incident color along the outward normal, independent of the specular
-// light axis. Regular glass already has a low-pass view of the scene. Average
-// in its stored gamma and decode once. On clear glass spread the taps across
-// a narrow fan so individual strokes have less influence.
-vec3 ambientRim(vec3 lit, vec2 p, Field f, float wash) {
-  vec2 edge = p - f.d * f.n;
-  vec2 ray = f.n * REFLECTION_REACH;
-  vec3 nearby;
-  if (uFrosted == 1) {
-    // The far tap counts in full: a glow a finger's width away still lights the rim.
-    vec3 far = frostAt(edge + ray);
-    nearby = max(0.42 * frostAt(edge + ray * 0.33) + 0.34 * frostAt(edge + ray * 0.66) + 0.24 * far, 0.62 * far);
-    nearby = fromP3(nearby);
-  } else {
-    vec2 side = vec2(-ray.y, ray.x) * 0.10;
-    nearby = 0.24 * sharpAt(edge + ray * 0.24 - side)
-           + 0.22 * sharpAt(edge + ray * 0.40 + side)
-           + 0.20 * sharpAt(edge + ray * 0.57)
-           + 0.18 * sharpAt(edge + ray * 0.76 - side)
-           + 0.16 * sharpAt(edge + ray * 0.98 + side);
-  }
-  // Only brighter, chromatic surroundings spill onto the face. Suppress
-  // neutral text and stop a uniform wallpaper lighting itself twice.
-  vec3 local = behindAt(edge);
-  float chroma = max(nearby.r, max(nearby.g, nearby.b)) - min(nearby.r, min(nearby.g, nearby.b));
-  vec3 delta = max(nearby - local, vec3(0.0));
-  float peak = max(delta.r, max(delta.g, delta.b));
-  // Lift dim colors without changing their hue. Clear glass has no low-pass
-  // texture to smooth small bright details, so keep its response gentler.
-  float gain = uFrosted == 1 ? inversesqrt(0.05 + peak) : 0.55;
-  vec3 spill = delta * (gain * smoothstep(0.008, 0.075, chroma));
-  float bevel = rimCoverage(-f.d, BEVEL) / max(coverage(f.d), 1e-4);
-  // Concentrate the brightest part where the edge faces straight out
-  // from the centre. The broad wash still follows the whole contour.
-  vec2 offset = (edge - f.c) / max(f.h, vec2(1.0));
-  float lateral = dot(offset, vec2(-f.n.y, f.n.x));
-  float glint = 1.0 - smoothstep(0.0, 0.75, abs(lateral));
-  float weight = (0.66 + 0.20 * glint) * bevel + 0.30 * wash * wash;
-  return lit + (1.0 - lit) * spill * weight;
+// Color beside a large panel tints it faintly, to about 30 px away and nearly as deep. (Measured on
+// macOS 27.3 beside a blue block 4, 12, 24 and 40 px off, over white, gray and black.)
+const float HAZE_DEPTH = 24.0;
+vec3 colorHaze(vec3 lit, vec2 p, vec2 n, float within) {
+  vec2 from = p + n * 0.5 * within;
+  vec3 beside = fromP3(0.3 * frostAt(from + n * 12.0) + 0.7 * frostAt(from + n * 26.0));
+  vec3 color = beside - min(beside.r, min(beside.g, beside.b));
+  color -= 0.4 * dot(color, vec3(1.0 / 3.0));
+  return clamp(lit + 0.07 * uParams.x * (1.0 - within / HAZE_DEPTH) * color, 0.0, 1.0);
 }
 
 vec3 solidified(vec3 color) {
   return mix(color, uOptics.x > 0.5 ? vec3(0.110, 0.110, 0.118) : vec3(1.0), uSolid);
+}
+
+// Regular glass is faintly shaded inside its edge, most under the top one: the soft outline of its
+// own shape, moved down like its shadow. (Measured on macOS and iOS 27.3 over white, grays and black.)
+float innerShade(vec2 p, Field f) {
+  vec2 q = abs(p - f.c - vec2(0.0, 7.0)) - f.h + f.r;
+  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - f.r;
+  return 0.02 * gaussianEdge((d + 8.5) * 0.25);
 }
 
 vec3 bodyColor(vec2 p, Field f, float tabLift) {
@@ -560,8 +538,9 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
     if (uTouch < 0.5) seen = mouseGlow(pressLight(seen, f.light, tabLift), f.glow);
     // An iPhone's deepens the glass's own color, unless that is clear; a Mac's is whiter.
     bool touch = uTouch > 0.5;
-    vec2 light = touch && uLighting.w < 0.0 ? (uOptics.x > 0.5 ? vec2(0.015, 0.21) : vec2(0.05, 0.21)) : uLighting.xy;
-    lit = max(edgeLight(pastSrgb(seen), f.n, f.d, touch ? 1.0 : (uOptics.x > 0.5 ? 1.06 : 1.45), light), 0.0);
+    vec2 light = touch && uLighting.w < 0.0 ? (uOptics.x > 0.5 ? vec2(0.015, 0.21) : vec2(0.05, 0.21))
+      : uLighting.w < 0.0 ? vec2(mix(0.132, 0.155, uOptics.x), 0.0) : uLighting.xy;
+    lit = max(edgeLight(pastSrgb(seen), f.n, f.d, touch ? 1.0 : (uOptics.x > 0.5 ? 1.06 : 1.45), light, uParams.w), 0.0);
     seen = fromP3(seen);
     if (touch) {
       vec3 held = touchGlow(seen, f.light, f.glow);
@@ -570,17 +549,14 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
     }
   } else {
     seen = uTouch > 0.5 ? touchGlow(seen, f.light, f.glow) : mouseGlow(pressLight(seen, f.light, tabLift), f.glow);
-    // Controls on an iPhone are a touch darker than its panels.
-    if (uTouch > 0.5 && uFrosted == 1 && halfMin < 36.0) seen *= 0.985;
-    lit = edgeLight(seen, f.n, f.d, 1.0, uLighting.xy);
+    if (uLighting.w < 0.0) seen *= 1.0 - innerShade(p, f);
+    lit = edgeLight(seen, f.n, f.d, 1.0, uLighting.xy, uParams.w);
   }
   if (uSolid > 0.0) {
     seen = solidified(seen);
     lit = solidified(lit);
   }
-  // The deep interior shortcut in groundAt assumes this band stays within EDGE_DEPTH.
-  float depth = min(12.0, 0.6 * halfMin);
-  if (uParams.x > 0.0 && within < depth) lit = mix(lit, ambientRim(lit, p, f, 1.0 - within / depth), uParams.x);
+  if (uParams.x > 0.0 && uFrosted == 1 && within < HAZE_DEPTH) lit = colorHaze(lit, p, f.n, within);
   // The lens compresses the bar's hairline into a much smaller footprint.
   return mix(lit, seen, 0.22 * tabLift);
 }
@@ -678,13 +654,14 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
   // AA ramp): distance is strictly <= -safeD, so cover = 1, hairline = 0, shadow is occluded,
   // rimPull = 0, and finish is identity. Skip SDF, normal, hairline, shadow and finish.
   vec2 inBox = -outBox;
-  float safeD = max(max(EDGE_DEPTH, uOptics.y), 0.8 * uPixel) + 0.0625;
+  float safeD = max(max(uParams.x > 0.0 ? HAZE_DEPTH : EDGE_DEPTH, uOptics.y), 0.8 * uPixel) + 0.0625;
   if (uShape[0].z >= 1.0 && min(inBox.x, inBox.y) > safeD) {
     float rMax = max(max(uRadii[0].x, uRadii[0].y), max(uRadii[0].z, uRadii[0].w));
     float reach = rMax * (1.0 + SQUIRCLE);
     if ((inBox.x > rMax && inBox.y > rMax) || inBox.x > reach || inBox.y > reach) {
       f.c = uBox[0].xy;
       f.h = uBox[0].zw;
+      f.r = rMax;
       f.d = -min(inBox.x, inBox.y);
       f.alpha = 1.0;
       f.magnify = uShape[0].y;
@@ -697,7 +674,7 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
 #endif
   if (cover <= 0.0) {
     // Beyond the hairline and the refracted footprint only the shadow remains.
-    float reach = HAIRLINE_WIDTH + 2.0 * uPixel + spread + 0.0625;
+    float reach = (uParams.w > 1.5 ? 1.5 : HAIRLINE_WIDTH) + 2.0 * uPixel + spread + 0.0625;
 #if defined(GLASS_SINGLE) || defined(GLASS_PILLS) || defined(GLASS_BAR)
     bool outsideLone = max(outBox.x, outBox.y) > reach;
 #else
@@ -715,7 +692,7 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       // its silhouette across that footprint to avoid a hard RGB contour.
       float footprint = 0.55 * uPixel + spread;
       cover = (1.0 - smoothstep(-footprint, footprint, f.d)) * f.alpha;
-      dark = edgeLine(p, f.n, f.d) * f.alpha * (uPixel / (uPixel + spread));
+      dark = edgeLine(p, f.n, f.d, uParams.w) * f.alpha * (uPixel / (uPixel + spread));
       dark *= 1.0 - 0.8 * tabLift;
     }
     if (uParams.z > 0.0 && cover < 1.0) {

@@ -2539,6 +2539,7 @@ function hashMaterial(h: Hash, material: Material): void {
   h.json(material.sheen);
   h.json(material.hairline);
   h.json(material.hairlineCap);
+  h.json(material.crisp ?? 1);
   h.numbers(material.tint);
   h.json(material.dim);
   h.json(material.touch ? 1 : 0);

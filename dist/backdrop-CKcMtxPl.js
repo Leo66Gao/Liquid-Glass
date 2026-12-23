@@ -1,4 +1,4 @@
-import "./range-DhYpA9M4.js";
+import "./range-CQCPTq2U.js";
 // src/core/color.ts
 var e = [
 	0,
@@ -359,6 +359,6 @@ function z(e, t) {
 }
 function B(e, t = !0) {
 	let n = e.rect, r = Math.max(e.magnify, .05), i = r < 1 ? (1 / r - 1) * Math.max(n.width, n.height) * .5 : 0, a = Math.min(n.width, n.height), o = e.expansion ?? e.lift, s = 0;
-	return e.role === "body" && (s = Math.max(t ? 60 : 0, .25 * a)), e.role === "thumb" && (s = Math.abs(50 - 41 * o) * e.lift), e.role === "lens" && (s = e.selectionLens ? (9 * Math.abs(o) + a / 19) * e.lift : .101 * a * e.lift), 4 + i + s;
+	return e.role === "body" && (s = Math.max(t ? 40 : 0, .25 * a)), e.role === "thumb" && (s = Math.abs(50 - 41 * o) * e.lift), e.role === "lens" && (s = e.selectionLens ? (9 * Math.abs(o) + a / 19) * e.lift : .101 * a * e.lift), 4 + i + s;
 }
 export { b as a, g as c, z as i, h as l, E as n, y as o, C as r, e as s, B as t, v as u };

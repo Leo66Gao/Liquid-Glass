@@ -1,4 +1,4 @@
-import { backdropMargin, REFLECTION_REACH } from "../core/backdrop";
+import { backdropMargin } from "../core/backdrop";
 import { VEIL_SPREAD } from "../core/material";
 import type { Material, PreparedMotion, Shape, SurfaceFrame } from "../protocol";
 import type { Frost } from "./frost";
@@ -256,7 +256,7 @@ const VARIANT_SOURCES: readonly string[] = VARIANT_META.map(({ macro, source = g
   source
     .replace(
       /^(#version 300 es\r?\n)/,
-      `$1#define ${macro}\n#define REFLECTION_REACH ${REFLECTION_REACH.toFixed(1)}\n`,
+      `$1#define ${macro}\n`,
     )
     .replace('#include "corners.glsl"', cornerSource)
     .replace('#include "lighting.glsl"', lightingSource),
@@ -401,6 +401,7 @@ function sameMaterial(a: Material, b: Material): boolean {
     a.sheen !== b.sheen ||
     a.hairline !== b.hairline ||
     a.hairlineCap !== b.hairlineCap ||
+    (a.crisp ?? 1) !== (b.crisp ?? 1) ||
     a.dim !== b.dim ||
     !!a.touch !== !!b.touch ||
     (a.solid ?? 0) !== (b.solid ?? 0)
@@ -1016,11 +1017,12 @@ export class GlassPass {
       held.materialHi = d.materialHi;
       this.setLighting(u, material);
       const shadow = material.shadow;
-      gl.uniform3f(
+      gl.uniform4f(
         u.uParams,
         Math.min(1, Math.max(0, material.bleed)),
         Math.min(1, Math.max(0, material.dim)),
         shadow ? shadow.color[3] : 0,
+        material.crisp ?? 1,
       );
       gl.uniform4f(u.uSharp, material.sharp, material.lighten, material.fill, material.spread ?? VEIL_SPREAD);
       gl.uniform4f(u.uFace, material.lift, material.gain, material.curve, material.saturation);

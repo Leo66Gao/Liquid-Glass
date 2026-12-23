@@ -51,7 +51,7 @@ import { createGlide, inlineGlide } from "./ios/glide";
 import type { GlidePlan, GlideStyle } from "./ios/glide";
 import { createPacer, loop } from "./pacer";
 import { rankSurfaces, restacks, transformOnlyChange } from "./stacking";
-import { freshClass, injectStyles, internalScroll } from "./styles";
+import { dressFallback, freshClass, injectStyles, internalScroll } from "./styles";
 import {
   canvasGeometry,
   clipsContent,
@@ -2146,6 +2146,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     if (madeRelative) element.style.position = "relative";
     if (!priorIsolation) element.style.isolation = "isolate";
     element.setAttribute("data-lg-surface", "");
+    dressFallback(element, surfaceOptions);
     element.setAttribute("data-lg-appearance", surfaceOptions.appearance ?? appearance());
     // Until the first reading arrives (a frame or two), the tone is the tint's or the appearance.
     const startTone =
@@ -2191,6 +2192,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         if ("smoothing" in next) o.smoothing = smoothingOf(next.smoothing);
         if ("material" in next) o.material = next.material ?? null;
         if ("tint" in next) o.tint = next.tint ?? null;
+        if (element.hasAttribute("data-lg-fallback")) dressFallback(element, o);
         if ("bleed" in next) o.bleed = next.bleed ?? null;
         if ("overhang" in next) o.overhang = next.overhang ?? 0;
         if ("lensHeight" in next) {
@@ -2254,6 +2256,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         canvas.remove();
         if (!priorIsolation) element.style.isolation = "";
         if (madeRelative) element.style.position = "";
+        element.style.removeProperty("--_lg-fallback-radius");
+        element.style.removeProperty("--_lg-fallback-tint");
         for (const name of [
           "data-lg-surface",
           "data-lg-labels",

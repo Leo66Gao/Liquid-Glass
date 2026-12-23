@@ -286,9 +286,9 @@ test("the page's viewport test counts the bleed, the scale, shapes past the box 
   };
   expect(reachesViewport(at(-180, 10), size, [0, 0, 0, 0], [lens], 0, VIEW)).toBe(true);
   expect(reachesViewport(at(-180, 10), size, [0, 0, 0, 0], shapes, 0, VIEW)).toBe(false);
-  // A reflection reaches 60 px out, scaled with the body. Frost adds its own reach.
-  expect(reachesViewport(at(10, -95), size, [0, 0, 0, 0], shapes, 0, VIEW)).toBe(true);
-  expect(reachesViewport(at(10, -55, 0.5), size, [0, 0, 0, 0], shapes, 0, VIEW)).toBe(false);
+  // Color from beside it reaches 40 px out, scaled with the body. Frost adds its own reach.
+  expect(reachesViewport(at(10, -80), size, [0, 0, 0, 0], shapes, 0, VIEW)).toBe(true);
+  expect(reachesViewport(at(10, -45, 0.5), size, [0, 0, 0, 0], shapes, 0, VIEW)).toBe(false);
   expect(reachesViewport(at(10, -120), size, [0, 0, 0, 0], shapes, 0, VIEW)).toBe(false);
   expect(reachesViewport(at(10, -120), size, [0, 0, 0, 0], shapes, 10, VIEW)).toBe(true);
 });

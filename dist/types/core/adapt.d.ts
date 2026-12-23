@@ -74,9 +74,8 @@ export declare const CLEAR_DIM = 0.35;
 export declare const CLEAR_BUSY_DIM = 0.25;
 /** Frost (Gaussian sigma, CSS px) clear glass takes over dense text. */
 export declare const CLEAR_DETAIL_FROST = 3;
-/** Regular glass's shadow: how much stronger over text, how much lighter over flat light. */
+/** Regular glass's shadow: how much stronger over text. */
 export declare const SHADOW_OVER_TEXT = 1.5;
-export declare const SHADOW_OVER_LIGHT = 0.5;
 export { TONE_FADE_S } from "./tone";
 /** How long content must call for a new tone before the glass and its labels take it, seconds. */
 export declare const TONE_HOLD_S = 0.35;

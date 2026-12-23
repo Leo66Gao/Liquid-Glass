@@ -94,9 +94,8 @@ export const CLEAR_DIM = 0.35;
 export const CLEAR_BUSY_DIM = 0.25;
 /** Frost (Gaussian sigma, CSS px) clear glass takes over dense text. */
 export const CLEAR_DETAIL_FROST = 3;
-/** Regular glass's shadow: how much stronger over text, how much lighter over flat light. */
+/** Regular glass's shadow: how much stronger over text. */
 export const SHADOW_OVER_TEXT = 1.5;
-export const SHADOW_OVER_LIGHT = 0.5;
 /**
  * Seconds for readings to settle into the glass (an exponential ease with this time constant).
  * Clear glass settles slower: its dimming darkens everything seen through it, so a quick change
@@ -431,10 +430,7 @@ export function adaptMaterial(
         };
   const shadow = ranged.shadow;
   if (!shadow) return quantized(ranged);
-  // Regular glass: a stronger shadow over text, a lighter one over a flat light background.
-  const flatLight = levels.luma * (1 - busy) * (1 - smoothstep(0.1, 0.4, levels.contrast));
-  const scale =
-    (1 + SHADOW_OVER_TEXT * busy) * (1 - SHADOW_OVER_LIGHT * smoothstep(0.6, 0.95, flatLight));
+  const scale = 1 + SHADOW_OVER_TEXT * busy;
   return quantized({
     ...ranged,
     shadow: { ...shadow, color: [0, 0, 0, Math.min(1, shadow.color[3] * scale)] },
@@ -451,7 +447,7 @@ function quantized(material: Material): Material {
   return {
     ...material,
     dim: step(material.dim, 1 / 128),
-    shadow: shadow ? { ...shadow, color: [0, 0, 0, step(shadow.color[3], 1 / 128)] } : null,
+    shadow: shadow ? { ...shadow, color: [0, 0, 0, step(shadow.color[3], 1 / 256)] } : null,
   };
 }
 

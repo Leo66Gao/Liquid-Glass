@@ -10,7 +10,7 @@ import type { Appearance, Material, MaterialKind, Rgba } from "../protocol";
  * - The face sets the tone (`lift`, `gain`, `curve`, `saturation`).
  * - Light falls from straight above and below and stays put (`shine`, `sheen`), with a dark line
  *   just outside the edge, strongest on the flanks (`hairline`). Large glass also picks up color
- *   from its surroundings at the rim (`bleed`).
+ *   from its surroundings (`bleed`).
  */
 export interface MaterialOptions {
     readonly kind: MaterialKind;

@@ -1,3 +1,4 @@
+import type { RadiusSpec } from "../core/geometry";
 /**
  * The library's only CSS, injected once per document, first in <head>.
  *
@@ -38,4 +39,9 @@ export declare const padScrollerClass = "lg-pad-scroller";
 export declare function internalScroll(event: Event): boolean;
 export declare const tripwireClass = "lg-tripwire";
 export declare const freshClass = "lg-fresh";
+/** Gives the CSS look before the engine draws a surface its corners and color ("initial": none). */
+export declare function dressFallback(element: HTMLElement, look: {
+    readonly radius?: RadiusSpec | null;
+    readonly tint?: string | null;
+}): void;
 export declare function injectStyles(doc?: Document | undefined): void;

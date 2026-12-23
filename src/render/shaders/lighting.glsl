@@ -17,28 +17,44 @@ const float EDGE_DEPTH = 12.0;
 
 // Light from straight above and below, fixed to the screen: a sharp edge one point deep and a
 // soft glow that fades over eight. The glow keeps to edges that face the light more squarely.
-vec3 edgeLight(vec3 seen, vec2 n, float d, float gain, vec2 light) {
+// `crisp` is the strength of its sharp part; from 2 on the glass has a popover's rim.
+vec3 edgeLight(vec3 seen, vec2 n, float d, float gain, vec2 light, float crisp) {
   float within = max(-d, 0.0);
   if (within >= 8.0) return seen;
   float facing = abs(dot(n, uLight.xy));
   float narrow = clamp((facing - 0.616) / 0.384, 0.0, 1.0);
   float fade = 1.0 - within * 0.125;
   float edge = 0.84 * clamp(1.2 - within, 0.0, 1.0) * clamp((facing - 0.174) / 0.826, 0.0, 1.0);
+  // It is strongest where the edge lies flat, and weakens as soon as it turns.
+  edge *= 0.7 + 0.3 * smoothstep(0.92, 1.0, facing);
+  edge *= min(crisp, 1.0);
   float glow = 0.26 * fade * fade * sqrt(fade) * narrow / (1.0 + 3.0 * (1.0 - narrow));
   vec3 soft = vec3(glow);
   // On an iPhone's clear glass the glow can only take up what is left to white: it fades out over bright glass.
   if (uTouch > 0.5 && uLighting.w >= 0.0) soft *= min(vec3(1.0), (1.0 - seen) / 0.39);
-  return min(seen + gain * (edge + soft) * (light.x + light.y * seen), vec3(1.0));
+  vec3 lit = seen + gain * (edge + soft) * (light.x + light.y * seen);
+  if (crisp > 1.5) lit += clamp(1.5 - within, 0.0, 1.0) * max(0.105 - 0.107 * seen, 0.0);
+  return min(lit, vec3(1.0));
 }
 
 // The dark line in the half point outside the edge, strongest on the flanks. It darkens what is
 // there in proportion, so it never turns solid over black.
-float edgeLine(vec2 p, vec2 n, float d) {
-  float band = coverage(d - 0.5) - coverage(d);
+float edgeLine(vec2 p, vec2 n, float d, float crisp) {
+  // A pixel is wider across its corners, so a slanted line is spread over more of them.
+  float soft = 1.0 / (abs(n.x) + abs(n.y));
+  float band = coverage((d - 0.5) * soft) - coverage(d * soft);
+  // A popover's runs all the way round, with a softer one outside it.
+  if (crisp > 1.5) {
+    float next = coverage((d - 1.0) * soft) - coverage((d - 0.5) * soft);
+    float last = coverage((d - 1.5) * soft) - coverage((d - 1.0) * soft);
+    return uOptics.x > 0.5 ? 0.82 * band + 0.17 * next + 0.03 * last : 0.27 * band + 0.12 * next + 0.04 * last;
+  }
   if (band <= 0.0) return 0.0;
   float lobe;
   float luma = dot(sharpAt(p), LUMA);
   float strength = min(uLighting.z * (3.0 - 2.0 * luma), 0.58);
+  // Dark glass on a Mac: its line takes more from bright pages, and more on panels than on controls.
+  if (uLighting.w < 0.0 && uLighting.w > -5.0) strength = 0.45 + uLighting.z * (luma - 0.23);
   if (uTouch > 0.5) {
     // An iPhone draws it darker, and further around the corners. (Measured on iOS 27.3.)
     bool dark = uLighting.w < 0.0 && uLighting.w > -5.0;
@@ -47,9 +63,9 @@ float edgeLine(vec2 p, vec2 n, float d) {
   if (uLighting.w < 0.0 && uTouch > 0.5) {
     lobe = mix(uLighting.w > -5.0 ? 0.0 : 0.31, 1.0, pow(abs(n.x), 2.5));
   } else if (uLighting.w < 0.0) {
-    // Regular glass: faint around the curve, deepening only where the edge stands upright. From
-    // 3 on dark glass to 8 on light, whose line also keeps a third of itself at the top.
-    lobe = mix(0.064 * clamp(-uLighting.w - 3.0, 0.0, 5.0), 1.0, pow(abs(n.x), -uLighting.w));
+    // Regular glass: faint around the curve, deepening only where the edge stands upright. Light
+    // glass (-8) keeps a third of its line at the top, dark glass (-3) none.
+    lobe = mix(0.064 * clamp(-uLighting.w - 3.0, 0.0, 5.0), 1.0, pow(abs(n.x), mix(2.3, 3.5, clamp((-uLighting.w - 3.0) * 0.2, 0.0, 1.0))));
   } else {
     lobe = clamp((abs(n.x) - uLighting.w) / (1.0 - uLighting.w), 0.0, 1.0);
     lobe /= 1.0 + 0.5 * (1.0 - lobe);

@@ -16,6 +16,7 @@ import type { PressFrame } from "../motion/press";
 import type { Ahead } from "../scene/ios/forecast";
 import { writeInline, type GlidePlan, type GlideStyle } from "../scene/ios/glide";
 import { panelAnimationId } from "../scene/ios/panel";
+import { dressFallback } from "../scene/styles";
 import type { TelemetryReport } from "../scene/telemetry";
 // Types only: the engine is loaded on demand by `<GlassScene>`, never with the React entry.
 import type * as EngineModule from "./engine";
@@ -222,6 +223,7 @@ export function useGlassSurface(options: SurfaceOptions): {
   useIsomorphicLayoutEffect(() => {
     if (!fallback || !element || body === false) return;
     element.setAttribute("data-lg-fallback", "");
+    dressFallback(element, latest.current);
     element.setAttribute("data-lg-appearance", appearance ?? fallback);
     return () => {
       element.removeAttribute("data-lg-fallback");

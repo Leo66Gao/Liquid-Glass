@@ -159,6 +159,9 @@ export interface Material {
      * Regular glass gives a negative one instead: how suddenly the line deepens at the flanks. */
     readonly hairline: number;
     readonly hairlineCap: number;
+    /** Strength of the sharp part of the edge light, 1 by default. 2: a Mac popover's rim, a thin
+     * dark line and a thin light one all the way round. */
+    readonly crisp?: number;
     /** Optional color laid over the body, alpha is its strength. */
     readonly tint: Rgba | null;
     /** 0..1: how far the glass has turned into a solid page, as a tall sheet does. */

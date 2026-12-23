@@ -1,5 +1,5 @@
-import { c as e, i as t, l as n, o as r, s as i } from "./backdrop-DqeDPpGv.js";
-import { v as a } from "./range-DhYpA9M4.js";
+import { c as e, i as t, l as n, o as r, s as i } from "./backdrop-CKcMtxPl.js";
+import { y as a } from "./range-CQCPTq2U.js";
 // src/capture/snapshot.ts
 var o = /* @__PURE__ */ new WeakSet();
 function s(e) {
@@ -2664,7 +2664,7 @@ function rd(e, t, n) {
 	return r;
 }
 // src/capture/index.ts
-var id = 100, ad = 1e3, od = 3, sd = [
+var id = 80, ad = 1e3, od = 3, sd = [
 	"class",
 	"style",
 	"dir",

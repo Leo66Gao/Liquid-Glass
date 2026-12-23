@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Shadows and edges measured again on macOS and iOS 27.3, over white, grays and black. Shadows keep their
+  strength on light pages, regular glass has Apple's soft shade inside its edge, edge light is brightest on
+  dark glass, and dark glass on a Mac has its full outline on bright pages.
+- Mac corners turn along the same curve as an iPhone's, and the outline runs around them as Apple's does.
+- A Mac popover has its thin dark and light rim all the way round. Mac menus cast a slightly lighter shadow.
+- Color beside a large panel tints it as far as Apple's glass does, not farther.
+- The plain CSS look before the engine loads no longer has a heavy gray shadow, square panels or
+  gray main buttons.
 - Scrolling a long page under glass costs the browser's graphics process about 46% less (a list of 60
   rows at 3x, Chrome on a Mac): text on several textures is drawn in one call instead of dozens, and
   margins that the next frame would throw away are no longer painted.

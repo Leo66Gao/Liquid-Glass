@@ -96,7 +96,7 @@ test("a lifted selection reserves the backdrop sampled beyond its refracted edge
 
 test("glass reserves the outward reflection rays without clipping large refractions", () => {
   const body = shape(0);
-  expect(readBounds(draw([body], {}).set)).toEqual([-64, -64, 104, 104]);
+  expect(readBounds(draw([body], {}).set)).toEqual([-44, -44, 84, 84]);
   const large = { ...body, rect: { x: 0, y: 0, width: 400, height: 320 } };
   expect(readBounds(draw([large], {}).set)).toEqual([-84, -84, 484, 404]);
 });

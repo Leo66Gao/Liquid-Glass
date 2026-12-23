@@ -412,6 +412,8 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 .${U}::-webkit-scrollbar{display:none}
 .${U}>*{visibility:hidden}
 @layer liquid-glass{
+/* Before the components' own corners, which win. */
+:where([data-lg-fallback]){border-radius:var(--_lg-fallback-radius,0)}
 [data-lg-labels],[data-lg-labels] *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}
 [data-lg-labels] svg,[data-lg-labels] svg *{fill:transparent!important;stroke:transparent!important}
 [data-lg-labels] :is(img,picture,video){opacity:0!important}
@@ -1164,30 +1166,36 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 :where([data-lg-segment-face]){position:absolute;left:0;top:0;border-radius:999px;opacity:0;pointer-events:none;--_lg-r:16px;background:var(--lg-segmented-pill,light-dark(#fff,rgb(235 235 245 / .3)))}
 /* After control resets so background:none on buttons cannot erase the fallback. */
 :where([data-lg-fallback],[data-lg-group]:not([data-lg-entered]) [data-lg-button]){
-  background-color:var(--lg-fallback-light,rgb(250 250 252 / .82));
-  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .4),0 1px 5px rgb(0 0 0 / .14);
+  background-color:var(--_lg-fallback-tint,var(--lg-fallback-light,rgb(253 253 253 / .82)));
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .4),0 0 0 .5px rgb(0 0 0 / .13),0 7px 5px rgb(0 0 0 / .012);
   -webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3)
 }
 :where([data-lg-fallback][inert]:is([data-lg-menu-popup],[data-lg-popover],[data-lg-dialog-popup])){
   box-shadow:inset 0 0 0 1px rgb(255 255 255 / .4)
 }
 :where([data-lg-fallback]:is([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone])),[data-lg-group][data-lg-appearance=dark]:not([data-lg-entered]) [data-lg-button]){
-  background-color:var(--lg-fallback-dark,rgb(44 44 46 / .82))
+  background-color:var(--_lg-fallback-tint,var(--lg-fallback-dark,rgb(38 38 38 / .82)));
+  box-shadow:inset 0 .5px .5px rgb(255 255 255 / .2),inset 0 -.5px .5px rgb(255 255 255 / .2),0 0 0 .5px rgb(0 0 0 / .25),0 7px 5px rgb(0 0 0 / .012)
 }
 [data-lg-surface][data-lg-appearance=dark][data-lg-tone=light]:not([data-lg-labels]){color:var(--lg-label-light,#000)!important}
 [data-lg-surface][data-lg-appearance=light][data-lg-tone=dark]:not([data-lg-labels]){color:var(--lg-label-dark,#fff)!important}
 [data-lg-surface][data-lg-fading]:not([data-lg-labels],[data-lg-lifted]){transition:color ${e}s cubic-bezier(.45,0,.55,1)!important}
 }
-`, J = /* @__PURE__ */ new WeakSet();
-function Y(e = typeof document > "u" ? void 0 : document) {
-	if (!e || J.has(e)) return;
+`;
+function J(e, t) {
+	let { radius: n, tint: r } = t, i = n === "capsule" ? "999px" : typeof n == "number" ? `${n}px` : n ? n.map((e) => `${e}px`).join(" ") : "initial";
+	e.style.setProperty("--_lg-fallback-radius", i), e.style.setProperty("--_lg-fallback-tint", r || "initial");
+}
+var Y = /* @__PURE__ */ new WeakSet();
+function ie(e = typeof document > "u" ? void 0 : document) {
+	if (!e || Y.has(e)) return;
 	let t = e.head ?? e.documentElement;
 	if (!t) return;
-	J.add(e);
+	Y.add(e);
 	let n = e.createElement("style");
-	n.setAttribute("data-lg-styles", ""), n.textContent = q, ie(e, "liquid-glass") ? t.append(n) : t.prepend(n);
+	n.setAttribute("data-lg-styles", ""), n.textContent = q, ae(e, "liquid-glass") ? t.append(n) : t.prepend(n);
 }
-function ie(e, t) {
+function ae(e, t) {
 	let n = typeof CSSLayerStatementRule < "u", r = typeof CSSLayerBlockRule < "u";
 	if (!n && !r) return !1;
 	let i = (e) => {
@@ -1200,7 +1208,7 @@ function ie(e, t) {
 	return !1;
 }
 // src/motion/shape.ts
-var ae = (e, t, n, r = {}) => ({
+var oe = (e, t, n, r = {}) => ({
 	role: e,
 	rect: t,
 	radii: n,
@@ -1217,7 +1225,7 @@ var ae = (e, t, n, r = {}) => ({
 	...r.selectionLens && { selectionLens: r.selectionLens },
 	...r.smoothing === void 0 ? {} : { smoothing: r.smoothing }
 });
-function oe(e, t, n = .001) {
+function se(e, t, n = .001) {
 	if (e.length !== t.length) return !1;
 	for (let r = 0; r < e.length; r += 1) {
 		let i = e[r], a = t[r];
@@ -1229,12 +1237,12 @@ function oe(e, t, n = .001) {
 function X(e, t, n = .55) {
 	return !(t > 0) || e === 0 ? 0 : Math.sign(e) * (1 - 1 / (Math.abs(e) * n / t + 1)) * t;
 }
-function se(e, t, n = .55) {
+function ce(e, t, n = .55) {
 	if (!(t > 0) || e === 0) return 0;
 	let r = Math.abs(e);
 	return r >= t ? Math.sign(e) * 1e400 : Math.sign(e) * r / (n * (1 - r / t));
 }
-function ce(e, t, n, r, i = n) {
+function Z(e, t, n, r, i = n) {
 	let a = e.x < t.x ? e.x - t.x : e.x > t.x + t.width ? e.x - t.x - t.width : 0, o = e.y < t.y ? e.y - t.y : e.y > t.y + t.height ? e.y - t.y - t.height : 0;
 	return {
 		x: X(a, n, r),
@@ -1242,7 +1250,7 @@ function ce(e, t, n, r, i = n) {
 	};
 }
 // src/motion/selection.ts
-function Z(e, t) {
+function le(e, t) {
 	let n = -1, r = 1e400;
 	for (let [i, a] of e.entries()) {
 		let o = Math.max(a.x - t, t - a.x - a.width);
@@ -1262,5 +1270,5 @@ function $(e, { min: t, max: n, step: r }) {
 	}
 	return i;
 }
-var le = (e, { min: t, max: n }) => n > t ? Q((e - t) / (n - t), 0, 1) : 0, ue = (e, t, n) => $(n.min + (t > 0 ? Q(e / t, 0, 1) : 0) * (n.max - n.min), n);
-export { O as A, d as B, R as C, A as D, re as E, v as F, p as G, c as H, _ as I, r as J, f as K, u as L, w as M, h as N, j as O, g as P, t as R, z as S, E as T, s as U, i as V, a as W, e as X, l as Y, G as _, X as a, P as b, oe as c, V as d, K as f, U as g, H as h, Z as i, M as j, k, ae as l, W as m, ue as n, se as o, Y as p, o as q, le as r, ce as s, $ as t, B as u, F as v, D as w, L as x, N as y, m as z };
+var ue = (e, { min: t, max: n }) => n > t ? Q((e - t) / (n - t), 0, 1) : 0, de = (e, t, n) => $(n.min + (t > 0 ? Q(e / t, 0, 1) : 0) * (n.max - n.min), n);
+export { k as A, m as B, z as C, re as D, E, g as F, a as G, i as H, v as I, o as J, p as K, _ as L, M, w as N, A as O, h as P, u as R, L as S, D as T, c as U, d as V, s as W, l as X, r as Y, e as Z, U as _, X as a, N as b, se as c, V as d, J as f, H as g, W as h, le as i, O as j, j as k, oe as l, ie as m, de as n, ce as o, K as p, f as q, ue as r, Z as s, $ as t, B as u, G as v, R as w, P as x, F as y, t as z };

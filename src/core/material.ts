@@ -11,7 +11,7 @@ import type { Appearance, BoxShadow, Material, MaterialKind, Rgba } from "../pro
  * - The face sets the tone (`lift`, `gain`, `curve`, `saturation`).
  * - Light falls from straight above and below and stays put (`shine`, `sheen`), with a dark line
  *   just outside the edge, strongest on the flanks (`hairline`). Large glass also picks up color
- *   from its surroundings at the rim (`bleed`).
+ *   from its surroundings (`bleed`).
  */
 export interface MaterialOptions {
   readonly kind: MaterialKind;
@@ -89,6 +89,9 @@ export const FROST = 5;
 /** How far apart the veil reads that frost, CSS px. Its four reads make a haze of about 11. */
 export const VEIL_SPREAD = 14;
 
+/** Regular glass's edge light: `shine + sheen * face`, so it is brightest on the darkest glass. */
+const EDGE = { shine: 0.22, sheen: -0.128 };
+
 /** How far large-glass traits have come in between a control's size and a panel's. */
 const ramp = (size: number, from: number, to: number) => clamp01((size - from) / (to - from));
 
@@ -103,7 +106,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
   // The slider has two halves that meet at the default.
   const low = clamp01(amount * 2);
   const high = clamp01(amount * 2 - 1);
-  const common = { kind, appearance, tint, touch: !!options.touch, dim: clamp01(options.dim ?? 0), solid: clamp01(options.solid ?? 0) } as const;
+  const common = { kind, appearance, tint, touch: !!options.touch, dim: clamp01(options.dim ?? 0), solid: clamp01(options.solid ?? 0), crisp: options.touch ? 0.8 : 1 } as const;
 
   if (kind === "clear") {
     // Up to the default, a narrow haze over the sharp image. Past it a wide one takes over, until
@@ -137,11 +140,11 @@ export function resolveMaterial(options: MaterialOptions): Material {
   const shadow = options.floating && !(banner && options.touch)
     ? floatingShadow(dark, options.floating, !!options.touch)
     : lifted > 0
-      ? mixShadow(restingShadow(panel), floatingShadow(dark, true), lifted)
-      : restingShadow(panel);
+      ? mixShadow(restingShadow(panel, dark), floatingShadow(dark, true), lifted)
+      : restingShadow(panel, dark);
   // A flat fill thickens the face as it is tinted: white on light glass, near black on dark.
   const flat = dark ? 0.5 * high : 0.2 * low + 0.3 * high;
-  const black = dark ? lerp(0.125, 0.108, panel) : 0.407;
+  const black = dark ? (banner ? 0.12 : options.floating ? 0.125 : lerp(0.125, 0.116, panel)) : 0.407;
   const white = dark ? 1.125 : lerp(0.995, 1.05, panel);
   if (options.floating === "sidebar") {
     // Measured from UISplitViewController's sidebar over eight flat colors and four patterns.
@@ -160,9 +163,8 @@ export function resolveMaterial(options: MaterialOptions): Material {
       gain: slope * (1 - flat),
       curve: bend,
       saturation: color * (1 - flat),
-      shine: dark ? 0.155 : 0.132,
-      sheen: 0,
-      hairline: dark ? 0.237 : 0.233,
+      ...EDGE,
+      hairline: dark ? 0.11 : 0.233,
       hairlineCap: dark ? -3 : -8,
       shadow: null,
     };
@@ -172,7 +174,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
     ...common,
     frost: FROST,
     ...(banner && !options.touch ? { bezel: 20, pull: 60 / (shorter / 2), falloff: 0 } : rim(shorter, false)),
-    bleed: panel * (dark ? 0.8 : 0.5),
+    bleed: clamp01(2 * panel),
     sharp: 1 - ramp(size, 64, 136),
     lighten: lerp(0.675, 0.92, low) * (dark ? -1 : 1),
     fill: 0.5 * low + 0.5 * high,
@@ -180,11 +182,12 @@ export function resolveMaterial(options: MaterialOptions): Material {
     gain: (white - black) * (1 - flat),
     curve: dark ? 1 - ceiling : 0,
     saturation: (dark ? 1.28 : 1.17) * (1 - flat),
-    shine: dark ? 0.155 : 0.132,
-    sheen: 0,
-    hairline: banner ? (dark ? 0.6 : 0.27) : dark ? 0.237 : 0.233,
+    ...EDGE,
+    hairline: dark ? (banner ? 0.22 : lerp(0.11, 0.325, clamp01(2 * panel))) : banner ? 0.27 : lerp(0.233, 0.26, clamp01(2 * panel)),
     hairlineCap: dark ? -3 : -8,
     shadow,
+    ...(options.floating === "popover" && { crisp: options.touch ? 1 : 2 }),
+    ...(!options.touch && options.floating === true && { crisp: 0.75 }),
     // An iPhone's menu blurs wider, in slightly quieter colors. (Measured on iOS 27.3.)
     ...(options.touch && options.floating === true && !common.dim && !common.solid
       ? {
@@ -201,14 +204,14 @@ export function resolveMaterial(options: MaterialOptions): Material {
 }
 
 /** Controls cast a faint, tight shadow; larger glass a softer, wider one. */
-function restingShadow(panel: number): BoxShadow {
-  const sigma = lerp(2.2, 12, panel);
+function restingShadow(panel: number, dark: boolean): BoxShadow {
+  const sigma = lerp(2.2, 15, panel);
   return {
     x: 0,
     y: lerp(7, 8, panel),
     blur: sigma * 2,
     spread: 0,
-    color: [0, 0, 0, lerp(0.012, 0.12, panel)],
+    color: [0, 0, 0, lerp(0.012, dark ? 0.18 : 0.12, panel)],
   };
 }
 
@@ -231,8 +234,8 @@ function floatingShadow(dark: boolean, floating: Floating, touch = false): BoxSh
       ? { x: 0, y: 6, blur: 26, spread: 0, color: [0, 0, 0, dark ? 0.145 : 0.098] }
       : { x: 0, y: 10.5, blur: 34, spread: 0, color: [0, 0, 0, dark ? 0.17 : 0.113] };
   return floating === "popover"
-    ? { x: 0, y: 5.5, blur: 16, spread: 0, color: [0, 0, 0, dark ? 0.3 : 0.25] }
-    : { x: 0, y: 10.5, blur: 34, spread: 0, color: [0, 0, 0, dark ? 0.27 : 0.24] };
+    ? { x: 0, y: 4.5, blur: 16, spread: 0, color: [0, 0, 0, dark ? 0.3 : 0.25] }
+    : { x: 0, y: 10.5, blur: 34, spread: 0, color: [0, 0, 0, dark ? 0.245 : 0.215] };
 }
 
 /**
