@@ -253,3 +253,22 @@ test("toggles, bounded indicators and activity expose their state", () => {
   expect(host.querySelector("meter")?.value).toBe(6);
   expect(host.querySelectorAll("[role=status] path")).toHaveLength(8);
 });
+
+test("sidebar accepts an off-axis release with no move events, skipping disabled and linked targets", () => {
+  const values: string[] = [];
+  const host = mount(<GlassSidebar defaultValue="a" onValueChange={v => values.push(v)}
+    items={[{value:"a",label:"One"}, {value:"b",label:"Two",disabled:true},
+      {value:"c",label:"Three"}, {value:"d",label:"Four",href:"#"}]} />);
+  const rows = host.querySelectorAll<HTMLElement>("[data-lg-sidebar-list]>:is(button,a)");
+  rows.forEach((r, i) => r.getBoundingClientRect = () => new DOMRect(10, 40*i, 150, 40));
+  for (const y of [65, 155, 81]) {
+    const send = (type: string, clientY: number) => {
+      const e = new MouseEvent(type, {clientY,clientX:300,bubbles:true});
+      Object.defineProperty(e, "pointerId", { value: 4 });
+      act(() => { rows[0].dispatchEvent(e); });
+    };
+    send("pointerdown", 10);
+    send("pointerup", y);
+  }
+  expect(values).toEqual(["c"]);
+});

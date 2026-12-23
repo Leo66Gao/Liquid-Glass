@@ -555,6 +555,10 @@ const css = `
 @media (hover:hover){
   :is([data-lg-stepper],[data-lg-sidebar-list])>:is(button:enabled,a):hover{background:color-mix(in srgb,currentColor 8%,transparent)}
 }
+[data-lg-sidebar-list]>button[data-lg-preview]{background:color-mix(in srgb,currentColor 22%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+  [data-lg-sidebar-list]>button{transition:background-color .12s ease-out}
+}
 [data-lg-sidebar-list]>[aria-current=page]{background:color-mix(in srgb,currentColor 14%,transparent);font-weight:650}
 :is([data-lg-stepper],[data-lg-sidebar-list])>:is(button:enabled,a):active{background:color-mix(in srgb,currentColor 24%,transparent)}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){

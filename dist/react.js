@@ -1,5 +1,5 @@
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p } from "react";
-import { A as m, C as h, D as g, E as _, I as v, N as y, S as b, T as x, a as S, c as C, i as w, j as T, k as E, m as D, n as O, p as k, r as A, t as j } from "./range-BZTaOLVj.js";
+import { A as m, C as h, D as g, E as _, I as v, N as y, S as b, T as x, a as S, c as C, i as w, j as T, k as E, m as D, n as O, p as k, r as A, t as j } from "./range-DA_60l_j.js";
 import { Fragment as M, jsx as N, jsxs as P } from "react/jsx-runtime";
 import { createPortal as F } from "react-dom";
 // src/react/haptics.ts
@@ -288,13 +288,13 @@ function en(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var tn = null, nn = null, rn = () => tn ??= Promise.all([
-	import("./engine-eewgCwoW.js"),
-	import("./client-DYdpX4b-.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-sKi1Lj7N.js")
+	import("./engine-DiFWFaK8.js"),
+	import("./client-B2gSKTSP.js").then((e) => (e.warmRenderWorker(), e)),
+	import("./capture-Dn10XYcz.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), nn = e), (e) => {
 	throw tn = null, e;
 }), an = () => {
-	typeof window < "u" && (nn ? import("./client-DYdpX4b-.js").then((e) => e.warmRenderWorker()) : rn()).catch(() => {});
+	typeof window < "u" && (nn ? import("./client-B2gSKTSP.js").then((e) => e.warmRenderWorker()) : rn()).catch(() => {});
 };
 function on(e, t) {
 	return Object.is(e.material, t.material) && Object.is(e.appearance, t.appearance) && Object.is(e.tintAmount, t.tintAmount) && Object.is(e.backdrop, t.backdrop) && Object.is(e.telemetry, t.telemetry) && Object.is(e.adaptive, t.adaptive) && Object.is(e.toneFlips, t.toneFlips) && Object.is(e.specular, t.specular);
@@ -5377,7 +5377,31 @@ function t2({ detents: e = dy, detent: t, defaultDetent: n, onDetentChange: r, r
 }
 // src/react/sidebar.tsx
 function n2({ items: e, header: t, footer: n, value: i, defaultValue: a, onValueChange: o, ...s }) {
-	let [c, l] = de(i, a ?? "", o);
+	let [c, l] = de(i, a ?? "", o), u = f(null);
+	H(() => {
+		let e = u.current;
+		if (!e) return;
+		let t = () => {
+			e.style.touchAction = e.scrollHeight > e.clientHeight ? "pan-y" : "none";
+		};
+		if (t(), typeof ResizeObserver > "u") return;
+		let n = new ResizeObserver(t);
+		n.observe(e);
+		for (let t of e.children) n.observe(t);
+		return () => n.disconnect();
+	}, [e]);
+	let d = f(null), [m, h] = p(null), g = (t) => {
+		let n = t.currentTarget.querySelectorAll(":scope > :is(a,button)"), r = 1e400, i;
+		return n.forEach((n, a) => {
+			let o = n.getBoundingClientRect(), s = Math.max(o.top - t.clientY, t.clientY - o.bottom);
+			s < r && (r = s, i = e[a]);
+		}), i && !i.disabled && i.href == null ? i.value : null;
+	}, _ = (e, t = !1) => {
+		if (d.current !== e.pointerId) return;
+		d.current = null, h(null);
+		let n = t ? g(e) : null;
+		n !== null && l(n);
+	};
 	return /* @__PURE__ */ P(sr, {
 		as: "nav",
 		radius: 24,
@@ -5388,7 +5412,18 @@ function n2({ items: e, header: t, footer: n, value: i, defaultValue: a, onValue
 		children: [
 			t,
 			/* @__PURE__ */ N("div", {
+				ref: u,
 				"data-lg-sidebar-list": "",
+				onPointerDown: (e) => {
+					let t = e.currentTarget;
+					d.current === null && e.button === 0 && e.isPrimary !== !1 && e.target.closest("button:enabled") && (e.pointerType === "touch" && t.scrollHeight > t.clientHeight || (d.current = e.pointerId, re(t, e.pointerId), h(g(e))));
+				},
+				onPointerMove: (e) => {
+					e.pointerId === d.current && h(g(e));
+				},
+				onPointerUp: (e) => _(e, !0),
+				onPointerCancel: (e) => _(e),
+				onLostPointerCapture: (e) => _(e),
 				onKeyDown: (e) => {
 					if (e.altKey || e.metaKey || e.ctrlKey) return;
 					let t = Array.from(e.currentTarget.querySelectorAll(":scope > :is(a,button:enabled)")), n = t.indexOf(e.target);
@@ -5406,6 +5441,7 @@ function n2({ items: e, header: t, footer: n, value: i, defaultValue: a, onValue
 						"aria-hidden": "true",
 						children: e.icon
 					}), e.label] }), n = {
+						"data-lg-preview": m === e.value || void 0,
 						"aria-current": c === e.value ? "page" : void 0,
 						onClick: () => l(e.value)
 					};
