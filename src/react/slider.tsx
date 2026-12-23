@@ -17,6 +17,7 @@ import {
   useControllable,
   useDragPad,
   useGlassEngine,
+  macLike,
   useGlassScene,
   useGlassSurface,
   useIsomorphicLayoutEffect,
@@ -187,7 +188,9 @@ export function GlassSlider({
       if (!machine || !engine || (fixed && !thumb)) return { shapes: [], moving: false };
       const width = railWidth.current || (fixed ? Math.max(0, s.size.width - thumbSize.width) : 0);
       const target = (between.current ?? valueFraction(latest.current, range)) * width;
-      const frame = machine.advance(dt, now, target, excess.current, thumbSize, width);
+      // NSSlider stops dead at its ends (macOS 27.3); only an iPhone's track stretches and thins.
+      const pulled = macLike(scene) ? 0 : excess.current;
+      const frame = machine.advance(dt, now, target, pulled, thumbSize, width);
       // The machine follows the finger while pressed and springs to the value on release.
       const position =
         width > 0 && (machine.pressed || frame.moving)
@@ -213,7 +216,7 @@ export function GlassSlider({
           frame.moving && !machine.pressed && width > 0
             ? lookAhead(`${machine.revision}:${target}:${excess.current}:${width}`, () =>
                 forecast(machine, (t, at) =>
-                  machine.advance(t, now + at * 1000, target, excess.current, thumbSize, width),
+                  machine.advance(t, now + at * 1000, target, pulled, thumbSize, width),
                 ),
               )
             : undefined;

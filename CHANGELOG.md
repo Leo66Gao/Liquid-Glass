@@ -7,6 +7,9 @@
 - iPhone menus: the row under the finger sits on a full capsule, submenus have Apple's height and place,
   and a pressed menu lines up with its swollen button.
 - A docs site in `site`, with a live demo, its code and every prop of each component. Run `npm run docs`.
+- On a Mac a slider's track no longer stretches and thins past its ends, as Apple's doesn't.
+- A popover's tip stays on its trigger while it opens.
+- An inspector no longer cuts off a slider's lens, and a glass stepper's signs are centered.
 - A split button can be centered in a grid.
 - The table of sizes and colors in `docs/components.md` is back.
 

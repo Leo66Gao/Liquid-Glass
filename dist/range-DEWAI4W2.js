@@ -919,10 +919,12 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 }
 [data-lg-inspector]{box-sizing:border-box;display:flex;flex-direction:column;max-width:100%;min-height:0;padding:16px;gap:12px;border-radius:24px}
 [data-lg-inspector][hidden]{display:none}
+[data-lg-inspector-body]:last-child{margin-bottom:-16px;padding-bottom:16px}
 [data-lg-inspector-heading]{display:flex;align-items:center;justify-content:space-between;gap:8px}
 [data-lg-inspector-heading]>h2{font:inherit;font-weight:650;margin:0;overflow-wrap:anywhere}
 [data-lg-inspector-heading]>button{border:none;border-radius:50%;background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;font-size:22px;width:36px;height:36px;cursor:pointer}
-[data-lg-inspector-body]{min-height:0;overflow:auto;overscroll-behavior:contain}
+/* The scroller reaches the panel's edges, so it does not cut a lifted thumb. */
+[data-lg-inspector-body]{min-height:0;margin:-12px -16px 0;padding:12px 16px 0;overflow:auto;overscroll-behavior:contain}
 [data-lg-split]{width:fit-content;--lg-toolbar-item-size:36px;--lg-toolbar-gap:1px}
 [data-lg-split]>:not([data-lg-canvas]){transition:opacity .15s}
 [data-lg-split][data-lg-hidden]>:not([data-lg-canvas]){opacity:0}

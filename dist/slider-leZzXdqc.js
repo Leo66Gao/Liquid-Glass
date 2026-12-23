@@ -1,5 +1,5 @@
-import { a as e, i as t, l as n, n as r, r as i, t as a, u as o } from "./backdrop-CSDO9tjn.js";
-import { A as s, B as c, D as l, F as u, G as d, H as f, K as p, L as m, M as h, R as g, T as _, V as v, X as y, _ as b, a as x, b as S, d as C, f as w, g as T, h as E, i as D, j as O, k, l as A, m as j, p as M, q as ee, u as te, v as ne, x as re, z as ie } from "./range-D-vFNoUE.js";
+import { a as e, i as t, l as n, n as r, r as i, t as a, u as o } from "./backdrop-DmjDLFLi.js";
+import { A as s, B as c, D as l, F as u, G as d, H as f, K as p, L as m, M as h, R as g, T as _, V as v, X as y, _ as b, a as x, b as S, d as C, f as w, g as T, h as E, i as D, j as O, k, l as A, m as j, p as M, q as ee, u as te, v as ne, x as re, z as ie } from "./range-DEWAI4W2.js";
 import { n as ae, t as oe } from "./detect-BHTmOupb.js";
 // src/core/material.ts
 var N = (e) => Math.min(1, Math.max(0, e)), P = (e, t, n) => e + (t - e) * n;
@@ -1977,7 +1977,7 @@ function rs(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), ts ? us(ts.createRenderClient, ts.createCapture) : Promise.all([import("./client-BYKI6qAf.js"), import("./capture-L9IkigYh.js")]).then(([e, t]) => {
+	return Q.wake(), ts ? us(ts.createRenderClient, ts.createCapture) : Promise.all([import("./client-BYKI6qAf.js"), import("./capture-D_3gzhBX.js")]).then(([e, t]) => {
 		ns(e.createRenderClient, t.createCapture), us(e.createRenderClient, t.createCapture);
 	}, (e) => sd(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }

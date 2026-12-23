@@ -171,13 +171,17 @@ export function useCalloutSurface({
       if (held?.current) return { shapes: held.current, moving: true };
       if (!pointAt?.isConnected || !element)
         return { shapes: calloutShapes(s.size, s.radii, null), moving: false };
-      const target = rectIn(pointAt, element);
+      const seen = rectIn(pointAt, element);
+      // Opening scales the panel about the trigger. The tip is placed in the panel's own px.
+      const scale = element.getBoundingClientRect().width / element.offsetWidth || 1;
       const pressed = pressBodies.get(pointAt);
-      const tip = tipRect(
-        s.size,
-        radius,
-        pressed ? { ...pressed, x: target.x + pressed.x, y: target.y + pressed.y } : target,
-      );
+      const at = pressed ? { ...pressed, x: seen.x + pressed.x, y: seen.y + pressed.y } : seen;
+      const tip = tipRect(s.size, radius, {
+        x: at.x / scale,
+        y: at.y / scale,
+        width: at.width / scale,
+        height: at.height / scale,
+      });
       return { shapes: calloutShapes(s.size, s.radii, tip, ios), moving: false };
     },
     "layout",
