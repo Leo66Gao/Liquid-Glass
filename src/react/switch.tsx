@@ -291,7 +291,7 @@ export function GlassSwitch({
   const padded = useDragPad(
     scene,
     root,
-    { down: (point) => press(point.x, true), move: (point) => drag(point.x), up: release },
+    { down: (point) => press(point.x, true), move: (point) => drag(point.x), up: (commit) => release(commit) },
     !disabled,
   );
 

@@ -91,12 +91,12 @@ test("no hover pill on the selected or a disabled segment, under a press, or aft
   expect(run(0.6)).toMatchObject({ hoverPill: null, hoverAlpha: 0, moving: false });
 });
 
-test("a quick tap on another segment immediately lifts there, then settles into the pill", () => {
+test("a quick tap on another segment lifts in motion, then settles into the pill", () => {
   const { run, press, release } = setup();
   press(2);
   const first = run(1 / hz);
   expect(first.lift).toBeGreaterThan(0);
-  expect(centreOf(first.lens)).toBeCloseTo(centreOf(segment(2)));
+  expect(centreOf(first.lens)).toBeLessThan(centreOf(segment(2)));
   expect(first.selected).toBe(0);
   expect(release()).toBe(2);
   expect(run(0.1).lift).toBeGreaterThan(0);
@@ -377,11 +377,11 @@ test("a tab drag past the row lands on the end tab even if a move was skipped", 
   expect(release()).toBe(2);
 });
 
-test("only a grab of the selected segment continues beyond the 70px margin", () => {
+test("a captured drag accepts the entire column regardless of starting segment", () => {
   const { machine, press, release } = setup();
   press(1);
   machine.move({ x: 150, y: 102 });
-  expect(release()).toBe(0);
+  expect(release()).toBe(1);
   press(1);
   machine.move({ x: 150, y: 101 });
   expect(release()).toBe(1);
@@ -411,4 +411,17 @@ test("a fast drop commits on release and starts lowering before the tap hold end
   m.advance(.1, 100);
   expect(m.release(true, 100)).toBe(1);
   expect(m.advance(.1, 200).lift).toBeLessThan(.7);
+});
+
+test("a flick between frames commits immediately and still travels", () => {
+  for (const profile of ["segmented", "tabBar"] as const) {
+    const m = createLensMachine(tabs, 0, { profile });
+    m.press(0, { x: 43, y: 29 }, 0);
+    m.move({ x: 209, y: -120 });
+    expect(m.release(true, 2)).toBe(2);
+    const first = m.advance(.016, 18);
+    expect(centreOf(first.lens)).toBeLessThan(129);
+    expect(first.moving).toBe(true);
+    expect(m.advance(.016, 34).lift).toBeGreaterThan(0);
+  }
 });

@@ -27,7 +27,7 @@ export interface DragPadHandlers {
     /** The finger moved; called from the frame loop, up to twice per 120 Hz frame. */
     move(point: Point): void;
     /** The finger lifted (`commit`) or the touch was cancelled. */
-    up(commit: boolean): void;
+    up(commit: boolean, point?: Point): void;
     /** With this, native momentum continues after the lift and keeps reporting positions. */
     coast?(point: Point): void;
     /** Momentum came to rest (only with `coast`). */

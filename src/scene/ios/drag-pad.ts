@@ -32,7 +32,7 @@ export interface DragPadHandlers {
   /** The finger moved; called from the frame loop, up to twice per 120 Hz frame. */
   move(point: Point): void;
   /** The finger lifted (`commit`) or the touch was cancelled. */
-  up(commit: boolean): void;
+  up(commit: boolean, point?: Point): void;
   /** With this, native momentum continues after the lift and keeps reporting positions. */
   coast?(point: Point): void;
   /** Momentum came to rest (only with `coast`). */
@@ -103,6 +103,7 @@ export function createDragPad(
   let origin: { x: number; y: number; left: number; top: number } | null = null;
   let coasting = false;
   let touches = 0;
+  let primary: number | undefined;
   let timer = 0;
   let sampled = { left: 0, top: 0 };
   let stopSampling: (() => void) | null = null;
@@ -176,12 +177,12 @@ export function createDragPad(
     env.wake();
   };
 
-  const end = (commit: boolean) => {
+  const end = (commit: boolean, touch?: Touch) => {
     if (!on) return;
     on = false;
     // A quick flick can end between two sampler ticks.
     if (commit) read();
-    handlers.up(commit);
+    handlers.up(commit, commit && touch ? localPoint(touch) : undefined);
     if (commit && handlers.coast) {
       // Keep reading while native momentum carries on; `idleSoon` ends it.
       coasting = true;
@@ -195,7 +196,7 @@ export function createDragPad(
     idleSoon();
   };
 
-  const localPoint = (event: PointerEvent): Point => {
+  const localPoint = (event: PointerEvent | Touch): Point => {
     const rect = host.getBoundingClientRect();
     const sx = host.offsetWidth / (rect.width || 1);
     const sy = host.offsetHeight / (rect.height || 1);
@@ -216,14 +217,17 @@ export function createDragPad(
   // Native panning cancels the pointer stream, so the end of a touch comes from touch events.
   const touchEnd = (event: TouchEvent) => {
     touches = event.targetTouches.length;
-    if (touches === 0) {
-      end(event.type === "touchend");
+    const final = Array.from(event.changedTouches ?? []).find(t => t.identifier === primary);
+    if (final || touches === 0) {
+      primary = undefined;
+      end(event.type === "touchend", final);
       idleSoon();
     }
   };
   scroller.addEventListener(
     "touchstart",
     (event) => {
+      if (!touches) primary = event.targetTouches[0]?.identifier;
       touches = event.targetTouches.length;
       env.wake();
     },

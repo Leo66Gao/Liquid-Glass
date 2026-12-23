@@ -160,6 +160,7 @@ export function GlassSegmented({
   const layoutRef = useRef<{ layout: LensLayout; values: string[] } | null>(null);
   /** Each segment's resting pill, as the lens has them. */
   const slots = useRef<readonly Rect[]>([]);
+  const fallbackIndex = useRef<number | null>(null);
   const pointer = useRef<number | null>(null);
   const hovered = useRef<number | null>(null);
   const clickGuard = useClickGuard();
@@ -335,9 +336,13 @@ export function GlassSegmented({
   const press = (point: { x: number; y: number }): boolean => {
     if (disabled) return false;
     const machine = relayout();
-    if (!machine) return false;
-    const index = tabBar ? tabAt(slots.current, point.x) : segmentAt(point);
+    const index = machine && tabBar ? tabAt(slots.current, point.x) : segmentAt(point);
     if (index === null || index < 0 || layoutRef.current?.layout.disabled?.[index]) return false;
+    // Keep capture usable while the renderer loads or glass is unavailable.
+    if (!machine) {
+      fallbackIndex.current = index;
+      return true;
+    }
     machine.press(index, point);
     wake();
     return true;
@@ -350,13 +355,18 @@ export function GlassSegmented({
     wake();
   };
   const move = (point: { x: number; y: number }) => {
+    if (fallbackIndex.current !== null) {
+      fallbackIndex.current = segmentAt(point) ?? -1;
+      return;
+    }
     machineRef.current?.move(point);
     wake();
   };
   const release = (commit: boolean) => {
     const machine = machineRef.current;
-    if (!machine) return;
-    const index = machine.release(commit);
+    const index = fallbackIndex.current ?? machine?.release(commit);
+    fallbackIndex.current = null;
+    if (index === undefined) return;
     if (commit) {
       commitIndex(index);
       clickGuard.mark();
@@ -366,13 +376,21 @@ export function GlassSegmented({
 
   useIsomorphicLayoutEffect(() => {
     const machine = machineRef.current;
-    if (!disabled || !machine?.touching) return;
+    if (!disabled) return;
+    fallbackIndex.current = null;
     pointer.current = null;
+    if (!machine?.touching) return;
     machine.release(false);
     wake();
   }, [disabled, wake]);
 
-  const padded = useDragPad(scene, bar, { down: press, move, up: release }, !disabled);
+  const padded = useDragPad(scene, bar, {
+    down: press, move,
+    up(commit, point) {
+      if (commit && point) move(point);
+      release(commit);
+    },
+  }, !disabled);
 
   const select = useCallback((next: string) => setValue(next), [setValue]);
   const context = useMemo<SegmentedContext>(

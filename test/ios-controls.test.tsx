@@ -1100,7 +1100,7 @@ test("a two-axis wheel drag commits the last color and can be disabled mid-gestu
   c.unmount();
 });
 
-test("a native page scrub waits for hold and measures its deadband in local units under zoom", () => {
+test("a native page scrub uses the lift position without a hold in local units under zoom", () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
   try {
     const change = vi.fn();
@@ -1116,14 +1116,7 @@ test("a native page scrub waits for hold and measures its deadband in local unit
       pad.down({ x: 66, y: 20 });
     });
     act(() => {
-      vi.advanceTimersByTime(150);
-      pad.move({ x: 82, y: 20 });
-      expect(change).not.toHaveBeenCalled();
-      vi.advanceTimersByTime(60);
-      pad.move({ x: 84, y: 20 });
-      vi.advanceTimersByTime(60);
-      pad.move({ x: 98, y: 20 });
-      pad.up(true);
+      pad.up(true, { x: 82, y: 20 });
     });
     expect(change.mock.calls).toEqual([[5], [6]]);
     c.unmount();
@@ -1174,4 +1167,30 @@ test("touchend samples a last scroll between ticks, cancellation never commits i
   expect(moves).toEqual([30]);
   expect(results).toEqual([true, false]);
   pad.destroy();
+});
+
+test("the first finger can land before any scroll tick, even with another finger down", () => {
+  const host = document.body.appendChild(document.createElement("div"));
+  Object.defineProperties(host, { offsetWidth: { value: 100 }, offsetHeight: { value: 40 } });
+  host.getBoundingClientRect = () => new DOMRect(50, 20, 200, 80);
+  const up = vi.fn();
+  const pad = createDragPad(host, { down: () => true, move: vi.fn(), up },
+    { telemetry: createTelemetry({ enabled: false }), addSampler: () => () => {}, wake() {} });
+  const scroller = pad.element.firstElementChild!;
+  const down = new MouseEvent("pointerdown", { clientX: 70 });
+  Object.defineProperty(down, "pointerType", { value: "touch" });
+  scroller.dispatchEvent(down);
+  const finger = { identifier: 9, clientX: 214, clientY: 60 };
+  const other = { identifier: 1 };
+  for (const [type, targetTouches, changedTouches] of [
+    ["touchstart", [finger], [finger]], ["touchstart", [other, finger], [other]],
+    ["touchend", [other], [finger]], ["touchend", [], [other]],
+  ] as const) {
+    const event = new Event(type);
+    Object.defineProperties(event, { targetTouches: { value: targetTouches }, changedTouches: { value: changedTouches } });
+    scroller.dispatchEvent(event);
+  }
+  expect(up).toHaveBeenCalledExactlyOnceWith(true, { x: 82, y: 20 });
+  pad.destroy();
+  host.remove();
 });

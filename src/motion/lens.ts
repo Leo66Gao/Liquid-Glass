@@ -134,9 +134,10 @@ export function createLensMachine(
   const x = createSpring(centre(selected));
   const width = createSpring(faceAt(x.value).width);
   const hover = { index: null as number | null, alpha: createSpring(), x: createSpring(x.value) };
-  let contact: { index: number; origin: number; highlighted: number; dragged: boolean } | null =
+  let contact: { index: number; origin: number; highlighted: number; dragged: boolean; painted: boolean; visibleX: number; visibleWidth: number } | null =
     null;
   let waitingForArrival = false;
+  let releaseAfterFrame = false;
   function travel(index: number, target: number, spring: SpringParams, animate = true) {
     const nextWidth = layout.segments[index]?.width ?? width.value;
     if (!animate || reduced()) {
@@ -149,17 +150,7 @@ export function createLensMachine(
   }
 
   function hit(px: number) {
-    if (!quiet) return tabAt(layout.segments, px);
-    let best = selected,
-      distance = Infinity;
-    layout.segments.forEach((r, i) => {
-      const d = Math.max(r.x - px, px - r.x - r.width);
-      if (d < distance) {
-        best = i;
-        distance = d;
-      }
-    });
-    return best;
+    return tabAt(layout.segments, px);
   }
 
   const hovered = (): number | null => {
@@ -203,6 +194,7 @@ export function createLensMachine(
       if (contact && !next.segments[contact.index]) {
         contact = null;
         platter.release();
+        releaseAfterFrame = false;
         lift.reset(false);
         flex.reset();
       }
@@ -214,12 +206,14 @@ export function createLensMachine(
     press(index, point, now = performance.now()) {
       if (layout.disabled?.[index] || !layout.segments[index]) return;
       waitingForArrival = false;
-      contact = { index, origin: point.x, highlighted: index, dragged: false };
+      releaseAfterFrame = false;
+      contact = { index, origin: point.x, highlighted: index, dragged: false,
+        painted: false, visibleX: x.value, visibleWidth: width.value };
       springSet(hover.alpha, 0);
       if (!quiet && !reduced())
         platter.press({ x: point.x - layout.bar.x, y: point.y - layout.bar.y });
       // Give a pressed item its lens immediately, even before selection commits.
-      travel(index, centre(index), config.settle, !quiet);
+      travel(index, centre(index), config.settle);
       if (!reduced()) lift.press(now);
     },
     move(point) {
@@ -227,23 +221,11 @@ export function createLensMachine(
       const { bar } = layout;
       const delta = point.x - contact.origin;
       const next = hit(point.x);
-      if (
-        quiet &&
-        contact.index !== selected &&
-        (point.x < bar.x - 70 ||
-          point.x >= bar.x + bar.width + 70 ||
-          point.y < bar.y - 70 ||
-          point.y >= bar.y + bar.height + 70)
-      ) {
-        // Only a drag that started on the selected segment can leave the tracking margin.
-        contact.highlighted = -1;
-        return;
-      }
       if (next >= 0) contact.highlighted = next;
       if (!quiet && !reduced()) platter.move({ x: point.x - bar.x, y: point.y - bar.y });
       // A tiny mouse wobble (including fractional pointerup coordinates) must
       // not replace an in-flight tap spring with an immediate position write.
-      if (!contact.dragged && (delta === 0 || (!quiet && next === contact.index &&
+      if (!contact.dragged && (delta === 0 || (next === contact.index &&
           Math.abs(delta) <= thumb.tapSlop && x.active))) return;
       contact.dragged = true;
       const raw = centre(contact.index) + delta;
@@ -256,7 +238,13 @@ export function createLensMachine(
     },
     release(commit, now = performance.now()) {
       if (!contact) return selected;
-      const { highlighted, dragged } = contact;
+      const { highlighted, dragged, painted } = contact;
+      // A release can be the first move, or land between two frames. Settle
+      // from what was drawn, never from a follow position nobody saw.
+      if (dragged) {
+        springSet(x, contact.visibleX);
+        springSet(width, contact.visibleWidth);
+      }
       contact = null;
       if (!quiet) platter.release();
       if (commit && !layout.disabled?.[highlighted] && layout.segments[highlighted]) {
@@ -266,7 +254,9 @@ export function createLensMachine(
       travel(selected, centre(selected), config.settle);
       waitingForArrival =
         !quiet && !dragged && lift.raised && Math.abs(x.value - x.target) >= config.releaseDistance;
-      if (!waitingForArrival) lift.release(now, !quiet && dragged);
+      // A sub-frame flick needs a visible rise, but no tap hold timer.
+      releaseAfterFrame = dragged && !painted && lift.raised && !reduced();
+      if (!waitingForArrival && !releaseAfterFrame) lift.release(now, dragged);
       return selected;
     },
     select(index, animate = true) {
@@ -275,6 +265,7 @@ export function createLensMachine(
       travel(index, centre(index), config.settle, animate);
       if (!animate || reduced()) {
         waitingForArrival = false;
+        releaseAfterFrame = false;
         lift.reset(false);
         flex.reset();
       }
@@ -282,6 +273,7 @@ export function createLensMachine(
     advance(dt, now) {
       if (reduced()) {
         waitingForArrival = false;
+        releaseAfterFrame = false;
         lift.reset(false);
         springSet(x, x.target);
         springSet(width, width.target);
@@ -293,6 +285,15 @@ export function createLensMachine(
         lift.release(now);
       }
       lift.advance(now);
+      if (releaseAfterFrame && lift.progress > 0) {
+        releaseAfterFrame = false;
+        lift.release(now, true);
+      }
+      if (contact) {
+        contact.painted = true;
+        contact.visibleX = x.value;
+        contact.visibleWidth = width.value;
+      }
       stepHover(dt);
       const bar = layout.bar;
       const press = quiet ? null : platter.advance(dt);

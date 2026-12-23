@@ -573,7 +573,7 @@ export function useDragPad(
     const pad = scene.createDragPad(element, {
       down: (point) => latest.current.down(point),
       move: (point) => latest.current.move(point),
-      up: (commit) => latest.current.up(commit),
+      up: (commit, point) => latest.current.up(commit, point),
     });
     if (!pad) return;
     element.setAttribute("data-lg-padded", "");
