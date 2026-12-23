@@ -942,7 +942,7 @@ export class GlassPass {
       tint[o + 1] = color ? color[1] : 0;
       tint[o + 2] = color ? color[2] : 0;
       tint[o + 3] = color ? color[3] : 0;
-      this.light[i] = Math.min(1, Math.max(0, shape.light));
+      this.light[i] = Math.min(1, Math.max(-1, shape.light));
       this.smoothing[i] = Math.min(1, Math.max(0, shape.smoothing ?? 1));
     }
     if (held.bodyEnd !== set.bodyEnd) {

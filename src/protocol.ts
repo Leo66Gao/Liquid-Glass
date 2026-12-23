@@ -231,7 +231,7 @@ export interface Shape {
   readonly selectionLens?: "tab" | "segment";
   /** Remap captured labels with a deforming button body. */
   readonly stretchLabels?: boolean;
-  /** Extra brightness from a press, 0..1. */
+  /** Touch brightness 0..1, or -1 for a desktop button press. */
   readonly light: number;
 }
 

@@ -20,7 +20,7 @@ export interface PressMachine {
     press(point?: {
         x: number;
         y: number;
-    }): void;
+    }, desktop?: boolean): void;
     /** Where the finger is now, in the button's px. */
     move(point: {
         x: number;

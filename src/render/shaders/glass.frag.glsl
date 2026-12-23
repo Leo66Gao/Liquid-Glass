@@ -335,9 +335,14 @@ float detailShare(float light, float tabLift) {
   return detail;
 }
 
-float pressLight(float light, float tabLift) {
+vec3 pressLight(vec3 faceColor, float light, float tabLift) {
+  // SwiftUI regular glass, mouse down. Constant sRGB offset in both appearances.
+  if (light < 0.0) {
+    float offset = (uOptics.x > 0.5 ? 20.0 : -20.0) / 255.0;
+    return clamp(faceColor - light * offset, 0.0, 1.0);
+  }
   float dark = selectionBar() ? mix(0.14, 0.22, tabLift) : 0.18;
-  return light * (uOptics.x > 0.5 ? dark : 0.3);
+  return faceColor + (1.0 - faceColor) * light * (uOptics.x > 0.5 ? dark : 0.3);
 }
 
 // Gather incident color along the outward normal, independent of the specular
@@ -395,7 +400,7 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
   seen = face(seen * (1.0 - uParams.y));
   if (uTint.a > 0.0) seen = tinted(seen, uTint);
   if (f.tint.a > 0.0) seen = tinted(seen, f.tint);
-  seen += (1.0 - seen) * pressLight(f.light, tabLift);
+  seen = pressLight(seen, f.light, tabLift);
   vec3 lit = edgeLight(seen, f.n, f.d);
   // The deep interior shortcut in groundAt assumes this band stays within EDGE_DEPTH.
   float depth = min(12.0, 0.6 * halfMin);
@@ -491,7 +496,7 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       body = face(body * (1.0 - uParams.y));
       if (uTint.a > 0.0) body = tinted(body, uTint);
       if (uShapeTint[0].a > 0.0) body = tinted(body, uShapeTint[0]);
-      body += (1.0 - body) * pressLight(uShapeLight[0], tabLift);
+      body = pressLight(body, uShapeLight[0], tabLift);
       cover = 1.0;
     }
   }

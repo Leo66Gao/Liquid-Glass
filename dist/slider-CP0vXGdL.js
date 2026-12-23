@@ -1847,7 +1847,7 @@ function ns(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), es ? Y(es.createRenderClient, es.createCapture) : Promise.all([import("./client-BoDWRmlg.js"), import("./capture-sKi1Lj7N.js")]).then(([e, t]) => {
+	return Q.wake(), es ? Y(es.createRenderClient, es.createCapture) : Promise.all([import("./client-DYdpX4b-.js"), import("./capture-sKi1Lj7N.js")]).then(([e, t]) => {
 		ts(e.createRenderClient, t.createCapture), Y(e.createRenderClient, t.createCapture);
 	}, (e) => rd(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }
@@ -1990,24 +1990,24 @@ function ec(e, t = 0) {
 	return ds(e, t).scale;
 }
 function tc(e = {}) {
-	let t = 0, n = 0, r = ds(t, n), i = !1, a = !1, s = {
+	let t = 0, n = 0, r = ds(t, n), i = !1, a = !1, s = !1, l = {
 		x: 0,
 		y: 0
-	}, l = 0, u = g(1), d = g(), f = g(), p = g(), m = g(), v = [
-		u,
+	}, u = 0, d = g(1), f = g(), p = g(), m = g(), v = g(), y = [
 		d,
 		f,
 		p,
-		m
-	], y = e.pullLimit ?? os.pullLimit, b = () => e.reducedMotion?.() ?? !1;
-	function x(i, a = s) {
-		let c = i ? r.tracking : r.release;
-		function l(e, t, n) {
+		m,
+		v
+	], b = e.pullLimit ?? os.pullLimit, x = () => e.reducedMotion?.() ?? !1;
+	function S(i, a = l) {
+		let s = i ? r.tracking : r.release;
+		function c(e, t, n) {
 			let i = e - t, a = h(e, 0, n) - h(t, 0, n);
-			return Math.sign(i) * Math.min(y / Math.max(1, n), (Math.abs(i) - .75 * Math.abs(a)) / r.threshold);
+			return Math.sign(i) * Math.min(b / Math.max(1, n), (Math.abs(i) - .75 * Math.abs(a)) / r.threshold);
 		}
-		let g = l(a.x, s.x, t), _ = l(a.y, s.y, n);
-		o(u, i ? e.scale ?? r.scale : 1, c), o(d, g * t, c), o(f, _ * n, c), o(p, Math.abs(g) - Math.abs(_), c), o(m, Number(i), {
+		let u = c(a.x, l.x, t), g = c(a.y, l.y, n);
+		o(d, i ? e.scale ?? r.scale : 1, s), o(f, u * t, s), o(p, g * n, s), o(m, Math.abs(u) - Math.abs(g), s), o(v, Number(i), {
 			response: i ? .1 : .5,
 			dampingRatio: 1
 		});
@@ -2017,59 +2017,73 @@ function tc(e = {}) {
 			return i;
 		},
 		get revision() {
-			return l;
+			return u;
 		},
 		save() {
-			let e = c(v), t = a;
+			let e = c(y), t = a;
 			return () => {
 				e(), a = t;
 			};
 		},
 		size(e, a) {
-			(t !== e || n !== a) && (l += 1, t = e, n = a, r = ds(e, a), i && x(!0));
+			(t !== e || n !== a) && (u += 1, t = e, n = a, r = ds(e, a), i && !s && S(!0));
 		},
-		press(e) {
-			l += 1, s = e ?? {
+		press(e, r = !1) {
+			if (s = r, u += 1, l = e ?? {
 				x: t / 2,
 				y: n / 2
-			}, a = !1, i = !0, x(!0);
+			}, a = !1, i = !0, s) {
+				for (let e of y) k(e, +(e === d));
+				k(v, -1);
+			} else S(!0);
 		},
 		move(e) {
-			i && !b() && (l += 1, x(!0, e));
+			i && (s ? k(v, e.x >= 0 && e.x < t && e.y >= 0 && e.y < n ? -1 : 0) : x() || (u += 1, S(!0, e)));
 		},
 		release() {
-			i && (l += 1, i = !1, a || b()) && x(!1);
+			i && (u += 1, i = !1, s ? k(v, 0) : (a || x()) && S(!1));
 		},
 		advance(e) {
-			if (b()) for (let e of v) k(e, e === u ? 1 : e === m ? Number(i) : 0);
+			if (s) return {
+				body: {
+					x: 0,
+					y: 0,
+					width: t,
+					height: n
+				},
+				scale: 1,
+				light: v.value,
+				moving: !1
+			};
+			if (x()) for (let e of y) k(e, e === d ? 1 : e === v ? Number(i) : 0);
 			else {
-				for (let t of v) O(t, e);
-				!a && e > 0 && (a = !0, !i && m.target && x(!1));
+				for (let t of y) O(t, e);
+				!a && e > 0 && (a = !0, !i && v.target && S(!1));
 			}
 			if (!i && a) {
 				let e = Math.max(t, n);
 				for (let t of [
-					d,
 					f,
-					u,
-					p
+					p,
+					d,
+					m
 				]) {
-					let n = t === d || t === f ? 1 : e;
+					let n = t === f || t === p ? 1 : e;
 					Math.abs(t.value - t.target) * n < .01 && Math.abs(t.velocity) * n < .2 && k(t, t.target);
 				}
 			}
-			let r = u.value, o = Math.max(.01, r + p.value), s = Math.max(.01, r - p.value), c = _({
-				x: t / 2 + d.value * o,
-				y: n / 2 + f.value * s,
+			let r = d.value, o = Math.max(.01, r + m.value), c = Math.max(.01, r - m.value), l = _({
+				x: t / 2 + f.value * o,
+				y: n / 2 + p.value * c,
 				width: t * o,
-				height: n * s
-			}), l = Math.min(t, n);
+				height: n * c
+			}), u = Math.min(t, n);
 			return {
-				body: c,
+				body: l,
 				scale: r,
-				radiusScale: l > 0 ? Math.min(c.width, c.height) / l : 1,
-				light: m.value,
-				moving: v.some((e) => e.active)
+				radiusScale: u > 0 ? Math.min(l.width, l.height) / u : 1,
+				light: v.value,
+				moving: y.some((e) => e.active)
 			};
 		}
 	};

@@ -6,7 +6,7 @@ import type { RadiusSpec } from "../core/geometry";
 import { forecast, lookAhead } from "../scene/ios/forecast";
 import {
   GroupContext,
-  capturePointer,
+  captureDrag,
   glideStyle,
   pressAhead,
   pressBodies,
@@ -59,7 +59,7 @@ export interface GlassButtonProps extends ComponentPropsWithRef<"button"> {
   pressScale?: number;
 }
 
-/** A real `<button>` that is glass: it grows, lights up under the pointer and springs back. */
+/** A real `<button>` that is glass: regular mouse presses shade the face, touch presses stretch and rebound. */
 export function GlassButton({
   specular,
   material,
@@ -112,6 +112,7 @@ export function GlassButton({
     [engine, pressScale],
   );
   const pointer = useRef<number | null>(null);
+  const outside = useRef(false);
 
   const face = useRef<HTMLSpanElement>(null);
   const ring = useRef<HTMLSpanElement>(null);
@@ -177,10 +178,10 @@ export function GlassButton({
 
   // Keep the original hit target. A new press must also paint above a
   // neighbour that is still springing back after its pointer was released.
-  const start = (point?: { x: number; y: number }) => {
+  const start = (point?: { x: number; y: number }, mouse = false) => {
     if (props.disabled || !machine) return;
     element?.setAttribute("data-lg-press", "held");
-    machine.press(point);
+    machine.press(point, mouse && pressScale === undefined && !tint && (material ?? scene?.material) === "regular");
     wake();
   };
   const end = useCallback(() => {
@@ -218,8 +219,9 @@ export function GlassButton({
       onPointerDown={chain((event: PointerEvent<HTMLButtonElement>) => {
         if (event.defaultPrevented || event.button !== 0 || pointer.current !== null) return;
         pointer.current = event.pointerId;
-        capturePointer(event.currentTarget, event.pointerId);
-        start(pointIn(event, event.currentTarget));
+        outside.current = false;
+        captureDrag(event.currentTarget, event.pointerId);
+        start(pointIn(event, event.currentTarget), event.pointerType === "mouse");
       }, onPointerDown)}
       onPointerMove={chain((event: PointerEvent<HTMLButtonElement>) => {
         if (event.pointerId !== pointer.current || !element || !machine) return;
@@ -227,8 +229,21 @@ export function GlassButton({
         wake();
       }, onPointerMove)}
       onPointerUp={chain((event: PointerEvent<HTMLButtonElement>) => {
-        if (event.pointerId === pointer.current) end();
+        if (event.pointerId !== pointer.current) return;
+        const r = event.currentTarget.getBoundingClientRect();
+        outside.current = event.pointerType === "mouse" && r.width > 0 &&
+          (event.clientX < r.left || event.clientX >= r.right || event.clientY < r.top || event.clientY >= r.bottom);
+        end();
       }, onPointerUp)}
+      onClickCapture={event => {
+        if (outside.current && event.detail > 0) {
+          outside.current = false;
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        props.onClickCapture?.(event);
+      }}
       onPointerCancel={chain((event: PointerEvent<HTMLButtonElement>) => {
         if (event.pointerId === pointer.current) end();
       }, onPointerCancel)}

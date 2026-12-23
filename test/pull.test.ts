@@ -182,3 +182,18 @@ test("a moving highlight reaches toward the next tool without passing it", () =>
   expect(mid.x + mid.width).toBeLessThan(100);
   expect(machine.advance(1).rect).toEqual({ ...box, x: 72 });
 });
+
+test("desktop glass shades in place and tracks exit and reentry", () => {
+  const button = createPressMachine();
+  button.size(124, 44);
+  button.press({ x: 27, y: 22 }, true);
+  expect(button.advance(.025)).toMatchObject({ scale: 1, light: -1, moving: false });
+  button.move({ x: 160, y: 22 });
+  expect(button.advance(.016).light).toBe(0);
+  button.move({ x: 18, y: 22 });
+  expect(button.advance(.016).light).toBe(-1);
+  button.release();
+  expect(button.advance(.016).light).toBe(0);
+  button.press();
+  expect(button.advance(.05).scale).toBeGreaterThan(1);
+});

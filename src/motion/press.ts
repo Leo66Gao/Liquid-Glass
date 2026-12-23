@@ -24,7 +24,7 @@ export interface PressFrame {
 export interface PressMachine {
   /** The button's own size, in its px. */
   size(width: number, height: number): void;
-  press(point?: { x: number; y: number }): void;
+  press(point?: { x: number; y: number }, desktop?: boolean): void;
   /** Where the finger is now, in the button's px. */
   move(point: { x: number; y: number }): void;
   release(): void;
@@ -61,6 +61,7 @@ export function createPressMachine(options: PressOptions = {}): PressMachine {
   let spec = flexSize(width, height);
   let held = false,
     sampled = false;
+  let desktop = false;
   let origin = { x: 0, y: 0 };
   let revision = 0;
   const growth = createSpring(1);
@@ -113,17 +114,26 @@ export function createPressMachine(options: PressOptions = {}): PressMachine {
       width = w;
       height = h;
       spec = flexSize(w, h);
-      if (held) target(true);
+      if (held && !desktop) target(true);
     },
-    press(point) {
+    press(point, mouse = false) {
+      desktop = mouse;
       revision += 1;
       origin = point ?? { x: width / 2, y: height / 2 };
       sampled = false;
       held = true;
-      target(true);
+      if (desktop) {
+        for (const channel of channels) springSet(channel, channel === growth ? 1 : 0);
+        springSet(light, -1);
+      } else target(true);
     },
     move(point) {
-      if (!held || reduced()) return;
+      if (!held) return;
+      if (desktop) {
+        springSet(light, point.x >= 0 && point.x < width && point.y >= 0 && point.y < height ? -1 : 0);
+        return;
+      }
+      if (reduced()) return;
       revision += 1;
       target(true, point);
     },
@@ -131,9 +141,13 @@ export function createPressMachine(options: PressOptions = {}): PressMachine {
       if (!held) return;
       revision += 1;
       held = false;
-      if (sampled || reduced()) target(false);
+      if (desktop) springSet(light, 0);
+      else if (sampled || reduced()) target(false);
     },
     advance(dt) {
+      if (desktop) {
+        return { body: { x: 0, y: 0, width, height }, scale: 1, light: light.value, moving: false };
+      }
       if (reduced()) {
         for (const s of channels) springSet(s, s === growth ? 1 : s === light ? Number(held) : 0);
       } else {
