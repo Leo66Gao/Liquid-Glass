@@ -168,22 +168,7 @@ test("unsupported vibration can be safely ignored", () => {
   expect(() => vibrationFeedback({ toggle: 1 })("toggle")).not.toThrow();
 });
 
-import { GlassDatePicker } from "../src/react/date-picker";
 import { GlassNotificationStack } from "../src/react/notification";
-
-test("date fields preserve local values and native validation", () => {
-  const values: string[] = [];
-  const host = mount(<form><GlassDatePicker aria-label="Day" name="day" min="2024-02-01"
-    defaultValue="2024-02-29" onValueChange={v => values.push(v)} /></form>);
-  const input = host.querySelector("input")!;
-  expect(input.value).toBe("2024-02-29");
-  act(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input,"2024-01-10");
-    input.dispatchEvent(new Event("input", { bubbles:true }));
-  });
-  expect(input.validity.rangeUnderflow).toBe(true);
-  expect(values).toEqual(["2024-01-10"]);
-});
 
 test("notification stack expands, dispatches independent actions and collapses", () => {
   const events: string[] = [];
@@ -216,52 +201,6 @@ test("accessory stays mounted as the tab bar folds and yields to search", () => 
   expect(host.querySelector("[data-lg-tab-accessory]")).toBeNull();
 });
 
-import {
-  GlassCheckbox, GlassRadio, GlassTextField, GlassComboBox, GlassToggleButton,
-  GlassGauge, GlassProgress, GlassActivityIndicator,
-} from "../src/react/form-controls";
-
-const type = (input: HTMLInputElement, text: string) => act(() => {
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-});
-
-test("form controls keep native submission, radio exclusion and reset", () => {
-  const host = mount(<form>
-    <GlassCheckbox name="show" defaultChecked>Show</GlassCheckbox>
-    <GlassRadio name="size" defaultChecked value="1">One</GlassRadio>
-    <GlassRadio name="size" value="2">Two</GlassRadio>
-    <GlassTextField name="title" defaultValue="Title" />
-    <GlassComboBox options={["A","A","B"]} name="choice" defaultValue="B" />
-  </form>);
-  const form = host.querySelector("form")!;
-  const items = host.querySelectorAll("input");
-  act(() => items[2].click());
-  expect(new FormData(form).get("size")).toBe("2");
-  expect(items[1].checked).toBe(false);
-  type(items[4], "Something else");
-  expect(new FormData(form).get("choice")).toBe("Something else");
-  act(() => host.querySelector<HTMLButtonElement>("[data-lg-combo]>button")!.click());
-  expect(document.querySelectorAll("[role=menuitemradio]")).toHaveLength(2);
-  act(() => form.reset());
-  expect(Object.fromEntries(new FormData(form))).toEqual({show:"on",size:"1",title:"Title",choice:"B"});
-});
-
-test("toggles, bounded indicators and activity expose their state", () => {
-  const host = mount(<>
-    <GlassToggleButton>Pin</GlassToggleButton>
-    <GlassProgress max={10} value={4} />
-    <GlassGauge max={8} value={6} />
-    <GlassActivityIndicator aria-label="Saving" />
-  </>);
-  const toggle = host.querySelector("button")!;
-  act(() => toggle.click());
-  expect(toggle.getAttribute("aria-pressed")).toBe("true");
-  expect(host.querySelector("progress")?.position).toBe(.4);
-  expect(host.querySelector("meter")?.value).toBe(6);
-  expect(host.querySelectorAll("[role=status] path")).toHaveLength(8);
-});
-
 test("sidebar accepts an off-axis release with no move events, skipping disabled and linked targets", () => {
   const values: string[] = [];
   const host = mount(<GlassSidebar defaultValue="a" onValueChange={v => values.push(v)}
@@ -282,7 +221,6 @@ test("sidebar accepts an off-axis release with no move events, skipping disabled
 });
 
 import { GlassInspector } from "../src/react/inspector";
-import { GlassLevelSlider } from "../src/react/level-slider";
 import { GlassSplitButton } from "../src/react/split-button";
 import { GlassMenuItem } from "../src/react/menu";
 
@@ -305,81 +243,12 @@ test("inspector labels its aside and keeps menu and primary actions separate", (
   expect(calls).toEqual(["save", "copy", "close"]);
 });
 
-test("vertical levels use native range semantics and disabled split buttons block both actions", () => {
-  const values: number[] = [];
-  const host = mount(<>
-    <GlassLevelSlider orientation="vertical" aria-label="Volume" defaultValue={20}
-      onValueChange={n => values.push(n)} icon="V" />
-    <GlassSplitButton disabled label="Add" menuLabel="More" onAction={() => values.push(-1)}>
-      <GlassMenuItem>Insert</GlassMenuItem>
-    </GlassSplitButton>
-  </>);
-  const range = host.querySelector("input")!;
-  expect(range.getAttribute("aria-orientation")).toBe("vertical");
-  act(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(range, "65");
-    range.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  expect(range.parentElement!.style.getPropertyValue("--lg-fill")).toBe("65%");
-  for (const button of host.querySelectorAll("button")) expect(button.disabled).toBe(true);
-  expect(values).toEqual([65]);
-});
-
-import { GlassWheelPicker } from "../src/react/wheel-picker";
-test("wheel picker supports direct selection, keyboard bounds and form values", () => {
-  const host = mount(<GlassWheelPicker name="size" defaultValue="M"
-    options={["S","M","L"].map(value => ({value, label:value}))}/>);
-  const wheel = host.querySelector<HTMLElement>('[role="listbox"]')!;
-  const field = host.querySelector("input")!;
-  expect(field.value).toBe("M");
-  key(wheel, "ArrowDown");
-  key(wheel, "End");
-  expect(field.value).toBe("L");
-  act(() => host.querySelector<HTMLElement>('[role="option"]')!.click());
-  expect(field.value).toBe("S");
-  expect(wheel.getAttribute("aria-activedescendant")).toBe(host.querySelector("[aria-selected=true]")!.id);
-});
-
-import { GlassTooltip } from "../src/react/tooltip";
 import { GlassButton } from "../src/react/button";
-test("tooltip preserves descriptions and Escape dismisses help without moving focus", () => {
-  const host = mount(<GlassTooltip text="Add a layer">
-    <GlassButton aria-describedby="hint" variant="prominent">Add</GlassButton>
-  </GlassTooltip>);
-  const button = host.querySelector("button")!;
-  const tip = document.querySelector<HTMLElement>('[role="tooltip"]')!;
-  expect(button.hasAttribute("data-lg-prominent")).toBe(true);
-  expect(button.getAttribute("aria-describedby")).toBe("hint " + tip.id);
-  act(() => button.focus());
-  expect(tip.hidden).toBe(false);
-  key(button, "Escape");
-  expect(tip.hidden).toBe(true);
-  expect(document.activeElement).toBe(button);
-});
-
-import { GlassCalendar } from "../src/react/date-picker";
-
-test("the calendar lays out a month, keeps to its bounds and moves by keyboard", () => {
-  const picked: string[] = [];
-  const host = mount(<GlassCalendar defaultValue="2026-12-22" locale="en-GB" weekStart={1} min="2026-12-05"
-    onValueChange={d => picked.push(d)} />);
-  const days = () => [...host.querySelectorAll<HTMLButtonElement>("td>button")];
-  expect(days().map(d => d.textContent).slice(0, 3)).toEqual(["30", "1", "2"]);
-  expect(days()).toHaveLength(42);
-  expect(days()[4]!.disabled).toBe(true);
-  expect(host.querySelector("[aria-pressed=true]")!.textContent).toBe("22");
-  key(host.querySelector("table")!, "PageDown");
-  expect(host.querySelector("strong")!.textContent).toBe("January 2027");
-  expect(document.activeElement!.textContent).toBe("22");
-  key(host.querySelector("table")!, "ArrowDown");
-  act(() => (document.activeElement as HTMLElement).click());
-  expect(picked).toEqual(["2027-01-29"]);
-});
-
-test("date arrows step a day over a month's end and stop at the limit", () => {
-  const values: string[] = [];
-  const host = mount(<GlassDatePicker aria-label="Day" defaultValue="2024-02-28" max="2024-03-01" onValueChange={v => values.push(v)} />);
-  const [later] = host.querySelectorAll<HTMLButtonElement>("[data-lg-arrows]>button");
-  for (let i = 0; i < 4; i++) act(() => later!.click());
-  expect(values).toEqual(["2024-02-29", "2024-03-01"]);
+import { GlassToggleButton } from "../src/react/toggle-button";
+test("a toggle button stays on and tints its glass", () => {
+  const host = mount(<GlassToggleButton>Pin</GlassToggleButton>);
+  const toggle = host.querySelector("button")!;
+  act(() => toggle.click());
+  expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  expect(toggle.hasAttribute("data-lg-prominent")).toBe(true);
 });

@@ -280,15 +280,29 @@ vec3 transmitted(vec2 at, vec2 p, float detail) {
   return mix(mix(seen, kept, abs(uSharp.y)), veil, uSharp.z);
 }
 
+// Apple mixes the glass in Display P3, so a pure sRGB color keeps some of its other channels:
+// green glass over (0, 255, 63) reads (73, 255, 87). Grays are the same in both.
+const mat3 TO_P3 = mat3(0.8224621, 0.0331941, 0.0170827, 0.1775380, 0.9668058, 0.0723974, 0.0, 0.0, 0.9105199);
+const mat3 FROM_P3 = mat3(1.2249401, -0.0420569, -0.0196376, -0.2249404, 1.0420571, -0.0786361, 0.0, 0.0, 1.0982735);
+const vec3 LUMA_P3 = vec3(0.2290, 0.6917, 0.0793);
+vec3 linearOf(vec3 v) {
+  return mix(v / 12.92, pow((v + 0.055) / 1.055, vec3(2.4)), step(0.04045, v));
+}
+vec3 gammaOf(vec3 v) {
+  return mix(v * 12.92, 1.055 * pow(v, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, v));
+}
+
 // The face's tone. Dark glass first holds bright content down, keeping its color.
 vec3 face(vec3 seen) {
-  float l = dot(seen, LUMA);
+  seen = gammaOf(clamp(TO_P3 * linearOf(clamp(seen, 0.0, 1.0)), 0.0, 1.0));
+  float l = dot(seen, LUMA_P3);
   if (uFace.z > 0.0) {
     float c = clamp(1.0 - l * uFace.z, 0.0, 1.0);
     seen = c * mix(vec3(l), seen, 1.0 + 0.3 * (1.0 - c));
     l *= c;
   }
-  return clamp(vec3(uFace.x + uFace.y * l) + (seen - l) * uFace.w, 0.0, 1.0);
+  seen = clamp(vec3(uFace.x + uFace.y * l) + (seen - l) * uFace.w, 0.0, 1.0);
+  return gammaOf(clamp(FROM_P3 * linearOf(seen), 0.0, 1.0));
 }
 
 // Colored glass keeps some of the light and dark of what is behind it.

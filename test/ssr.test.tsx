@@ -38,7 +38,7 @@ import {
   GlassMenuTrigger,
   GlassNotice,
   GlassScene,
-  GlassNavigationBar, GlassNotificationStack, GlassDatePicker, GlassSidebar, GlassStepper,
+  GlassNavigationBar, GlassNotificationStack, GlassSidebar, GlassStepper,
   GlassSheet, GlassSheetTrigger, GlassSheetPopup,
   GlassSearchField,
   GlassSegmented,
@@ -86,7 +86,6 @@ test("all exported components render cleanly under Node SSR with zero warnings",
     const html = renderToString(
       <GlassScene appearance="auto" material="regular">
             <GlassNavigationBar title="Test" />
-            <GlassDatePicker aria-label="Day" />
             <GlassNotificationStack items={[{ id: "n", title: "Test" }]} />
             <GlassSidebar items={[{ value: "all", label: "All" }]} />
             <GlassStepper />

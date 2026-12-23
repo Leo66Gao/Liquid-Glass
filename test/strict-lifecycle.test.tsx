@@ -18,7 +18,7 @@ import {
   GlassPopoverPopup,
   GlassPopoverTrigger,
   GlassScene,
-  GlassNavigationBar, GlassNotificationStack, GlassDatePicker, GlassSidebar, GlassStepper,
+  GlassNavigationBar, GlassNotificationStack, GlassSidebar, GlassStepper,
   GlassSheet, GlassSheetTrigger, GlassSheetPopup, GlassTabBar, GlassTab,
   GlassSearchField,
   GlassSegmented,
@@ -67,7 +67,6 @@ test("React StrictMode mount/unmount works without matchMedia or ResizeObserver"
         <StrictMode>
           <GlassScene>
             <GlassNavigationBar title="Test" />
-            <GlassDatePicker aria-label="Day" />
             <GlassNotificationStack items={[{ id: "n", title: "Test" }]} />
             <GlassSidebar items={[{ value: "all", label: "All" }]} />
             <GlassStepper />
