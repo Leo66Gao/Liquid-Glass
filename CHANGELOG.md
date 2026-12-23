@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Plain glass beside a tinted button keeps its own label color. It took the tinted button's, so a light page could show white labels on white.
+- The docs site has a background picker under each demo: photos, a grid, stripes, white, black or your own picture.
 - Shadows and edges measured again on macOS and iOS 27.3, over white, grays and black. Shadows keep their
   strength on light pages, regular glass has Apple's soft shade inside its edge, edge light is brightest on
   dark glass, and dark glass on a Mac has its full outline on bright pages.

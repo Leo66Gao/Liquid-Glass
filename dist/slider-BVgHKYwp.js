@@ -1070,7 +1070,7 @@ function as(a = {}) {
 		t.length = 0;
 		for (let n of F.values()) {
 			let { body: r, floating: i } = n.options;
-			n.visible && r && !i && P(n) && !e(n) && (n.screen.width <= 0 || n.screen.height <= 0 || t.push(n));
+			n.visible && r && !i && P(n) && !e(n) && (ue(n).tone || n.screen.width <= 0 || n.screen.height <= 0 || t.push(n));
 		}
 		if (ct.clear(), t.length < 2) {
 			t.length = 0;

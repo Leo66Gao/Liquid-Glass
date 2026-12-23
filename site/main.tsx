@@ -14,6 +14,7 @@ import props from "virtual:props";
 import { Drops } from "../showcase/Drops";
 import { PHOTOS } from "../showcase/photos";
 import { Code, Text } from "./code";
+import { Backdrop, Grounds, type Ground } from "./grounds";
 import { PAGES, SECTIONS, type Page } from "./pages";
 import "./style.css";
 
@@ -66,6 +67,8 @@ function App() {
     material: "regular",
     appearance: matches("(prefers-color-scheme: dark)") ? "dark" : "light",
   }));
+  // Each page has a photo that suits it, until the reader picks a background for all of them.
+  const [ground, setGround] = useState<Ground | null>(null);
   const page = PAGES.find(({ id }) => id === route);
   const title = page?.title ?? (route === "start" ? "Getting started" : "Overview");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -80,9 +83,10 @@ function App() {
   const stage = (photo: Page["photo"], children: ReactNode, big = false) => (
     <>
       <div className="stage" data-big={big || undefined}>
-        <img src={PHOTOS.find(({ id }) => id === photo)!.src} alt="" />
+        <Backdrop ground={ground ?? photo} />
         <div className="demo">{children}</div>
       </div>
+      <Grounds ground={ground ?? photo} onChange={setGround} />
       <div className="looks">
         {(Object.keys(looks) as (keyof Look)[]).map((key) => {
           const { label, ...choices } = looks[key];

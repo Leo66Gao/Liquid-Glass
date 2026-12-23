@@ -602,6 +602,38 @@ test("scene preserves consumer inline isolation style and tracks shape-only moti
   }
 });
 
+test("plain glass keeps its own label color beside tinted glass", () => {
+  primeTestScene();
+  const root = document.body.appendChild(document.createElement("div"));
+  hosts.push(root);
+  const place = (x: number, width: number) => {
+    const element = root.appendChild(document.createElement("div"));
+    Object.defineProperties(element, { offsetWidth: { value: width }, offsetHeight: { value: 28 } });
+    element.getBoundingClientRect = () => new DOMRect(x, 10, width, 28);
+    return element;
+  };
+  const plain = place(10, 60);
+  const tinted = place(80, 90);
+  const queue: FrameRequestCallback[] = [];
+  vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((callback) => queue.push(callback));
+  vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation(() => {});
+  const scene = createGlassScene({ root, platform: "mac", appearance: "light" });
+  try {
+    scene.addSurface(plain);
+    scene.addSurface(tinted, { tint: "rgb(0, 80, 255)" });
+    let now = performance.now();
+    for (let i = 0; i < 5; i += 1) {
+      now += 16;
+      for (const callback of queue.splice(0)) callback(now);
+      scene.requestFrame();
+    }
+    expect(tinted.getAttribute("data-lg-tone")).toBe("dark");
+    expect(plain.getAttribute("data-lg-tone")).toBe("light");
+  } finally {
+    scene.destroy();
+  }
+});
+
 test("the scene tells the worker which glass motion its surfaces can show, once per change", () => {
   const prepared: (readonly string[])[] = [];
   const fakeClient: RenderClient = {

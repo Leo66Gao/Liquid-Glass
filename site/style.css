@@ -131,12 +131,36 @@ main > section > h2 {
 .stage[data-big] {
   height: 520px;
 }
-.stage > img {
+.stage > .ground {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* A white or black ground would melt into a page of the same color. */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+.stage:not(:has(> .white, > .black, > .grid))::after {
+  content: none;
+}
+.grid {
+  background: repeating-linear-gradient(0deg, #0003 0 1px, #0000 1px 24px), repeating-linear-gradient(90deg, #0003 0 1px, #0000 1px 24px), #f4f4f2;
+}
+.stripes {
+  background: repeating-linear-gradient(90deg, #ff453a 0 32px, #ffd60a 32px 64px, #30d158 64px 96px, #0a84ff 96px 128px, #bf5af2 128px 160px);
+}
+.white {
+  background: #fff;
+}
+.black {
+  background: #000;
 }
 .demo {
   position: relative;
@@ -145,6 +169,43 @@ main > section > h2 {
   box-sizing: border-box;
   height: 100%;
   padding: 24px;
+}
+.grounds {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+.grounds button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: inherit;
+  overflow: hidden;
+  cursor: pointer;
+}
+.grounds .own {
+  background: var(--block);
+}
+.grounds img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.grounds svg {
+  width: 20px;
+}
+.grounds [aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.grounds button:focus-visible {
+  outline: 3px solid #0a84ff;
+  outline-offset: 2px;
 }
 .looks {
   display: flex;
@@ -312,6 +373,9 @@ pre {
   .stage[data-big] {
     height: 440px;
     margin-inline: -8px;
+  }
+  .grounds {
+    grid-template-columns: repeat(5, 1fr);
   }
   .props dl > div,
   .index a {

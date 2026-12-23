@@ -302,7 +302,7 @@ function ft(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var pt = null, mt = null, ht = () => pt ??= Promise.all([
-	import("./engine-DSRnNd8_.js"),
+	import("./engine-DVmnTVL7.js"),
 	import("./client-CKsv-xh4.js").then((e) => (e.warmRenderWorker(), e)),
 	import("./capture-CLpgeydM.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), mt = e), (e) => {

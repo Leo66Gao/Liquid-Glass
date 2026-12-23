@@ -699,6 +699,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     for (const record of surfaces.values()) {
       const { body, floating } = record.options;
       if (!record.visible || !body || floating || !adaptsOf(record) || parentOf(record)) continue;
+      // A strong tint picks its own label color, which is no guide for the plain glass beside it.
+      if (resolvedTintOf(record).tone) continue;
       if (record.screen.width <= 0 || record.screen.height <= 0) continue;
       candidates.push(record);
     }
