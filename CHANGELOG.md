@@ -7,6 +7,8 @@
   alerts, sheets, search fields and notifications. `platform` on the scene picks `"mac"` or `"ios"`.
 - Glass no longer turns light or dark, or dims, by itself on touch screens. `toneFlips={true}` brings
   that back.
+- On an iPhone, popovers, sheets, alert buttons, the slider's knob and the selected tab have Apple's exact
+  corners, and notifications are as see-through as Apple's. Sheets and dialogs take a `lowerRadius`.
 - Notifications can show a `time`.
 - Pop-ups show the switches, sliders and segments beneath them.
 - Holding a control on an iPhone no longer brings up the text magnifier, and one-frame flashes of

@@ -70,6 +70,8 @@ export interface GlassDialogPopupProps extends Omit<ComponentPropsWithRef<"div">
     adaptive?: boolean;
     /** Corner radius in pixels. Default: 34. */
     radius?: number;
+    /** Radius of the two lower corners, when it differs. */
+    lowerRadius?: number;
     /** Place the dialog at the lower edge with a slide transition. Default: "center". */
     placement?: "center" | "bottom";
     /** Dialog width in pixels. Default: 300. */

@@ -28,8 +28,8 @@ export interface MaterialOptions {
     /**
      * Glass that floats above the content (menus, dialogs) casts the deeper shadow those cast;
      * "popover" is the closer one of a popover with a tip. "sidebar" is the softer, thicker
-     * glass of a sidebar, which casts none. "banner" is a notification: a panel's glass however
-     * short the bar is.
+     * glass of a sidebar, which casts none. "banner" is a notification: on a Mac a panel's
+     * glass however short the bar is, on an iPhone a control's.
      */
     readonly floating?: Floating;
     /** How tinted regular glass is (see `TintAmount`). Default: "default", 0.5. */

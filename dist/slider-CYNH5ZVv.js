@@ -1,5 +1,5 @@
-import { a as e, i as t, l as n, n as r, r as i, t as a, u as o } from "./backdrop-BCh3bpom.js";
-import { B as s, C as c, D as l, H as u, J as d, L as f, M as p, N as m, P as h, Q as g, S as _, U as v, V as y, W as b, Y as x, _ as S, a as C, b as w, d as T, f as E, g as D, h as O, i as k, j as A, k as j, l as M, m as ee, p as te, q as ne, u as re, v as ie, y as N, z as ae } from "./range-C4vm5ZMT.js";
+import { a as e, i as t, l as n, n as r, r as i, t as a, u as o } from "./backdrop-DqFkYEKE.js";
+import { B as s, C as c, D as l, H as u, J as d, L as f, M as p, N as m, P as h, Q as g, S as _, U as v, V as y, W as b, Y as x, _ as S, a as C, b as w, d as T, f as E, g as D, h as O, i as k, j as A, k as j, l as M, m as ee, p as te, q as ne, u as re, v as ie, y as N, z as ae } from "./range-BqYh7BUP.js";
 // src/core/material.ts
 var P = (e) => Math.min(1, Math.max(0, e)), F = (e, t, n) => e + (t - e) * n;
 function oe(e, t) {
@@ -41,9 +41,9 @@ function ce(e) {
 			shadow: null
 		};
 	}
-	let d = e.floating === "banner" ? Math.max(160, o) : o, f = function(e) {
+	let d = e.floating === "banner" && !e.touch ? Math.max(160, o) : o, f = function(e) {
 		return P((e - 64) / 96);
-	}(d), p = P(e.shadowLift ?? 0), m = e.floating ? de(a, e.floating) : p > 0 ? ue(le(f), de(a, !0), p) : le(f), h = a ? .5 * l : .2 * c + .3 * l, g = a ? F(.125, .108, f) : .407, _ = a ? 1.125 : F(.995, 1.05, f);
+	}(d), p = P(e.shadowLift ?? 0), m = e.floating === "banner", h = e.floating && !(m && e.touch) ? de(a, e.floating) : p > 0 ? ue(le(f), de(a, !0), p) : le(f), g = a ? .5 * l : .2 * c + .3 * l, _ = a ? F(.125, .108, f) : .407, v = a ? 1.125 : F(.995, 1.05, f);
 	if (e.floating === "sidebar") {
 		let [e, t, n, r] = a ? [
 			.092,
@@ -64,10 +64,10 @@ function ce(e) {
 			sharp: 0,
 			lighten: 0,
 			fill: 0,
-			lift: e * (1 - h) + (a ? e : 1) * h,
-			gain: t * (1 - h),
+			lift: e * (1 - g) + (a ? e : 1) * g,
+			gain: t * (1 - g),
 			curve: n,
-			saturation: r * (1 - h),
+			saturation: r * (1 - g),
 			shine: a ? .155 : .132,
 			sheen: 0,
 			hairline: a ? .237 : .233,
@@ -75,11 +75,11 @@ function ce(e) {
 			shadow: null
 		};
 	}
-	let v = F(.6, F(.45, .35, c), se(d, 64, 104));
+	let y = F(.6, F(.45, .35, c), se(d, 64, 104));
 	return {
 		...u,
 		frost: 5,
-		...e.floating === "banner" ? {
+		...m && !e.touch ? {
 			bezel: 20,
 			pull: 60 / (o / 2),
 			falloff: 0
@@ -88,15 +88,15 @@ function ce(e) {
 		sharp: 1 - se(d, 64, 136),
 		lighten: F(.675, .92, c) * (a ? -1 : 1),
 		fill: .5 * c + .5 * l,
-		lift: g * (1 - h) + (a ? g : 1) * h,
-		gain: (_ - g) * (1 - h),
-		curve: a ? 1 - v : 0,
-		saturation: (a ? 1.28 : 1.17) * (1 - h),
+		lift: _ * (1 - g) + (a ? _ : 1) * g,
+		gain: (v - _) * (1 - g),
+		curve: a ? 1 - y : 0,
+		saturation: (a ? 1.28 : 1.17) * (1 - g),
 		shine: a ? .155 : .132,
 		sheen: 0,
-		hairline: e.floating === "banner" ? a ? .6 : .27 : a ? .237 : .233,
+		hairline: m ? a ? .6 : .27 : a ? .237 : .233,
 		hairlineCap: a ? -3 : -8,
-		shadow: m
+		shadow: h
 	};
 }
 function le(e) {
@@ -1945,7 +1945,7 @@ function is(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), ns ? ds(ns.createRenderClient, ns.createCapture) : Promise.all([import("./client-CBjyrm99.js"), import("./capture-DdagjJoX.js")]).then(([e, t]) => {
+	return Q.wake(), ns ? ds(ns.createRenderClient, ns.createCapture) : Promise.all([import("./client-DgSiOOxC.js"), import("./capture-DCvTK_oc.js")]).then(([e, t]) => {
 		rs(e.createRenderClient, t.createCapture), ds(e.createRenderClient, t.createCapture);
 	}, (e) => sd(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }

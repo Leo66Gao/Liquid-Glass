@@ -2,7 +2,7 @@ import { useGlassHaptic } from "./haptics";
 import { useRef, useState } from "react";
 import { createSpring, springSet, springTo, stepSpring } from "../core/spring";
 import { GlassDialogPopup, SHEET, useDialog, type GlassDialogPopupProps } from "./dialog";
-import { captureDrag, prefersReducedMotion, runMotion, useControllable, useGlassScene, useIsomorphicLayoutEffect } from "./hooks";
+import { captureDrag, macLike, prefersReducedMotion, runMotion, useControllable, useGlassScene, useIsomorphicLayoutEffect } from "./hooks";
 
 export { GlassDialog as GlassSheet, GlassDialogTrigger as GlassSheetTrigger,
   GlassDialogTitle as GlassSheetTitle, GlassDialogClose as GlassSheetClose } from "./dialog";
@@ -28,10 +28,14 @@ export function nearestStop(stops: readonly number[], value: number) {
 /** A resizable modal. Only the handle captures a drag, leaving its contents scrollable. */
 export function GlassSheetPopup({
   detents = defaults, detent, defaultDetent, onDetentChange, resizeLabel = "Sheet height",
-  width = 540, radius = 30, children, style, ...props
+  width = 540, radius: ownRadius, lowerRadius: ownLower, children, style, ...props
 }: GlassSheetPopupProps) {
   const dialog = useDialog("GlassSheetPopup");
   const scene = useGlassScene();
+  // An iPhone's follows the corners of its screen at the bottom.
+  const ios = !macLike(scene);
+  const radius = ownRadius ?? (ios ? 37 : 30);
+  const lowerRadius = ownLower ?? (ios && ownRadius === undefined ? 53 : radius);
   const stops = sheetStops(detents);
   const feedback = useGlassHaptic();
   const [value, choose] = useControllable(detent, defaultDetent ?? stops[0], next => {
@@ -75,10 +79,10 @@ export function GlassSheetPopup({
   // Eight points from the edges at the smallest stop, closing up evenly until a full sheet meets them.
   const full = stops[stops.length-1] === 1 && stops.length > 1
     ? Math.max(0, Math.min(1, (height-stops[0])/(1-stops[0]))) : 0;
-  return <GlassDialogPopup {...props} placement="bottom" width={width} radius={radius}
+  return <GlassDialogPopup {...props} placement="bottom" width={width} radius={radius} lowerRadius={lowerRadius}
     data-lg-sheet="" style={{ ...style, "--lg-sheet-inset": 8*(1-full)+"px",
       // A full sheet runs its lower corners off the edge.
-      "--lg-sheet-under": radius*full+"px", height: `calc(${height*100}% + var(--lg-sheet-under) + ${1-full} * var(--_lg-sheet-extra,0px))`, } as React.CSSProperties} solid={Math.max(0, 2 * height - 1)}>
+      "--lg-sheet-under": lowerRadius*full+"px", height: `calc(${height*100}% + var(--lg-sheet-under) + ${1-full} * var(--_lg-sheet-extra,0px))`, } as React.CSSProperties} solid={Math.max(0, 2 * height - 1)}>
     {stops.length > 1 && <div role="slider" aria-label={resizeLabel} tabIndex={0}
       aria-orientation="vertical" aria-valuemin={stops[0]*100} aria-valuemax={stops[stops.length-1]*100}
       aria-valuenow={height*100} aria-valuetext={Math.round(height*100)+"%"} data-lg-grabber=""

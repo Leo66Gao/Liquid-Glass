@@ -11,4 +11,4 @@ export interface GlassSheetPopupProps extends Omit<GlassDialogPopupProps, "place
 export declare function sheetStops(values: readonly number[]): number[];
 export declare function nearestStop(stops: readonly number[], value: number): number;
 /** A resizable modal. Only the handle captures a drag, leaving its contents scrollable. */
-export declare function GlassSheetPopup({ detents, detent, defaultDetent, onDetentChange, resizeLabel, width, radius, children, style, ...props }: GlassSheetPopupProps): import("react").JSX.Element;
+export declare function GlassSheetPopup({ detents, detent, defaultDetent, onDetentChange, resizeLabel, width, radius: ownRadius, lowerRadius: ownLower, children, style, ...props }: GlassSheetPopupProps): import("react").JSX.Element;

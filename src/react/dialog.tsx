@@ -364,6 +364,8 @@ export interface GlassDialogPopupProps extends Omit<ComponentPropsWithRef<"div">
   adaptive?: boolean;
   /** Corner radius in pixels. Default: 34. */
   radius?: number;
+  /** Radius of the two lower corners, when it differs. */
+  lowerRadius?: number;
   /** Place the dialog at the lower edge with a slide transition. Default: "center". */
   placement?: "center" | "bottom";
   /** Dialog width in pixels. Default: 300. */
@@ -400,6 +402,7 @@ function DialogPanel({
   appearance,
   adaptive,
   radius = 34,
+  lowerRadius = radius,
   placement = "center",
   width,
   backdrop = true,
@@ -425,6 +428,10 @@ function DialogPanel({
 
   if (dialog.open && !shown) setShown(true);
 
+  const corners = useMemo(
+    () => (lowerRadius === radius ? radius : ([radius, radius, lowerRadius, lowerRadius] as const)),
+    [radius, lowerRadius],
+  );
   const { ref: surfaceRef, surface } = useGlassSurface({
     body: true,
     floating: true,
@@ -436,7 +443,7 @@ function DialogPanel({
     dim: ios && backdrop ? SCRIM[appearance ?? scene?.appearance ?? "light"] : 0,
     appearance,
     adaptive,
-    radius,
+    radius: corners,
     overhang: 28,
     labelsInGlass: false,
   });
@@ -692,7 +699,7 @@ function DialogPanel({
         style={
           {
             width,
-            borderRadius: radius,
+            borderRadius: `${radius}px ${radius}px ${lowerRadius}px ${lowerRadius}px`,
             "--lg-dialog-radius": `${radius}px`,
             ...style,
           } as CSSProperties

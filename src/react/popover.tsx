@@ -44,7 +44,7 @@ export type {
 } from "./dialog";
 
 export interface GlassPopoverPopupProps extends Omit<GlassCalloutProps, "pointAt" | "role"> {
-  /** Corner radius in pixels. Default: 24. */
+  /** Corner radius in pixels. Default: 24 on a Mac, 34 on an iPhone. */
   radius?: number;
   /** Preferred side. Auto uses the roomier vertical side. Default: "auto". */
   side?: "auto" | "top" | "bottom" | "left" | "right";
@@ -88,7 +88,7 @@ function Panel({
   offset,
   arrow = true,
   replaceTrigger = false,
-  radius = 24,
+  radius: ownRadius,
   material,
   tint,
   appearance,
@@ -107,6 +107,8 @@ function Panel({
 }: GlassPopoverPopupProps) {
   const dialog = useDialog("GlassPopoverPopup");
   const scene = useContext(SceneContext)?.scene ?? null;
+  // An iPhone's has the corners of its alerts.
+  const radius = ownRadius ?? (macLike(scene) ? 24 : 34);
   const { open, trigger, dismissible, setOpen } = dialog;
   const [shown, setShown] = useState(open);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);

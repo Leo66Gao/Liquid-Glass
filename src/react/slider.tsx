@@ -494,7 +494,7 @@ export function GlassSlider({
           data-lg-slider-thumb=""
           onKeyDown={keyDown}
         >
-          <span ref={face} data-lg-thumb-face="" data-lg-ignore="" />
+          <span ref={face} data-lg-thumb-face="" data-lg-ignore=""><span /></span>
         </div>
       </div>
       {name !== undefined && <input type="hidden" name={name} value={shown} disabled={disabled} />}

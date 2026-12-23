@@ -221,7 +221,9 @@ const css = `
 }
 /* A circular end eases into a longer, continuous shoulder over 1.6 radii.
    Clip the paint only, leaving the raised lens, shadow and hit area intact. */
-:where([data-lg-switch-track]),:where([data-lg-switch-thumb]>[data-lg-thumb-face])::before,:where([data-lg-segment-face]){
+:where([data-lg-switch-track]),:where([data-lg-switch-thumb]>[data-lg-thumb-face])::before,:where([data-lg-segment-face]),
+:where([data-lg-platform=ios] [data-lg-slider-thumb]>[data-lg-thumb-face]>span),
+:where([data-lg-platform=ios] [data-lg-dialog-popup]:not([data-lg-sheet],[data-lg-action-sheet])) :where([data-lg-dialog-action]:not(:focus-visible)){
   --_lg-a:calc(.105 * var(--_lg-r));--_lg-b:calc(.293 * var(--_lg-r));
   --_lg-c:calc(.544 * var(--_lg-r));--_lg-d:calc(.75 * var(--_lg-r));--_lg-e:calc(1.6 * var(--_lg-r));
   clip-path:shape(from 0 50%,
@@ -271,6 +273,8 @@ const css = `
   background:var(--lg-slider-thumb,#fff);
   box-shadow:var(--lg-thumb-shadow,0 1px 10px rgb(0 0 0 / .15))
 }
+:where([data-lg-platform=ios] [data-lg-slider-thumb]>[data-lg-thumb-face]){background:none}
+:where([data-lg-platform=ios] [data-lg-slider-thumb]>[data-lg-thumb-face]>span){position:absolute;inset:0;border-radius:inherit;background:var(--lg-slider-thumb,#fff);--_lg-r:31.25%}
 :where([data-lg-slider-ticks]){position:absolute;inset-inline:calc(var(--_lg-half) - 1px);top:calc(50% + 7px);display:flex;justify-content:space-between;pointer-events:none}
 :where([data-lg-slider-ticks]>span){width:2px;height:2px;border-radius:50%;background:currentColor;opacity:.5}
 :where([data-lg-slider-thumb]):focus-visible{outline:var(--lg-focus-ring,2px solid Highlight);outline-offset:2px}
@@ -318,6 +322,7 @@ const css = `
 :where([data-lg-tabbar][data-lg-ink] [data-lg-tab-icon]){transform:translateX(var(--_lg-tab-start,0px));will-change:transform}
 /* UITabBar sets four tabs or more closer together, under a pill that keeps its width. */
 :where([data-lg-many]){--_lg-tab-step:78px;--_lg-tab-ends:24px}
+:where([data-lg-platform=ios] [data-lg-many]){--_lg-tab-step:78.7px;--_lg-tab-ends:21.2px}
 :where([data-lg-tabbar]){touch-action:none;--_lg-selection:var(--_lg-colorless,var(--lg-tab-selected-color,var(--lg-accent,#0091ff)));--lg-segmented-padding:4px;padding-inline:calc(var(--_lg-tab-ends,16px) / 2);--lg-segment-height:54px;--lg-segment-padding:2px;--lg-segment-gap:0px;width:calc(var(--lg-tab-count,5) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px));max-width:100%;font-size:10px;font-weight:600;letter-spacing:.01em}
 :where([data-lg-tab]){flex:1 1 0;min-width:0;flex-direction:column;gap:var(--lg-tab-gap,1px);padding-top:1px}
 [data-lg-segmented]:is([data-lg-native-labels],[data-lg-fallback],[data-lg-ink]) [data-lg-segment][data-selected]{color:var(--_lg-selection)!important}
@@ -522,6 +527,8 @@ const css = `
 [data-lg-platform=ios] :where([data-lg-field=search])>input{font-size:17px}
 [data-lg-platform=ios] :where([data-lg-field=search])>svg{stroke-width:2.3}
 [data-lg-platform=ios][data-lg-scheme=dark] :where([data-lg-field=search])>input::placeholder{opacity:.5}
+[data-lg-platform=ios] :where([data-lg-notification])>time{margin-inline-end:3px}
+[data-lg-platform=ios] :where([data-lg-notification]) strong{font-weight:600}
 :where([data-lg-notification])>time{align-self:flex-start;margin-block-start:4px;font-size:13px;line-height:16px;opacity:.6;white-space:nowrap}
 :where([data-lg-notification])>[role=status]{flex:1;opacity:.85;min-width:0;overflow-wrap:anywhere}
 :where([data-lg-notification]) strong{display:block;font-weight:650}
@@ -676,7 +683,8 @@ const css = `
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-check]){width:15.5px;height:15.5px;inset-inline-start:10.4px}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-separator]){margin-inline:14px}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup] [data-lg-menu-actions]>[data-lg-menu-item]){padding-inline:1px;gap:3.4px;min-height:56.4px}
-:where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-subtitle]){opacity:.6}
+:where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-subtitle]){opacity:.46}
+:where([data-lg-platform=ios][data-lg-scheme=dark]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-subtitle]){opacity:.6}
 [data-lg-menu-content][data-lg-upward]{display:flex;flex-direction:column-reverse}
 [data-lg-menu-content][data-lg-upward]>*{flex:none}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-overlay]:not([data-placement=bottom])){padding-block:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom))}
@@ -686,7 +694,7 @@ const css = `
 :where([data-lg-platform=ios]) :where([data-lg-dialog-title]){font-weight:600}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-description]){margin-top:5px;font-size:15px;opacity:.55}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-actions]){gap:8px;margin-top:19px}
-:where([data-lg-platform=ios]) :where([data-lg-dialog-action]){font-size:17px;font-weight:500}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-action]){--_lg-r:calc(var(--lg-dialog-action-height,48px) / 2);font-size:17px;font-weight:500}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-action=destructive]){color:var(--lg-dialog-destructive,light-dark(#d91d1f,#ff898d));background:var(--lg-dialog-action-bg,var(--_lg-dialog-sec))}
 :where([data-lg-platform=ios]) :where([data-lg-sheet]){--_lg-sheet-extra:calc(14px + env(safe-area-inset-top) / 2)}
 [data-lg-platform=ios] [data-lg-grabber]{height:28px;place-items:start center;padding-top:5.5px;box-sizing:border-box}

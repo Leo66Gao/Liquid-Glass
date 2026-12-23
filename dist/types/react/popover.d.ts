@@ -6,7 +6,7 @@ export declare const GlassPopoverClose: typeof GlassDialogClose;
 export declare const GlassPopoverTitle: typeof GlassDialogTitle;
 export type { GlassDialogProps as GlassPopoverProps, GlassDialogTriggerProps as GlassPopoverTriggerProps, GlassDialogCloseProps as GlassPopoverCloseProps, GlassDialogTitleProps as GlassPopoverTitleProps, } from "./dialog";
 export interface GlassPopoverPopupProps extends Omit<GlassCalloutProps, "pointAt" | "role"> {
-    /** Corner radius in pixels. Default: 24. */
+    /** Corner radius in pixels. Default: 24 on a Mac, 34 on an iPhone. */
     radius?: number;
     /** Preferred side. Auto uses the roomier vertical side. Default: "auto". */
     side?: "auto" | "top" | "bottom" | "left" | "right";

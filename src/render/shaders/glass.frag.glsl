@@ -114,6 +114,8 @@ struct Field {
   float light;
   float glow;
   vec4 tint;
+  // how far from the point it looks through the glass
+  vec2 look;
 };
 
 #include "corners.glsl"
@@ -172,6 +174,7 @@ float glowAt(int i, vec2 p) {
 Field shapeField(int i, vec2 p) {
   Corner c = shapeCorner(i, p);
   Field f;
+  f.look = vec2(0.0);
   f.d = cornerDistance(c, uOptics.y, f.n);
   f.r = c.quadrant;
 #if defined(GLASS_MULTI) || defined(GLASS_EXTENDED)
@@ -180,6 +183,10 @@ Field shapeField(int i, vec2 p) {
     // Away from its sides the tip is as deep as the panel, or its own bend would show inside it.
     f.d -= 24.0 * smoothstep(1.5, 7.0, -f.d);
     f.r = uBox[i].z;
+    // It shows what lies behind the panel's edge, so no seam runs between them.
+    vec2 from = p - uBox[0].xy;
+    vec2 past = abs(from) - uBox[0].zw + 12.0;
+    f.look = past.y > past.x ? vec2(0.0, -sign(from.y) * max(past.y, 0.0)) : vec2(-sign(from.x) * max(past.x, 0.0), 0.0);
   }
 #endif
   f.c = uBox[i].xy;
@@ -215,6 +222,7 @@ Field groupField(int from, int to, vec2 p) {
   a.light = 0.0;
   a.glow = 0.0;
   a.tint = vec4(0.0);
+  a.look = vec2(0.0);
   for (int i = from; i < to; i += 1) {
     Field b = shapeField(i, p);
     if (i == from) {
@@ -233,6 +241,7 @@ Field groupField(int from, int to, vec2 p) {
       a.light = mix(b.light, a.light, s);
       a.glow = mix(b.glow, a.glow, s);
       a.tint = mix(b.tint, a.tint, s);
+      a.look = mix(b.look, a.look, s);
     }
   }
   float length2 = dot(a.n, a.n);
@@ -532,6 +541,9 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
   float radius = max(uOptics.w == 0.0 ? halfMin : min(f.r, halfMin), 1.0);
   float pull = rimPull(within, radius);
   vec2 at = f.c + (p - f.c) / max(f.magnify, 1e-3);
+#if defined(GLASS_MULTI) || defined(GLASS_EXTENDED)
+  at += f.look;
+#endif
   vec3 seen = transmitted(pull > 0.0 ? at - bendNormal(p, f) * pull : at, at, detailShare(f.light, tabLift));
   // The outermost point of regular glass also shows what lies just outside it.
   if (uFrosted == 1 && within < 1.0) {
@@ -658,7 +670,7 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
   float selected = 0.0;
   float settled = 0.0;
   vec4 ink = vec4(0.0);
-  Field f = Field(1e6, vec2(0.0, -1.0), vec2(0.0), vec2(1.0), 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, vec4(0.0));
+  Field f = Field(1e6, vec2(0.0, -1.0), vec2(0.0), vec2(1.0), 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, vec4(0.0), vec2(0.0));
   // A lone body's distance is never less than how far the point is outside its box.
   vec2 outBox = abs(p - uBox[0].xy) - uBox[0].zw;
 #if defined(GLASS_SINGLE) || defined(GLASS_PILLS)

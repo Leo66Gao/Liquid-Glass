@@ -29,8 +29,8 @@ export interface MaterialOptions {
   /**
    * Glass that floats above the content (menus, dialogs) casts the deeper shadow those cast;
    * "popover" is the closer one of a popover with a tip. "sidebar" is the softer, thicker
-   * glass of a sidebar, which casts none. "banner" is a notification: a panel's glass however
-   * short the bar is.
+   * glass of a sidebar, which casts none. "banner" is a notification: on a Mac a panel's
+   * glass however short the bar is, on an iPhone a control's.
    */
   readonly floating?: Floating;
   /** How tinted regular glass is (see `TintAmount`). Default: "default", 0.5. */
@@ -129,10 +129,12 @@ export function resolveMaterial(options: MaterialOptions): Material {
     };
   }
 
-  const size = options.floating === "banner" ? Math.max(160, shorter) : shorter;
+  const size = options.floating === "banner" && !options.touch ? Math.max(160, shorter) : shorter;
   const panel = panelAmount(size);
   const lifted = clamp01(options.shadowLift ?? 0);
-  const shadow = options.floating
+  // An iPhone's banner is a control's glass, faint shadow included. A Mac's is a panel's.
+  const banner = options.floating === "banner";
+  const shadow = options.floating && !(banner && options.touch)
     ? floatingShadow(dark, options.floating)
     : lifted > 0
       ? mixShadow(restingShadow(panel), floatingShadow(dark, true), lifted)
@@ -169,7 +171,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
   return {
     ...common,
     frost: FROST,
-    ...(options.floating === "banner" ? { bezel: 20, pull: 60 / (shorter / 2), falloff: 0 } : rim(shorter, false)),
+    ...(banner && !options.touch ? { bezel: 20, pull: 60 / (shorter / 2), falloff: 0 } : rim(shorter, false)),
     bleed: panel * (dark ? 0.8 : 0.5),
     sharp: 1 - ramp(size, 64, 136),
     lighten: lerp(0.675, 0.92, low) * (dark ? -1 : 1),
@@ -180,7 +182,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
     saturation: (dark ? 1.28 : 1.17) * (1 - flat),
     shine: dark ? 0.155 : 0.132,
     sheen: 0,
-    hairline: options.floating === "banner" ? (dark ? 0.6 : 0.27) : dark ? 0.237 : 0.233,
+    hairline: banner ? (dark ? 0.6 : 0.27) : dark ? 0.237 : 0.233,
     hairlineCap: dark ? -3 : -8,
     shadow,
   };

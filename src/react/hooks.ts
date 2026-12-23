@@ -539,7 +539,8 @@ export function seenAtRest(
   if (!scene || !owner || (resting.get(owner) ?? false) === rests) return;
   resting.set(owner, rests);
   for (const part of parts) part?.toggleAttribute("data-lg-ignore", !rests);
-  scene.invalidate(owner);
+  // Not as it lifts: reading the page then would hold up the lens's first frame.
+  if (rests) scene.invalidate(owner);
 }
 
 /** An element's border box in another element's px (before either's transforms). */
