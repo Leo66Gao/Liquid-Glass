@@ -22,7 +22,7 @@ export interface GlassToolbarProps extends ComponentPropsWithRef<"div"> {
  * or pressing, sliding from tool to tool, and concentric with the bar near its ends. Arrow
  * keys, Home and End move focus between the tools.
  */
-export declare function GlassToolbar({ specular, material, tint, radius, floating, appearance, orientation, ref, children, onKeyDown, onPointerOver, onPointerLeave, onFocus, onBlur, ...props }: GlassToolbarProps): import("react").JSX.Element;
+export declare function GlassToolbar({ specular, material, tint, radius, floating, appearance, orientation, ref, children, onKeyDown, onPointerDown, onPointerOver, onPointerLeave, onFocus, onBlur, ...props }: GlassToolbarProps): import("react").JSX.Element;
 export interface GlassToolbarButtonProps extends ComponentPropsWithRef<"button"> {
 }
 /** One tool: a real button, usually holding an icon (give it an `aria-label`). */

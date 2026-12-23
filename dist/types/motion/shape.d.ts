@@ -11,6 +11,7 @@ export declare const shape: (role: ShapeRole, rect: Rect, radii: Radii, extra?: 
     selectionLens?: Shape["selectionLens"];
     stretchLabels?: boolean;
     light?: number;
+    glow?: Shape["glow"];
     smoothing?: number;
 }) => Shape;
 /** Shapes that differ by less than this are the same frame; nothing needs posting. */

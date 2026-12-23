@@ -95,6 +95,7 @@ export declare class GlassPass {
     private readonly shape;
     private readonly tint;
     private readonly light;
+    private readonly glow;
     private readonly smoothing;
     private readonly empty;
     private bar;

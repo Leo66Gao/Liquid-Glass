@@ -73,8 +73,7 @@ const css = `
    button's own rule, whose inherited color would otherwise win. */
 :where([data-lg-surface],[data-lg-fallback]):where([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone])){color:var(--lg-label-dark,#fff);color-scheme:dark}
 :where([data-lg-surface],[data-lg-fallback]):where([data-lg-tone=light],[data-lg-appearance=light]:not([data-lg-tone])){color:var(--lg-label-light,#000);color-scheme:light}
-[data-lg-prominent]{--lg-prominent-tint:#007aff;--lg-label-light:white;--lg-label-dark:white}
-[data-lg-prominent][data-lg-appearance=dark]{--lg-prominent-tint:#007aff}
+[data-lg-prominent]{--lg-prominent-tint:var(--lg-accent,#007aff);--lg-label-light:white;--lg-label-dark:white}
 [data-lg-tip-anchor]{display:inline-flex;max-width:100%}
 :where([data-lg-button-face]){display:inline-flex;align-items:inherit;justify-content:inherit;gap:inherit;min-width:0}
 /* Keep the DOM thumb visible while there is no lens to replace it. */
@@ -157,7 +156,7 @@ const css = `
 :where([data-lg-field]>input)::-webkit-search-cancel-button{appearance:none}
 :where([data-lg-field=composer]:has(input:focus-visible),[data-lg-field]>button:focus-visible,[data-lg-notice]>button:focus-visible){outline:var(--lg-focus-ring,2px solid Highlight);outline-offset:2px}
 :where([data-lg-field],[data-lg-notice])>button{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:36px;min-height:36px;border:none;border-radius:999px;padding:0 6px;color:inherit;font:inherit;font-weight:600;background:none;cursor:pointer;touch-action:manipulation}
-:where([data-lg-field])>button[data-lg-send]{background:var(--lg-send,#007aff);color:white}
+:where([data-lg-field])>button[data-lg-send]{background:var(--lg-send,var(--lg-accent,#007aff));color:white}
 :where([data-lg-field],[data-lg-notice])>button:disabled{opacity:.45;cursor:default}
 :where([data-lg-field],[data-lg-notice])>button:active:not(:disabled){opacity:.7}
 :where([data-lg-notice]){border-radius:22px;font-size:14px}
@@ -165,7 +164,7 @@ const css = `
 :where([data-lg-button-ring]){position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 :where([data-lg-button]):focus-visible{outline:none}
 :where([data-lg-button]):focus-visible>[data-lg-button-ring]{outline:var(--lg-focus-ring,2px solid Highlight);outline-offset:2px}
-:where([data-lg-segmented]){--_lg-selection:var(--lg-segment-selected-color,#0091ff);display:inline-flex;align-items:stretch;box-sizing:border-box;padding:var(--lg-segmented-padding,2px);border-radius:var(--lg-segmented-radius,999px);-webkit-tap-highlight-color:transparent;touch-action:none}
+:where([data-lg-segmented]){--_lg-selection:var(--lg-segment-selected-color,var(--lg-accent,#0091ff));display:inline-flex;align-items:stretch;box-sizing:border-box;padding:var(--lg-segmented-padding,2px);border-radius:var(--lg-segmented-radius,999px);-webkit-tap-highlight-color:transparent;touch-action:none}
 :where([data-lg-segment]){display:inline-flex;align-items:center;justify-content:center;gap:var(--lg-segment-gap,6px);flex:1 1 0;min-width:0;min-height:var(--lg-segment-height,28px);box-sizing:border-box;padding:0 var(--lg-segment-padding,9px);margin:0;border:0;border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:-3px}
 :where([data-lg-segment]):disabled{cursor:default;opacity:var(--lg-disabled-opacity,.45)}
 :where([data-lg-segmented]):active [data-lg-segment]:focus,[data-lg-segment]:focus:not(:focus-visible){outline:none}
@@ -193,7 +192,7 @@ const css = `
   background:var(--lg-switch-off,light-dark(rgb(0 0 0 / .114),rgb(255 255 255 / .1)));
   --_lg-r:min(31.25%,calc(var(--lg-switch-height,28px) / 2))
 }
-:where([data-lg-switch-track=on]){background:var(--lg-switch-on,light-dark(#34c759,#30d158))}
+:where([data-lg-switch-track=on]){background:var(--lg-switch-on,var(--lg-accent,light-dark(#34c759,#30d158)))}
 :where([data-lg-switch]:not([data-lg-on])>[data-lg-switch-track=on]){opacity:0}
 :where([data-lg-switch]):disabled{opacity:var(--lg-disabled-opacity,.5);cursor:default}
 :where([data-lg-switch]):focus-visible{outline:var(--lg-focus-ring,2px solid Highlight);outline-offset:2px}
@@ -254,7 +253,7 @@ const css = `
   /* Follow the centre of the thumb, easing into a completely empty or full track at the ends. */
   --_lg-end:calc(var(--_lg-half) * min(1,var(--_lg-progress) * 50,(1 - var(--_lg-progress)) * 50));
   width:calc(var(--_lg-end) + (100% - 2 * var(--_lg-end)) * var(--_lg-progress));
-  height:100%;background:var(--lg-slider-fill,light-dark(#0088ff,#0091ff));border-radius:inherit
+  height:100%;background:var(--lg-slider-fill,var(--lg-accent,light-dark(#0088ff,#0091ff)));border-radius:inherit
 }
 :where([data-lg-slider-rail]){position:absolute;top:0;bottom:0;inset-inline:var(--_lg-half);pointer-events:none}
 :where([data-lg-slider-thumb]){
@@ -317,7 +316,7 @@ const css = `
 :where([data-lg-tabbar][data-lg-ink] [data-lg-tab-icon]){transform:translateX(var(--_lg-tab-start,0px));will-change:transform}
 /* UITabBar sets four tabs or more closer together, under a pill that keeps its width. */
 :where([data-lg-many]){--_lg-tab-step:78px;--_lg-tab-ends:24px}
-:where([data-lg-tabbar]){touch-action:none;--_lg-selection:var(--lg-tab-selected-color,#0091ff);--lg-segmented-padding:4px;padding-inline:calc(var(--_lg-tab-ends,16px) / 2);--lg-segment-height:54px;--lg-segment-padding:2px;--lg-segment-gap:0px;width:calc(var(--lg-tab-count,5) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px));max-width:100%;font-size:10px;font-weight:600;letter-spacing:.01em}
+:where([data-lg-tabbar]){touch-action:none;--_lg-selection:var(--lg-tab-selected-color,var(--lg-accent,#0091ff));--lg-segmented-padding:4px;padding-inline:calc(var(--_lg-tab-ends,16px) / 2);--lg-segment-height:54px;--lg-segment-padding:2px;--lg-segment-gap:0px;width:calc(var(--lg-tab-count,5) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px));max-width:100%;font-size:10px;font-weight:600;letter-spacing:.01em}
 :where([data-lg-tab]){flex:1 1 0;min-width:0;flex-direction:column;gap:var(--lg-tab-gap,1px);padding-top:1px}
 [data-lg-segmented]:is([data-lg-native-labels],[data-lg-fallback],[data-lg-ink]) [data-lg-segment][data-selected]{color:var(--_lg-selection)!important}
 :where([data-lg-segmented][data-lg-fallback] [data-lg-segment][data-selected]){background:rgb(0 0 0 / .075)}

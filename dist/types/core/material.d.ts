@@ -55,6 +55,8 @@ export declare function panelAmount(size: number): number;
  * Small glass uses it only as the veil; large glass refracts it too.
  */
 export declare const FROST = 5;
+/** How far apart the veil reads that frost, CSS px. Its four reads make a haze of about 11. */
+export declare const VEIL_SPREAD = 14;
 /**
  * The numbers below are measured from NSGlassEffectView on macOS 27.3.
  */

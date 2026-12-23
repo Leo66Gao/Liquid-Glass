@@ -280,11 +280,15 @@ export function GlassSegmented({
     });
     const colors = new MutationObserver(() => {
       if (!engine) return;
-      selectionColor.current =
-        engine.resolveColor("var(--_lg-selection, #0091ff)", bar) ?? undefined;
+      const next = engine.resolveColor("var(--_lg-selection, #0091ff)", bar) ?? undefined;
+      if (String(next) === String(selectionColor.current)) return;
+      selectionColor.current = next;
       wake();
     });
     colors.observe(bar, { attributes: true, attributeFilter: ["style", "class", "data-lg-tone"] });
+    // The color is often set further up, on the scene or the page.
+    for (let up = bar.parentElement; up; up = up.parentElement)
+      colors.observe(up, { attributes: true, attributeFilter: ["style", "class"] });
     return () => {
       colors.disconnect();
       resize?.disconnect();

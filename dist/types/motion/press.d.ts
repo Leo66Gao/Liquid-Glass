@@ -12,15 +12,22 @@ export interface PressFrame {
     /** Corner scale including the pull. Defaults to the uniform press scale. */
     readonly radiusScale?: number;
     readonly light: number;
+    /** Light around the pointer of a mouse press, in the button's px. */
+    readonly glow?: {
+        readonly x: number;
+        readonly y: number;
+        readonly strength: number;
+    };
     readonly moving: boolean;
 }
 export interface PressMachine {
     /** The button's own size, in its px. */
     size(width: number, height: number): void;
+    /** `desktop`: a mouse press. `shade`: its face also darkens (light) or brightens (dark). */
     press(point?: {
         x: number;
         y: number;
-    }, desktop?: boolean): void;
+    }, desktop?: boolean, shade?: boolean): void;
     /** Where the finger is now, in the button's px. */
     move(point: {
         x: number;

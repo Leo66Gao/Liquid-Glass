@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- A mouse press looks the same on every glass button, as filmed on macOS: 3 px of growth and light
+  around the pointer on regular, clear, prominent and toggled glass. Toolbar pieces and clickable
+  panels light up too.
+- Glass blends colors in Display P3 with a wider haze, matching macOS along the whole
+  clear-to-tinted slider. Clear glass now turns hazy toward "tinted".
+- `--lg-accent` sets one theme color for every control that macOS colors.
+
 ## 0.1.0
 
 The first version of mizu-glass, forked from

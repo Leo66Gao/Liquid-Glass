@@ -110,19 +110,19 @@ var h = {
 	restMs: 12.5,
 	tickMs: 1e3 / 120,
 	fastFrameMs: 11
-}, g = "lg-glide", ee = [
+}, g = "lg-glide", _ = [
 	"transform",
 	"opacity",
 	"translate",
 	"scale"
-], _ = (e, t) => {
+], v = (e, t) => {
 	t.transform !== void 0 && (e.style.transform = t.transform), t.opacity !== void 0 && (e.style.opacity = t.opacity), t.translate !== void 0 && (e.style.translate = t.translate), t.scale !== void 0 && (e.style.scale = t.scale);
-}, v = {
+}, y = {
 	set(e, t) {
-		t && _(e, t);
+		t && v(e, t);
 	},
 	destroy() {}
-}, te = 5, y = (e) => [...e].sort((e, t) => e - t)[e.length >> 1] ?? 1e400, b = {
+}, ee = 5, te = (e) => [...e].sort((e, t) => e - t)[e.length >> 1] ?? 1e400, b = {
 	px: .04,
 	number: 3e-4
 }, x = /(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)([a-z%]*)/gi;
@@ -139,7 +139,7 @@ function ne(e, t) {
 		shape: i
 	};
 }
-function re(e, t) {
+function S(e, t) {
 	let n = e.map((e) => ne(e.style, t)), r = (t, r) => {
 		let i = n[t], a = n[r];
 		if (i.shape !== a.shape) return !1;
@@ -162,21 +162,21 @@ function re(e, t) {
 	}
 	return i;
 }
-function S(e) {
+function C(e) {
 	let t = e[0], n = e.at(-1);
 	if (!t || !n || !(n.at > t.at)) return null;
-	let r = ee.filter((n) => t.style[n] !== void 0 && e.some((e) => e.style[n] !== t.style[n]));
+	let r = _.filter((n) => t.style[n] !== void 0 && e.some((e) => e.style[n] !== t.style[n]));
 	if (!r.length) return null;
 	let i = n.at - t.at;
-	return re(e, r).map((e) => {
+	return S(e, r).map((e) => {
 		let n = { offset: (e.at - t.at) / i };
 		for (let t of r) n[t] = e.style[t] || (t === "opacity" ? "1" : "none");
 		return n;
 	});
 }
-function C(e, t) {
+function re(e, t) {
 	let n = e.document;
-	if (typeof e.requestAnimationFrame != "function" || !n.timeline) return v;
+	if (typeof e.requestAnimationFrame != "function" || !n.timeline) return y;
 	let r = /* @__PURE__ */ new Map(), i = 0, a = !1, o = !1, s = -1e400, c = [], l = 0, u = (e, t) => {
 		t.animation?.cancel(), r.delete(e);
 	}, d = (e, t) => {
@@ -190,7 +190,7 @@ function C(e, t) {
 			style: i
 		});
 		t.until = r, t.course = n;
-		let a = S(n);
+		let a = C(n);
 		if (!a || typeof e.animate != "function") {
 			u(e, t);
 			return;
@@ -211,7 +211,7 @@ function C(e, t) {
 	}, p = (e) => {
 		i = 0;
 		let a = e - s;
-		if (s = e, a > 0 && a < 50 && (c.push(a), c.length > te && c.shift(), c.length >= 3 && (o = y(c) < h.fastFrameMs)), ++l < 4 && f(), o) {
+		if (s = e, a > 0 && a < 50 && (c.push(a), c.length > ee && c.shift(), c.length >= 3 && (o = te(c) < h.fastFrameMs)), ++l < 4 && f(), o) {
 			for (let [e, t] of r) u(e, t);
 			return;
 		}
@@ -231,7 +231,7 @@ function C(e, t) {
 				s && u(e, s);
 				return;
 			}
-			if (_(e, t), a || (f(), o)) return;
+			if (v(e, t), a || (f(), o)) return;
 			if (!i) {
 				s && n < s.until - h.latencyMs && u(e, s);
 				return;
@@ -420,8 +420,7 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
    button's own rule, whose inherited color would otherwise win. */
 :where([data-lg-surface],[data-lg-fallback]):where([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone])){color:var(--lg-label-dark,#fff);color-scheme:dark}
 :where([data-lg-surface],[data-lg-fallback]):where([data-lg-tone=light],[data-lg-appearance=light]:not([data-lg-tone])){color:var(--lg-label-light,#000);color-scheme:light}
-[data-lg-prominent]{--lg-prominent-tint:#007aff;--lg-label-light:white;--lg-label-dark:white}
-[data-lg-prominent][data-lg-appearance=dark]{--lg-prominent-tint:#007aff}
+[data-lg-prominent]{--lg-prominent-tint:var(--lg-accent,#007aff);--lg-label-light:white;--lg-label-dark:white}
 [data-lg-tip-anchor]{display:inline-flex;max-width:100%}
 :where([data-lg-button-face]){display:inline-flex;align-items:inherit;justify-content:inherit;gap:inherit;min-width:0}
 /* Keep the DOM thumb visible while there is no lens to replace it. */
@@ -504,7 +503,7 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
 :where([data-lg-field]>input)::-webkit-search-cancel-button{appearance:none}
 :where([data-lg-field=composer]:has(input:focus-visible),[data-lg-field]>button:focus-visible,[data-lg-notice]>button:focus-visible){outline:var(--lg-focus-ring,2px solid Highlight);outline-offset:2px}
 :where([data-lg-field],[data-lg-notice])>button{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:36px;min-height:36px;border:none;border-radius:999px;padding:0 6px;color:inherit;font:inherit;font-weight:600;background:none;cursor:pointer;touch-action:manipulation}
-:where([data-lg-field])>button[data-lg-send]{background:var(--lg-send,#007aff);color:white}
+:where([data-lg-field])>button[data-lg-send]{background:var(--lg-send,var(--lg-accent,#007aff));color:white}
 :where([data-lg-field],[data-lg-notice])>button:disabled{opacity:.45;cursor:default}
 :where([data-lg-field],[data-lg-notice])>button:active:not(:disabled){opacity:.7}
 :where([data-lg-notice]){border-radius:22px;font-size:14px}
@@ -512,10 +511,14 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
 :where([data-lg-button-ring]){position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 :where([data-lg-button]):focus-visible{outline:none}
 :where([data-lg-button]):focus-visible>[data-lg-button-ring]{outline:var(--lg-focus-ring,2px solid Highlight);outline-offset:2px}
-:where([data-lg-segmented]){--_lg-selection:var(--lg-segment-selected-color,#0091ff);display:inline-flex;align-items:stretch;box-sizing:border-box;padding:var(--lg-segmented-padding,2px);border-radius:var(--lg-segmented-radius,999px);-webkit-tap-highlight-color:transparent;touch-action:none}
+:where([data-lg-segmented]){--_lg-selection:var(--lg-segment-selected-color,var(--lg-accent,#0091ff));display:inline-flex;align-items:stretch;box-sizing:border-box;padding:var(--lg-segmented-padding,2px);border-radius:var(--lg-segmented-radius,999px);-webkit-tap-highlight-color:transparent;touch-action:none}
 :where([data-lg-segment]){display:inline-flex;align-items:center;justify-content:center;gap:var(--lg-segment-gap,6px);flex:1 1 0;min-width:0;min-height:var(--lg-segment-height,28px);box-sizing:border-box;padding:0 var(--lg-segment-padding,9px);margin:0;border:0;border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:-3px}
 :where([data-lg-segment]):disabled{cursor:default;opacity:var(--lg-disabled-opacity,.45)}
 :where([data-lg-segmented]):active [data-lg-segment]:focus,[data-lg-segment]:focus:not(:focus-visible){outline:none}
+@media(hover:hover) and (pointer:fine){
+  /* A Mac draws the label of a held button a little heavier, without moving a letter. */
+  :where([data-lg-button][data-lg-press=held]>[data-lg-button-face]){-webkit-text-stroke:.3px}
+}
 @media(hover:hover) and (pointer:fine){
   :where([data-lg-fallback] [data-lg-segment]){transition:background-color 160ms ease-out}
   :where([data-lg-fallback] [data-lg-segment]:hover:not(:disabled,[data-selected])){background-color:rgb(0 0 0 / .05)}
@@ -536,7 +539,7 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
   background:var(--lg-switch-off,light-dark(rgb(0 0 0 / .114),rgb(255 255 255 / .1)));
   --_lg-r:min(31.25%,calc(var(--lg-switch-height,28px) / 2))
 }
-:where([data-lg-switch-track=on]){background:var(--lg-switch-on,light-dark(#34c759,#30d158))}
+:where([data-lg-switch-track=on]){background:var(--lg-switch-on,var(--lg-accent,light-dark(#34c759,#30d158)))}
 :where([data-lg-switch]:not([data-lg-on])>[data-lg-switch-track=on]){opacity:0}
 :where([data-lg-switch]):disabled{opacity:var(--lg-disabled-opacity,.5);cursor:default}
 :where([data-lg-switch]):focus-visible{outline:var(--lg-focus-ring,2px solid Highlight);outline-offset:2px}
@@ -597,7 +600,7 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
   /* Follow the centre of the thumb, easing into a completely empty or full track at the ends. */
   --_lg-end:calc(var(--_lg-half) * min(1,var(--_lg-progress) * 50,(1 - var(--_lg-progress)) * 50));
   width:calc(var(--_lg-end) + (100% - 2 * var(--_lg-end)) * var(--_lg-progress));
-  height:100%;background:var(--lg-slider-fill,light-dark(#0088ff,#0091ff));border-radius:inherit
+  height:100%;background:var(--lg-slider-fill,var(--lg-accent,light-dark(#0088ff,#0091ff)));border-radius:inherit
 }
 :where([data-lg-slider-rail]){position:absolute;top:0;bottom:0;inset-inline:var(--_lg-half);pointer-events:none}
 :where([data-lg-slider-thumb]){
@@ -660,7 +663,7 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
 :where([data-lg-tabbar][data-lg-ink] [data-lg-tab-icon]){transform:translateX(var(--_lg-tab-start,0px));will-change:transform}
 /* UITabBar sets four tabs or more closer together, under a pill that keeps its width. */
 :where([data-lg-many]){--_lg-tab-step:78px;--_lg-tab-ends:24px}
-:where([data-lg-tabbar]){touch-action:none;--_lg-selection:var(--lg-tab-selected-color,#0091ff);--lg-segmented-padding:4px;padding-inline:calc(var(--_lg-tab-ends,16px) / 2);--lg-segment-height:54px;--lg-segment-padding:2px;--lg-segment-gap:0px;width:calc(var(--lg-tab-count,5) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px));max-width:100%;font-size:10px;font-weight:600;letter-spacing:.01em}
+:where([data-lg-tabbar]){touch-action:none;--_lg-selection:var(--lg-tab-selected-color,var(--lg-accent,#0091ff));--lg-segmented-padding:4px;padding-inline:calc(var(--_lg-tab-ends,16px) / 2);--lg-segment-height:54px;--lg-segment-padding:2px;--lg-segment-gap:0px;width:calc(var(--lg-tab-count,5) * var(--lg-tab-width,var(--_lg-tab-step,86px)) + var(--_lg-tab-ends,16px));max-width:100%;font-size:10px;font-weight:600;letter-spacing:.01em}
 :where([data-lg-tab]){flex:1 1 0;min-width:0;flex-direction:column;gap:var(--lg-tab-gap,1px);padding-top:1px}
 [data-lg-segmented]:is([data-lg-native-labels],[data-lg-fallback],[data-lg-ink]) [data-lg-segment][data-selected]{color:var(--_lg-selection)!important}
 :where([data-lg-segmented][data-lg-fallback] [data-lg-segment][data-selected]){background:rgb(0 0 0 / .075)}
@@ -1029,24 +1032,50 @@ var oe = () => typeof window < "u" && "GestureEvent" in window && Y();
 function Y() {
 	return typeof navigator > "u" ? !1 : /\b(iPhone|iPad|iPod)\b/.test(navigator.userAgent) ? !0 : navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
 }
+// src/motion/shape.ts
+var X = (e, t, n, r = {}) => ({
+	role: e,
+	rect: t,
+	radii: n,
+	lift: r.lift ?? 0,
+	...r.expansion === void 0 ? {} : { expansion: r.expansion },
+	magnify: r.magnify ?? 1,
+	alpha: r.alpha ?? 1,
+	merge: r.merge ?? 0,
+	tint: r.tint ?? null,
+	light: r.light ?? 0,
+	...r.glow && { glow: r.glow },
+	...r.stretchLabels && { stretchLabels: !0 },
+	...r.selectionColor && { selectionColor: r.selectionColor },
+	...r.selectionLens && { selectionLens: r.selectionLens },
+	...r.smoothing === void 0 ? {} : { smoothing: r.smoothing }
+});
+function se(e, t, n = .001) {
+	if (e.length !== t.length) return !1;
+	for (let r = 0; r < e.length; r += 1) {
+		let i = e[r], a = t[r];
+		if (!i || !a || i.role !== a.role || i.tint !== a.tint || i.selectionColor !== a.selectionColor || i.selectionLens !== a.selectionLens || i.stretchLabels !== a.stretchLabels || i.containerSpacing !== a.containerSpacing || i.taperMerge !== a.taperMerge || i.smoothing !== a.smoothing || Math.abs(i.rect.x - a.rect.x) > n || Math.abs(i.rect.y - a.rect.y) > n || Math.abs(i.rect.width - a.rect.width) > n || Math.abs(i.rect.height - a.rect.height) > n || Math.abs(i.radii[0] - a.radii[0]) > n || Math.abs(i.radii[1] - a.radii[1]) > n || Math.abs(i.radii[2] - a.radii[2]) > n || Math.abs(i.radii[3] - a.radii[3]) > n || Math.abs(i.lift - a.lift) > n || Math.abs((i.expansion ?? i.lift) - (a.expansion ?? a.lift)) > n || Math.abs(i.magnify - a.magnify) > n || Math.abs(i.alpha - a.alpha) > n || Math.abs(i.merge - a.merge) > n || Math.abs(i.light - a.light) > n || Math.abs((i.glow?.strength ?? 0) - (a.glow?.strength ?? 0)) > n || Math.abs((i.glow?.x ?? 0) - (a.glow?.x ?? 0)) > n || Math.abs((i.glow?.y ?? 0) - (a.glow?.y ?? 0)) > n) return !1;
+	}
+	return !0;
+}
 // src/core/rubber-band.ts
-function X(e, t, n = .55) {
+function Z(e, t, n = .55) {
 	return !(t > 0) || e === 0 ? 0 : Math.sign(e) * (1 - 1 / (Math.abs(e) * n / t + 1)) * t;
 }
-function se(e, t, n = .55) {
+function ce(e, t, n = .55) {
 	if (!(t > 0) || e === 0) return 0;
 	let r = Math.abs(e);
 	return r >= t ? Math.sign(e) * 1e400 : Math.sign(e) * r / (n * (1 - r / t));
 }
-function ce(e, t, n, r, i = n) {
+function le(e, t, n, r, i = n) {
 	let a = e.x < t.x ? e.x - t.x : e.x > t.x + t.width ? e.x - t.x - t.width : 0, o = e.y < t.y ? e.y - t.y : e.y > t.y + t.height ? e.y - t.y - t.height : 0;
 	return {
-		x: X(a, n, r),
-		y: X(o, i, r)
+		x: Z(a, n, r),
+		y: Z(o, i, r)
 	};
 }
 // src/motion/selection.ts
-function le(e, t) {
+function ue(e, t) {
 	let n = -1, r = 1e400;
 	for (let [i, a] of e.entries()) {
 		let o = Math.max(a.x - t, t - a.x - a.width);
@@ -1055,16 +1084,16 @@ function le(e, t) {
 	return n;
 }
 // src/motion/range.ts
-var Z = (e, t, n) => Math.min(Math.max(e, t), n);
-function Q(e, { min: t, max: n, step: r }) {
+var Q = (e, t, n) => Math.min(Math.max(e, t), n);
+function $(e, { min: t, max: n, step: r }) {
 	if (!(n > t)) return t;
-	let i = Z(e, t, n);
+	let i = Q(e, t, n);
 	if (r > 0) {
 		i = t + Math.round((i - t) / r) * r;
 		let e = (String(r).split(".")[1] ?? "").length;
-		i = Z(Number(i.toFixed(e)), t, n);
+		i = Q(Number(i.toFixed(e)), t, n);
 	}
 	return i;
 }
-var $ = (e, { min: t, max: n }) => n > t ? Z((e - t) / (n - t), 0, 1) : 0, ue = (e, t, n) => Q(n.min + (t > 0 ? Z(e / t, 0, 1) : 0) * (n.max - n.min), n);
-export { D as A, d as B, L as C, k as D, ie as E, v as F, p as G, c as H, _ as I, r as J, f as K, u as L, C as M, h as N, A as O, g as P, t as R, R as S, T, s as U, i as V, a as W, e as X, l as Y, W as _, X as a, N as b, Y as c, B as d, G as f, H as g, V as h, le as i, j, O as k, oe as l, U as m, ue as n, se as o, J as p, o as q, $ as r, ce as s, Q as t, z as u, P as v, E as w, I as x, M as y, m as z };
+var de = (e, { min: t, max: n }) => n > t ? Q((e - t) / (n - t), 0, 1) : 0, et = (e, t, n) => $(n.min + (t > 0 ? Q(e / t, 0, 1) : 0) * (n.max - n.min), n);
+export { A, t as B, I as C, T as D, E, h as F, s as G, d as H, g as I, f as J, a as K, y as L, D as M, j as N, ie as O, re as P, e as Q, v as R, N as S, L as T, i as U, m as V, c as W, r as X, o as Y, l as Z, V as _, Z as a, P as b, se as c, oe as d, z as f, U as g, J as h, ue as i, O as j, k, X as l, G as m, et as n, ce as o, B as p, p as q, de as r, le as s, $ as t, Y as u, H as v, R as w, M as x, W as y, u as z };

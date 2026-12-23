@@ -1,6 +1,7 @@
 import type { ComponentPropsWithRef, PointerEvent } from "react";
 import type { Appearance, MaterialKind } from "../protocol";
 import type { RadiusSpec } from "../core/geometry";
+import type { GlassSurfaceHandle } from "../scene/scene";
 export interface GlassButtonProps extends ComponentPropsWithRef<"button"> {
     /**
      * Highlights along the rim that follow the pointer, or the device's tilt where the browser
@@ -20,11 +21,14 @@ export interface GlassButtonProps extends ComponentPropsWithRef<"button"> {
     /** Adapt to what is behind this button. Default: the scene's. */
     adaptive?: boolean;
     /**
-     * Scale at full press. By default, the long side grows by up to 16 px.
+     * Scale at full press. By default the long side grows by 3 px under a mouse, up to 16 px under a finger.
      */
     pressScale?: number;
 }
-/** A real `<button>` that is glass: regular mouse presses shade the face, touch presses stretch and rebound. */
+/**
+ * A real `<button>` that is glass. A mouse press swells and lights it at once, as on a Mac, whatever
+ * its material or tint. A touch press stretches with the finger and rebounds.
+ */
 export declare function GlassButton({ specular, material, variant, tint, radius, labelsInGlass, bleed, appearance, adaptive, pressScale, ref, type, children, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, onKeyDown, onKeyUp, onBlur, ...props }: GlassButtonProps): import("react").JSX.Element;
 /**
  * A native action on an existing piece of glass. Deform its own face without
@@ -32,4 +36,4 @@ export declare function GlassButton({ specular, material, variant, tint, radius,
  */
 export declare function ActionButton({ onPointerDown, disabled, ...props }: ComponentPropsWithRef<"button">): import("react").JSX.Element;
 /** Animate the entire element for native actions and custom pressable surfaces. */
-export declare function useActionPress(disabled?: boolean, kind?: "action" | "surface" | "row"): (event: PointerEvent<HTMLElement>) => void;
+export declare function useActionPress(disabled?: boolean, kind?: "action" | "surface" | "row", surface?: GlassSurfaceHandle | null): (event: PointerEvent<HTMLElement>) => void;
