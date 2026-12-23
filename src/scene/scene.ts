@@ -132,6 +132,8 @@ export interface SurfaceOptions {
   readonly lensHeight?: number;
   /** Glass floating above content (menus, popovers, dialogs): panel look and deeper shadow. */
   readonly floating?: Floating;
+  /** 0..1: how far the glass has turned into a solid page, as a tall sheet does. */
+  readonly solid?: number;
   /**
    * Light or dark glass for this surface whatever the scene's appearance (a media viewer that
    * is always dark). Default: the scene's.
@@ -279,6 +281,7 @@ interface SurfaceRecord {
     overhang: number;
     lensHeight: number;
     floating: Floating;
+    solid: number;
     appearance: Appearance | null;
     body: boolean;
     adaptive: boolean | null;
@@ -399,6 +402,7 @@ interface MaterialInputs {
   height: number;
   tint: Rgba | null;
   floating: Floating;
+  solid: number;
   exiting: boolean;
   flipping: boolean;
   mix: number;
@@ -1443,7 +1447,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     // Variables follow the theme, so a dynamic tint like `var(--accent)` is resolved once per frame;
     // static tints are parsed once and reused across frames.
     const tint = resolvedTintOf(record).rgba;
-    const { floating, overhang, lensHeight, shadowLift } = record.options;
+    const { floating, solid, overhang, lensHeight, shadowLift } = record.options;
     // Popups become inert at dismissal, before the first return frame. Keep the
     // normal bleed below so dropping the shadow never resizes the worker canvas.
     const exiting =
@@ -1462,6 +1466,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       last.height === height &&
       sameTint(last.tint, tint) &&
       last.floating === floating &&
+      last.solid === solid &&
       last.exiting === exiting &&
       last.flipping === flipping &&
       last.mix === mix &&
@@ -1484,6 +1489,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     last.height = height;
     last.tint = tint;
     last.floating = floating;
+    last.solid = solid;
     last.exiting = exiting;
     last.flipping = flipping;
     last.mix = mix;
@@ -1495,7 +1501,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     const levelsKey = levels
       ? `${levels.luma.toFixed(3)},${levels.contrast.toFixed(3)},${levels.bright.toFixed(3)},${levels.detail.toFixed(3)}`
       : "";
-    const key = `${kind}|${String(tintAmount)}|${look}|${width}|${height}|${tint?.join(",") ?? ""}|${floating}|${exiting}|${flipping ? mix.toFixed(3) : ""}|${levelsKey}|${tone}|${adapts ? labels.toFixed(3) : ""}|${shadowLift.toFixed(3)}`;
+    const key = `${kind}|${String(tintAmount)}|${look}|${width}|${height}|${tint?.join(",") ?? ""}|${floating}|${solid}|${exiting}|${flipping ? mix.toFixed(3) : ""}|${levelsKey}|${tone}|${adapts ? labels.toFixed(3) : ""}|${shadowLift.toFixed(3)}`;
     if (!record.material || key !== record.materialKey) {
       const resolve = (appearance: Appearance) =>
         resolveMaterial({
@@ -1505,6 +1511,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
           height,
           tint,
           floating,
+          solid,
           tintAmount,
           shadowLift,
         });
@@ -2145,6 +2152,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
           motionDirty = true;
         }
         if ("floating" in next) o.floating = next.floating ?? false;
+        if ("solid" in next) o.solid = next.solid ?? 0;
         if ("appearance" in next) {
           o.appearance = next.appearance ?? null;
           element.setAttribute("data-lg-appearance", lookOf(record));
@@ -2229,6 +2237,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         overhang: surfaceOptions.overhang ?? 0,
         lensHeight: surfaceOptions.lensHeight ?? 0,
         floating: surfaceOptions.floating ?? false,
+        solid: surfaceOptions.solid ?? 0,
         appearance: surfaceOptions.appearance ?? null,
         body: surfaceOptions.body ?? true,
         adaptive: surfaceOptions.adaptive ?? null,
@@ -2273,6 +2282,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         height: Number.NaN,
         tint: null,
         floating: false,
+        solid: 0,
         exiting: false,
         flipping: false,
         mix: Number.NaN,

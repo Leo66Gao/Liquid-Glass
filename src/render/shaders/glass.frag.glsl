@@ -91,6 +91,8 @@ uniform vec3 uSharp;
 // The light: its axis on screen (y down) and the strength of specular glass's highlight (0: none)
 uniform vec2 uLight;
 uniform vec4 uTint;
+// How far a sheet has turned from glass into a solid page: white, or near black on dark glass
+uniform float uSolid;
 // x, y, sigma, spread
 uniform vec4 uShadow;
 uniform float uOpacity;
@@ -425,6 +427,10 @@ vec3 ambientRim(vec3 lit, vec2 p, Field f, float wash) {
   return lit + (1.0 - lit) * spill * weight;
 }
 
+vec3 solidified(vec3 color) {
+  return mix(color, uOptics.x > 0.5 ? vec3(0.110, 0.110, 0.118) : vec3(1.0), uSolid);
+}
+
 vec3 bodyColor(vec2 p, Field f, float tabLift) {
   float within = max(-f.d, 0.0);
   float halfMin = min(f.h.x, f.h.y);
@@ -450,6 +456,10 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
   } else {
     seen = pressLight(seen, f.light, tabLift);
     lit = edgeLight(seen, f.n, f.d);
+  }
+  if (uSolid > 0.0) {
+    seen = solidified(seen);
+    lit = solidified(lit);
   }
   // The deep interior shortcut in groundAt assumes this band stays within EDGE_DEPTH.
   float depth = min(12.0, 0.6 * halfMin);
@@ -546,6 +556,7 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       if (uTint.a > 0.0) body = tinted(body, uTint);
       if (uShapeTint[0].a > 0.0) body = tinted(body, uShapeTint[0]);
       body = pressLight(body, uShapeLight[0], tabLift);
+      if (uSolid > 0.0) body = solidified(body);
       cover = 1.0;
     }
   }

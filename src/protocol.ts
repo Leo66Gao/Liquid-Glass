@@ -181,6 +181,8 @@ export interface Material {
   readonly hairlineCap: number;
   /** Optional color laid over the body, alpha is its strength. */
   readonly tint: Rgba | null;
+  /** 0..1: how far the glass has turned into a solid page, as a tall sheet does. */
+  readonly solid?: number;
   /**
    * A black layer between the backdrop and the glass, 0..1: how much of what is behind is
    * dimmed before the glass draws it. Clear glass over bright content needs it;

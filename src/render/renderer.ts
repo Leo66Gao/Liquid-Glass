@@ -2286,6 +2286,7 @@ function hashMaterial(h: Hash, material: Material): void {
   h.json(material.hairlineCap);
   h.numbers(material.tint);
   h.json(material.dim);
+  h.optional(material.solid);
   hashShadow(h, material.shadow);
   h.optional(material.lightAngle);
 }

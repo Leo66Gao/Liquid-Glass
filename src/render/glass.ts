@@ -58,6 +58,7 @@ const UNIFORMS = [
   "uSharp",
   "uLight",
   "uTint",
+  "uSolid",
   "uShadow",
   "uOpacity",
   "uBar",
@@ -397,7 +398,8 @@ function sameMaterial(a: Material, b: Material): boolean {
     a.sheen !== b.sheen ||
     a.hairline !== b.hairline ||
     a.hairlineCap !== b.hairlineCap ||
-    a.dim !== b.dim
+    a.dim !== b.dim ||
+    (a.solid ?? 0) !== (b.solid ?? 0)
   )
     return false;
   const at = a.tint;
@@ -1008,6 +1010,7 @@ export class GlassPass {
       const glassTint = material.tint;
       if (glassTint) gl.uniform4f(u.uTint, glassTint[0], glassTint[1], glassTint[2], glassTint[3]);
       else gl.uniform4f(u.uTint, 0, 0, 0, 0);
+      gl.uniform1f(u.uSolid, material.solid ?? 0);
       gl.uniform4f(
         u.uShadow,
         shadow?.x ?? 0,

@@ -20,6 +20,8 @@ export interface MaterialOptions {
   readonly width: number;
   readonly height: number;
   readonly tint: Rgba | null;
+  /** 0..1: how far the glass has turned into a solid page, as a tall sheet does. */
+  readonly solid?: number;
   /**
    * Glass that floats above the content (menus, dialogs) casts the deeper shadow those cast;
    * "popover" is the closer one of a popover with a tip.
@@ -92,7 +94,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
   // The slider has two halves that meet at the default.
   const low = clamp01(amount * 2);
   const high = clamp01(amount * 2 - 1);
-  const common = { kind, appearance, tint, dim: 0 } as const;
+  const common = { kind, appearance, tint, dim: 0, solid: clamp01(options.solid ?? 0) } as const;
 
   if (kind === "clear") {
     return {

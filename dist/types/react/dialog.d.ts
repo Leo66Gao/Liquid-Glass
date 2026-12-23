@@ -58,6 +58,8 @@ export interface GlassDialogPopupProps extends Omit<ComponentPropsWithRef<"div">
     material?: MaterialKind;
     /** CSS color mixed into the glass. */
     tint?: string | null;
+    /** 0..1: how far the glass has turned into a solid page, as a tall sheet does. Default: 0. */
+    solid?: number;
     /** Light or dark glass whatever the scene's appearance. Default: the scene's. */
     appearance?: Appearance;
     /** Adapt to what is behind this dialog. Default: the scene's. */

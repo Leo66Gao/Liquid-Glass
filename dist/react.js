@@ -1,5 +1,5 @@
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p } from "react";
-import { A as m, C as h, D as g, E as _, I as v, N as y, S as b, T as x, a as S, c as C, i as w, j as T, k as E, m as D, n as O, p as k, r as A, t as j } from "./range-DXNUKsba.js";
+import { A as m, C as h, D as g, E as _, I as v, N as y, S as b, T as x, a as S, c as C, i as w, j as T, k as E, m as D, n as O, p as k, r as A, t as j } from "./range-D06qb3fU.js";
 import { Fragment as M, jsx as N, jsxs as P } from "react/jsx-runtime";
 import { createPortal as F } from "react-dom";
 // src/react/haptics.ts
@@ -80,15 +80,15 @@ function ce(e) {
 		s,
 		i
 	]);
-	let { radius: h, smoothing: g, material: _, tint: v, labelsInGlass: y, bleed: b, body: x, overhang: S, lensHeight: C, floating: w, shadowLift: T, appearance: E, adaptive: D, specular: O, steady: k } = e;
+	let { radius: h, smoothing: g, material: _, tint: v, labelsInGlass: y, bleed: b, body: x, overhang: S, lensHeight: C, floating: w, solid: T, shadowLift: E, appearance: D, adaptive: O, specular: k, steady: A } = e;
 	return H(() => {
-		if (r && s && x !== !1) return s.setAttribute("data-lg-fallback", ""), s.setAttribute("data-lg-appearance", E ?? r), () => {
+		if (r && s && x !== !1) return s.setAttribute("data-lg-fallback", ""), s.setAttribute("data-lg-appearance", D ?? r), () => {
 			s.removeAttribute("data-lg-fallback"), s.removeAttribute("data-lg-appearance");
 		};
 	}, [
 		r,
 		s,
-		E,
+		D,
 		x
 	]), H(() => {
 		if (!l) return;
@@ -110,7 +110,8 @@ function ce(e) {
 		E,
 		D,
 		O,
-		k
+		k,
+		A
 	]), {
 		ref: a((e) => c(e), []),
 		element: s,
@@ -127,6 +128,7 @@ var le = (e) => Array.isArray(e) ? e.join(",") : e, J = [
 	"overhang",
 	"lensHeight",
 	"floating",
+	"solid",
 	"shadowLift",
 	"appearance",
 	"adaptive",
@@ -288,13 +290,13 @@ function en(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var tn = null, nn = null, rn = () => tn ??= Promise.all([
-	import("./engine-Bo6MKeSD.js"),
-	import("./client-COU4nwsa.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-OX-WGkc2.js")
+	import("./engine-C5E3Azpo.js"),
+	import("./client-B3o3HgHx.js").then((e) => (e.warmRenderWorker(), e)),
+	import("./capture-DRlX_P_Q.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), nn = e), (e) => {
 	throw tn = null, e;
 }), an = () => {
-	typeof window < "u" && (nn ? import("./client-COU4nwsa.js").then((e) => e.warmRenderWorker()) : rn()).catch(() => {});
+	typeof window < "u" && (nn ? import("./client-B3o3HgHx.js").then((e) => e.warmRenderWorker()) : rn()).catch(() => {});
 };
 function on(e, t) {
 	return Object.is(e.material, t.material) && Object.is(e.appearance, t.appearance) && Object.is(e.tintAmount, t.tintAmount) && Object.is(e.backdrop, t.backdrop) && Object.is(e.telemetry, t.telemetry) && Object.is(e.adaptive, t.adaptive) && Object.is(e.toneFlips, t.toneFlips) && Object.is(e.specular, t.specular);
@@ -1595,39 +1597,40 @@ function rl({ container: e, ...t }) {
 		children: /* @__PURE__ */ N(il, { ...t })
 	}), r) : null;
 }
-function il({ material: e, tint: t, appearance: n, adaptive: r, radius: i = 34, placement: a = "center", width: o, backdrop: c = !0, contained: l = !1, autoFocus: u = !0, style: d, children: m, onKeyDown: h, ref: g, ..._ }) {
-	let v = el("GlassDialogPopup"), y = oe(), [x, S] = p(v.open), C = f(null), w = f(null), T = f(null), D = f(null), O = f(null), k = f(!1);
-	v.open && !x && S(!0);
-	let { ref: A, surface: j } = ce({
+function il({ material: e, tint: t, solid: n = 0, appearance: r, adaptive: i, radius: a = 34, placement: o = "center", width: c, backdrop: l = !0, contained: u = !1, autoFocus: d = !0, style: m, children: h, onKeyDown: g, ref: _, ...v }) {
+	let y = el("GlassDialogPopup"), x = oe(), [S, C] = p(y.open), w = f(null), T = f(null), D = f(null), O = f(null), k = f(null), A = f(!1);
+	y.open && !S && C(!0);
+	let { ref: j, surface: M } = ce({
 		body: !0,
 		floating: !0,
 		shadowLift: 1,
 		specular: !1,
 		material: e,
 		tint: t,
-		appearance: n,
-		adaptive: r,
-		radius: i,
+		solid: n,
+		appearance: r,
+		adaptive: i,
+		radius: a,
 		overhang: 28,
 		labelsInGlass: !1
-	}), M = X(C, A, g);
+	}), F = X(w, j, _);
 	if (H(() => {
-		if (!x) return;
-		let e = C.current, t = w.current;
+		if (!S) return;
+		let e = w.current, t = T.current;
 		if (!e || !t) return;
-		let n = v.open;
-		if (n && y?.controllers && !y.error && !j) return;
-		let r = a === "bottom", o = r ? e.offsetHeight + 40 : void 0, s = D.current ??= tc(o), c = ae(), l = !!(j && y && !y.error);
-		nc(s, n, c, o);
-		let u = l && !r && !c && !!y?.controllers, d = u ? co(y, e) : () => {}, f = () => {
-			let a = r ? 1 : Math.max(.01, s.scale.value), o = s.shift.value, c = ac(s.alpha.value), d = ac(s.scrim.value), f = r && n ? 3.2 * (1 - c) : 0;
-			T.current && $(y, T.current, { opacity: String(d) });
-			let p = n && Math.abs(a - 1) < 5e-4 && Math.abs(o) < .05 && c >= .998;
+		let n = y.open;
+		if (n && x?.controllers && !x.error && !M) return;
+		let r = o === "bottom", i = r ? e.offsetHeight + 40 : void 0, s = O.current ??= tc(i), c = ae(), l = !!(M && x && !x.error);
+		nc(s, n, c, i);
+		let u = l && !r && !c && !!x?.controllers, d = u ? co(x, e) : () => {}, f = () => {
+			let i = r ? 1 : Math.max(.01, s.scale.value), o = s.shift.value, c = ac(s.alpha.value), d = ac(s.scrim.value), f = r && n ? 3.2 * (1 - c) : 0;
+			D.current && $(x, D.current, { opacity: String(d) });
+			let p = n && Math.abs(i - 1) < 5e-4 && Math.abs(o) < .05 && c >= .998;
 			if (l && !r) {
-				if (p) j?.setShapes([], "dialog");
+				if (p) M?.setShapes([], "dialog");
 				else {
-					let t = j?.size.width || e.offsetWidth, n = j?.size.height || e.offsetHeight, r = t * a, s = n * a, l = (t - r) / 2, u = (n - s) / 2 + o;
-					j?.setShapes([function(e, t, n) {
+					let t = M?.size.width || e.offsetWidth, n = M?.size.height || e.offsetHeight, r = t * i, s = n * i, l = (t - r) / 2, u = (n - s) / 2 + o;
+					M?.setShapes([function(e, t, n) {
 						let r = Math.min(t, e.width / 2, e.height / 2);
 						return {
 							role: "body",
@@ -1650,28 +1653,28 @@ function il({ material: e, tint: t, appearance: n, adaptive: r, radius: i = 34, 
 						y: u,
 						width: r,
 						height: s
-					}, i * a, c)], "dialog");
+					}, a * i, c)], "dialog");
 				}
-				$(y, e, null), e.style.transform && (e.style.transform = ""), e.style.opacity && (e.style.opacity = ""), $(y, t, {
-					transform: p || u ? "" : `translate3d(0,${o.toFixed(2)}px,0) scale(${a.toFixed(4)})`,
+				$(x, e, null), e.style.transform && (e.style.transform = ""), e.style.opacity && (e.style.opacity = ""), $(x, t, {
+					transform: p || u ? "" : `translate3d(0,${o.toFixed(2)}px,0) scale(${i.toFixed(4)})`,
 					opacity: c >= .998 ? "" : String(c)
 				}), ua(t, la(f, c));
-			} else $(y, e, {
-				transform: p ? "" : `translate3d(0,${o.toFixed(2)}px,0) scale(${a.toFixed(4)})`,
+			} else $(x, e, {
+				transform: p ? "" : `translate3d(0,${o.toFixed(2)}px,0) scale(${i.toFixed(4)})`,
 				opacity: c >= .998 ? "" : String(c)
-			}), $(y, t, null), t.style.transform && (t.style.transform = ""), t.style.opacity && (t.style.opacity = ""), ua(t, la(f, c));
+			}), $(x, t, null), t.style.transform && (t.style.transform = ""), t.style.opacity && (t.style.opacity = ""), ua(t, la(f, c));
 		}, p = () => {
-			d(), n ? (l && j?.setShapes([], "dialog"), $(y, e, null), T.current && $(y, T.current, null), e.style.transform && (e.style.transform = ""), e.style.opacity && (e.style.opacity = ""), $(y, t, null), t.style.transform && (t.style.transform = ""), t.style.opacity && (t.style.opacity = ""), t.style.filter && (t.style.filter = ""), T.current && (T.current.style.opacity = "1")) : (D.current = null, S(!1));
+			d(), n ? (l && M?.setShapes([], "dialog"), $(x, e, null), D.current && $(x, D.current, null), e.style.transform && (e.style.transform = ""), e.style.opacity && (e.style.opacity = ""), $(x, t, null), t.style.transform && (t.style.transform = ""), t.style.opacity && (t.style.opacity = ""), t.style.filter && (t.style.filter = ""), D.current && (D.current.style.opacity = "1")) : (O.current = null, C(!1));
 		};
-		if (r && !c && y?.controllers && !y.error && T.current) {
-			let t = ic(s, n), r = b(y, [{
+		if (r && !c && x?.controllers && !x.error && D.current) {
+			let t = ic(s, n), r = b(x, [{
 				element: e,
 				frame: ({ transform: e, opacity: t }) => ({
 					transform: e,
 					opacity: t
 				})
 			}, {
-				element: T.current,
+				element: D.current,
 				frame: (e) => ({ opacity: e.backdrop })
 			}], t, {
 				releaseOnFinish: n,
@@ -1687,7 +1690,7 @@ function il({ material: e, tint: t, appearance: n, adaptive: r, radius: i = 34, 
 			p();
 			return;
 		}
-		let m = performance.now(), h = m, g = en(y, (e) => {
+		let m = performance.now(), h = m, g = en(x, (e) => {
 			let t = Math.max(0, (e - h) / 1e3);
 			h = Math.max(e, h);
 			let i = rc(s, t);
@@ -1701,38 +1704,38 @@ function il({ material: e, tint: t, appearance: n, adaptive: r, radius: i = 34, 
 			g(), d();
 		};
 	}, [
-		v.open,
+		y.open,
+		S,
 		x,
-		y,
-		j,
-		i,
-		a
+		M,
+		a,
+		o
 	]), s(() => {
-		if (v.open && !k.current) {
-			k.current = !0;
+		if (y.open && !A.current) {
+			A.current = !0;
 			let e = document.activeElement;
-			if (O.current = e instanceof HTMLElement ? e : null, u && C.current) {
-				let e = C.current;
+			if (k.current = e instanceof HTMLElement ? e : null, d && w.current) {
+				let e = w.current;
 				(e.querySelector("[autofocus]") ?? sc(e)[0] ?? e).focus({ preventScroll: !0 });
 			}
-		} else if (!v.open && k.current) {
-			k.current = !1;
-			let e = C.current, t = document.activeElement, n = !e || t instanceof Node && e.contains(t), r = t === document.body || t === null;
-			(n || r) && ((v.trigger.current?.isConnected ? v.trigger.current : null) ?? (O.current?.isConnected ? O.current : null))?.focus({ preventScroll: !0 }), O.current = null;
+		} else if (!y.open && A.current) {
+			A.current = !1;
+			let e = w.current, t = document.activeElement, n = !e || t instanceof Node && e.contains(t), r = t === document.body || t === null;
+			(n || r) && ((y.trigger.current?.isConnected ? y.trigger.current : null) ?? (k.current?.isConnected ? k.current : null))?.focus({ preventScroll: !0 }), k.current = null;
 		}
 	}, [
-		v.open,
-		v.trigger,
-		u
+		y.open,
+		y.trigger,
+		d
 	]), s(() => {
-		if (!v.open || !v.dismissible) return;
+		if (!y.open || !y.dismissible) return;
 		let e = (e) => {
-			e.defaultPrevented || e.key !== "Escape" || (e.preventDefault(), v.setOpen(!1));
+			e.defaultPrevented || e.key !== "Escape" || (e.preventDefault(), y.setOpen(!1));
 		};
 		return document.addEventListener("keydown", e), () => document.removeEventListener("keydown", e);
-	}, [v]), !x) return null;
-	let F = (e) => {
-		let t = C.current;
+	}, [y]), !S) return null;
+	let I = (e) => {
+		let t = w.current;
 		if (!e.defaultPrevented && t && e.key === "Tab") {
 			let n = sc(t);
 			if (n.length === 0) {
@@ -1745,43 +1748,43 @@ function il({ material: e, tint: t, appearance: n, adaptive: r, radius: i = 34, 
 	};
 	return /* @__PURE__ */ P("div", {
 		"data-lg-dialog-overlay": "",
-		"data-placement": a,
-		"data-contained": l ? "" : void 0,
-		style: { pointerEvents: v.open ? void 0 : "none" },
+		"data-placement": o,
+		"data-contained": u ? "" : void 0,
+		style: { pointerEvents: y.open ? void 0 : "none" },
 		children: [/* @__PURE__ */ N("div", {
-			ref: T,
+			ref: D,
 			"data-lg-dialog-backdrop": "",
-			"data-dim": c ? "" : void 0,
+			"data-dim": l ? "" : void 0,
 			"data-lg-ignore": "",
 			"aria-hidden": "true",
 			onClick: (e) => {
-				v.open && v.dismissible && e.target === e.currentTarget && v.setOpen(!1);
+				y.open && y.dismissible && e.target === e.currentTarget && y.setOpen(!1);
 			}
 		}), /* @__PURE__ */ N("div", {
-			..._,
-			ref: M,
-			id: v.popupId,
-			role: v.role,
+			...v,
+			ref: F,
+			id: y.popupId,
+			role: y.role,
 			"aria-modal": "true",
-			"aria-labelledby": _["aria-label"] ? void 0 : _["aria-labelledby"] ?? (v.hasTitle ? v.titleId : void 0),
-			"aria-describedby": _["aria-describedby"] ?? (v.hasDescription ? v.descriptionId : void 0),
-			inert: !v.open,
+			"aria-labelledby": v["aria-label"] ? void 0 : v["aria-labelledby"] ?? (y.hasTitle ? y.titleId : void 0),
+			"aria-describedby": v["aria-describedby"] ?? (y.hasDescription ? y.descriptionId : void 0),
+			inert: !y.open,
 			tabIndex: -1,
 			"data-lg-dialog-popup": "",
 			style: {
-				width: o,
-				borderRadius: i,
-				"--lg-dialog-radius": `${i}px`,
-				...d
+				width: c,
+				borderRadius: a,
+				"--lg-dialog-radius": `${a}px`,
+				...m
 			},
-			onKeyDown: Q(F, h),
+			onKeyDown: Q(I, g),
 			children: /* @__PURE__ */ N(te, {
-				value: j,
+				value: M,
 				children: /* @__PURE__ */ N("div", {
-					ref: w,
+					ref: T,
 					"data-lg-dialog-content": "",
 					"data-lg-ignore": "",
-					children: m
+					children: h
 				})
 			})
 		})]
@@ -5328,9 +5331,9 @@ function t2({ detents: e = dy, detent: t, defaultDetent: n, onDetentChange: r, r
 		"data-lg-sheet": "",
 		style: {
 			...c,
-			height: b * 100 + "%",
-			"--lg-sheet-opacity": Math.max(0, 2 * b - 1)
+			height: b * 100 + "%"
 		},
+		solid: Math.max(0, 2 * b - 1),
 		children: [h.length > 1 && /* @__PURE__ */ N("div", {
 			role: "slider",
 			"aria-label": i,

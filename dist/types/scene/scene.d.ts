@@ -75,6 +75,8 @@ export interface SurfaceOptions {
     readonly lensHeight?: number;
     /** Glass floating above content (menus, popovers, dialogs): panel look and deeper shadow. */
     readonly floating?: Floating;
+    /** 0..1: how far the glass has turned into a solid page, as a tall sheet does. */
+    readonly solid?: number;
     /**
      * Light or dark glass for this surface whatever the scene's appearance (a media viewer that
      * is always dark). Default: the scene's.

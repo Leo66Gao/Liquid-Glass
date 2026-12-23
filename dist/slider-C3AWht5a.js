@@ -1,5 +1,5 @@
-import { c as e, i as t, l as n, n as r, r as i, t as a } from "./backdrop-BeW54CCx.js";
-import { A as o, B as s, D as c, F as l, G as u, H as d, K as f, L as p, M as m, R as h, T as g, V as _, X as v, _ as y, a as b, b as x, c as S, d as C, f as w, g as T, h as E, i as D, j as O, k, l as A, m as j, p as M, q as N, u as P, v as ee, x as te, z as ne } from "./range-DXNUKsba.js";
+import { c as e, i as t, l as n, n as r, r as i, t as a } from "./backdrop-DLQyTIdw.js";
+import { A as o, B as s, D as c, F as l, G as u, H as d, K as f, L as p, M as m, R as h, T as g, V as _, X as v, _ as y, a as b, b as x, c as S, d as C, f as w, g as T, h as E, i as D, j as O, k, l as A, m as j, p as M, q as N, u as P, v as ee, x as te, z as ne } from "./range-D06qb3fU.js";
 // src/core/adapt.ts
 var re = [
 	"luma",
@@ -246,7 +246,8 @@ function on(e) {
 		kind: n,
 		appearance: r,
 		tint: i,
-		dim: 0
+		dim: 0,
+		solid: R(e.solid ?? 0)
 	};
 	if (n === "clear") return {
 		...u,
@@ -1307,26 +1308,27 @@ function ns(a = {}) {
 			});
 		}
 	}, eu = (e) => {
-		let t = e.options.material ?? C, n = P(e), r = Math.round(e.size.width), i = Math.round(e.size.height), a = oe(e).rgba, { floating: o, overhang: s, lensHeight: c, shadowLift: l } = e.options, u = !!o && e.element.hasAttribute("inert") && e.element.matches(ao), d = ne(e), { mix: f, shown: p, tone: m, labels: h } = e.adapt, g = d ? p : null, _ = d && re(e.adaptParent ?? e), v = e.materialInputs, y = v.kind === t && v.tintAmount === T && v.look === n && v.width === r && v.height === i && oa(v.tint, a) && v.floating === o && v.exiting === u && v.flipping === _ && v.mix === f && (v.levels === g || v.levels !== null && g !== null && v.levels.luma === g.luma && v.levels.contrast === g.contrast && v.levels.bright === g.bright && v.levels.detail === g.detail) && v.tone === m && v.adapts === d && v.labels === h && v.shadowLift === l;
-		if (e.material && y) return e.material;
-		v.kind = t, v.tintAmount = T, v.look = n, v.width = r, v.height = i, v.tint = a, v.floating = o, v.exiting = u, v.flipping = _, v.mix = f, v.levels = g, v.tone = m, v.adapts = d, v.labels = h, v.shadowLift = l;
-		let b = g ? `${g.luma.toFixed(3)},${g.contrast.toFixed(3)},${g.bright.toFixed(3)},${g.detail.toFixed(3)}` : "", x = `${t}|${String(T)}|${n}|${r}|${i}|${a?.join(",") ?? ""}|${o}|${u}|${_ ? f.toFixed(3) : ""}|${b}|${m}|${d ? h.toFixed(3) : ""}|${l.toFixed(3)}`;
-		if (!e.material || x !== e.materialKey) {
-			let p = (e) => on({
+		let t = e.options.material ?? C, n = P(e), r = Math.round(e.size.width), i = Math.round(e.size.height), a = oe(e).rgba, { floating: o, solid: s, overhang: c, lensHeight: l, shadowLift: u } = e.options, d = !!o && e.element.hasAttribute("inert") && e.element.matches(ao), f = ne(e), { mix: p, shown: m, tone: h, labels: g } = e.adapt, _ = f ? m : null, v = f && re(e.adaptParent ?? e), y = e.materialInputs, b = y.kind === t && y.tintAmount === T && y.look === n && y.width === r && y.height === i && oa(y.tint, a) && y.floating === o && y.solid === s && y.exiting === d && y.flipping === v && y.mix === p && (y.levels === _ || y.levels !== null && _ !== null && y.levels.luma === _.luma && y.levels.contrast === _.contrast && y.levels.bright === _.bright && y.levels.detail === _.detail) && y.tone === h && y.adapts === f && y.labels === g && y.shadowLift === u;
+		if (e.material && b) return e.material;
+		y.kind = t, y.tintAmount = T, y.look = n, y.width = r, y.height = i, y.tint = a, y.floating = o, y.solid = s, y.exiting = d, y.flipping = v, y.mix = p, y.levels = _, y.tone = h, y.adapts = f, y.labels = g, y.shadowLift = u;
+		let x = _ ? `${_.luma.toFixed(3)},${_.contrast.toFixed(3)},${_.bright.toFixed(3)},${_.detail.toFixed(3)}` : "", S = `${t}|${String(T)}|${n}|${r}|${i}|${a?.join(",") ?? ""}|${o}|${s}|${d}|${v ? p.toFixed(3) : ""}|${x}|${h}|${f ? g.toFixed(3) : ""}|${u.toFixed(3)}`;
+		if (!e.material || S !== e.materialKey) {
+			let m = (e) => on({
 				kind: t,
 				appearance: e,
 				width: r,
 				height: i,
 				tint: a,
 				floating: o,
+				solid: s,
 				tintAmount: T,
-				shadowLift: l
-			}), v = _ ? rn(p("light"), p("dark"), f) : p(n), y = an(v, g, m, d ? h : void 0);
-			e.material = u ? {
-				...y,
+				shadowLift: u
+			}), y = v ? rn(m("light"), m("dark"), p) : m(n), b = an(y, _, h, f ? g : void 0);
+			e.material = d ? {
+				...b,
 				shadow: null
-			} : y, e.materialKey = x, e.options.shadowLift > 0 && (e.lifted = !0);
-			let b = e.lifted ? on({
+			} : b, e.materialKey = S, e.options.shadowLift > 0 && (e.lifted = !0);
+			let x = e.lifted ? on({
 				kind: t,
 				appearance: n,
 				width: r,
@@ -1334,13 +1336,13 @@ function ns(a = {}) {
 				tint: a,
 				floating: !0,
 				tintAmount: T
-			}) : v, S = d ? an(b, {
+			}) : y, C = f ? an(x, {
 				luma: 0,
 				contrast: 1,
 				bright: 0,
 				detail: 1
-			}, m) : b;
-			e.reach = e.options.bleed ?? un(S, c) + Math.ceil(s);
+			}, h) : x;
+			e.reach = e.options.bleed ?? un(C, l) + Math.ceil(c);
 		}
 		return e.material;
 	}, tu = (e) => {
@@ -1653,7 +1655,7 @@ function ns(a = {}) {
 				},
 				update(t) {
 					let n = u.options;
-					"radius" in t && (n.radius = t.radius ?? null, u.cssRadii = null, u.styleDirty = !0, u.measured = !1), "smoothing" in t && (n.smoothing = aa(t.smoothing)), "material" in t && (n.material = t.material ?? null), "tint" in t && (n.tint = t.tint ?? null), "bleed" in t && (n.bleed = t.bleed ?? null), "overhang" in t && (n.overhang = t.overhang ?? 0), "lensHeight" in t && (n.lensHeight = t.lensHeight ?? 0, cn = !0), "floating" in t && (n.floating = t.floating ?? !1), "appearance" in t && (n.appearance = t.appearance ?? null, e.setAttribute("data-lg-appearance", P(u))), "body" in t && (t.body ?? !0) !== n.body && (n.body = t.body ?? !0, cn = !0, e.toggleAttribute("data-lg-fallback", n.body && (!!R || u.enterFrom !== -1 && so(e, !0))), q?.invalidate(e)), "adaptive" in t && (n.adaptive = t.adaptive ?? null), "shadowLift" in t && (n.shadowLift = t.shadowLift ?? 0), "steady" in t && (n.steady = t.steady ?? !1), "specular" in t && (n.specular = t.specular ?? null, cu()), "labelsInGlass" in t && (t.labelsInGlass ?? !1) !== n.labelsInGlass && (n.labelsInGlass = t.labelsInGlass ?? !1, u.labelsFrom = 0, (!n.steady || n.labelsInGlass) && (u.labelsShown = !1, e.removeAttribute("data-lg-labels")), e.toggleAttribute("data-lg-ink", n.labelsInGlass && (y.matches || n.steady)), q?.invalidate(e)), u.material = null, u.shapes = null, sn = !0, $.requestFrame();
+					"radius" in t && (n.radius = t.radius ?? null, u.cssRadii = null, u.styleDirty = !0, u.measured = !1), "smoothing" in t && (n.smoothing = aa(t.smoothing)), "material" in t && (n.material = t.material ?? null), "tint" in t && (n.tint = t.tint ?? null), "bleed" in t && (n.bleed = t.bleed ?? null), "overhang" in t && (n.overhang = t.overhang ?? 0), "lensHeight" in t && (n.lensHeight = t.lensHeight ?? 0, cn = !0), "floating" in t && (n.floating = t.floating ?? !1), "solid" in t && (n.solid = t.solid ?? 0), "appearance" in t && (n.appearance = t.appearance ?? null, e.setAttribute("data-lg-appearance", P(u))), "body" in t && (t.body ?? !0) !== n.body && (n.body = t.body ?? !0, cn = !0, e.toggleAttribute("data-lg-fallback", n.body && (!!R || u.enterFrom !== -1 && so(e, !0))), q?.invalidate(e)), "adaptive" in t && (n.adaptive = t.adaptive ?? null), "shadowLift" in t && (n.shadowLift = t.shadowLift ?? 0), "steady" in t && (n.steady = t.steady ?? !1), "specular" in t && (n.specular = t.specular ?? null, cu()), "labelsInGlass" in t && (t.labelsInGlass ?? !1) !== n.labelsInGlass && (n.labelsInGlass = t.labelsInGlass ?? !1, u.labelsFrom = 0, (!n.steady || n.labelsInGlass) && (u.labelsShown = !1, e.removeAttribute("data-lg-labels")), e.toggleAttribute("data-lg-ink", n.labelsInGlass && (y.matches || n.steady)), q?.invalidate(e)), u.material = null, u.shapes = null, sn = !0, $.requestFrame();
 				},
 				remove() {
 					if (F.has(e)) {
@@ -1685,6 +1687,7 @@ function ns(a = {}) {
 					overhang: t.overhang ?? 0,
 					lensHeight: t.lensHeight ?? 0,
 					floating: t.floating ?? !1,
+					solid: t.solid ?? 0,
 					appearance: t.appearance ?? null,
 					body: t.body ?? !0,
 					adaptive: t.adaptive ?? null,
@@ -1743,6 +1746,7 @@ function ns(a = {}) {
 					height: NaN,
 					tint: null,
 					floating: !1,
+					solid: 0,
 					exiting: !1,
 					flipping: !1,
 					mix: NaN,
@@ -1858,7 +1862,7 @@ function ns(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), es ? Y(es.createRenderClient, es.createCapture) : Promise.all([import("./client-COU4nwsa.js"), import("./capture-OX-WGkc2.js")]).then(([e, t]) => {
+	return Q.wake(), es ? Y(es.createRenderClient, es.createCapture) : Promise.all([import("./client-B3o3HgHx.js"), import("./capture-DRlX_P_Q.js")]).then(([e, t]) => {
 		ts(e.createRenderClient, t.createCapture), Y(e.createRenderClient, t.createCapture);
 	}, (e) => rd(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }

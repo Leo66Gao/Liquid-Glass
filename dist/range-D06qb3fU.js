@@ -857,7 +857,7 @@ var W = "lg-tripwire", G = "lg-fresh", K = `
   [data-lg-notification]{background:Canvas;color:CanvasText;outline:1px solid CanvasText}
   [data-lg-notification]>[data-lg-canvas]{visibility:hidden}
 }
-[data-lg-sheet] > [data-lg-dialog-content]{height:100%;padding:0;overflow:hidden;color-scheme:light;background:color-mix(in srgb, Canvas calc(100% * var(--lg-sheet-opacity)), transparent)}
+[data-lg-sheet] > [data-lg-dialog-content]{height:100%;padding:0;overflow:hidden;color-scheme:light}
 [data-lg-sheet]:is([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone]))>[data-lg-dialog-content]{color-scheme:dark}
 [data-lg-sheet-body]:first-child{padding-top:20px}
 [data-lg-sheet-body]{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:0 20px 20px}

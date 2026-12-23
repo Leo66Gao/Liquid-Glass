@@ -19,6 +19,8 @@ export interface MaterialOptions {
     readonly width: number;
     readonly height: number;
     readonly tint: Rgba | null;
+    /** 0..1: how far the glass has turned into a solid page, as a tall sheet does. */
+    readonly solid?: number;
     /**
      * Glass that floats above the content (menus, dialogs) casts the deeper shadow those cast;
      * "popover" is the closer one of a popover with a tip.
