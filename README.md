@@ -583,3 +583,21 @@ search. The accessory sits above the bar and moves beside the selected tab when 
 following Apple's [tab bar guidance](https://developer.apple.com/design/human-interface-guidelines/tab-bars).
 Search temporarily unmounts the accessory. Keep playback and other persistent state in the
 parent. Allow extra scroll padding at the bottom for the accessory and keep its inline view short.
+
+### Forms and status on glass
+
+Place native controls inside a panel or sheet. Each forwards its input ref and native props.
+Label text fields, progress indicators and gauges with a label or aria-label.
+
+- `GlassTextField` accepts text, email, password, URL, tel and number types.
+  `GlassComboBox options={names}` pairs an editable field with a native datalist.
+  Both support `onValueChange`. Browser suggestion menus vary by platform.
+- `GlassCheckbox` and `GlassRadio` wrap the input and label together. Use a shared
+  `name` for a radio group. Both support `onCheckedChange`.
+- `GlassToggleButton` is a glass action with `pressed`, `defaultPressed` and
+  `onPressedChange`. Keep the label stable as the state changes.
+- `GlassProgress` uses progress, and `GlassGauge` uses meter. Use
+  `GlassActivityIndicator` for unknown durations. Its eight spokes follow the
+  800 ms cycle recorded from AppKit. Reduced motion leaves the indicator still.
+
+See the Controls sheet in the Motion Lab.

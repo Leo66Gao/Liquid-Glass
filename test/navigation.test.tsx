@@ -215,3 +215,41 @@ test("accessory stays mounted as the tab bar folds and yields to search", () => 
   act(() => host.querySelector<HTMLButtonElement>("[aria-expanded]")!.click());
   expect(host.querySelector("[data-lg-tab-accessory]")).toBeNull();
 });
+
+import {
+  GlassCheckbox, GlassRadio, GlassTextField, GlassComboBox, GlassToggleButton,
+  GlassGauge, GlassProgress, GlassActivityIndicator,
+} from "../src/react/form-controls";
+
+test("form controls keep native submission, radio exclusion and reset", () => {
+  const host = mount(<form>
+    <GlassCheckbox name="show" defaultChecked>Show</GlassCheckbox>
+    <GlassRadio name="size" defaultChecked value="1">One</GlassRadio>
+    <GlassRadio name="size" value="2">Two</GlassRadio>
+    <GlassTextField name="title" defaultValue="Title" />
+    <GlassComboBox options={["A","A","B"]} name="choice" defaultValue="B" />
+  </form>);
+  const form = host.querySelector("form")!;
+  const items = host.querySelectorAll("input");
+  act(() => items[2].click());
+  expect(new FormData(form).get("size")).toBe("2");
+  expect(items[1].checked).toBe(false);
+  expect(items[4].list?.options).toHaveLength(2);
+  form.reset();
+  expect(Object.fromEntries(new FormData(form))).toEqual({show:"on",size:"1",title:"Title",choice:"B"});
+});
+
+test("toggles, bounded indicators and activity expose their state", () => {
+  const host = mount(<>
+    <GlassToggleButton>Pin</GlassToggleButton>
+    <GlassProgress max={10} value={4} />
+    <GlassGauge max={8} value={6} />
+    <GlassActivityIndicator aria-label="Saving" />
+  </>);
+  const toggle = host.querySelector("button")!;
+  act(() => toggle.click());
+  expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  expect(host.querySelector("progress")?.position).toBe(.4);
+  expect(host.querySelector("meter")?.value).toBe(6);
+  expect(host.querySelectorAll("[role=status] path")).toHaveLength(8);
+});

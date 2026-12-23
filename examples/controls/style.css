@@ -40,3 +40,8 @@ output{font-variant-numeric:tabular-nums;margin-inline-start:auto}
 .preview label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .preview .add{border:0;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;border-radius:22px;font:inherit;cursor:pointer}
 .preview .add:disabled{opacity:.55;cursor:default}
+.forms{margin-top:10px;width:100%;min-height:44px}
+.inputs{display:grid;text-align:start;gap:14px;margin:18px 0;font-size:16px}
+.inputs>label:not([data-lg-choice]){display:grid;gap:6px}
+.inputs fieldset{margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px;border:0}
+.inputs :is(progress,meter){width:100%}

@@ -136,3 +136,10 @@ export { GlassDatePicker } from "./date-picker";
 export type { GlassDatePickerProps } from "./date-picker";
 export { GlassNotification, GlassNotificationStack } from "./notification";
 export type { GlassNotificationProps, GlassNotificationStackProps } from "./notification";
+export {
+  GlassTextField, GlassComboBox, GlassCheckbox, GlassRadio, GlassToggleButton,
+  GlassProgress, GlassGauge, GlassActivityIndicator,
+} from "./form-controls";
+export type {
+  GlassTextFieldProps, GlassComboBoxProps, GlassChoiceProps, GlassToggleButtonProps,
+} from "./form-controls";

@@ -2,6 +2,8 @@ import { DeviceCheck } from "./DeviceCheck";
 import { createRoot } from "react-dom/client";
 import { useRef, useState } from "react";
 import {
+  GlassCheckbox, GlassRadio, GlassTextField, GlassComboBox, GlassToggleButton,
+  GlassGauge, GlassProgress, GlassActivityIndicator,
   GlassScene, GlassSidebar, GlassSlider, GlassStepper, GlassSwitch, GlassSegmented,
   GlassSegmentedItem, GlassSheet, GlassSheetPopup, GlassSheetTrigger, GlassSheetTitle,
   GlassSheetClose, GlassSurface, GlassDatePicker, GlassNotificationStack,
@@ -69,6 +71,26 @@ function Lab() {
                   ...item, dismissLabel: "Dismiss " + item.title,
                   onDismiss: () => update(items => items.filter(h => h.id !== item.id)),
                 }))} />
+              </div>
+              <GlassSheetClose>Done</GlassSheetClose>
+            </GlassSheetPopup>
+          </GlassSheet>
+          <GlassSheet>
+            <GlassSheetTrigger className="forms">Controls</GlassSheetTrigger>
+            <GlassSheetPopup defaultDetent={1}>
+              <GlassSheetTitle>Controls</GlassSheetTitle>
+              <div className="inputs">
+                <label>Study name<GlassTextField placeholder="Untitled" /></label>
+                <label>Collection<GlassComboBox options={["Sketches","Prints","Experiments"]} placeholder="Choose or type" /></label>
+                <GlassCheckbox checked={lines} onCheckedChange={show}>Outlines</GlassCheckbox>
+                <fieldset><legend>Palette</legend>
+                  {palettes.map(([name]) => <GlassRadio key={name} name="palette"
+                    value={name} checked={palette===name} onCheckedChange={()=>change(name)}>{name}</GlassRadio>)}
+                </fieldset>
+                <GlassToggleButton pressed={lines} onPressedChange={show}>Outlines</GlassToggleButton>
+                <label>Rotation · {angle}° <GlassProgress max={180} value={angle} /></label>
+                <label>Layers · {layers} <GlassGauge min={1} max={14} value={layers} /></label>
+                <div className="row">Activity preview <GlassActivityIndicator /></div>
               </div>
               <GlassSheetClose>Done</GlassSheetClose>
             </GlassSheetPopup>
