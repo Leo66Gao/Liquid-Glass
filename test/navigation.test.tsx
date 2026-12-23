@@ -272,3 +272,47 @@ test("sidebar accepts an off-axis release with no move events, skipping disabled
   }
   expect(values).toEqual(["c"]);
 });
+
+import { GlassInspector } from "../src/react/inspector";
+import { GlassLevelSlider } from "../src/react/level-slider";
+import { GlassSplitButton } from "../src/react/split-button";
+import { GlassMenuItem } from "../src/react/menu";
+
+test("inspector labels its aside and keeps menu and primary actions separate", () => {
+  const calls: string[] = [];
+  const host = mount(<GlassInspector title="Selection" onClose={() => calls.push("close")}>
+    <GlassSplitButton label="Save" menuLabel="Other formats" onAction={() => calls.push("save")}>
+      <GlassMenuItem onSelect={() => calls.push("copy")}>Save copy</GlassMenuItem>
+    </GlassSplitButton>
+  </GlassInspector>);
+  const panel = host.querySelector("aside")!;
+  expect(panel.getAttribute("aria-labelledby")).toBe(panel.querySelector("h2")!.id);
+  const [close, main, menu] = panel.querySelectorAll("button");
+  act(() => main.click());
+  expect(menu.getAttribute("aria-haspopup")).toBe("menu");
+  act(() => menu.click());
+  expect(menu.getAttribute("aria-expanded")).toBe("true");
+  act(() => document.querySelector<HTMLElement>('[role="menuitem"]')!.click());
+  act(() => close.click());
+  expect(calls).toEqual(["save", "copy", "close"]);
+});
+
+test("vertical levels use native range semantics and disabled split buttons block both actions", () => {
+  const values: number[] = [];
+  const host = mount(<>
+    <GlassLevelSlider orientation="vertical" aria-label="Volume" defaultValue={20}
+      onValueChange={n => values.push(n)} icon="V" />
+    <GlassSplitButton disabled label="Add" menuLabel="More" onAction={() => values.push(-1)}>
+      <GlassMenuItem>Insert</GlassMenuItem>
+    </GlassSplitButton>
+  </>);
+  const range = host.querySelector("input")!;
+  expect(range.getAttribute("aria-orientation")).toBe("vertical");
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(range, "65");
+    range.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  expect(range.parentElement!.style.getPropertyValue("--lg-fill")).toBe("65%");
+  for (const button of host.querySelectorAll("button")) expect(button.disabled).toBe(true);
+  expect(values).toEqual([65]);
+});

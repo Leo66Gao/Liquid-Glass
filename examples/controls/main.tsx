@@ -6,7 +6,7 @@ import {
   GlassGauge, GlassProgress, GlassActivityIndicator,
   GlassScene, GlassSidebar, GlassSlider, GlassStepper, GlassSwitch, GlassSegmented,
   GlassSegmentedItem, GlassSheet, GlassSheetPopup, GlassSheetTrigger, GlassSheetTitle,
-  GlassSheetClose, GlassSurface, GlassDatePicker, GlassNotificationStack,
+  GlassSheetClose, GlassInspector, GlassSplitButton, GlassMenuItem, GlassLevelSlider, GlassDatePicker, GlassNotificationStack,
 } from "mizu-glass/react";
 import "./style.css";
 
@@ -44,7 +44,7 @@ function Lab() {
         <GlassSidebar aria-label="Palette" header={<strong>Palette</strong>} value={palette} onValueChange={change}
           items={palettes.map(([name,a,b,c]) => ({label:name,value:name,
             icon:<i style={{background:`linear-gradient(135deg,${c},${b},${a})`}}/>}))}/>
-        <GlassSurface className="controls" radius={28}>
+        <GlassInspector className="controls" radius={28} title="Composition">
           <div className="row">Rotation <output>{angle}°</output></div>
           <GlassSlider aria-label="Rotation" value={angle} step={1} max={180} onValueChange={rotate}/>
           <div className="row">Layers <output>{layers}</output>
@@ -90,12 +90,20 @@ function Lab() {
                 <GlassToggleButton pressed={lines} onPressedChange={show}>Outlines</GlassToggleButton>
                 <label>Rotation · {angle}° <GlassProgress max={180} value={angle} /></label>
                 <label>Layers · {layers} <GlassGauge min={1} max={14} value={layers} /></label>
+                <GlassSplitButton label="Reset rotation" menuLabel="Rotation presets" onAction={()=>rotate(0)}>
+                  {[45,90,135].map(n=><GlassMenuItem key={n} onSelect={()=>rotate(n)}>{n}°</GlassMenuItem>)}
+                </GlassSplitButton>
+                <div className="row">
+                  <GlassLevelSlider orientation="vertical" aria-label="Layer level" icon="≡"
+                    min={1} max={14} value={layers} onValueChange={count}/>
+                  <GlassLevelSlider aria-label="Rotation level" icon="↻" max={180} value={angle} onValueChange={rotate}/>
+                </div>
                 <div className="row">Activity preview <GlassActivityIndicator /></div>
               </div>
               <GlassSheetClose>Done</GlassSheetClose>
             </GlassSheetPopup>
           </GlassSheet>
-        </GlassSurface>
+        </GlassInspector>
       </div>
       <DeviceCheck/>
     </main>

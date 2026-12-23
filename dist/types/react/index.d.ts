@@ -56,3 +56,6 @@ export { GlassNotification, GlassNotificationStack } from "./notification";
 export type { GlassNotificationProps, GlassNotificationStackProps } from "./notification";
 export { GlassTextField, GlassComboBox, GlassCheckbox, GlassRadio, GlassToggleButton, GlassProgress, GlassGauge, GlassActivityIndicator, } from "./form-controls";
 export type { GlassTextFieldProps, GlassComboBoxProps, GlassChoiceProps, GlassToggleButtonProps, } from "./form-controls";
+export { GlassInspector, type GlassInspectorProps } from "./inspector";
+export { GlassSplitButton, type GlassSplitButtonProps } from "./split-button";
+export { GlassLevelSlider, type GlassLevelSliderProps } from "./level-slider";

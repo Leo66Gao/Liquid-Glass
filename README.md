@@ -601,3 +601,25 @@ Label text fields, progress indicators and gauges with a label or aria-label.
   800 ms cycle recorded from AppKit. Reduced motion leaves the indicator still.
 
 See the Controls sheet in the Motion Lab.
+
+### Inspectors, split actions and level sliders
+
+The [controls example](examples/controls/main.tsx) uses a nonmodal `GlassInspector` as a detail pane.
+Give it a `title`, optional `footer` and an `onClose` callback for a dismiss button. The parent
+owns visibility and restores focus. Place the inspector at the trailing edge using logical layout.
+Short sidebars support dragging directly between button rows. Overflowing lists preserve touch scrolling.
+
+Use `GlassSplitButton` for one default action and a menu of alternatives. The primary
+button runs `onAction`. The adjacent button opens the menu with a click or Down Arrow.
+Use `GlassLevelSlider` for a thick continuous fill, optionally with a decorative icon.
+It uses a native range input, increases upward in vertical mode and follows text direction
+horizontally. Use `--lg-level-color` and `--lg-level-height` to customize it.
+
+```tsx
+<GlassInspector title="Playback">
+  <GlassLevelSlider aria-label="Volume" orientation="vertical" defaultValue={60} icon="♪" />
+  <GlassSplitButton label="Play" menuLabel="Playback options" onAction={play}>
+    <GlassMenuItem onSelect={shuffle}>Shuffle</GlassMenuItem>
+  </GlassSplitButton>
+</GlassInspector>
+```

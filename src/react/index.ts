@@ -143,3 +143,6 @@ export {
 export type {
   GlassTextFieldProps, GlassComboBoxProps, GlassChoiceProps, GlassToggleButtonProps,
 } from "./form-controls";
+export { GlassInspector, type GlassInspectorProps } from "./inspector";
+export { GlassSplitButton, type GlassSplitButtonProps } from "./split-button";
+export { GlassLevelSlider, type GlassLevelSliderProps } from "./level-slider";
