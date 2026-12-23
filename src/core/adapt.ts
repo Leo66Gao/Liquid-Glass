@@ -296,13 +296,14 @@ export function stepAdapt(
   }
   // Decide on the target (the decision shouldn't lag the reading more than the hold), show it
   // with the crossfade. The first reading decides at once: the glass has shown nothing yet.
+  const fixedTone = input.kind === "regular" && !input.flips;
   const wanted = resolveTone(input, target ?? shown, state.tone);
   let tone = state.tone;
   let pending: Appearance | null = null;
   let pendingFor = 0;
   if (wanted !== state.tone) {
     pendingFor = (state.pending === wanted ? state.pendingFor : 0) + seconds;
-    if (!state.shown || input.tintTone || pendingFor >= TONE_HOLD_S) {
+    if (fixedTone || !state.shown || input.tintTone || pendingFor >= TONE_HOLD_S) {
       tone = wanted;
       pendingFor = 0;
     } else {
@@ -325,7 +326,7 @@ export function stepAdapt(
   // The first decision shows at once: there was nothing to fade from.
   const wantLabels = tone === "dark" ? 1 : 0;
   let labels = state.labels;
-  if (reducedMotion || !state.shown) labels = wantLabels;
+  if (fixedTone || reducedMotion || !state.shown) labels = wantLabels;
   else if (labels !== wantLabels) {
     labels = toward(labels, wantLabels);
     if (labels !== wantLabels) moving = true;

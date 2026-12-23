@@ -101,3 +101,12 @@ test("strongly tinted glass takes the label tone its tint needs, whatever is beh
   expect(toneOver("#0088ff40", "light").tone).toBe("light");
   expect(toneOver("#0088ff40", "dark").tone).toBe("dark");
 });
+
+test("fixed regular glass changes its labels on the same frame as the appearance", () => {
+  const prior = { ...initialAdapt("light"), shown: dusk, target: dusk };
+  const input = { ...control, flips: false, appearance: "dark" } as const;
+  const dark = stepAdapt(prior, input, 1 / 120, false).state;
+  expect(dark).toMatchObject({ tone: "dark", mix: 1, labels: 1, pending: null });
+  const light = stepAdapt(dark, { ...input, appearance: "light" }, 1 / 120, false).state;
+  expect(light).toMatchObject({ tone: "light", mix: 0, labels: 0, pending: null });
+});

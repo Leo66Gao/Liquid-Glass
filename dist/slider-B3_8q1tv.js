@@ -117,12 +117,12 @@ function rn(e, t, n, r) {
 			ie.some((e) => Math.abs(r[e] - a[e]) > .004) ? (o = r, s = !0) : o = a;
 		}
 	}
-	let c = at(t, a ?? o, e.tone), l = e.tone, u = null, d = 0;
-	c !== e.tone && (d = (e.pending === c ? e.pendingFor : 0) + i, !e.shown || t.tintTone || d >= .35 ? (l = c, d = 0) : (u = c, s = !0));
-	let f = +((t.kind === "clear" || !t.flips ? t.appearance : l) === "dark"), m = i / p, h = (e, t) => t > e ? Math.min(t, e + m) : Math.max(t, e - m), g = e.mix;
-	r || !t.flips || !e.shown ? g = f : g !== f && (g = h(g, f)) !== f && (s = !0);
-	let _ = +(l === "dark"), v = e.labels;
-	return r || !e.shown ? v = _ : v !== _ && (v = h(v, _)) !== _ && (s = !0), o === e.shown && l === e.tone && g === e.mix && v === e.labels && u === e.pending && d === e.pendingFor ? {
+	let c = t.kind === "regular" && !t.flips, l = at(t, a ?? o, e.tone), u = e.tone, d = null, f = 0;
+	l !== e.tone && (f = (e.pending === l ? e.pendingFor : 0) + i, c || !e.shown || t.tintTone || f >= .35 ? (u = l, f = 0) : (d = l, s = !0));
+	let m = +((t.kind === "clear" || !t.flips ? t.appearance : u) === "dark"), h = i / p, g = (e, t) => t > e ? Math.min(t, e + h) : Math.max(t, e - h), _ = e.mix;
+	r || !t.flips || !e.shown ? _ = m : _ !== m && (_ = g(_, m)) !== m && (s = !0);
+	let v = +(u === "dark"), y = e.labels;
+	return c || r || !e.shown ? y = v : y !== v && (y = g(y, v)) !== v && (s = !0), o === e.shown && u === e.tone && _ === e.mix && y === e.labels && d === e.pending && f === e.pendingFor ? {
 		state: e,
 		moving: s
 	} : {
@@ -130,11 +130,11 @@ function rn(e, t, n, r) {
 			...e,
 			target: a,
 			shown: o,
-			tone: l,
-			mix: g,
-			labels: v,
-			pending: u,
-			pendingFor: d
+			tone: u,
+			mix: _,
+			labels: y,
+			pending: d,
+			pendingFor: f
 		},
 		moving: s
 	};
