@@ -517,8 +517,11 @@ const css = `
 }
 [data-lg-sheet] > [data-lg-dialog-content]{height:100%;padding:0;overflow:hidden;color-scheme:light}
 [data-lg-sheet]:is([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone]))>[data-lg-dialog-content]{color-scheme:dark}
+/* The overlay's own padding stops at the sheet, which keeps its distance from the edges itself. */
+:where([data-lg-dialog-overlay]:has(>[data-lg-sheet])){padding:env(safe-area-inset-top) 0 0}
+:where([data-lg-sheet]){box-sizing:border-box;max-width:calc(100% - 2 * var(--lg-sheet-inset,8px));margin-bottom:calc(var(--lg-sheet-inset,8px) - var(--lg-sheet-under,0px))}
 [data-lg-sheet-body]:first-child{padding-top:20px}
-[data-lg-sheet-body]{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:0 20px 20px}
+[data-lg-sheet-body]{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:0 20px calc(max(20px,env(safe-area-inset-bottom)) + var(--lg-sheet-under,0px))}
 [data-lg-grabber]{display:grid;place-items:center;flex:none;height:44px;cursor:ns-resize;touch-action:none;user-select:none;outline-offset:-5px}
 [data-lg-grabber]::before{content:"";width:36px;height:5px;border-radius:4px;background:currentColor;opacity:.4}
 [data-lg-grabber]:is(:focus-visible,:hover,:active)::before{opacity:1}

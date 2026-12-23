@@ -23,7 +23,6 @@ import { createPortal } from "react-dom";
 import type { Appearance, MaterialKind, Rect, Shape } from "../protocol";
 import { createSpring, springSet, springTo, stepSpring, type Spring } from "../core/spring";
 import { holdControls } from "./panel-morph";
-import { contentBlur, setFilter } from "../motion/menu";
 import { panelSampleHz, playTracks } from "../scene/ios/panel";
 import { ActionButton, GlassButton } from "./button";
 import type { GlassButtonProps } from "./button";
@@ -51,12 +50,11 @@ export type DialogActionsDirection = "horizontal" | "vertical";
 // (1 + x) exp(-x) = .001, x = omega * duration.
 const ALERT_DURATION = 0.404;
 const ALERT = { dampingRatio: 1, response: (2 * Math.PI * ALERT_DURATION) / 9.233413476 };
-export const SHIFT_OPEN = { dampingRatio: 0.82, response: 0.32 };
-const SHIFT_CLOSE = { dampingRatio: 0.96, response: 0.19 };
-const ALPHA_OPEN = { dampingRatio: 1, response: 0.16 };
-const ALPHA_CLOSE = { dampingRatio: 1, response: 0.135 };
-const SCRIM_OPEN = { dampingRatio: 1, response: 0.22 };
-const SCRIM_CLOSE = { dampingRatio: 1, response: 0.15 };
+/**
+ * UISheetPresentationController, recorded frame by frame: opening, changing detent and closing
+ * all follow this spring, within a point. The sheet only slides. It neither fades nor blurs.
+ */
+export const SHEET = { dampingRatio: 1, response: 0.34 };
 
 interface DialogMotion {
   readonly scale: Spring;
@@ -74,12 +72,17 @@ function createDialogMotion(shiftFrom = 0): DialogMotion {
   };
 }
 
+/** The sheet has left the screen and the scrim has cleared. */
+const gone = (motion: DialogMotion) =>
+  motion.shift.target - motion.shift.value < 1 && motion.scrim.value <= 0.008;
+
 function aimDialogMotion(motion: DialogMotion, opening: boolean, instant: boolean, shiftExit = 0) {
   const sheet = shiftExit !== 0;
   springTo(motion.scale, 1, ALERT);
-  springTo(motion.shift, opening ? 0 : shiftExit, opening ? SHIFT_OPEN : SHIFT_CLOSE);
-  springTo(motion.alpha, Number(opening), sheet ? (opening ? ALPHA_OPEN : ALPHA_CLOSE) : ALERT);
-  springTo(motion.scrim, Number(opening), sheet ? (opening ? SCRIM_OPEN : SCRIM_CLOSE) : ALERT);
+  springTo(motion.shift, opening ? 0 : shiftExit, SHEET);
+  if (sheet) springSet(motion.alpha, 1);
+  else springTo(motion.alpha, Number(opening), ALERT);
+  springTo(motion.scrim, Number(opening), sheet ? SHEET : ALERT);
   if (instant) {
     springSet(motion.scale, motion.scale.target);
     springSet(motion.shift, motion.shift.target);
@@ -96,8 +99,7 @@ function stepDialogMotion(motion: DialogMotion, dt: number): boolean {
   return moving;
 }
 
-// Keep a sheet's slide, fade and backdrop on the same timeline, with the original
-// independent spring parameters. Sample a copy so reversals can resume in place.
+// Keep a sheet's slide and backdrop on the same timeline. Sample a copy so reversals can resume in place.
 function sheetFrames(state: DialogMotion, opening: boolean) {
   const sample = {
     scale: { ...state.scale },
@@ -116,9 +118,8 @@ function sheetFrames(state: DialogMotion, opening: boolean) {
     const settled = opening
       ? Math.abs(sample.shift.value) < 0.05 &&
         Math.abs(sample.shift.velocity) < 1 &&
-        sample.scrim.value >= 0.998 &&
-        sample.alpha.value >= 0.998
-      : sample.alpha.value <= 0.008 && sample.scrim.value <= 0.008;
+        sample.scrim.value >= 0.998
+      : gone(sample);
     if (settled || i === panelSampleHz - 1) {
       for (const spring of Object.values(sample)) springSet(spring, spring.target);
       frames.push(read());
@@ -419,7 +420,6 @@ function DialogPanel({
       const dy = state.shift.value;
       const a = clamp01(state.alpha.value);
       const scrimAlpha = clamp01(state.scrim.value);
-      const blur = sheet && opening ? 3.2 * (1 - a) : 0;
 
       if (scrim.current) glideStyle(scene, scrim.current, { opacity: String(scrimAlpha) });
 
@@ -449,7 +449,6 @@ function DialogPanel({
             still || live ? "" : `translate3d(0,${dy.toFixed(2)}px,0) scale(${s.toFixed(4)})`,
           opacity: a >= 0.998 ? "" : String(a),
         });
-        setFilter(inner, contentBlur(blur, a));
       } else {
         // A sheet travels beyond the canvas, so move the whole surface as in CSS fallback.
         glideStyle(scene, node, {
@@ -459,7 +458,6 @@ function DialogPanel({
         glideStyle(scene, inner, null);
         if (inner.style.transform) inner.style.transform = "";
         if (inner.style.opacity) inner.style.opacity = "";
-        setFilter(inner, contentBlur(blur, a));
       }
     };
 
@@ -523,7 +521,7 @@ function DialogPanel({
       apply();
       if (
         !moving ||
-        (sheet && !opening && state.alpha.value <= 0.008 && state.scrim.value <= 0.008)
+        (sheet && !opening && gone(state))
       ) {
         finish();
         return false;

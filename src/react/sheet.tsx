@@ -1,7 +1,7 @@
 import { useGlassHaptic } from "./haptics";
 import { useRef, useState } from "react";
 import { createSpring, springSet, springTo, stepSpring } from "../core/spring";
-import { GlassDialogPopup, SHIFT_OPEN, useDialog, type GlassDialogPopupProps } from "./dialog";
+import { GlassDialogPopup, SHEET, useDialog, type GlassDialogPopupProps } from "./dialog";
 import { captureDrag, prefersReducedMotion, runMotion, useControllable, useGlassScene, useIsomorphicLayoutEffect } from "./hooks";
 
 export { GlassDialog as GlassSheet, GlassDialogTrigger as GlassSheetTrigger,
@@ -54,8 +54,7 @@ export function GlassSheetPopup({
       return;
     }
     if (state.value === selected) return;
-    // Reuse the dialog's existing vertical spring. No new iOS timing estimate.
-    springTo(state, selected, SHIFT_OPEN);
+    springTo(state, selected, SHEET);
     let last = performance.now();
     return runMotion(scene, now => {
       const moving = stepSpring(state, Math.max(0, now-last)/1000);
@@ -73,8 +72,13 @@ export function GlassSheetPopup({
     grab.current = null;
     setHeld(false);
   };
+  // Eight points from the edges at the smallest stop, closing up evenly until a full sheet meets them.
+  const full = stops[stops.length-1] === 1 && stops.length > 1
+    ? Math.max(0, Math.min(1, (height-stops[0])/(1-stops[0]))) : 0;
   return <GlassDialogPopup {...props} placement="bottom" width={width} radius={radius}
-    data-lg-sheet="" style={{ ...style, height: height*100+"%", } as React.CSSProperties} solid={Math.max(0, 2 * height - 1)}>
+    data-lg-sheet="" style={{ ...style, "--lg-sheet-inset": 8*(1-full)+"px",
+      // A full sheet runs its lower corners off the edge.
+      "--lg-sheet-under": radius*full+"px", height: `calc(${height*100}% + var(--lg-sheet-under))`, } as React.CSSProperties} solid={Math.max(0, 2 * height - 1)}>
     {stops.length > 1 && <div role="slider" aria-label={resizeLabel} tabIndex={0}
       aria-orientation="vertical" aria-valuemin={stops[0]*100} aria-valuemax={stops[stops.length-1]*100}
       aria-valuenow={height*100} aria-valuetext={Math.round(height*100)+"%"} data-lg-grabber=""
@@ -90,7 +94,7 @@ export function GlassSheetPopup({
         const panel = e.currentTarget.closest<HTMLElement>("[data-lg-sheet]");
         if (!panel?.offsetHeight) return;
         captureDrag(e.currentTarget,e.pointerId);
-        grab.current = { id:e.pointerId, y:e.clientY, start:height, available:panel.offsetHeight/height };
+        grab.current = { id:e.pointerId, y:e.clientY, start:height, available:panel.parentElement!.clientHeight };
         springSet(motion.current,height);
         setHeld(true);
       }}
