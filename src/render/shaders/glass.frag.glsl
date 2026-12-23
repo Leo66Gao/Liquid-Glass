@@ -222,9 +222,9 @@ vec3 frostAt(vec2 local) {
 
 // The backdrop with the slight softness sharp glass has, under half a point.
 vec3 softAt(vec2 local) {
-  const float r = 0.42;
-  return 0.25 * (sharpAt(local + vec2(r, r)) + sharpAt(local + vec2(-r, r))
-               + sharpAt(local + vec2(r, -r)) + sharpAt(local - vec2(r, r)));
+  // Turned off the axes, so straight lines fade in four even steps instead of two.
+  return 0.25 * (sharpAt(local + vec2(0.2, 0.6)) + sharpAt(local + vec2(-0.6, 0.2))
+               + sharpAt(local + vec2(-0.2, -0.6)) + sharpAt(local + vec2(0.6, -0.2)));
 }
 
 vec3 behindAt(vec2 local) {
@@ -232,12 +232,18 @@ vec3 behindAt(vec2 local) {
   return softAt(local);
 }
 
-// A haze too narrow for the frost's cells: two rings around the ray.
+// A haze too narrow for the frost's cells: a Gaussian of 2.25 px. Its 16 samples are spaced so
+// that they also follow the Gaussian along each axis, which keeps straight lines free of steps.
 vec3 hazeAt(vec2 local) {
-  return 0.125 * (sharpAt(local + vec2(1.5, 0.0)) + sharpAt(local - vec2(1.5, 0.0))
-                + sharpAt(local + vec2(0.0, 1.5)) + sharpAt(local - vec2(0.0, 1.5))
-                + sharpAt(local + vec2(2.3, 2.3)) + sharpAt(local - vec2(2.3, 2.3))
-                + sharpAt(local + vec2(2.3, -2.3)) + sharpAt(local - vec2(2.3, -2.3)));
+  vec3 sum = sharpAt(local + vec2(-4.361, -1.356)) + sharpAt(local + vec2(-3.086, 3.086))
+           + sharpAt(local + vec2(-2.364, 1.356)) + sharpAt(local + vec2(-1.818, -1.818))
+           + sharpAt(local + vec2(-1.356, -0.184)) + sharpAt(local + vec2(-0.942, -4.361))
+           + sharpAt(local + vec2(-0.555, 1.818)) + sharpAt(local + vec2(-0.184, -0.555))
+           + sharpAt(local + vec2(0.184, -2.364)) + sharpAt(local + vec2(0.555, 0.184))
+           + sharpAt(local + vec2(0.942, 2.364)) + sharpAt(local + vec2(1.356, 4.361))
+           + sharpAt(local + vec2(1.818, -0.942)) + sharpAt(local + vec2(2.364, 0.942))
+           + sharpAt(local + vec2(3.086, -3.086)) + sharpAt(local + vec2(4.361, 0.555));
+  return sum / 16.0;
 }
 
 // The veil's wider frost: four reads of the one frost, which spread it from 5 to about 6.
@@ -248,9 +254,9 @@ vec3 veilAt(vec2 local) {
 }
 
 // The direction the rim bends light in. Corners turn it earlier than the outline itself does,
-// as a circle a third larger would. Capsules and circles already are that circle.
+// as a circle about half as large again would (measured on nine shapes). Capsules and circles already are that circle.
 vec2 bendNormal(vec2 p, Field f) {
-  float R = min(1.36 * f.r, min(f.h.x, f.h.y));
+  float R = min(1.55 * f.r, min(f.h.x, f.h.y));
   vec2 rel = p - f.c;
   vec2 q = abs(rel) - f.h + R;
   if (min(q.x, q.y) <= 0.0) return f.n;
@@ -292,9 +298,16 @@ vec3 gammaOf(vec3 v) {
   return mix(v * 12.92, 1.055 * pow(v, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, v));
 }
 
+vec3 toP3(vec3 v) {
+  return gammaOf(clamp(TO_P3 * linearOf(clamp(v, 0.0, 1.0)), 0.0, 1.0));
+}
+vec3 fromP3(vec3 v) {
+  return gammaOf(clamp(FROM_P3 * linearOf(v), 0.0, 1.0));
+}
+
 // The face's tone. Dark glass first holds bright content down, keeping its color.
 vec3 face(vec3 seen) {
-  seen = gammaOf(clamp(TO_P3 * linearOf(clamp(seen, 0.0, 1.0)), 0.0, 1.0));
+  seen = toP3(seen);
   float l = dot(seen, LUMA_P3);
   if (uFace.z > 0.0) {
     float c = clamp(1.0 - l * uFace.z, 0.0, 1.0);
@@ -302,13 +315,26 @@ vec3 face(vec3 seen) {
     l *= c;
   }
   seen = clamp(vec3(uFace.x + uFace.y * l) + (seen - l) * uFace.w, 0.0, 1.0);
-  return gammaOf(clamp(FROM_P3 * linearOf(seen), 0.0, 1.0));
+  return fromP3(seen);
 }
 
-// Colored glass keeps some of the light and dark of what is behind it.
+// Tinted glass is a richer version of the tint, in P3. Light glass darkens it by what is behind,
+// dark glass lifts it. Fitted to ten tints of NSButton's glass over black, gray and white.
+const mat3 TINT_LIGHT = mat3(1.335, -0.088, -0.086, -0.247, 1.187, -0.064, 0.002, -0.021, 1.205);
+const mat3 TINT_DARK = mat3(1.277, -0.038, -0.008, -0.194, 1.12, -0.072, 0.018, 0.038, 1.198);
+vec3 tintedP3(vec3 seen, vec4 tint) {
+  vec3 base = toP3(tint.rgb);
+  float behind = dot(seen, LUMA_P3);
+  if (uOptics.x > 0.5) {
+    base = TINT_DARK * base - 0.087;
+    base += (1.0 - base) * 0.179 * behind;
+  } else {
+    base = TINT_LIGHT * base * (0.554 + 0.392 * behind) - 0.028;
+  }
+  return mix(seen, clamp(base, 0.0, 1.0), tint.a);
+}
 vec3 tinted(vec3 seen, vec4 tint) {
-  float l = dot(seen, LUMA);
-  return mix(seen, clamp(tint.rgb * (0.75 + 0.5 * l), 0.0, 1.0), tint.a);
+  return fromP3(tintedP3(toP3(seen), tint));
 }
 #endif
 
@@ -412,10 +438,19 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
     seen = mix(seen, frostAt(at + f.n * outer), 0.6 * (1.0 - within));
   }
   seen = face(seen * (1.0 - uParams.y));
-  if (uTint.a > 0.0) seen = tinted(seen, uTint);
-  if (f.tint.a > 0.0) seen = tinted(seen, f.tint);
-  seen = pressLight(seen, f.light, tabLift);
-  vec3 lit = edgeLight(seen, f.n, f.d);
+  vec3 lit;
+  if (max(uTint.a, f.tint.a) > 0.0) {
+    // The light is added before the color leaves P3, or it would gray the edge of a strong tint.
+    seen = toP3(seen);
+    if (uTint.a > 0.0) seen = tintedP3(seen, uTint);
+    if (f.tint.a > 0.0) seen = tintedP3(seen, f.tint);
+    seen = pressLight(seen, f.light, tabLift);
+    lit = fromP3(edgeLight(seen, f.n, f.d));
+    seen = fromP3(seen);
+  } else {
+    seen = pressLight(seen, f.light, tabLift);
+    lit = edgeLight(seen, f.n, f.d);
+  }
   // The deep interior shortcut in groundAt assumes this band stays within EDGE_DEPTH.
   float depth = min(12.0, 0.6 * halfMin);
   if (uParams.x > 0.0 && within < depth) lit = mix(lit, ambientRim(lit, p, f, 1.0 - within / depth), uParams.x);
@@ -534,7 +569,7 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
 #endif
       // A refracted ray covers a wider footprint on the underlying bar. Fade
       // its silhouette across that footprint to avoid a hard RGB contour.
-      float footprint = 0.8 * uPixel + spread;
+      float footprint = 0.55 * uPixel + spread;
       cover = (1.0 - smoothstep(-footprint, footprint, f.d)) * f.alpha;
       dark = edgeLine(p, f.n, f.d) * f.alpha * (uPixel / (uPixel + spread));
       dark *= 1.0 - 0.8 * tabLift;
@@ -550,6 +585,17 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       dark += (1.0 - cover - dark) * uParams.z * shade * f.alpha;
     }
     if (cover > 0.0) body = bodyColor(p, f, tabLift);
+    // Light tinted glass ends in a darker line of its own color, all the way round.
+    float tint = uOptics.x > 0.5 ? 0.0 : max(uTint.a, f.tint.a);
+    float line = tint > 0.0 && spread == 0.0 ? tint * (coverage(f.d - 0.5) - coverage(f.d)) * f.alpha : 0.0;
+    if (line > 0.0) {
+      Field inside = f;
+      inside.d = -EDGE_DEPTH;
+      vec3 rim = 0.79 * bodyColor(p, inside, tabLift);
+      body = (body * cover + rim * line) / (cover + line);
+      cover += line;
+      dark *= 1.0 - tint;
+    }
   }
   if (cover > 0.0) {
     float selected = 0.0;

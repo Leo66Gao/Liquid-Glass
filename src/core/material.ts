@@ -21,10 +21,10 @@ export interface MaterialOptions {
   readonly height: number;
   readonly tint: Rgba | null;
   /**
-   * Glass that floats above the content (menus, popovers, dialogs) casts the deeper shadow
-   * those cast.
+   * Glass that floats above the content (menus, dialogs) casts the deeper shadow those cast;
+   * "popover" is the closer one of a popover with a tip.
    */
-  readonly floating?: boolean;
+  readonly floating?: Floating;
   /** How tinted regular glass is (see `TintAmount`). Default: "default", 0.5. */
   readonly tintAmount?: TintAmount;
   /**
@@ -33,6 +33,9 @@ export interface MaterialOptions {
    */
   readonly shadowLift?: number;
 }
+
+/** Glass above the content, and which shadow it casts. */
+export type Floating = boolean | "popover";
 
 /**
  * How tinted regular glass is: from 0, "clear" (more of what is behind shows through), to 1,
@@ -112,13 +115,13 @@ export function resolveMaterial(options: MaterialOptions): Material {
     };
   }
 
-  const panel = options.floating ? 1 : panelAmount(shorter);
-  const size = options.floating ? Math.max(shorter, 160) : shorter;
+  const panel = panelAmount(shorter);
+  const size = shorter;
   const lifted = clamp01(options.shadowLift ?? 0);
   const shadow = options.floating
-    ? floatingShadow(dark)
+    ? floatingShadow(dark, options.floating === "popover")
     : lifted > 0
-      ? mixShadow(restingShadow(panel), floatingShadow(dark), lifted)
+      ? mixShadow(restingShadow(panel), floatingShadow(dark, false), lifted)
       : restingShadow(panel);
   // A flat fill thickens the face as it is tinted: white on light glass, near black on dark.
   const flat = dark ? 0.5 * high : 0.2 * low + 0.3 * high;
@@ -130,7 +133,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
     frost: FROST,
     ...rim(shorter, false),
     bleed: panel * (dark ? 0.8 : 0.5),
-    sharp: 1 - ramp(size, 64, 100),
+    sharp: 1 - ramp(size, 64, 136),
     lighten: lerp(0.675, 0.9, low) * (dark ? -1 : 1),
     fill: 0.5 * low + 0.5 * high,
     lift: black * (1 - flat) + (dark ? black : 1) * flat,
@@ -167,9 +170,11 @@ function mixShadow(a: BoxShadow, b: BoxShadow, t: number): BoxShadow {
   };
 }
 
-/** An open panel's shadow. */
-function floatingShadow(dark: boolean): BoxShadow {
-  return { x: 0, y: 8, blur: 48, spread: 0, color: [0, 0, 0, dark ? 0.18 : 0.12] };
+/** An open menu's shadow, or a popover's: closer and tighter. */
+function floatingShadow(dark: boolean, popover: boolean): BoxShadow {
+  return popover
+    ? { x: 0, y: 5.5, blur: 16, spread: 0, color: [0, 0, 0, dark ? 0.3 : 0.25] }
+    : { x: 0, y: 10.5, blur: 34, spread: 0, color: [0, 0, 0, dark ? 0.27 : 0.24] };
 }
 
 /**

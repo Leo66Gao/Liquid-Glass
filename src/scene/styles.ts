@@ -72,8 +72,8 @@ const css = `
 :where([data-lg-surface],[data-lg-fallback]):where([data-lg-tone=dark],[data-lg-appearance=dark]:not([data-lg-tone])){color:var(--lg-label-dark,#fff);color-scheme:dark}
 :where([data-lg-surface],[data-lg-fallback]):where([data-lg-tone=light],[data-lg-appearance=light]:not([data-lg-tone])){color:var(--lg-label-light,#000);color-scheme:light}
 :where([data-lg-button]){position:relative;-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--lg-button-gap,4px);box-sizing:border-box;min-height:var(--lg-button-height,28px);padding:0 var(--lg-button-padding,10px);margin:0;border:0;border-radius:var(--lg-button-radius,999px);background:none;color:inherit;font:inherit;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-[data-lg-prominent]{--lg-prominent-tint:#005dcc;--lg-label-light:white;--lg-label-dark:white}
-[data-lg-prominent][data-lg-appearance=dark]{--lg-prominent-tint:#0082ff}
+[data-lg-prominent]{--lg-prominent-tint:#007aff;--lg-label-light:white;--lg-label-dark:white}
+[data-lg-prominent][data-lg-appearance=dark]{--lg-prominent-tint:#007aff}
 [data-lg-tip-anchor]{display:inline-flex;max-width:100%}
 :where([data-lg-button-face]){display:inline-flex;align-items:inherit;justify-content:inherit;gap:inherit;min-width:0}
 /* Keep the DOM thumb visible while there is no lens to replace it. */

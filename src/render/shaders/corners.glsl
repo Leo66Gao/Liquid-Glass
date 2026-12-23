@@ -146,8 +146,8 @@ float cornerDistance(Corner c, float bezel, out vec2 normal) {
 }
 
 float coverage(float d) {
-  // A soft pixel footprint in local units, including at fractional display scales.
-  return 1.0 - smoothstep(-0.8 * uPixel, 0.8 * uPixel, d);
+  // One pixel's footprint in local units, as crisp as Apple's own edge.
+  return 1.0 - smoothstep(-0.55 * uPixel, 0.55 * uPixel, d);
 }
 
 // Coverage of a thin stroke that fades from the boundary toward positive d. Average

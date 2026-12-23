@@ -36,7 +36,7 @@ import {
   tintTone,
 } from "../core/adapt";
 import { materialReach, resolveMaterial } from "../core/material";
-import type { TintAmount } from "../core/material";
+import type { Floating, TintAmount } from "../core/material";
 import type { RadiusSpec } from "../core/geometry";
 import { capsuleRadii, fromDomRect, resolveRadii } from "../core/geometry";
 import type { RenderClient } from "../render/client";
@@ -131,7 +131,7 @@ export interface SurfaceOptions {
   /** The height of the tallest lifted lens the surface shows, so its shadow ring fits. */
   readonly lensHeight?: number;
   /** Glass floating above content (menus, popovers, dialogs): panel look and deeper shadow. */
-  readonly floating?: boolean;
+  readonly floating?: Floating;
   /**
    * Light or dark glass for this surface whatever the scene's appearance (a media viewer that
    * is always dark). Default: the scene's.
@@ -278,7 +278,7 @@ interface SurfaceRecord {
     bleed: number | null;
     overhang: number;
     lensHeight: number;
-    floating: boolean;
+    floating: Floating;
     appearance: Appearance | null;
     body: boolean;
     adaptive: boolean | null;
@@ -398,7 +398,7 @@ interface MaterialInputs {
   width: number;
   height: number;
   tint: Rgba | null;
-  floating: boolean;
+  floating: Floating;
   exiting: boolean;
   flipping: boolean;
   mix: number;
@@ -556,7 +556,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     record.options.appearance === null &&
     record.options.tint === null &&
     record.options.body &&
-    isSmall(record.size.width, record.size.height, record.options.floating);
+    isSmall(record.size.width, record.size.height, !!record.options.floating);
   /** Frame counter for dynamic tint caching (re-resolved at most once per frame per surface). */
   let tintFrame = 0;
   const resolvedTintOf = (
@@ -1447,7 +1447,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     // Popups become inert at dismissal, before the first return frame. Keep the
     // normal bleed below so dropping the shadow never resizes the worker canvas.
     const exiting =
-      floating && record.element.hasAttribute("inert") && record.element.matches(PANELS);
+      !!floating && record.element.hasAttribute("inert") && record.element.matches(PANELS);
     const adapts = adaptsOf(record);
     const { mix, shown, tone, labels } = record.adapt;
     const levels = adapts ? shown : null;

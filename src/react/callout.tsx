@@ -122,7 +122,7 @@ export function useCalloutSurface({
     surface,
   } = useGlassSurface({
     radius,
-    floating: true,
+    floating: "popover",
     appearance,
     material,
     tint,
