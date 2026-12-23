@@ -569,3 +569,9 @@ Pass items newest first. The first is visible until the reader expands the list.
 The parent owns dismissal and timing. Use `expanded` and `onExpandedChange` to control it,
 or render one `GlassNotification` directly. Only the message is a live status.
 These are in-app messages and never request operating system notification access.
+
+Tab drags commit the visible column under the release point immediately. Overshooting
+the ends lands on the outer tab. A diagonal drag that starts on the tab bar stays with
+the bar. A tap can drift slightly without interrupting the traveling lens. Drag release
+lowers the lens immediately, while taps keep their lift animation. These are web gesture
+rules. The Mac segmented control has no equivalent lifted tab lens.

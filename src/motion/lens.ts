@@ -5,7 +5,7 @@ import { clamp, fitRadii, fromBox, resolveRadii, scaleRadii } from "../core/geom
 import { createSpring, springSet, springTo, stepSpring } from "../core/spring";
 import type { SpringParams } from "../core/spring";
 
-import { lens as config, lensHover } from "./constants";
+import { lens as config, lensHover, thumb } from "./constants";
 import { rubberBand } from "../core/rubber-band";
 import { createDeform } from "./deform";
 import { createLensLift } from "./lift";
@@ -149,7 +149,7 @@ export function createLensMachine(
   }
 
   function hit(px: number) {
-    if (!quiet) return tabAt(layout.segments, selected, px);
+    if (!quiet) return tabAt(layout.segments, px);
     let best = selected,
       distance = Infinity;
     layout.segments.forEach((r, i) => {
@@ -241,7 +241,10 @@ export function createLensMachine(
       }
       if (next >= 0) contact.highlighted = next;
       if (!quiet && !reduced()) platter.move({ x: point.x - bar.x, y: point.y - bar.y });
-      if (delta === 0 && !contact.dragged) return;
+      // A tiny mouse wobble (including fractional pointerup coordinates) must
+      // not replace an in-flight tap spring with an immediate position write.
+      if (!contact.dragged && (delta === 0 || (!quiet && next === contact.index &&
+          Math.abs(delta) <= thumb.tapSlop && x.active))) return;
       contact.dragged = true;
       const raw = centre(contact.index) + delta;
       const edge = clamp(raw, first(), last());
@@ -253,7 +256,7 @@ export function createLensMachine(
     },
     release(commit, now = performance.now()) {
       if (!contact) return selected;
-      const { highlighted } = contact;
+      const { highlighted, dragged } = contact;
       contact = null;
       if (!quiet) platter.release();
       if (commit && !layout.disabled?.[highlighted] && layout.segments[highlighted]) {
@@ -262,8 +265,8 @@ export function createLensMachine(
       }
       travel(selected, centre(selected), config.settle);
       waitingForArrival =
-        !quiet && lift.raised && Math.abs(x.value - x.target) >= config.releaseDistance;
-      if (!waitingForArrival) lift.release(now);
+        !quiet && !dragged && lift.raised && Math.abs(x.value - x.target) >= config.releaseDistance;
+      if (!waitingForArrival) lift.release(now, !quiet && dragged);
       return selected;
     },
     select(index, animate = true) {

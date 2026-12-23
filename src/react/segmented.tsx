@@ -216,8 +216,7 @@ export function GlassSegmented({
     if (!measured || !engine || !bar) return null;
     const index = Math.max(0, measured.values.indexOf(valueRef.current ?? ""));
     selectionColor.current = engine.resolveColor("var(--_lg-selection, #0091ff)", bar) ?? undefined;
-    // Each tab extends four points beyond the column. The selected
-    // item has priority within the resulting overlap.
+    // The pill extends four points past each column. Hit testing splits the overlap.
     const layout = tabBar
       ? {
           ...measured.layout,
@@ -337,7 +336,7 @@ export function GlassSegmented({
     if (disabled) return false;
     const machine = relayout();
     if (!machine) return false;
-    const index = tabBar ? tabAt(slots.current, machine.selected, point.x) : segmentAt(point);
+    const index = tabBar ? tabAt(slots.current, point.x) : segmentAt(point);
     if (index === null || index < 0 || layoutRef.current?.layout.disabled?.[index]) return false;
     machine.press(index, point);
     wake();

@@ -1,3 +1,4 @@
 import type { Rect } from "../protocol";
-/** UiUi TabBar::itemAtPosition gives the committed tab priority in overlapping frames. */
-export declare function tabAt(slots: readonly Rect[], selected: number, x: number): number;
+/** Split overlapping pill margins at the visible column boundary, also in RTL.
+ * During capture the first and last columns extend beyond the bar. */
+export declare function tabAt(slots: readonly Rect[], x: number): number;

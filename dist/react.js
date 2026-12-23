@@ -1,5 +1,5 @@
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p } from "react";
-import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-CXXdoYkN.js";
+import { C as m, D as h, O as g, P as _, T as v, a as y, b, d as x, f as S, i as C, j as w, k as T, n as E, r as D, t as O, w as k, x as A } from "./range-C6DwE6xD.js";
 import { Fragment as j, jsx as M, jsxs as N } from "react/jsx-runtime";
 import { createPortal as P } from "react-dom";
 // src/react/haptics.ts
@@ -289,9 +289,9 @@ function en(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var tn = null, nn = null, rn = () => tn ??= Promise.all([
-	import("./engine-Pm1mCfww.js"),
+	import("./engine-rIwaNlpQ.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-hHkreeuY.js")
+	import("./capture-CymS8Q6T.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), nn = e), (e) => {
 	throw tn = null, e;
 }), an = () => {
@@ -3763,7 +3763,7 @@ function og({ value: e, defaultValue: t = null, onValueChange: n, kind: r = "tab
 		if (i) return !1;
 		let t = ct();
 		if (!t) return !1;
-		let n = F ? C(tt.current, t.selected, e.x) : tn(e);
+		let n = F ? C(tt.current, e.x) : tn(e);
 		return n === null || n < 0 || X.current?.layout.disabled?.[n] ? !1 : (t.press(n, e), Z(), !0);
 	}, rn = (e) => {
 		it.current !== e && (it.current = e, J.current?.hover(e), Z());

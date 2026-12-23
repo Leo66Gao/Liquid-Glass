@@ -118,15 +118,15 @@ test("regular and clear glass have different circular profiles, capped at 20 and
   }
 });
 
-test("the selected tab wins each overlapping hit region, including in RTL", () => {
+test("tab hit regions divide the overlap at the visual boundary, including in RTL", () => {
   for (const positions of [
     [4, 90, 176],
     [176, 90, 4],
   ]) {
     const row = positions.map((x) => ({ x, y: 4, width: 94, height: 54 }));
-    expect(tabAt(row, 1, 94)).toBe(1);
-    expect(tabAt(row, 1, 180)).toBe(1);
-    expect(tabAt(row, 1, 270)).toBe(-1);
+    expect(tabAt(row, 94)).toBe(1);
+    expect(tabAt(row, 180)).toBe(positions[0] === 4 ? 2 : 0);
+    expect(tabAt(row, 270)).toBe(positions[0] === 4 ? 2 : 0);
   }
 });
 

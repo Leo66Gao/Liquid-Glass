@@ -53,8 +53,8 @@ export function createLensLift(small: boolean) {
       retarget(size, 1, small ? rise : large);
       retarget(material, 1, small ? rise : large);
     },
-    release(now: number) {
-      if (size.target === 1) lowerAt = Math.max(now, raisedAt + 220);
+    release(now: number, dragged = false) {
+      if (size.target === 1) lowerAt = dragged ? now : Math.max(now, raisedAt + 220);
       advance(now);
     },
     reset(raised: boolean) {

@@ -369,12 +369,12 @@ for (const profile of ["segmented", "tabBar"] as const) {
   });
 }
 
-test("a tab drag retains the last highlighted item when the pointer leaves the row", () => {
+test("a tab drag past the row lands on the end tab even if a move was skipped", () => {
   const { press, move, release } = setup({ profile: "tabBar" });
   press(0);
   move(150);
   move(450);
-  expect(release()).toBe(1);
+  expect(release()).toBe(2);
 });
 
 test("only a grab of the selected segment continues beyond the 70px margin", () => {
@@ -388,4 +388,27 @@ test("only a grab of the selected segment continues beyond the 70px margin", () 
   press(1);
   machine.move({ x: 250, y: 200 });
   expect(release()).toBe(2);
+});
+
+test("one pixel of release drift preserves the entire tap trajectory", () => {
+  const tap = (delta: number) => {
+    const m = createLensMachine(tabs, 0, { profile: "tabBar" });
+    m.press(2, { x: 209, y: 29 }, 0);
+    m.advance(.016, 16);
+    m.move({ x: 209 + delta, y: 28 });
+    expect(m.dragging).toBe(false);
+    expect(m.release(true, 16)).toBe(2);
+    return m.advance(.016, 32).lens;
+  };
+  expect(tap(1)).toEqual(tap(0));
+  expect(centreOf(tap(-1))).toBeLessThan(129);
+});
+
+test("a fast drop commits on release and starts lowering before the tap hold ends", () => {
+  const m = createLensMachine(tabs, 0, { profile: "tabBar" });
+  m.press(0, { x: 49, y: 29 }, 0);
+  m.move({ x: 95, y: -40 });
+  m.advance(.1, 100);
+  expect(m.release(true, 100)).toBe(1);
+  expect(m.advance(.1, 200).lift).toBeLessThan(.7);
 });
