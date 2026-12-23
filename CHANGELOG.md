@@ -10,6 +10,15 @@
 - On an iPhone, popovers, sheets, alert buttons, the slider's knob and the selected tab have Apple's exact
   corners, and notifications are as see-through as Apple's. Sheets and dialogs take a `lowerRadius`.
 - Notifications can show a `time`.
+- New: `GlassDatePicker` (calendar, time and month wheels) and `GlassEditMenu` (Cut, Copy, Paste over a
+  selection), both measured on iOS 27.3.
+- On an iPhone, action sheets open from their button, a held context menu lifts what it belongs to
+  off the darkened page, toolbars have Apple's touch size, a clear main button stays clear, and
+  steppers and page dots are plain unless given a `material` or `tint`, as Apple's are.
+- iPhone shadows, menu blur in the dark and the light on clear glass match Apple's more closely.
+- Faster on iPhones: shaders are ready sooner, nothing eases needlessly at the start, and dragging a
+  control no longer redraws glass that doesn't show it. Pages scrolling under frosted glass no longer
+  refresh in steps.
 - Changing `platform` on a scene that is already up changes every component in it.
 - Pop-ups show the switches, sliders and segments beneath them.
 - Holding a control on an iPhone no longer brings up the text magnifier, and one-frame flashes of

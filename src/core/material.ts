@@ -135,7 +135,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
   // An iPhone's banner is a control's glass, faint shadow included. A Mac's is a panel's.
   const banner = options.floating === "banner";
   const shadow = options.floating && !(banner && options.touch)
-    ? floatingShadow(dark, options.floating)
+    ? floatingShadow(dark, options.floating, !!options.touch)
     : lifted > 0
       ? mixShadow(restingShadow(panel), floatingShadow(dark, true), lifted)
       : restingShadow(panel);
@@ -185,6 +185,18 @@ export function resolveMaterial(options: MaterialOptions): Material {
     hairline: banner ? (dark ? 0.6 : 0.27) : dark ? 0.237 : 0.233,
     hairlineCap: dark ? -3 : -8,
     shadow,
+    // An iPhone's menu blurs wider, in slightly quieter colors. (Measured on iOS 27.3.)
+    ...(options.touch && options.floating === true && !common.dim && !common.solid
+      ? {
+          frost: 9,
+          spread: 21,
+          saturation: (dark ? 1.2 : 1) * (1 - flat),
+          ...(!dark && {
+            lift: black * (1 - flat) + flat + 0.01,
+            gain: (white - black) * (1 - flat) - 0.022,
+          }),
+        }
+      : null),
   };
 }
 
@@ -211,8 +223,13 @@ function mixShadow(a: BoxShadow, b: BoxShadow, t: number): BoxShadow {
 }
 
 /** An open menu's shadow, a popover's (closer and tighter) or a notification's (lighter). */
-function floatingShadow(dark: boolean, floating: Floating): BoxShadow {
+function floatingShadow(dark: boolean, floating: Floating, touch = false): BoxShadow {
   if (floating === "banner") return { x: 0, y: 10, blur: 34, spread: 0, color: [0, 0, 0, dark ? 0.185 : 0.135] };
+  // An iPhone's shadows are fainter, and the same over any background. (Measured on iOS 27.3.)
+  if (touch)
+    return floating === "popover"
+      ? { x: 0, y: 6, blur: 26, spread: 0, color: [0, 0, 0, dark ? 0.145 : 0.098] }
+      : { x: 0, y: 10.5, blur: 34, spread: 0, color: [0, 0, 0, dark ? 0.17 : 0.113] };
   return floating === "popover"
     ? { x: 0, y: 5.5, blur: 16, spread: 0, color: [0, 0, 0, dark ? 0.3 : 0.25] }
     : { x: 0, y: 10.5, blur: 34, spread: 0, color: [0, 0, 0, dark ? 0.27 : 0.24] };

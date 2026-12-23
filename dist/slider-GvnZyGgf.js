@@ -1,5 +1,5 @@
-import { a as e, i as t, l as n, n as r, r as i, t as a, u as o } from "./backdrop-DqFkYEKE.js";
-import { B as s, C as c, D as l, H as u, J as d, L as f, M as p, N as m, P as h, Q as g, S as _, U as v, V as y, W as b, Y as x, _ as S, a as C, b as w, d as T, f as E, g as D, h as O, i as k, j as A, k as j, l as M, m as ee, p as te, q as ne, u as re, v as ie, y as N, z as ae } from "./range-BqYh7BUP.js";
+import { a as e, i as t, l as n, n as r, r as i, t as a, u as o } from "./backdrop-CY_EKhvS.js";
+import { B as s, C as c, D as l, H as u, J as d, L as f, M as p, N as m, P as h, Q as g, S as _, U as v, V as y, W as b, Y as x, _ as S, a as C, b as w, d as T, f as E, g as D, h as O, i as k, j as A, k as j, l as M, m as ee, p as te, q as ne, u as re, v as ie, y as N, z as ae } from "./range-BnKaRKhb.js";
 // src/core/material.ts
 var P = (e) => Math.min(1, Math.max(0, e)), F = (e, t, n) => e + (t - e) * n;
 function oe(e, t) {
@@ -43,7 +43,7 @@ function ce(e) {
 	}
 	let d = e.floating === "banner" && !e.touch ? Math.max(160, o) : o, f = function(e) {
 		return P((e - 64) / 96);
-	}(d), p = P(e.shadowLift ?? 0), m = e.floating === "banner", h = e.floating && !(m && e.touch) ? de(a, e.floating) : p > 0 ? ue(le(f), de(a, !0), p) : le(f), g = a ? .5 * l : .2 * c + .3 * l, _ = a ? F(.125, .108, f) : .407, v = a ? 1.125 : F(.995, 1.05, f);
+	}(d), p = P(e.shadowLift ?? 0), m = e.floating === "banner", h = e.floating && !(m && e.touch) ? de(a, e.floating, !!e.touch) : p > 0 ? ue(le(f), de(a, !0), p) : le(f), g = a ? .5 * l : .2 * c + .3 * l, _ = a ? F(.125, .108, f) : .407, v = a ? 1.125 : F(.995, 1.05, f);
 	if (e.floating === "sidebar") {
 		let [e, t, n, r] = a ? [
 			.092,
@@ -96,7 +96,16 @@ function ce(e) {
 		sheen: 0,
 		hairline: m ? a ? .6 : .27 : a ? .237 : .233,
 		hairlineCap: a ? -3 : -8,
-		shadow: h
+		shadow: h,
+		...e.touch && e.floating === !0 && !u.dim && !u.solid ? {
+			frost: 9,
+			spread: 21,
+			saturation: (a ? 1.2 : 1) * (1 - g),
+			...!a && {
+				lift: _ * (1 - g) + g + .01,
+				gain: (v - _) * (1 - g) - .022
+			}
+		} : null
 	};
 }
 function le(e) {
@@ -128,7 +137,7 @@ function ue(e, t, n) {
 		]
 	};
 }
-function de(e, t) {
+function de(e, t, n = !1) {
 	return t === "banner" ? {
 		x: 0,
 		y: 10,
@@ -139,6 +148,28 @@ function de(e, t) {
 			0,
 			0,
 			e ? .185 : .135
+		]
+	} : n ? t === "popover" ? {
+		x: 0,
+		y: 6,
+		blur: 26,
+		spread: 0,
+		color: [
+			0,
+			0,
+			0,
+			e ? .145 : .098
+		]
+	} : {
+		x: 0,
+		y: 10.5,
+		blur: 34,
+		spread: 0,
+		color: [
+			0,
+			0,
+			0,
+			e ? .17 : .113
 		]
 	} : t === "popover" ? {
 		x: 0,
@@ -980,7 +1011,7 @@ function is(a = {}) {
 	d.mark("liquid-glass:scene");
 	let p = es("(prefers-color-scheme: dark)"), m = es("(prefers-reduced-motion: reduce)"), g = es("(pointer: fine)"), v = a.toneFlips ?? "auto", y = a.platform ?? "auto", x = () => y === "auto" ? !u && g.matches ? "mac" : "ios" : y, S = () => s.setAttribute("data-lg-platform", x());
 	S();
-	let C = es("(pointer: coarse)"), E = a.appearance ?? "auto", k = a.material ?? "regular", A = a.tintAmount, j = a.backdrop, M = a.adaptive ?? !0, te = a.specular ?? !1, ie = (e) => e.options.specular ?? te, N = () => E === "auto" ? p.matches ? "dark" : "light" : E, P = (e) => e.options.appearance ?? N(), F = (e) => e.options.adaptive ?? M, oe = (e) => v === !0 && (e.options.material ?? k) === "regular" && e.options.appearance === null && e.options.tint === null && e.options.body && function(e, t, n) {
+	let C = es("(pointer: coarse)"), E = a.appearance ?? "auto", k = a.material ?? "regular", A = a.tintAmount, j = a.backdrop, M = a.adaptive ?? !0, te = a.specular ?? !1, ie = (e) => e.options.specular ?? te, N = () => E === "auto" ? p.matches ? "dark" : "light" : E, P = (e) => e.options.appearance ?? N(), F = (e) => (v === !0 || x() === "mac") && (e.options.adaptive ?? M), oe = (e) => v === !0 && (e.options.material ?? k) === "regular" && e.options.appearance === null && e.options.tint === null && e.options.body && function(e, t, n) {
 		return !n && Math.min(e, t) <= dt;
 	}(e.size.width, e.size.height, !!e.options.floating), se = 0, le = (e) => {
 		let t = e.options.tint, n = e.tintCache;
@@ -1945,7 +1976,7 @@ function is(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), ns ? ds(ns.createRenderClient, ns.createCapture) : Promise.all([import("./client-DgSiOOxC.js"), import("./capture-DCvTK_oc.js")]).then(([e, t]) => {
+	return Q.wake(), ns ? ds(ns.createRenderClient, ns.createCapture) : Promise.all([import("./client-DbymsAb9.js"), import("./capture-B9I8YJUR.js")]).then(([e, t]) => {
 		rs(e.createRenderClient, t.createCapture), ds(e.createRenderClient, t.createCapture);
 	}, (e) => sd(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }

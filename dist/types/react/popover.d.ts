@@ -29,4 +29,15 @@ export interface GlassPopoverPopupProps extends Omit<GlassCalloutProps, "pointAt
     /** Keep expensive contents mounted but hidden between openings. Default: false. */
     keepMounted?: boolean;
 }
-export declare function GlassPopoverPopup({ container, ...props }: GlassPopoverPopupProps): import("react").ReactPortal | null;
+interface PanelProps extends Omit<GlassPopoverPopupProps, "container"> {
+    /** Shift along the trigger, and the room kept from the window's edges, px. */
+    inset?: {
+        readonly along: number;
+        readonly margin: number;
+    };
+}
+export declare function GlassPopoverPopup(props: GlassPopoverPopupProps): import("react").JSX.Element;
+/** The popover's panel, over the page. */
+export declare function PopoverPanel({ container, ...props }: PanelProps & {
+    container?: HTMLElement | null;
+}): import("react").ReactPortal | null;

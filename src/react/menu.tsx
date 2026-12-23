@@ -33,6 +33,7 @@ import {
   syncFaceProxy,
   type PanelGeometry,
 } from "./panel-morph";
+import { liftPlace, liftRegion, type Lift } from "./context-lift";
 import { fixedContainer, frameOf, intoFrame } from "./fixed-frame";
 import { animateSubmenu, DISMISS_MS, recede, SEED, submenuFrame } from "./submenu-motion";
 import { GlassButton, useActionPress } from "./button";
@@ -753,6 +754,9 @@ function MenuPanel({
 
   /** What the open panel's position is relative to; undefined until it's looked up. */
   const container = useRef<HTMLElement | null>(undefined);
+  /** On an iPhone a context menu opens under what was held, lifted off the page. */
+  const lifts = !mac && !menu.sub && !!menu.point;
+  const lift = useRef<(Lift & { readonly from: Rect }) | null>(null);
   /** Where the panel is, written to its style; also read by the morph. */
   const place = useCallback(() => {
     const node = panel.current;
@@ -824,9 +828,20 @@ function MenuPanel({
     );
     if (menu.sub)
       node.style.transformOrigin = parent ? "50% 0%" : next.side === "left" ? "100% 0%" : "0% 0%";
-    const left = Math.round(next.left);
+    if (lifts && !lift.current && anchorElement) {
+      const from = intoFrame(frame, anchorElement.getBoundingClientRect());
+      const to = liftPlace(from, size, frame, rtl);
+      if (to) lift.current = { ...to, from };
+    }
+    const lifted = lifts ? lift.current : null;
+    const left = Math.round(lifted?.menu.left ?? next.left);
     let placedTop = next.top;
-    if (parent) {
+    if (lifted) {
+      placedTop = lifted.menu.top;
+      const { item } = lifted;
+      const x = Math.min(item.x + item.width, Math.max(item.x, anchor.x));
+      anchor = { x, y: placedTop, width: 0, height: 0 };
+    } else if (parent) {
       placedTop = Math.min(
         Math.max(margin, anchor.y),
         frame.height - margin - next.maxHeight,
@@ -898,6 +913,7 @@ function MenuPanel({
     menu.stacked,
     menu.trigger,
     menu.point,
+    lifts,
     side,
     align,
     offset,
@@ -951,6 +967,22 @@ function MenuPanel({
       observer?.disconnect();
     };
   }, [shown, place, menu.trigger]);
+
+  const raised = useRef<ReturnType<typeof liftRegion> | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    const at = lift.current;
+    const region = menu.trigger.current;
+    if (!shown || !lifts || !at || !region || !panel.current) return;
+    raised.current = liftRegion(region, panel.current, at.from, at.item);
+    return () => {
+      raised.current?.remove();
+      raised.current = null;
+      lift.current = null;
+    };
+  }, [shown, lifts, menu.point, menu.trigger]);
+  useIsomorphicLayoutEffect(() => {
+    if (!menu.open) raised.current?.drop();
+  }, [menu.open]);
 
   const popupTint = useRef(tint);
   useIsomorphicLayoutEffect(() => {

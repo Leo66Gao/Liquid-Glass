@@ -21,6 +21,7 @@ import {
   useGlassEngine,
   useGlassScene,
   useGlassSurface,
+  macLike,
   useMergedRef,
   useSurfaceMotion,
 } from "./hooks";
@@ -75,7 +76,7 @@ export function GlassButton({
   specular,
   material,
   variant = "plain",
-  tint = variant === "prominent" ? "var(--lg-prominent-tint)" : undefined,
+  tint: ownTint,
   radius,
   labelsInGlass,
   bleed,
@@ -99,6 +100,15 @@ export function GlassButton({
   const scene = useGlassScene();
   const group = useContext(GroupContext);
   const behind = useBehindModal();
+  // On an iPhone a main button of clear glass stays clear, as Apple's there, with a dark label.
+  const veiled = variant === "prominent" && material === "clear" && !macLike(scene);
+  const prominent = variant === "prominent" && !veiled;
+  const tint =
+    ownTint === undefined && variant === "prominent"
+      ? veiled
+        ? "var(--_lg-clear-main)"
+        : "var(--lg-prominent-tint)"
+      : ownTint;
   const {
     ref: surfaceRef,
     surface,
@@ -229,7 +239,8 @@ export function GlassButton({
       type={type}
       ref={mergedRef}
       data-lg-button=""
-      data-lg-prominent={(variant === "prominent" && !behind) || undefined}
+      data-lg-veiled={veiled || undefined}
+      data-lg-prominent={(prominent && !behind) || undefined}
       data-lg-colorless={behind ? (tint ? "tint" : "") : undefined}
       onPointerDown={chain((event: PointerEvent<HTMLButtonElement>) => {
         if (event.defaultPrevented || event.button !== 0 || pointer.current !== null) return;

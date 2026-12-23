@@ -10,4 +10,8 @@ export interface GlassStepperProps extends Omit<GlassSurfaceProps, "as" | "defau
     decrementLabel?: string;
     incrementLabel?: string;
 }
+/**
+ * Minus and plus. On an iPhone it is Apple's there: plain, not glass. Give it a `material` or a
+ * `tint` for glass.
+ */
 export declare function GlassStepper({ value, defaultValue, onValueChange, min, max, step, disabled, decrementLabel, incrementLabel, ...props }: GlassStepperProps): import("react").JSX.Element;

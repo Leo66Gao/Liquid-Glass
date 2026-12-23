@@ -15,11 +15,14 @@ const float SQUIRCLE_ROOT = 1.28847051;
 const float SQUIRCLE_M1 = 1.38235843;
 const float SQUIRCLE_K1 = -0.0616609565;
 const float SQUIRCLE_K2 = 0.5811269;
+// The same for an iPhone's corners, traced on iOS 27.3: they meet the straight edges sooner.
+const float TOUCH_SQUIRCLE = 0.72;
 
 // A transition of smoothing s, at polar angle psi from the edge's own axis: rho / r and its
 // derivative with psi. psi runs from the arc's end (pi/2 - pi/4 s) to the edge (pi/2 + atan s).
 vec2 transition(float s, float psi) {
   bool squircle = abs(s - SQUIRCLE) < 1e-6;
+  bool softer = abs(s - TOUCH_SQUIRCLE) < 1e-6;
   float pa = squircle ? SQUIRCLE_PA : HALF_PI - 0.7853982 * s;
   vec2 result = vec2(1.0, 0.0);
   if (s >= 1e-3 && psi > pa) {
@@ -30,6 +33,12 @@ vec2 transition(float s, float psi) {
       m1 = SQUIRCLE_M1;
       k1 = SQUIRCLE_K1;
       k2 = SQUIRCLE_K2;
+    } else if (softer) {
+      invSpan = 0.840682488;
+      root = 1.23223374;
+      m1 = 1.0553429;
+      k1 = -0.10354961;
+      k2 = 0.370867846;
     } else {
       float span = HALF_PI + atan(s) - pa;
       invSpan = 1.0 / span;
@@ -85,7 +94,7 @@ Corner cornerOf(vec2 p, vec4 box, vec4 radii, vec4 splits, float smoothing) {
   c.r = min(r, min(shareX, shareY));
   float qr = rel.x < 0.0 ? (rel.y < 0.0 ? radii.x : radii.w) : (rel.y < 0.0 ? radii.y : radii.z);
   c.quadrant = min(qr, min(h.x, h.y));
-  float most = SQUIRCLE * clamp(smoothing, 0.0, 1.0);
+  float most = (uTouch > 0.5 ? TOUCH_SQUIRCLE : SQUIRCLE) * clamp(smoothing, 0.0, 1.0);
   // Smoothing along the horizontal edge (it eases into the top or bottom) and the vertical one.
   c.sTop = c.r > 1e-3 ? clamp(shareX / c.r - 1.0, 0.0, most) : 0.0;
   c.sSide = c.r > 1e-3 ? clamp(shareY / c.r - 1.0, 0.0, most) : 0.0;

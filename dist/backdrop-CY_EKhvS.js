@@ -1,4 +1,4 @@
-import "./range-BqYh7BUP.js";
+import "./range-BnKaRKhb.js";
 // src/core/color.ts
 var e = [
 	0,
@@ -357,8 +357,8 @@ function z(e, t) {
 	}
 	return !0;
 }
-function B(e) {
-	let t = e.rect, n = Math.max(e.magnify, .05), r = n < 1 ? (1 / n - 1) * Math.max(t.width, t.height) * .5 : 0, i = Math.min(t.width, t.height), a = e.expansion ?? e.lift, o = 0;
-	return e.role === "body" && (o = Math.max(60, .25 * i)), e.role === "thumb" && (o = Math.abs(50 - 41 * a) * e.lift), e.role === "lens" && (o = e.selectionLens ? (9 * Math.abs(a) + i / 19) * e.lift : .101 * i * e.lift), 4 + r + o;
+function B(e, t = !0) {
+	let n = e.rect, r = Math.max(e.magnify, .05), i = r < 1 ? (1 / r - 1) * Math.max(n.width, n.height) * .5 : 0, a = Math.min(n.width, n.height), o = e.expansion ?? e.lift, s = 0;
+	return e.role === "body" && (s = Math.max(t ? 60 : 0, .25 * a)), e.role === "thumb" && (s = Math.abs(50 - 41 * o) * e.lift), e.role === "lens" && (s = e.selectionLens ? (9 * Math.abs(o) + a / 19) * e.lift : .101 * a * e.lift), 4 + i + s;
 }
 export { b as a, g as c, z as i, h as l, E as n, y as o, C as r, e as s, B as t, v as u };

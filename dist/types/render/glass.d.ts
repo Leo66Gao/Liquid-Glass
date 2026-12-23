@@ -14,9 +14,9 @@ export interface ShapeSet {
 export declare function arrangeShapes(surface: SurfaceFrame): ShapeSet;
 /**
  * Where a surface reads its backdrop, in its local CSS px: every shape with room for the
- * colour fringes and for a lens that shows a little more than it covers.
+ * colour fringes and for a lens that shows a little more than it covers (see `backdropMargin`).
  */
-export declare function readBounds(set: ShapeSet): Box;
+export declare function readBounds(set: ShapeSet, reflections?: boolean): Box;
 /**
  * Shader specialization by shape composition. Keeps each variant small so D3D11/FXC compiles
  * 10x faster and executes without dynamic shape loops or dead thumb/bar branches.
@@ -111,11 +111,11 @@ export declare class GlassPass {
     /** Queue the programs needed together before the first blocking link check. */
     prepare(set: ShapeSet): void;
     /**
-     * Start linking the first variant of `order` (see `warmOrder`) that is neither linked nor
-     * linking. Returns whether one was started; false once every one of them has been.
+     * Start linking what in `order` (see `warmOrder`) is neither linked nor linking. Returns
+     * whether any was started; false once every one of them has been.
      *
-     * Where links can be watched they run in the background and `settle` takes them in, so nothing
-     * waits for them. Elsewhere the link is finished here, holding the worker until it is done:
+     * Where links can be watched all start at once, run in the background and `settle` takes them
+     * in, so nothing waits for them. Elsewhere only the first is started, and the link is finished here, holding the worker until it is done:
      * call it only while the worker is idle.
      */
     warmNext(order: readonly GlassVariant[]): boolean;

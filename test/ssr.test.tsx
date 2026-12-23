@@ -3,6 +3,9 @@ import { renderToString } from "react-dom/server";
 import { expect, test, vi } from "vite-plus/test";
 import {
   GlassActionSheet,
+  GlassDatePicker,
+  GlassEditMenu,
+  GlassEditMenuItem,
   GlassActionSheetTrigger,
   GlassActionSheetPopup,
   GlassMorph,
@@ -195,4 +198,14 @@ test("all exported components render cleanly under Node SSR with zero warnings",
     errors.mockRestore();
     warns.mockRestore();
   }
+});
+
+test("a date picker and a edit menu render on a server", () => {
+  const html = renderToString(
+    <>
+      <GlassDatePicker mode="date-time" locale="en-GB" defaultValue={new Date(2026, 11, 23, 18, 0)} />
+      <GlassEditMenu open at={{ x: 0, y: 0 }}><GlassEditMenuItem>Copy</GlassEditMenuItem></GlassEditMenu>
+    </>,
+  );
+  expect(html).toContain("23 Dec 2026");
 });

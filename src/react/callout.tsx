@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, RefObject } from "react";
+import type { Floating } from "../core/material";
 import type { Appearance, MaterialKind, Radii, Rect, Shape } from "../protocol";
 import {
   macLike,
@@ -135,7 +136,9 @@ export function useCalloutSurface({
   adaptive,
   ref,
   held,
+  floating = "popover",
 }: GlassCalloutProps & {
+  floating?: Floating;
   /** Shapes a popover draws while it opens or closes, in place of the resting ones. */
   held?: RefObject<Shape[] | null>;
 }) {
@@ -145,7 +148,7 @@ export function useCalloutSurface({
     surface,
   } = useGlassSurface({
     radius,
-    floating: "popover",
+    floating,
     appearance,
     material,
     tint,

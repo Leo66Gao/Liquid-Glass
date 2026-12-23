@@ -470,7 +470,8 @@ export class DisplayList {
     let y1 = 0;
     if (item) {
       const r = item.rect;
-      const reach = reachOf(item);
+      // The painter may grow boxes by their anti-aliasing, and ink may leave a text's box.
+      const reach = reachOf(item) + (item.kind === "box" ? 4 : 32);
       x0 = r.x - reach;
       y0 = r.y - reach;
       x1 = r.x + r.width + reach;
@@ -498,12 +499,8 @@ export class DisplayList {
    */
   pageStamp(read: Box, offsets: Float32Array): number {
     if (!this.damage.length) return this.damageFloor;
-    // Item boxes may grow a little in the painter (shadows, anti-aliasing).
     const reads = !isEmpty(read);
-    const left = read[0] - 32;
-    const top = read[1] - 32;
-    const right = read[2] + 32;
-    const bottom = read[3] + 32;
+    const [left, top, right, bottom] = read;
     // Versions rise along `damage`, so the newest entry that touches `read` is the stamp.
     for (let at = this.damage.length - 1; at >= 0; at -= 1) {
       const entry = this.damage[at];
@@ -547,7 +544,7 @@ export class DisplayList {
       const dx = offsets[group.scroller * 4] ?? 0;
       const dy = offsets[group.scroller * 4 + 1] ?? 0;
       if (read) {
-        // As in `pageStamp`: the painter may grow boxes a little.
+        // The painter may grow boxes a little.
         let x0 = Math.max(read[0] - 32, group.x0 + dx);
         let y0 = Math.max(read[1] - 32, group.y0 + dy);
         let x1 = Math.min(read[2] + 32, group.x1 + dx);

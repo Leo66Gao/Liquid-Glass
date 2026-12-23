@@ -175,13 +175,13 @@ function mergeRadius(a: Shape, b: Shape): number {
 
 /**
  * Where a surface reads its backdrop, in its local CSS px: every shape with room for the
- * colour fringes and for a lens that shows a little more than it covers.
+ * colour fringes and for a lens that shows a little more than it covers (see `backdropMargin`).
  */
-export function readBounds(set: ShapeSet): Box {
+export function readBounds(set: ShapeSet, reflections = true): Box {
   let box: Box = EMPTY;
   for (const shape of set.shapes) {
     const r = shape.rect;
-    const margin = backdropMargin(shape);
+    const margin = backdropMargin(shape, reflections);
     box = union(
       box,
       fromRect(r.x - margin, r.y - margin, r.width + 2 * margin, r.height + 2 * margin),
@@ -519,23 +519,27 @@ export class GlassPass {
   }
 
   /**
-   * Start linking the first variant of `order` (see `warmOrder`) that is neither linked nor
-   * linking. Returns whether one was started; false once every one of them has been.
+   * Start linking what in `order` (see `warmOrder`) is neither linked nor linking. Returns
+   * whether any was started; false once every one of them has been.
    *
-   * Where links can be watched they run in the background and `settle` takes them in, so nothing
-   * waits for them. Elsewhere the link is finished here, holding the worker until it is done:
+   * Where links can be watched all start at once, run in the background and `settle` takes them
+   * in, so nothing waits for them. Elsewhere only the first is started, and the link is finished here, holding the worker until it is done:
    * call it only while the worker is idle.
    */
   warmNext(order: readonly GlassVariant[]): boolean {
     if (this.gl.isContextLost()) return false;
+    let started = false;
     for (const wanted of order) {
       const variant = this.resolve(wanted);
       if (this.programs[variant] || this.pending[variant] || this.failed[variant]) continue;
       this.begin(variant);
+      started = true;
+      // In the background they link side by side, so the last is ready about as soon as the first.
+      if (this.parallel && variant !== GlassVariant.Extended) continue;
       if (!this.parallel) this.settle();
       return true;
     }
-    return false;
+    return started;
   }
 
   /**

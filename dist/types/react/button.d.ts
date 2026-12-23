@@ -29,7 +29,7 @@ export interface GlassButtonProps extends ComponentPropsWithRef<"button"> {
  * A real `<button>` that is glass. A mouse press swells and lights it at once, as on a Mac, whatever
  * its material or tint. A touch press stretches with the finger and rebounds.
  */
-export declare function GlassButton({ specular, material, variant, tint, radius, labelsInGlass, bleed, appearance, adaptive, pressScale, ref, type, children, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, onKeyDown, onKeyUp, onBlur, ...props }: GlassButtonProps): import("react").JSX.Element;
+export declare function GlassButton({ specular, material, variant, tint: ownTint, radius, labelsInGlass, bleed, appearance, adaptive, pressScale, ref, type, children, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, onKeyDown, onKeyUp, onBlur, ...props }: GlassButtonProps): import("react").JSX.Element;
 /**
  * A native action on an existing piece of glass. Deform its own face without
  * creating a canvas or changing which button receives the click on release.

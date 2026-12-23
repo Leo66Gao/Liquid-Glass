@@ -87,8 +87,9 @@ const IOS_SHRINK_AFTER_FRAMES = 12;
  */
 const DIRECT_AREA = 200_000;
 /**
- * On iOS a change in the glass under a frosted placeholder that its blur hides can wait this
- * long, ms, and then takes turns, one placeholder a frame. The button that opened a popover would
+ * On iOS a change in the glass under a frosted placeholder that its blur hides, or in what only
+ * its rim's reflections show (a slider dragged below a row of buttons), can wait this long, ms,
+ * and then takes turns, one placeholder a frame. The button that opened a popover would
  * otherwise redraw the popover, and with it the glass inside it, on every frame of its own
  * spring: a handful of large placeholders, in the time the button needs to move smoothly.
  * Whatever else changes a placeholder is drawn at once.
@@ -224,6 +225,8 @@ interface ShapeFacts {
   readonly set: ShapeSet;
   /** Local CSS px: where the glass reads, its bodies, and its shapes with the merge and outline. */
   readonly read: Box;
+  /** `read` without the faint light rims take from farther away. */
+  readonly near: Box;
   readonly body: Box;
   readonly inside: Box;
   /** Hash of every shape, and one per arranged shape with its merge (lo, hi, lo, hi, ...). */
@@ -249,6 +252,8 @@ interface Plan {
   readonly read: Box;
   /** Screen CSS px the backdrop must be valid over (reads plus the frost's reach). */
   readonly paint: Box;
+  /** The part of `paint` where a change shows clearly: the rest only tints rims a little. */
+  readonly clear: Box;
   /** Screen CSS px the surface's canvas covers. */
   readonly footprint: Box;
   /** Frost sigma rounded to half px (0: none). */
@@ -411,9 +416,11 @@ export class Renderer {
     // waits to be shown has left it already (see `present`), and the next one clears it.
     const glass = this.gpu?.glass;
     if (!glass || this.gl.isContextLost()) return false;
-    if (glass.settle(quiet)) return true;
-    if (!glass.warmNext(warmOrder(motion))) return false;
-    return true;
+    const order = warmOrder(motion);
+    // In the background every link can start at once; only taking them in waits for quiet.
+    const started = glass.parallel && glass.warmNext(order);
+    if (glass.settle(quiet) || started) return true;
+    return glass.warmNext(order);
   }
 
   /** Whether `start` has yet to take in its programs (false once started, or lost meanwhile). */
@@ -797,7 +804,8 @@ export class Renderer {
       if (this.desynchronized && plan.sigma > 0) {
         const { screen } = plan.surface;
         hash.begin();
-        hash.exact(stamp);
+        hash.exact(this.list.pageStamp(plan.clear, this.lastOffsets));
+        this.list.scrollStamp(0, this.lastOffsets, plan.clear, exact);
         hash.pair(plan.selfLo, plan.selfHi);
         for (const side of [screen.x, screen.y, screen.width, screen.height, plan.dpr])
           hash.exact(side);
@@ -897,7 +905,7 @@ export class Renderer {
         slot.stillHi !== plan.stillHi
       )
         return true;
-      // Only glass under it changed.
+      // Only glass under it changed, or what is far from it.
       if (shiftUnder(plan, plans, slot.under) > HIDDEN_SHIFT) return true;
       waiting.push({ plan, slot });
       return false;
@@ -1948,6 +1956,8 @@ function planSurface(surface: SurfaceFrame, facts: Facts, view: Box, dpr: number
   const { sigma, gamma, frostReach } = facts.material;
   // Frost reaches 2.5 sigma and a cell past what glass reads (see frost.ts).
   const paint = sigma > 0 ? intersect(expand(read, frostReach), view) : read;
+  // Two sigma away the frost takes in too little of a change to see.
+  const near = expand(toScreen(surface, scale, facts.shapes.near), 2 * sigma);
   // The margin is the painter's (see `DisplayList.scrollStamp`).
   const area = expand(reads, sigma > 0 ? frostReach : 0);
   const [top, right, bottom, left] = surface.bleed;
@@ -1968,6 +1978,7 @@ function planSurface(surface: SurfaceFrame, facts: Facts, view: Box, dpr: number
     scale,
     read,
     paint,
+    clear: intersect(near, view),
     footprint,
     sigma,
     gamma,
@@ -2006,7 +2017,8 @@ const shapesOnScreen = ({ surface, scale, facts }: Plan): Box =>
 
 /**
  * How far the glass under `plan` has moved since it was as in `before`, in sigmas of what blurs
- * it: the frost of `plan`, or of a panel in between that it lies on.
+ * it: the frost of `plan`, or of a panel in between that it lies on. Glass that only its rim's
+ * reflections show counts as still.
  */
 function shiftUnder(plan: Plan, plans: readonly Plan[], before: Map<number, Box>): number {
   const own = shapesOnScreen(plan);
@@ -2018,6 +2030,9 @@ function shiftUnder(plan: Plan, plans: readonly Plan[], before: Map<number, Box>
     const was = before.get(lower.surface.id);
     if (!was) return Infinity;
     const is = shapesOnScreen(lower);
+    const reach = lower.facts.material.shadowReach;
+    if (!intersects(expand(is, reach), plan.clear) && !intersects(expand(was, reach), plan.clear))
+      continue;
     let sigma = plan.sigma;
     for (const between of plans)
       if (
@@ -2098,6 +2113,7 @@ function shapeFacts(surface: SurfaceFrame): ShapeFacts {
     shapes: surface.shapes,
     set,
     read: readBounds(set),
+    near: readBounds(set, false),
     body,
     inside,
     lo: part.lo,

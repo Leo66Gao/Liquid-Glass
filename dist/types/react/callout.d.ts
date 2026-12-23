@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef, RefObject } from "react";
+import type { Floating } from "../core/material";
 import type { Appearance, MaterialKind, Radii, Rect, Shape } from "../protocol";
 export interface GlassCalloutProps extends ComponentPropsWithRef<"div"> {
     /**
@@ -43,7 +44,8 @@ export declare function calloutShapes(size: {
  * inside: glass that scrolls its content moves its canvas out of the panel.
  */
 export declare function GlassCallout({ pointAt, radius, material, tint, appearance, adaptive, ref, children, ...rest }: GlassCalloutProps): import("react").JSX.Element;
-export declare function useCalloutSurface({ pointAt, radius, material, tint, appearance, adaptive, ref, held, }: GlassCalloutProps & {
+export declare function useCalloutSurface({ pointAt, radius, material, tint, appearance, adaptive, ref, held, floating, }: GlassCalloutProps & {
+    floating?: Floating;
     /** Shapes a popover draws while it opens or closes, in place of the resting ones. */
     held?: RefObject<Shape[] | null>;
 }): {

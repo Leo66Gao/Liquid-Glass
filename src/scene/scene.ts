@@ -570,7 +570,9 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     appearanceOption === "auto" ? (colorScheme.matches ? "dark" : "light") : appearanceOption;
 
   const lookOf = (record: SurfaceRecord): Appearance => record.options.appearance ?? appearance();
-  const adaptsOf = (record: SurfaceRecord): boolean => record.options.adaptive ?? adaptiveOption;
+  /** An iPhone's glass looks the same over any background, unless the app has it flip. */
+  const adaptsOf = (record: SurfaceRecord): boolean =>
+    (toneFlips === true || platform() === "mac") && (record.options.adaptive ?? adaptiveOption);
   /**
    * Whether a surface flips its tone. Tinted glass keeps its color (its label is drawn for that
    * color), a pinned appearance is pinned, and surfaces without a body (a thumb's lens) have

@@ -25,7 +25,10 @@ vec3 edgeLight(vec3 seen, vec2 n, float d, float gain, vec2 light) {
   float fade = 1.0 - within * 0.125;
   float edge = 0.84 * clamp(1.2 - within, 0.0, 1.0) * clamp((facing - 0.174) / 0.826, 0.0, 1.0);
   float glow = 0.26 * fade * fade * sqrt(fade) * narrow / (1.0 + 3.0 * (1.0 - narrow));
-  return min(seen + gain * (edge + glow) * (light.x + light.y * seen), vec3(1.0));
+  vec3 soft = vec3(glow);
+  // On an iPhone's clear glass the glow can only take up what is left to white: it fades out over bright glass.
+  if (uTouch > 0.5 && uLighting.w >= 0.0) soft *= min(vec3(1.0), (1.0 - seen) / 0.39);
+  return min(seen + gain * (edge + soft) * (light.x + light.y * seen), vec3(1.0));
 }
 
 // The dark line in the half point outside the edge, strongest on the flanks. It darkens what is

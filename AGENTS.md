@@ -58,12 +58,14 @@ export function App() {
 | Switch, slider, plus and minus | `GlassSwitch`, `GlassSlider`, `GlassStepper` |
 | Pick one of a few | `GlassSegmented` |
 | Pick one of many | `GlassSelect` |
+| Pick a date or a time | `GlassDatePicker` |
 | Main navigation | `GlassTabBar` (phone), `GlassSidebar` (desktop), `GlassNavigationBar` (title) |
 | Row of tools | `GlassToolbar` |
 | Actions on click, or on right-click | `GlassMenu`, `GlassContextMenu` |
 | Small panel by a button | `GlassPopover` |
+| Cut, Copy, Paste over selected text | `GlassEditMenu` |
 | Question or warning | `GlassDialog role="alertdialog"` |
-| Choices from the bottom of a phone | `GlassActionSheet` |
+| A few choices about one thing, on a phone | `GlassActionSheet` |
 | Resizable panel from the bottom | `GlassSheet` |
 | Message in a corner, short message with undo | `GlassNotificationStack`, `GlassNotice` |
 | Search, message box | `GlassSearchField`, `GlassComposer` |
@@ -82,6 +84,7 @@ Put these inside the scene.
 <GlassSurface radius={24} style={{ padding: 20 }}>A glass card</GlassSurface>
 <GlassSlider aria-label="Volume" defaultValue={60} min={0} max={100} />
 <GlassStepper aria-label="Copies" min={1} max={9} defaultValue={1} />
+<GlassDatePicker aria-label="Reminder" mode="date-time" onValueChange={(date) => console.log(date)} />
 <GlassToggleButton defaultPressed>Bold</GlassToggleButton>
 <GlassSearchField label="Search" placeholder="Search" />
 ```

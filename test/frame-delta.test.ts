@@ -265,12 +265,14 @@ test("startup never waits for a link where links can be watched, and warms varia
   expect(statusChecks()).toHaveLength(4);
   expect(renderer.linksInBackground).toBe(true);
 
-  // A scene with a switch links its thumbs first; each step only starts or takes in a link.
+  // The first step starts every link side by side and waits for none of them.
   const linked = () => recording.named("linkProgram").length;
+  const checked = statusChecks().length;
   expect(renderer.warm(["thumb"])).toBe(true);
-  expect(linked()).toBe(6);
+  expect(linked()).toBe(9);
   expect(renderer.warm(["thumb"])).toBe(true);
-  expect(linked()).toBe(6);
+  expect(linked()).toBe(9);
+  expect(statusChecks()).toHaveLength(checked);
   done.add("*");
   for (let step = 0; step < 20 && renderer.warm(["thumb"]); step += 1);
   // Five at startup, then Switch, Slider, Multi and Extended: lone bodies draw with the first.
@@ -307,4 +309,65 @@ test("glass that scrolls with all it shows is not redrawn on the way", () => {
   // Held in place, the page moves under it.
   expect(drawn(100, true)).toBe(1);
   expect(drawn(110, true)).toBe(1);
+});
+
+test("on iOS a page scrolling under frosted glass shows in it on every frame", () => {
+  const { renderer, update } = setup(true);
+  renderer.display({
+    reset: true,
+    scrollers: [{ id: 5, parent: 0 }],
+    clips: [],
+    upsert: [item(1, 200, 300)],
+    remove: [],
+    bitmaps: [],
+    releaseBitmaps: [],
+    backdrop: [1, 1, 1, 1],
+  });
+  const frosted = { ...material, frost: 4 };
+  renderer.complete(update(210, { material: frosted, shapes }));
+  const drawn = (y: number) =>
+    renderer.render(
+      renderer.complete({
+        ...update(210, { screen: { x: 210, y: 300, width: 100, height: 40 } }),
+        scroll: Float32Array.of(5, 0, y),
+      }),
+    ).surfaces;
+  expect(drawn(0)).toBe(1);
+  for (const y of [5, 10, 15]) expect(drawn(y)).toBe(1);
+});
+
+test("on iOS a change only a rim's faint far light shows waits its turn", () => {
+  const { renderer, update } = setup(true);
+  const page = item(6, 0, 0, { scroller: 0, rect: { x: 0, y: 0, width: 800, height: 600 } });
+  const show = (upsert: BoxItem[], reset = false) =>
+    renderer.display({
+      reset,
+      scrollers: [],
+      clips: [],
+      upsert,
+      remove: [],
+      bitmaps: [],
+      releaseBitmaps: [],
+      backdrop: [1, 1, 1, 1],
+    });
+  const change = (id: number, y: number) => show([item(id, 210, y, { scroller: 0 })]);
+  const frosted = { ...material, frost: 4 };
+  const screen = { x: 210, y: 300, width: 100, height: 40 };
+  renderer.complete(update(210, { material: frosted, shapes, screen }));
+  const draw = () => renderer.render(renderer.complete(update(210, { screen })));
+  show([page], true);
+  expect(draw().surfaces).toBe(1);
+  // 45 px below the glass: only the reflection in its rim reaches it. It is drawn a little later.
+  change(7, 385);
+  const later = draw();
+  expect(later.surfaces).toBe(0);
+  expect(later.held).toBeGreaterThan(0);
+  // Right behind it: at once.
+  change(8, 310);
+  expect(draw().surfaces).toBe(1);
+  // Out of reach altogether: never.
+  change(9, 440);
+  const never = draw();
+  expect(never.surfaces).toBe(0);
+  expect(never.held).toBe(0);
 });

@@ -57,9 +57,15 @@ test("a page stamp is the newest change that reaches what glass reads", () => {
   const far = list.pageVersion;
   expect(list.pageStamp([10, 10, 40, 40], still)).toBe(first);
   expect(list.pageStamp([990, 990, 1010, 1010], still)).toBe(far);
-  // Within the 32 px the painter may grow an item by, but not past it.
-  expect(list.pageStamp([80, 80, 90, 90], still)).toBe(first);
-  expect(list.pageStamp([83, 83, 90, 90], still)).toBe(0);
+  // Within the 4 px the painter may grow a box by, but not past it.
+  expect(list.pageStamp([53, 53, 60, 60], still)).toBe(first);
+  expect(list.pageStamp([55, 55, 60, 60], still)).toBe(0);
+  // Its shadow counts too.
+  const shadow = { x: 0, y: 4, blur: 20, spread: 0, color: [0, 0, 0, 1], inset: false } as const;
+  const lit = new DisplayList();
+  lit.apply(patch([{ ...box(1, 0, 0), shadows: [shadow] } as Item]), atlas);
+  expect(lit.pageStamp([75, 75, 90, 90], still)).toBe(lit.pageVersion);
+  expect(lit.pageStamp([79, 79, 90, 90], still)).toBe(0);
   // An empty read sees only changes that touch everything.
   expect(list.pageStamp([10, 10, 10, 40], still)).toBe(0);
   list.apply(patch([], [0, 0, 0, 1]), atlas);

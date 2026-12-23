@@ -3,6 +3,7 @@ import { useRef, useState, type ComponentPropsWithRef, type PointerEvent } from 
 import { GlassSurface, type GlassSurfaceOwnProps } from "./surface";
 import {
   captureDrag,
+  macLike,
   chain,
   rectIn,
   useControllable,
@@ -58,6 +59,8 @@ export function GlassPageControl({
   const scene = useGlassScene();
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const mergedRef = useMergedRef<HTMLDivElement>(ref, setHost);
+  // On an iPhone, as Apple's there, plain unless a material or a tint asks for glass.
+  const flat = !macLike(scene) && props.material === undefined && props.tint === undefined;
   const drag = useRef<{
     origin: number;
     id: number | null;
@@ -123,76 +126,84 @@ export function GlassPageControl({
     if (commit) scrub(e.clientX, e.pointerId);
     end();
   };
+  const dots = (
+    <span data-lg-dots="" aria-hidden="true">
+      {Array.from({ length: visible }, (_, i) => {
+        const index = first + i;
+        const edge = (i === 0 && first > 0) || (i === visible - 1 && first + visible < total);
+        return (
+          <span
+            key={index}
+            data-lg-dot=""
+            data-edge={edge || undefined}
+            data-selected={page === index || undefined}
+          />
+        );
+      })}
+    </span>
+  );
+  const own = {
+    ...props,
+    role: "slider",
+    "aria-label": props["aria-label"] ?? "Page",
+    "aria-valuemin": 1,
+    "aria-valuemax": total,
+    "aria-valuenow": page + 1,
+    "aria-valuetext": props["aria-valuetext"] ?? `${page + 1} of ${total}`,
+    "aria-disabled": disabled || undefined,
+    tabIndex: disabled ? -1 : (props.tabIndex ?? 0),
+    onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
+      onPointerDown?.(e);
+      if (disabled || e.defaultPrevented || e.button !== 0 || drag.current) return;
+      if (padded && e.pointerType === "touch") return;
+      if (begin(e.clientX, e.pointerId))
+        captureDrag(e.currentTarget, e.pointerId);
+    },
+    onPointerMove: (e: PointerEvent<HTMLDivElement>) => {
+      onPointerMove?.(e);
+      if (!e.defaultPrevented) scrub(e.clientX, e.pointerId);
+    },
+    onPointerUp: (e: PointerEvent<HTMLDivElement>) => {
+      onPointerUp?.(e);
+      finish(e, true);
+    },
+    onPointerCancel: (e: PointerEvent<HTMLDivElement>) => {
+      onPointerCancel?.(e);
+      finish(e);
+    },
+    onLostPointerCapture: (e: PointerEvent<HTMLDivElement>) => {
+      onLostPointerCapture?.(e);
+      finish(e);
+    },
+    onKeyDown: chain((e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (disabled || e.defaultPrevented) return;
+      const dir = getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1;
+      const keys: Record<string, number> = {
+        ArrowLeft: page - dir,
+        ArrowRight: page + dir,
+        ArrowUp: page + 1,
+        ArrowDown: page - 1,
+        Home: 0,
+        End: total - 1,
+        PageUp: page + visible,
+        PageDown: page - visible,
+      };
+      if (!Object.hasOwn(keys, e.key)) return;
+      e.preventDefault();
+      setPage(clamp(keys[e.key]!));
+    }, onKeyDown),
+  };
+  if (flat) {
+    const { material: _material, tint: _tint, appearance: _appearance, adaptive: _adaptive, ...rest } = own;
+    return (
+      <div {...rest} ref={mergedRef} data-lg-pages="flat">
+        {dots}
+      </div>
+    );
+  }
   return (
-    <GlassSurface
-      {...props}
-      ref={mergedRef}
-      radius="capsule"
-      floating
-      role="slider"
-      aria-label={props["aria-label"] ?? "Page"}
-      aria-valuemin={1}
-      aria-valuemax={total}
-      aria-valuenow={page + 1}
-      aria-valuetext={props["aria-valuetext"] ?? `${page + 1} of ${total}`}
-      aria-disabled={disabled || undefined}
-      tabIndex={disabled ? -1 : (props.tabIndex ?? 0)}
-      data-lg-pages=""
-      onPointerDown={(e) => {
-        onPointerDown?.(e);
-        if (disabled || e.defaultPrevented || e.button !== 0 || drag.current) return;
-        if (padded && e.pointerType === "touch") return;
-        if (begin(e.clientX, e.pointerId))
-          captureDrag(e.currentTarget, e.pointerId);
-      }}
-      onPointerMove={(e) => {
-        onPointerMove?.(e);
-        if (!e.defaultPrevented) scrub(e.clientX, e.pointerId);
-      }}
-      onPointerUp={(e) => {
-        onPointerUp?.(e);
-        finish(e, true);
-      }}
-      onPointerCancel={(e) => {
-        onPointerCancel?.(e);
-        finish(e);
-      }}
-      onLostPointerCapture={(e) => {
-        onLostPointerCapture?.(e);
-        finish(e);
-      }}
-      onKeyDown={chain((e: React.KeyboardEvent<HTMLDivElement>) => {
-        if (disabled || e.defaultPrevented) return;
-        const dir = getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1;
-        const keys: Record<string, number> = {
-          ArrowLeft: page - dir,
-          ArrowRight: page + dir,
-          ArrowUp: page + 1,
-          ArrowDown: page - 1,
-          Home: 0,
-          End: total - 1,
-          PageUp: page + visible,
-          PageDown: page - visible,
-        };
-        if (!Object.hasOwn(keys, e.key)) return;
-        e.preventDefault();
-        setPage(clamp(keys[e.key]!));
-      }, onKeyDown)}
-    >
-      <span data-lg-dots="" aria-hidden="true">
-        {Array.from({ length: visible }, (_, i) => {
-          const index = first + i;
-          const edge = (i === 0 && first > 0) || (i === visible - 1 && first + visible < total);
-          return (
-            <span
-              key={index}
-              data-lg-dot=""
-              data-edge={edge || undefined}
-              data-selected={page === index || undefined}
-            />
-          );
-        })}
-      </span>
+    <GlassSurface {...own} ref={mergedRef} radius="capsule" floating data-lg-pages="">
+      {dots}
     </GlassSurface>
   );
 }

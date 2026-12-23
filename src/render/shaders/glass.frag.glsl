@@ -558,9 +558,9 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
     if (uTint.a > 0.0) seen = tintedP3(seen, uTint);
     if (f.tint.a > 0.0) seen = tintedP3(seen, f.tint);
     if (uTouch < 0.5) seen = mouseGlow(pressLight(seen, f.light, tabLift), f.glow);
-    // An iPhone's deepens the glass's own color, a Mac's is whiter.
+    // An iPhone's deepens the glass's own color, unless that is clear; a Mac's is whiter.
     bool touch = uTouch > 0.5;
-    vec2 light = touch ? (uOptics.x > 0.5 ? vec2(0.015, 0.21) : vec2(0.05, 0.21)) : uLighting.xy;
+    vec2 light = touch && uLighting.w < 0.0 ? (uOptics.x > 0.5 ? vec2(0.015, 0.21) : vec2(0.05, 0.21)) : uLighting.xy;
     lit = max(edgeLight(pastSrgb(seen), f.n, f.d, touch ? 1.0 : (uOptics.x > 0.5 ? 1.06 : 1.45), light), 0.0);
     seen = fromP3(seen);
     if (touch) {

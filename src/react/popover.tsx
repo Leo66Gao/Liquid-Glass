@@ -68,7 +68,20 @@ export interface GlassPopoverPopupProps extends Omit<GlassCalloutProps, "pointAt
   keepMounted?: boolean;
 }
 
-export function GlassPopoverPopup({ container, ...props }: GlassPopoverPopupProps) {
+interface PanelProps extends Omit<GlassPopoverPopupProps, "container"> {
+  /** Shift along the trigger, and the room kept from the window's edges, px. */
+  inset?: { readonly along: number; readonly margin: number };
+}
+
+export function GlassPopoverPopup(props: GlassPopoverPopupProps) {
+  return <PopoverPanel {...props} />;
+}
+
+/** The popover's panel, over the page. */
+export function PopoverPanel({
+  container,
+  ...props
+}: PanelProps & { container?: HTMLElement | null }) {
   const scene = useContext(SceneContext);
   const target =
     container ?? scene?.root ?? (typeof document === "undefined" ? null : document.body);
@@ -103,8 +116,11 @@ function Panel({
   onPointerDownCapture,
   onFocusCapture,
   onKeyDown,
+  inset,
   ...props
-}: GlassPopoverPopupProps) {
+}: PanelProps) {
+  const along = inset?.along ?? 0;
+  const margin = inset?.margin ?? VIEWPORT_MARGIN;
   const dialog = useDialog("GlassPopoverPopup");
   const scene = useContext(SceneContext)?.scene ?? null;
   // An iPhone's has the corners of its alerts.
@@ -130,13 +146,16 @@ function Panel({
     adaptive,
     ref: useMergedRef(panel, ref),
     held,
+    // A picker's panel is the glass of a menu.
+    floating: inset ? true : "popover",
   });
   const [portals] = useState(() => new Set<HTMLElement>());
   const [position] = useState(() => ({ x: createSpring(), y: createSpring() }));
   const inside = useRef(new WeakSet<Event>());
   const wasOpen = useRef(false);
   if (open && !shown) setShown(true);
-  useModal(open);
+  // A picker's panel leaves the page its color.
+  useModal(open && !inset);
 
   useIsomorphicLayoutEffect(() => {
     if (!shown) return;
@@ -242,7 +261,7 @@ function Panel({
       const natural = Math.min(maxHeight, body.offsetHeight);
       const size = { width: node.offsetWidth, height: natural };
       const mode = replaceTrigger ? "over" : "beside";
-      let next = placePanel(r, size, preferred, logical, gap, 0, mode, frame);
+      let next = placePanel(r, size, preferred, logical, gap, along, mode, frame, margin);
       if (!replaceTrigger && (next.side === "left" || next.side === "right")) {
         const room = (next.side === "left" ? r.x : frame.width - r.x - r.width) - gap - 8;
         if (room < size.width) next = placePanel(r, size, "bottom", logical, gap, 0, mode, frame);
@@ -360,6 +379,8 @@ function Panel({
     morphing,
     maxHeight,
     width,
+    along,
+    margin,
     position,
     portals,
   ]);
