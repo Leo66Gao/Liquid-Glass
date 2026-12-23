@@ -65,6 +65,7 @@ export declare class ItemPainter {
     paint(owner: number, target: PaintTarget, options: PaintOptions, atlas: Atlas): void;
     /** Paint several surface owners' items into `target` in one GL state setup. */
     paintMany(owners: readonly number[], target: PaintTarget, options: PaintOptions, atlas: Atlas): void;
+    private drawRuns;
     /** Drop scene VAOs and versions while keeping the compiled shader and GL buffers for pooling. */
     reset(): void;
     dispose(): void;

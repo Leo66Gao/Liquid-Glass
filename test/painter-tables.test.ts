@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import type { BoxItem } from "../src/protocol";
 import { Atlas } from "../src/render/atlas";
-import { DisplayList } from "../src/render/display-list";
+import { DisplayList, INSTANCE_FLOATS } from "../src/render/display-list";
 import { ItemPainter } from "../src/render/painter";
 import { recordingGl } from "./gl-stub";
 
@@ -203,4 +203,35 @@ test("single-row data textures upload only their live texel width", () => {
   const sub = recording.named("texSubImage2D");
   expect(sub).toHaveLength(1);
   expect(sub[0]?.args.slice(4, 6)).toEqual([2, 1]);
+});
+
+test("bitmaps on up to four atlas pages share one draw call", () => {
+  const { gl } = recordingGl();
+  const list = new DisplayList();
+  const pages = [0, 1, 0, 1, 2, 3, 0, 4, 0];
+  const place = (id: number) => ({ page: pages[id - 1]!, x: 0, y: 0, width: 8, height: 8, pageWidth: 64, pageHeight: 64 });
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  const atlas = { generation: 1, get: place, add() {}, release() {} } as unknown as Atlas;
+  void gl;
+  list.apply(
+    {
+      reset: true, scrollers: [], clips: [], remove: [], bitmaps: [], releaseBitmaps: [], backdrop: [0, 0, 0, 0],
+      upsert: pages.map((_, index) => ({
+        kind: "bitmap", key: index + 1, owner: 0, order: index, scroller: 0, clip: 0, opacity: 1,
+        rect: { x: 0, y: 0, width: 8, height: 8 }, radii: [0, 0, 0, 0], bitmap: index + 1,
+        source: { x: 0, y: 0, width: 8, height: 8 },
+      })),
+    },
+    atlas,
+  );
+  const { data, groups } = list.instances(atlas);
+  const runs = groups.get(0)!.runs;
+  expect(runs).toEqual([
+    { start: 0, count: 7, pages: [0, 1, 2, 3] },
+    { start: 7, count: 2, pages: [4, 0] },
+  ]);
+  // Each names its page's place in its own run.
+  for (const run of runs)
+    for (let at = run.start; at < run.start + run.count; at += 1)
+      expect(run.pages[data[at * INSTANCE_FLOATS + 29]!]).toBe(pages[at]);
 });

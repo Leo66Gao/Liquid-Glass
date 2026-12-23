@@ -1,5 +1,5 @@
 import type { Atlas } from "./atlas";
-import { INSTANCE_FLOATS, type DisplayList, type Group } from "./display-list";
+import { INSTANCE_FLOATS, RUN_PAGES, type DisplayList, type Group, type Run } from "./display-list";
 import {
   beginProgram,
   DataTexture,
@@ -16,7 +16,7 @@ const UNIFORMS = [
   "uScroll",
   "uOwners",
   "uClips",
-  "uPage",
+  "uPages",
   "uSpace",
   "uLocalOrigin",
   "uScale",
@@ -29,6 +29,7 @@ const UNIFORMS = [
 const UNIT_SCROLL = 4;
 const UNIT_OWNERS = 5;
 const UNIT_CLIPS = 6;
+/** The first of `RUN_PAGES`. */
 const UNIT_PAGE = 7;
 
 export interface PaintTarget {
@@ -103,7 +104,10 @@ export class ItemPainter {
     gl.uniform1i(this.u.uScroll, UNIT_SCROLL);
     gl.uniform1i(this.u.uOwners, UNIT_OWNERS);
     gl.uniform1i(this.u.uClips, UNIT_CLIPS);
-    gl.uniform1i(this.u.uPage, UNIT_PAGE);
+    gl.uniform1iv(
+      this.u.uPages,
+      Array.from({ length: RUN_PAGES }, (_, index) => UNIT_PAGE + index),
+    );
     // Empty tables still need storage so texelFetch has something to read.
     this.scroll.upload(new Float32Array(4), 1);
     this.scrollOnly.upload(new Float32Array(4), 1);
@@ -190,16 +194,7 @@ export class ItemPainter {
     if (!group || group.count === 0) return;
     if (!this.beginPaint(owner !== 0, target, options)) return;
     const gl = this.gl;
-    let boundPage: WebGLTexture | null = null;
-    for (const run of group.runs) {
-      const page = (run.page >= 0 ? atlas.texture(run.page) : null) ?? this.empty;
-      if (page !== boundPage) {
-        this.bind(UNIT_PAGE, page);
-        boundPage = page;
-      }
-      gl.bindVertexArray(this.vaoFor(run.start));
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, run.count);
-    }
+    this.drawRuns(group.runs, atlas);
     gl.bindVertexArray(null);
     gl.disable(gl.BLEND);
   }
@@ -214,22 +209,25 @@ export class ItemPainter {
     if (!owners.length) return;
     if (!this.beginPaint(true, target, options)) return;
     const gl = this.gl;
-    let boundPage: WebGLTexture | null = null;
     for (let index = 0; index < owners.length; index += 1) {
       const group = this.groups.get(owners[index]!);
       if (!group || group.count === 0) continue;
-      for (const run of group.runs) {
-        const page = (run.page >= 0 ? atlas.texture(run.page) : null) ?? this.empty;
-        if (page !== boundPage) {
-          this.bind(UNIT_PAGE, page);
-          boundPage = page;
-        }
-        gl.bindVertexArray(this.vaoFor(run.start));
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, run.count);
-      }
+      this.drawRuns(group.runs, atlas);
     }
     gl.bindVertexArray(null);
     gl.disable(gl.BLEND);
+  }
+
+  private drawRuns(runs: readonly Run[], atlas: Atlas): void {
+    const gl = this.gl;
+    for (const run of runs) {
+      for (let index = 0; index < RUN_PAGES; index += 1) {
+        const page = run.pages[index];
+        this.bind(UNIT_PAGE + index, (page === undefined ? null : atlas.texture(page)) ?? this.empty);
+      }
+      gl.bindVertexArray(this.vaoFor(run.start));
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, run.count);
+    }
   }
 
   /** Drop scene VAOs and versions while keeping the compiled shader and GL buffers for pooling. */

@@ -179,6 +179,17 @@ Put these inside the scene.
 - **Size:** defaults are Mac sizes. Sliders, search fields and selects take the width you give them. For touch, make buttons bigger with `--lg-button-height: 44px` and
   `--lg-button-padding: 18px`. All sizes: [docs/components.md](docs/components.md).
 
+## Keep it fast
+
+Glass at rest costs next to nothing: only what changed is drawn again. What costs is glass over
+something that changes.
+
+- One `GlassScene` for the app, not one per component.
+- No glass on rows or cards that repeat. Use it for bars, buttons, menus and panels.
+- No video or endless animation behind glass, and no glass on glass except menus and pop-ups.
+- Call `preloadGlassEngine()` as the app starts, so the first glass appears sooner.
+- Measure a production build on a real phone. Development builds and emulators are much slower.
+
 ## If something looks wrong
 
 | What you see | Why |

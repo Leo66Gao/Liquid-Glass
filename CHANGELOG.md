@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Scrolling a long page under glass costs the browser's graphics process about 46% less (a list of 60
+  rows at 3x, Chrome on a Mac): text on several textures is drawn in one call instead of dozens, and
+  margins that the next frame would throw away are no longer painted.
+- On an Android phone whose GPU falls behind, glass that moves is drawn at 2x instead of 3x, less than
+  half the pixels, and sharp again once it rests.
 - Drags on tab bars, segmented controls and switches land where they were heading. A short or quick pull
   moves the selection instead of falling back, a drag past the end picks the last one, and one the system
   interrupts still counts. Apple's go by the exact point of release; this is easier on purpose.

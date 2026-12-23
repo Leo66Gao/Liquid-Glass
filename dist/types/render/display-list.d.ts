@@ -13,11 +13,14 @@ export declare const INSTANCE_FLOATS = 32;
 export declare const KIND_BOX = 0;
 export declare const KIND_BITMAP = 1;
 export declare const KIND_SHADOW = 2;
-/** Consecutive instances drawn with one atlas page bound (-1: none needed). */
+/** How many atlas pages one draw call can read. */
+export declare const RUN_PAGES = 4;
+/** Consecutive instances drawn with one set of atlas pages bound (none: no bitmaps). */
 export interface Run {
     readonly start: number;
     readonly count: number;
-    readonly page: number;
+    /** An item's place in this list is its `aOwner.y`. */
+    readonly pages: readonly number[];
 }
 export interface Group {
     readonly owner: number;

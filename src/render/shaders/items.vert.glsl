@@ -17,7 +17,7 @@ layout(location = 4) in vec4 aInk;
 layout(location = 5) in vec4 aMeta;
 // the owner's screen origin and scale when the item was captured
 layout(location = 6) in vec4 aAnchor;
-// owner slot (0: the page)
+// owner slot (0: the page); bitmap: which of uPages it is on
 layout(location = 7) in vec4 aOwner;
 
 uniform highp sampler2D uScroll;
@@ -44,6 +44,7 @@ flat out vec4 vExtra;
 flat out vec4 vInk;
 flat out int vKind;
 flat out int vClip;
+flat out int vPage;
 flat out float vOpacity;
 flat out float vPixel;
 flat out vec2 vBase;
@@ -149,6 +150,7 @@ void main() {
   vInk = aInk;
   vKind = kind;
   vClip = clip;
+  vPage = int(aOwner.y + 0.5);
   vOpacity = aMeta.w;
   vPixel = pixel;
   vBase = base;

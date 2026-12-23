@@ -42,14 +42,18 @@ const body = (width: number, height: number, light = 0): Shape[] => [
   },
 ];
 
+/** How long the GPU takes over a frame, and when it was given the last one. */
+let gpuMs = 0;
+let sentAt = 0;
 let now = 1000;
 beforeEach(() => {
+  gpuMs = 0;
   now = 1000;
   vi.spyOn(performance, "now").mockImplementation(() => now);
 });
 afterEach(() => vi.restoreAllMocks());
 
-function setup(ids: number[], ios = true) {
+function setup(ids: number[], ios = true, mobile = ios) {
   const presented: string[] = [];
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const canvas = {
@@ -57,7 +61,15 @@ function setup(ids: number[], ios = true) {
     height: 256,
     transferToImageBitmap: () => ({ size: `${canvas.width}x${canvas.height}`, close() {} }),
   } as unknown as OffscreenCanvas;
-  const renderer = new Renderer(canvas, recordingGl().gl, ios);
+  const { gl } = recordingGl({
+    getSyncParameter: () => (now - sentAt >= gpuMs ? gl.SIGNALED : 0),
+    fenceSync: () => {
+      sentAt = now;
+      return {};
+    },
+  });
+  const renderer = new Renderer(canvas, gl, ios, mobile);
+  const placeholders = new Map<number, { width: number; height: number }>();
   for (const id of ids) {
     const contexts: Record<string, unknown> = {
       "2d": {
@@ -80,6 +92,7 @@ function setup(ids: number[], ios = true) {
         return kind === asked ? contexts[asked] : null;
       },
     };
+    placeholders.set(id, placeholder);
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     renderer.attach(id, placeholder as unknown as OffscreenCanvas);
   }
@@ -102,7 +115,8 @@ function setup(ids: number[], ios = true) {
     );
     return { presented: [...presented], held: timings.held };
   };
-  return { render, renderer, presented };
+  const size = (id: number) => `${placeholders.get(id)?.width}x${placeholders.get(id)?.height}`;
+  return { render, renderer, presented, size };
 }
 
 const surface = (
@@ -228,4 +242,36 @@ test("a control on a frosted panel waits with changes that the panel's blur hide
   expect(drawn(render(frame(153)).presented)).toEqual([]);
   now += 8;
   expect(drawn(render(frame(156)).presented)).toEqual(["2", "3"]);
+});
+
+test("an Android phone that falls behind draws moving glass at 2x, and sharp once it rests", () => {
+  const { render, size } = setup([1, 2], false, true);
+  const still = surface(2, [40, 20, 60, 30]);
+  const moving = (x: number) => surface(1, [x, 300, 300, 200]);
+  const run = (frames: number) => {
+    const seen = new Set<string>();
+    for (let index = 0; index < frames; index += 1) {
+      now += 16;
+      render([moving(20 + (index % 40)), still]);
+      seen.add(size(1));
+      expect(size(2)).toBe("300x210");
+    }
+    return seen;
+  };
+  // It keeps up: always sharp.
+  gpuMs = 10;
+  expect(run(40)).toEqual(new Set(["1020x720"]));
+  // It doesn't. Only what moves is drawn with less.
+  gpuMs = 60;
+  expect(run(60)).toContain("680x480");
+  expect(run(10)).toEqual(new Set(["680x480"]));
+  // At rest the last frame is drawn again, sharp, and then nothing more.
+  const last = [moving(29), still];
+  const { held } = render(last);
+  expect(held).toBeGreaterThan(0);
+  now += held + 1;
+  expect(render(last).presented).toEqual(["1 copied"]);
+  expect(size(1)).toBe("1020x720");
+  now += 50;
+  expect(render(last).presented).toEqual([]);
 });

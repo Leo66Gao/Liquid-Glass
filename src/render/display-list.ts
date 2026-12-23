@@ -1,4 +1,4 @@
-import type { Atlas } from "./atlas";
+import type { Atlas, Placement } from "./atlas";
 import type { Clip, DisplayListPatch, Item, Rect, Rgba, Scroller, SurfacePlace } from "../protocol";
 import { type Box, isEmpty } from "./rect";
 
@@ -20,11 +20,15 @@ export const KIND_BOX = 0;
 export const KIND_BITMAP = 1;
 export const KIND_SHADOW = 2;
 
-/** Consecutive instances drawn with one atlas page bound (-1: none needed). */
+/** How many atlas pages one draw call can read. */
+export const RUN_PAGES = 4;
+
+/** Consecutive instances drawn with one set of atlas pages bound (none: no bitmaps). */
 export interface Run {
   readonly start: number;
   readonly count: number;
-  readonly page: number;
+  /** An item's place in this list is its `aOwner.y`. */
+  readonly pages: readonly number[];
 }
 
 export interface Group {
@@ -62,6 +66,8 @@ interface ItemSlot {
   readonly order: number;
   readonly kind: Item["kind"];
   readonly page: number;
+  /** Where `page` is among its run's. */
+  readonly sampler: number;
 }
 
 /** Items of one owner that one scroller moves and one chain of clips cuts. */
@@ -273,7 +279,7 @@ export class DisplayList {
       let owners = this.bitmapOwners.get(item.bitmap);
       if (!owners) this.bitmapOwners.set(item.bitmap, (owners = new Set()));
       owners.add(item.owner);
-      this.writeBitmap(data, slot.start, item, place.x, place.y, place.pageWidth, place.pageHeight);
+      this.writeBitmap(data, slot.start, item, place, slot.sampler);
     } else {
       let count = 0;
       for (let s = item.shadows.length - 1; s >= 0; s -= 1) {
@@ -725,7 +731,7 @@ export class DisplayList {
     for (const [owner, list] of byOwner) {
       const runs: Run[] = [];
       let runStart = cursor;
-      let runPage = -1;
+      let pages: number[] = [];
       const start = cursor;
       for (const item of list) {
         if (item.kind === "bitmap") {
@@ -734,11 +740,15 @@ export class DisplayList {
           owners.add(owner);
           const place = atlas.get(item.bitmap);
           if (!place) continue;
-          if (runPage !== -1 && runPage !== place.page) {
-            runs.push({ start: runStart, count: cursor - runStart, page: runPage });
-            runStart = cursor;
+          let sampler = pages.indexOf(place.page);
+          if (sampler < 0) {
+            if (pages.length === RUN_PAGES) {
+              runs.push({ start: runStart, count: cursor - runStart, pages });
+              runStart = cursor;
+              pages = [];
+            }
+            sampler = pages.push(place.page) - 1;
           }
-          runPage = place.page;
           itemSlots.set(item.key, {
             start: cursor,
             count: 1,
@@ -746,8 +756,9 @@ export class DisplayList {
             order: item.order,
             kind: "bitmap",
             page: place.page,
+            sampler,
           });
-          this.writeBitmap(data, cursor, item, place.x, place.y, place.pageWidth, place.pageHeight);
+          this.writeBitmap(data, cursor, item, place, sampler);
           cursor += 1;
           continue;
         }
@@ -771,10 +782,11 @@ export class DisplayList {
           order: item.order,
           kind: "box",
           page: -1,
+          sampler: 0,
         });
       }
       if (cursor > runStart)
-        runs.push({ start: runStart, count: cursor - runStart, page: runPage });
+        runs.push({ start: runStart, count: cursor - runStart, pages });
       groups.set(owner, { owner, runs, count: cursor - start });
     }
     this.instanceData = data.subarray(0, cursor * INSTANCE_FLOATS);
@@ -839,12 +851,11 @@ export class DisplayList {
     data: Float32Array,
     at: number,
     item: Item & { kind: "bitmap" },
-    x: number,
-    y: number,
-    pageWidth: number,
-    pageHeight: number,
+    { x, y, pageWidth, pageHeight }: Placement,
+    sampler: number,
   ): void {
     const o = this.writeCommon(data, at, item, KIND_BITMAP);
+    data[o + 29] = sampler;
     const s = item.source;
     data[o + 8] = (x + s.x) / pageWidth;
     data[o + 9] = (y + s.y) / pageHeight;

@@ -65,6 +65,10 @@ export declare class Renderer {
     private readonly textureOrder;
     private readonly ownerById;
     private ownerBuf;
+    /** A frame's work whose end on the GPU is awaited, and what earlier ones told. */
+    private sent;
+    private lateness;
+    private easedUntil;
     constructor(canvas: OffscreenCanvas, gl: GL, desynchronized: boolean, 
     /** A phone or tablet: its GPU pays for every pixel stored and every placeholder shown. */
     mobile?: boolean);
@@ -128,6 +132,10 @@ export declare class Renderer {
     /** Never show what the last frame drew. */
     private discard;
     private draw;
+    /** Learn whether the GPU keeps up, from how long it takes over a frame's work. */
+    private watchGpu;
+    /** The device px per CSS px to draw a placeholder at (see `EASED_DPR`). */
+    private dprFor;
     /** Have the last frame drawn again when stretched placeholders are due (see `SETTLE_MS`). */
     private settleLater;
     /**
@@ -151,6 +159,11 @@ export declare class Renderer {
      * that changed, before and after, as far as its change reaches.
      */
     private changedRegion;
+    /**
+     * How far around what is needed to paint `layer`, so that glass can move a little without more
+     * painting. Nothing while it changes frame after frame (the page scrolls): it is never reused.
+     */
+    private marginOf;
     /** Paint the page into `level`'s layer where `need` asks. */
     private ensurePage;
     private ensureLayer;

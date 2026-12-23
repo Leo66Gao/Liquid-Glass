@@ -101,6 +101,20 @@ const UNDER_GLASS_MS = 400;
  * than they are get one of their own size (see `handOver`).
  */
 const SETTLE_MS = 300;
+/**
+ * On a phone whose GPU falls behind, glass that keeps moving is drawn at this many device px per
+ * CSS px instead of 3 or more, and sharp again once it rests: less than half the pixels. Not on
+ * iOS, where a handover sends the whole GL canvas, however little of it was needed.
+ */
+const EASED_DPR = 2;
+/** The GPU is behind when a frame's work isn't done this long after it was sent, ms. */
+const LATE_MS = 24;
+/** As many more late frames than ones in time make a slow GPU, ... */
+const LATE_FRAMES = 6;
+/** ... which is then given less to do for this long, ms. */
+const EASED_FOR_MS = 10_000;
+/** Glass drawn again within this long is moving, ms. */
+const MOVING_MS = 200;
 /** How long after the last scroll what only the window's edge changed is drawn, ms. */
 const EDGE_MS = 150;
 /** As many handovers in one frame are worth resizing the GL canvas for (see `tighten`). */
@@ -142,6 +156,10 @@ interface Slot {
   stillLo: number;
   stillHi: number;
   drawnAt: number;
+  /** Frames it was drawn in without a rest. */
+  streak: number;
+  /** Whether it is drawn at `EASED_DPR`. */
+  eased: boolean;
   /** The glass below it when it was drawn: each surface's shapes, screen CSS px. */
   under: Map<number, Box>;
   labels: Target | null;
@@ -312,6 +330,8 @@ interface Layer {
   /** Where the layer holds what its signature says, CSS px. */
   valid: Region;
   usedAt: number;
+  /** The frame that last found something else in it. */
+  changedAt: number;
 }
 
 /** What a level reads: a texture, the key frost is cached under, its signature and validity. */
@@ -353,7 +373,7 @@ export class Renderer {
   private readonly kept = new Map<number, { material: Material; shapes: readonly Shape[] }>();
   /** Each attached surface's `Facts`, made again only for a new material or shapes object. */
   private readonly facts = new Map<number, Facts>();
-  private page: Layer = { target: null, signature: "", valid: [], usedAt: 0 };
+  private page: Layer = { target: null, signature: "", valid: [], usedAt: 0, changedAt: -Infinity };
   private layers: Layer[] = [];
   private sceneWidth = 0;
   private sceneHeight = 0;
@@ -384,6 +404,11 @@ export class Renderer {
   private readonly textureOrder = new Map<WebGLTexture, number>();
   private readonly ownerById = new Map<number, SurfaceFrame>();
   private ownerBuf = new Float32Array(0);
+
+  /** A frame's work whose end on the GPU is awaited, and what earlier ones told. */
+  private sent: { readonly sync: WebGLSync; readonly at: number } | null = null;
+  private lateness = 0;
+  private easedUntil = -Infinity;
 
   constructor(
     private readonly canvas: OffscreenCanvas,
@@ -466,6 +491,8 @@ export class Renderer {
       stillLo: NaN,
       stillHi: NaN,
       drawnAt: -Infinity,
+      streak: 0,
+      eased: false,
       under: new Map(),
       labels: null,
       labelSignature: "",
@@ -562,7 +589,7 @@ export class Renderer {
     this.gl = gl;
     this.atlas.restore(gl);
     this.list.invalidate();
-    this.page = { target: null, signature: "", valid: [], usedAt: 0 };
+    this.page = { target: null, signature: "", valid: [], usedAt: 0, changedAt: -Infinity };
     this.layers = [];
     this.sceneWidth = 0;
     this.sceneHeight = 0;
@@ -671,6 +698,7 @@ export class Renderer {
     const view: Box = [0, 0, vw, vh];
     const now = performance.now();
     let started = now;
+    this.watchGpu(now);
 
     const viewport = { width: vw, height: vh };
 
@@ -697,7 +725,7 @@ export class Renderer {
     for (const surface of frame.surfaces) {
       const slot = this.slots.get(surface.id);
       if (!slot) continue;
-      const plan = planSurface(surface, this.factsFor(surface), view, dpr, this.mobile);
+      const plan = planSurface(surface, this.factsFor(surface), view, this.dprFor(slot, dpr, now), this.mobile);
       if (isEmpty(plan.canvas) && isEmpty(plan.paint)) continue;
       plans.push(plan);
       planned.add(surface.id);
@@ -783,6 +811,7 @@ export class Renderer {
         signature: "",
         valid: [],
         usedAt: 0,
+        changedAt: -Infinity,
       });
       // The layer depends on the lower surfaces that can draw where it holds pixels or is about
       // to (`need` and the margin composed around it), so glass moving elsewhere keeps it.
@@ -856,7 +885,7 @@ export class Renderer {
       hash.begin();
       hash.pair(relLo, relHi);
       hash.pair(plan.selfLo, plan.selfHi);
-      hash.exact(dpr);
+      hash.exact(plan.dpr);
       hash.exact(this.sceneWidth);
       hash.exact(this.sceneHeight);
       hash.finish();
@@ -1099,6 +1128,7 @@ export class Renderer {
         slot.signatureHi = plan.hi;
         slot.stillLo = plan.stillLo;
         slot.stillHi = plan.stillHi;
+        slot.streak = now - slot.drawnAt < MOVING_MS ? slot.streak + 1 : 1;
         slot.drawnAt = now;
         if (this.mobile && plan.sigma > 0) {
           slot.under.clear();
@@ -1135,6 +1165,11 @@ export class Renderer {
       else this.tighten(alone.slice(index).map((next) => next.job.plan));
       timings.copy += this.handOver(gpu, job, slot, viewport);
     });
+    if (this.mobile && !this.desynchronized && dpr > EASED_DPR && !this.sent) {
+      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      if (sync) this.sent = { sync, at: performance.now() };
+      gl.flush();
+    }
     this.settleLater(timings, now);
     gpu.meter.flush();
     gl.disable(gl.SCISSOR_TEST);
@@ -1142,8 +1177,37 @@ export class Renderer {
     return timings;
   }
 
+  /** Learn whether the GPU keeps up, from how long it takes over a frame's work. */
+  private watchGpu(now: number): void {
+    const sent = this.sent;
+    if (!sent) return;
+    const gl = this.gl;
+    const late = now - sent.at >= LATE_MS;
+    const done = gl.getSyncParameter(sent.sync, gl.SYNC_STATUS) === gl.SIGNALED;
+    if (!done && !late) return;
+    gl.deleteSync(sent.sync);
+    this.sent = null;
+    this.lateness = Math.min(LATE_FRAMES, Math.max(0, this.lateness + (done ? -1 : 1)));
+    if (this.lateness === LATE_FRAMES) this.easedUntil = now + EASED_FOR_MS;
+  }
+
+  /** The device px per CSS px to draw a placeholder at (see `EASED_DPR`). */
+  private dprFor(slot: Slot, dpr: number, now: number): number {
+    slot.eased =
+      dpr > EASED_DPR &&
+      now - slot.drawnAt < MOVING_MS &&
+      (slot.eased || (now < this.easedUntil && slot.streak >= 3));
+    return slot.eased ? EASED_DPR : dpr;
+  }
+
   /** Have the last frame drawn again when stretched placeholders are due (see `SETTLE_MS`). */
   private settleLater(timings: Timings, now: number): void {
+    for (const slot of this.slots.values()) {
+      // Sharp again once it rests.
+      if (!slot.eased || slot.shown === null) continue;
+      const due = Math.max(1, slot.drawnAt + MOVING_MS - now);
+      timings.held = timings.held ? Math.min(timings.held, due) : due;
+    }
     for (const slot of this.slots.values()) {
       if (!slot.stretched || slot.shown === null) continue;
       const due = Math.max(1, this.drewAt + SETTLE_MS - now);
@@ -1165,7 +1229,7 @@ export class Renderer {
     this.facts.clear();
     deleteTarget(gl, this.page.target);
     for (const layer of this.layers) deleteTarget(gl, layer?.target);
-    this.page = { target: null, signature: "", valid: [], usedAt: 0 };
+    this.page = { target: null, signature: "", valid: [], usedAt: 0, changedAt: -Infinity };
     this.layers = [];
     this.sceneWidth = 0;
     this.sceneHeight = 0;
@@ -1212,7 +1276,7 @@ export class Renderer {
     this.gpu?.meter.forget();
     deleteTarget(this.gl, this.page.target);
     for (const layer of this.layers) deleteTarget(this.gl, layer?.target);
-    this.page = { target: null, signature: "", valid: [], usedAt: 0 };
+    this.page = { target: null, signature: "", valid: [], usedAt: 0, changedAt: -Infinity };
     this.layers = [];
     this.sceneWidth = width;
     this.sceneHeight = height;
@@ -1371,19 +1435,31 @@ export class Renderer {
     return boxArea(region) > 0.7 * boxArea(full) ? full : region;
   }
 
+  /**
+   * How far around what is needed to paint `layer`, so that glass can move a little without more
+   * painting. Nothing while it changes frame after frame (the page scrolls): it is never reused.
+   */
+  private marginOf(layer: Layer, current: boolean): number {
+    if (current) return MARGIN;
+    const again = this.frameIndex - layer.changedAt <= 2;
+    layer.changedAt = this.frameIndex;
+    return again ? 0 : MARGIN;
+  }
+
   /** Paint the page into `level`'s layer where `need` asks. */
   private ensurePage(gpu: Gpu, level: Level, need: Region, scale: number, view: Box): void {
     const layer = level.layer;
     const current = layer.signature === level.signature && layer.target !== null;
     const missing = current ? need.filter((box) => !covers(layer.valid, box)) : need;
     if (!missing.length) return;
+    const margin = this.marginOf(layer, current);
     const gl = this.gl;
     layer.target ??= createTarget(gl, this.sceneWidth, this.sceneHeight);
     const painted: Box[] = [];
     const [r, g, b, a] = this.list.backdrop;
     for (const box of missing) {
       const pixels = toPixels(
-        intersect(expand(box, MARGIN), view),
+        intersect(expand(box, margin), view),
         scale,
         this.sceneWidth,
         this.sceneHeight,
@@ -1425,13 +1501,14 @@ export class Renderer {
     const current = layer.signature === level.signature && layer.target !== null;
     const missing = current ? need.filter((box) => !covers(layer.valid, box)) : need;
     if (!missing.length) return;
+    const margin = this.marginOf(layer, current);
     const gl = this.gl;
     const target = (layer.target ??= createTarget(gl, this.sceneWidth, this.sceneHeight));
     const composed: Box[] = [];
     const regions: { region: Box; pixels: Box }[] = [];
     for (const box of missing) {
       const region = intersect(
-        intersect(expand(box, MARGIN), holding(below.layer.valid, box)),
+        intersect(expand(box, margin), holding(below.layer.valid, box)),
         view,
       );
       const pixels = toPixels(region, scale, this.sceneWidth, this.sceneHeight);

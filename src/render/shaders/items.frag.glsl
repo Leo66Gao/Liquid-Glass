@@ -12,13 +12,15 @@ flat in vec4 vExtra;
 flat in vec4 vInk;
 flat in int vKind;
 flat in int vClip;
+flat in int vPage;
 flat in float vOpacity;
 flat in float vPixel;
 flat in vec2 vBase;
 
 uniform highp sampler2D uScroll;
 uniform highp sampler2D uClips;
-uniform sampler2D uPage;
+// As many as RUN_PAGES in display-list.ts.
+uniform sampler2D uPages[4];
 
 out vec4 outColor;
 
@@ -74,7 +76,11 @@ void main() {
     vec2 low = min(vPaint.xy, vPaint.zw) + vExtra.xy * 0.5;
     vec2 high = max(vPaint.xy, vPaint.zw) - vExtra.xy * 0.5;
     vec2 uv = clamp(mix(vPaint.xy, vPaint.zw, along), low, high);
-    color = texture(uPage, uv);
+    // Pages have no mipmaps, and samplers take only constant indices.
+    color = vPage == 0 ? textureLod(uPages[0], uv, 0.0)
+      : vPage == 1 ? textureLod(uPages[1], uv, 0.0)
+      : vPage == 2 ? textureLod(uPages[2], uv, 0.0)
+      : textureLod(uPages[3], uv, 0.0);
     // Most bitmaps (text runs) are square: no rounded box to cover.
     if (max(max(vRadii.x, vRadii.y), max(vRadii.z, vRadii.w)) > 0.0) color *= cover(roundedBox(p, halfSize, vRadii));
   } else if (vKind == 2) {
