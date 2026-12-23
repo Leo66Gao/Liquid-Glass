@@ -791,7 +791,10 @@ test("a sheet's playback reverses both tracks without redrawing", () => {
   expect(scrim.cancel).toHaveBeenCalledOnce();
   expect(exit.frames[0].opacity).toBeCloseTo(Number(panel.frames[4].opacity));
   expect(dim.frames[0].opacity).toBeCloseTo(Number(scrim.frames[4].opacity));
-  expect(exit.frames.at(-1)?.opacity).toBe(0);
+  // UIKit's sheet slides off solid. Only the backdrop fades.
+  expect(exit.frames.every((frame) => frame.opacity === 1)).toBe(true);
+  expect(exit.frames.at(-1)?.transform).toBe("translate3d(0,360px,0)");
+  expect(dim.frames.at(-1)?.opacity).toBe(0);
   act(() => {
     exit.onfinish!();
   });

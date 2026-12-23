@@ -309,8 +309,13 @@ vec3 gammaOf(vec3 v) {
 vec3 toP3(vec3 v) {
   return gammaOf(clamp(TO_P3 * linearOf(clamp(v, 0.0, 1.0)), 0.0, 1.0));
 }
+// Pure colors land below zero in sRGB. Light laid on them has to start from there.
+vec3 pastSrgb(vec3 v) {
+  vec3 c = FROM_P3 * linearOf(max(v, 0.0));
+  return sign(c) * gammaOf(abs(c));
+}
 vec3 fromP3(vec3 v) {
-  return gammaOf(clamp(FROM_P3 * linearOf(v), 0.0, 1.0));
+  return gammaOf(clamp(FROM_P3 * linearOf(max(v, 0.0)), 0.0, 1.0));
 }
 
 // The face's tone. Dark glass first holds bright content down, keeping its color.
@@ -328,7 +333,7 @@ vec3 face(vec3 seen) {
 
 // Tinted glass is a richer version of the tint, in P3. Light glass darkens it by what is behind,
 // dark glass lifts it. Fitted to ten tints of NSButton's glass over black, gray and white.
-const mat3 TINT_LIGHT = mat3(1.335, -0.088, -0.086, -0.247, 1.187, -0.064, 0.002, -0.021, 1.205);
+const mat3 TINT_LIGHT = mat3(1.363, -0.107, -0.085, -0.343, 1.149, -0.065, -0.029, -0.041, 1.143);
 const mat3 TINT_DARK = mat3(1.277, -0.038, -0.008, -0.194, 1.12, -0.072, 0.018, 0.038, 1.198);
 vec3 tintedP3(vec3 seen, vec4 tint) {
   vec3 base = toP3(tint.rgb);
@@ -337,9 +342,10 @@ vec3 tintedP3(vec3 seen, vec4 tint) {
     base = TINT_DARK * base - 0.087;
     base += (1.0 - base) * 0.179 * behind;
   } else {
-    base = TINT_LIGHT * base * (0.554 + 0.392 * behind) - 0.028;
+    base = TINT_LIGHT * base * (0.688 + 0.243 * behind) - 0.103 + 0.137 * behind;
   }
-  return mix(seen, clamp(base, 0.0, 1.0), tint.a);
+  // Pure tints run below zero, and the rim light starts from there, or it would gray them.
+  return mix(seen, min(base, vec3(1.0)), tint.a);
 }
 vec3 tinted(vec3 seen, vec4 tint) {
   return fromP3(tintedP3(toP3(seen), tint));
@@ -452,12 +458,12 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
   seen = face(seen * (1.0 - uParams.y));
   vec3 lit;
   if (max(uTint.a, f.tint.a) > 0.0) {
-    // The light is added before the color leaves P3, or it would gray the edge of a strong tint.
+    // The light is added before the color is clipped, or it would gray the edge of a strong tint.
     seen = toP3(seen);
     if (uTint.a > 0.0) seen = tintedP3(seen, uTint);
     if (f.tint.a > 0.0) seen = tintedP3(seen, f.tint);
     seen = pressLight(seen, f.light, tabLift);
-    lit = fromP3(edgeLight(seen, f.n, f.d));
+    lit = max(edgeLight(pastSrgb(seen), f.n, f.d), 0.0);
     seen = fromP3(seen);
   } else {
     seen = pressLight(seen, f.light, tabLift);
