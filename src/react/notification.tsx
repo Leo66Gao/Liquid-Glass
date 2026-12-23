@@ -1,8 +1,8 @@
-import { useId, useRef, useState, type ReactNode, type ComponentPropsWithRef } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type ComponentPropsWithRef, type RefObject } from "react";
 import { GlassSurface, type GlassSurfaceProps } from "./surface";
 import { ActionButton } from "./button";
 import { GlassButton } from "./button";
-import { glideStyle, useControllable, useGlassScene, useIsomorphicLayoutEffect, useMergedRef } from "./hooks";
+import { glideStyle, prefersReducedMotion, runMotion, useControllable, useGlassScene, useIsomorphicLayoutEffect, useMergedRef } from "./hooks";
 import { useGlassTransition } from "./transition";
 
 /** A macOS notification's slide, filmed on macOS 27.3: place, fade and blur share one spring. */
@@ -61,6 +61,56 @@ export function GlassNotification({
   </GlassSurface>;
 }
 
+/** Whatever stays in the stack glides to its new place when others come, go or fold away. */
+function useRestack(cards: RefObject<HTMLDivElement | null>, items: readonly unknown[], all: boolean) {
+  const scene = useGlassScene();
+  const places = useRef(new Map<HTMLElement, number>());
+  /** What is still on its way: how far it has to go and how fast it moves, px and px/s. */
+  const moving = useRef(new Map<HTMLElement, { away: number; speed: number }>());
+  const stop = useRef<(() => void) | null>(null);
+  useEffect(() => () => {
+    stop.current?.();
+    stop.current = null;
+  }, []);
+  useIsomorphicLayoutEffect(() => {
+    const list = cards.current;
+    const more = list?.nextElementSibling;
+    const rows = [...(list?.children ?? []), ...(more ? [more] : [])] as HTMLElement[];
+    const before = places.current;
+    places.current = new Map(rows.map((row) => [row, row.offsetTop]));
+    for (const row of moving.current.keys()) if (!places.current.has(row)) moving.current.delete(row);
+    if (prefersReducedMotion()) return;
+    for (const [row, top] of places.current) {
+      const from = before.get(row);
+      if (from === undefined || from === top) continue;
+      const motion = moving.current.get(row) ?? { away: 0, speed: 0 };
+      motion.away += from - top;
+      moving.current.set(row, motion);
+      row.style.translate = `0 ${motion.away}px`;
+    }
+    if (!moving.current.size || stop.current) return;
+    let last = 0;
+    const rate = (2 * Math.PI) / SLIDE.closeResponse;
+    stop.current = runMotion(scene, (now) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 120;
+      last = now;
+      const fade = Math.exp(-rate * dt);
+      for (const [row, motion] of moving.current) {
+        // A critically damped spring, stepped exactly.
+        const push = motion.speed + rate * motion.away;
+        motion.away = (motion.away + push * dt) * fade;
+        motion.speed = push * fade - rate * motion.away;
+        if (Math.abs(motion.away) < 0.1 && Math.abs(motion.speed) < 5) {
+          moving.current.delete(row);
+          row.style.translate = "";
+        } else row.style.translate = `0 ${motion.away.toFixed(2)}px`;
+      }
+      if (!moving.current.size) stop.current = null;
+      return moving.current.size > 0;
+    }, true);
+  }, [items, all]);
+}
+
 export interface GlassNotificationStackProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** Newest first. Give each item a stable ID for focus and removal. */
   items: readonly (GlassNotificationProps & { id: string })[];
@@ -77,9 +127,11 @@ export function GlassNotificationStack({
 }: GlassNotificationStackProps) {
   const [all, show] = useControllable(expanded, defaultExpanded, onExpandedChange);
   const list = useId();
+  const cards = useRef<HTMLDivElement>(null);
+  useRestack(cards, items, all);
   if (!items.length) return null;
   return <div {...props} data-lg-notifications="">
-    <div id={list}>
+    <div id={list} ref={cards}>
       {(all ? items : items.slice(0, 1)).map(item =>
         <GlassNotification key={item.id} {...item} />
       )}

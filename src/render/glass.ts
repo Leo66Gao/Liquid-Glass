@@ -489,6 +489,8 @@ export class GlassPass {
     this.completion = completionQuery(gl);
     this.parallel = this.completion !== null;
     const primary = primaryVariant(this.parallel);
+    // Glass that melts together or morphs is next in nearly every scene, often in the first frame.
+    if (this.parallel) this.begin(GlassVariant.Multi);
     this.programs[primary] = this.finish(pending ?? beginVariant(gl, primary));
     this.empty = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.empty);
@@ -536,14 +538,16 @@ export class GlassPass {
 
   /**
    * Take in the links that have finished, never waiting for one where links can be watched (and
-   * finishing every pending one where they can't). Returns whether any is still linking.
+   * finishing every pending one where they can't). Returns whether any is still linking, or
+   * waits for a `quiet` moment.
    */
-  settle(): boolean {
+  settle(quiet = true): boolean {
     let linking = false;
     for (let variant = 0; variant < VARIANT_COUNT; variant += 1) {
       const started = this.pending[variant];
       if (!started) continue;
-      if (!linkDone(this.gl, started, this.completion)) {
+      // Building its pipeline holds the whole GPU process: never while something moves.
+      if (!linkDone(this.gl, started, this.completion) || (this.parallel && !quiet)) {
         linking = true;
         continue;
       }

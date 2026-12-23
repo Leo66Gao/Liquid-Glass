@@ -229,19 +229,48 @@ function handedOver(bitmap: ImageBitmap): ImageBitmap | null {
   }
 }
 
+/** Images with fewer pixels than this decode faster than they can be fetched again. */
+const ASIDE_FROM = 512 * 512;
+
+/**
+ * A large image decoded away from the page's thread. From an `<img>`, `createImageBitmap` decodes
+ * the file again in line (over 200 ms for a 4 megapixel photo); from its bytes, which the browser
+ * has cached, it doesn't. Null when the bytes can't be read or drawn this way.
+ */
+async function decodedAside(
+  image: HTMLImageElement,
+  options: ImageBitmapOptions,
+): Promise<ImageBitmap | null> {
+  const url = image.currentSrc || image.src;
+  if (image.naturalWidth * image.naturalHeight < ASIDE_FROM || isVectorSrc(url)) return null;
+  if (!url.startsWith("blob:") && !(/^https?:/.test(url) && sameOrigin(url))) return null;
+  try {
+    const response = await fetch(url, { cache: "force-cache" });
+    if (!response.ok) return null;
+    return await createImageBitmap(await response.blob(), options);
+  } catch {
+    return null;
+  }
+}
+
 /** Decode an element into a premultiplied bitmap of the given size. */
 export async function bitmapOf(
   source: HTMLImageElement | HTMLVideoElement | HTMLCanvasElement,
   width: number,
   height: number,
 ): Promise<ImageBitmap | null> {
+  const options = {
+    resizeWidth: width,
+    resizeHeight: height,
+    resizeQuality: "high",
+    premultiplyAlpha: "premultiply",
+  } as const;
+  if (source instanceof HTMLImageElement) {
+    const bitmap = await decodedAside(source, options);
+    if (bitmap) return bitmap;
+  }
   try {
-    const bitmap = await createImageBitmap(source, {
-      resizeWidth: width,
-      resizeHeight: height,
-      resizeQuality: "high",
-      premultiplyAlpha: "premultiply",
-    });
+    const bitmap = await createImageBitmap(source, options);
     // A canvas or video can hold pixels from another origin: such a bitmap can't go to the worker.
     if (source instanceof HTMLImageElement) return bitmap;
     const passed = probed.has(source) ? handedOver(bitmap) : pixelsReadable(bitmap) ? bitmap : null;

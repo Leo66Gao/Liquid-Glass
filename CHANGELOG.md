@@ -8,6 +8,9 @@
 - Glass blends colors in Display P3 with a wider haze, matching macOS along the whole
   clear-to-tinted slider. Clear glass now turns hazy toward "tinted".
 - `--lg-accent` sets one theme color for every control that macOS colors.
+- Smoother first use: shaders are smaller, start linking sooner and are only finished while nothing
+  moves. Large same-origin photos are decoded off the page's thread.
+- When a notification goes, the ones below it and the button under the stack glide up.
 
 ## 0.1.0
 

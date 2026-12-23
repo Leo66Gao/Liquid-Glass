@@ -74,9 +74,10 @@ export declare class Renderer {
     /**
      * Link the next glass variant this scene may draw (see `warmOrder`) ahead of its first use, and
      * take in those that finished. Returns whether there is more to do: call again later. Where links
-     * can't be watched each call links one variant, holding the worker until it is done.
+     * can't be watched each call links one variant, holding the worker until it is done. Without
+     * `quiet` (something is moving) finished links are left for later.
      */
-    warm(motion: Iterable<PreparedMotion>): boolean;
+    warm(motion: Iterable<PreparedMotion>, quiet?: boolean): boolean;
     /** Whether `start` has yet to take in its programs (false once started, or lost meanwhile). */
     get startPending(): boolean;
     /** Whether background links can be watched (see `warm`), so warming never holds the worker. */

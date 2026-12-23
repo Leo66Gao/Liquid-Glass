@@ -308,27 +308,27 @@ vec2 bendNormal(vec2 p, Field f) {
 float pillHaze = 0.0;
 
 // What the glass transmits, in P3: the image bent to `at`, under a veil of unbent frost at `p`.
+// Every step has one call site: shaders are inlined whole, and drivers take hundreds of
+// milliseconds to build one that repeats its samples in every branch.
 vec3 transmitted(vec2 at, vec2 p, float detail) {
   float share = max(uSharp.x, detail);
-  vec3 seen;
-  if (uFrosted == 0) {
-    seen = softAt(at);
-    if (uSharp.z > 0.0) {
-      seen = mix(seen, hazeAt(at, 1.0), uSharp.z);
-    }
-    return toP3(seen);
+  // From sharp through haze to frost as glass grows. `haze` is its share of the sharp image.
+  float haze = uSharp.z;
+  float width = 1.0;
+  float frost = 0.0;
+  if (uFrosted == 1) {
+    haze = share >= 1.0 ? pillHaze : clamp(2.0 - 2.0 * share, 0.0, 1.0);
+    if (share >= 1.0) width = 0.92;
+    frost = share > 0.5 ? 0.0 : share > 1e-3 ? 1.0 - 2.0 * share : 1.0;
   }
-  // From sharp through haze to frost as glass grows.
-  if (share >= 1.0) {
-    seen = softAt(at);
-    if (pillHaze > 0.0) seen = mix(seen, hazeAt(at, 0.92), pillHaze);
+  vec3 seen = vec3(0.0);
+  if (frost < 1.0) {
+    if (haze < 1.0) seen = softAt(at) * (1.0 - haze);
+    if (haze > 0.0) seen += hazeAt(at, width) * haze;
     seen = toP3(seen);
   }
-  else if (share > 0.5) seen = toP3(mix(hazeAt(at, 1.0), softAt(at), share * 2.0 - 1.0));
-  else {
-    seen = frostAt(at);
-    if (share > 1e-3) seen = mix(seen, toP3(hazeAt(at, 1.0)), share * 2.0);
-  }
+  if (uFrosted == 0) return seen;
+  if (frost > 0.0) seen = mix(seen, frostAt(at), frost);
   vec3 veil = veilAt(p);
   vec3 kept = uSharp.y > 0.0 ? max(seen, veil) : min(seen, veil);
   return mix(mix(seen, kept, abs(uSharp.y)), veil, uSharp.z);
@@ -591,39 +591,32 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
   float selected = 0.0;
   float settled = 0.0;
   vec4 ink = vec4(0.0);
+  Field f = Field(1e6, vec2(0.0, -1.0), vec2(0.0), vec2(1.0), 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, vec4(0.0));
   // A lone body's distance is never less than how far the point is outside its box.
   vec2 outBox = abs(p - uBox[0].xy) - uBox[0].zw;
 #if defined(GLASS_SINGLE) || defined(GLASS_PILLS)
   // Deep inside an opaque lone body (clear of all corner transitions, rim pull, shade depth, and
   // AA ramp): distance is strictly <= -safeD, so cover = 1, hairline = 0, shadow is occluded,
-  // rimPull = 0, and finish is identity. Skip SDF, normal, rimPull, hairline, and finish.
+  // rimPull = 0, and finish is identity. Skip SDF, normal, hairline, shadow and finish.
   vec2 inBox = -outBox;
   float safeD = max(max(EDGE_DEPTH, uOptics.y), 0.8 * uPixel) + 0.0625;
   if (uShape[0].z >= 1.0 && min(inBox.x, inBox.y) > safeD) {
     float rMax = max(max(uRadii[0].x, uRadii[0].y), max(uRadii[0].z, uRadii[0].w));
     float reach = rMax * (1.0 + SQUIRCLE);
     if ((inBox.x > rMax && inBox.y > rMax) || inBox.x > reach || inBox.y > reach) {
-#ifdef GLASS_PILLS
-      ink = pillsAt(p, selected, settled);
-      pillHaze = settled;
-#endif
-      vec2 at = uBox[0].xy + (p - uBox[0].xy) / max(uShape[0].y, 1e-3);
-      body = transmitted(at, at, detailShare(uShapeLight[0], tabLift));
-      body = face(body * (1.0 - uParams.y));
-      // In the same space as bodyColor, or a pressed tint shows where this shortcut ends.
-      bool isTinted = max(uTint.a, uShapeTint[0].a) > 0.0;
-      if (isTinted) body = toP3(body);
-      if (uTint.a > 0.0) body = tintedP3(body, uTint);
-      if (uShapeTint[0].a > 0.0) body = tintedP3(body, uShapeTint[0]);
-      body = mouseGlow(pressLight(body, uShapeLight[0], tabLift), glowAt(0, p));
-      if (isTinted) body = fromP3(body);
-      if (uSolid > 0.0) body = solidified(body);
+      f.c = uBox[0].xy;
+      f.h = uBox[0].zw;
+      f.d = -min(inBox.x, inBox.y);
+      f.alpha = 1.0;
+      f.magnify = uShape[0].y;
+      f.light = uShapeLight[0];
+      f.glow = glowAt(0, p);
+      f.tint = uShapeTint[0];
       cover = 1.0;
     }
   }
 #endif
   if (cover <= 0.0) {
-    Field f = Field(1e6, vec2(0.0, -1.0), vec2(0.0), vec2(1.0), 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, vec4(0.0));
     // Beyond the hairline and the refracted footprint only the shadow remains.
     float reach = HAIRLINE_WIDTH + 2.0 * uPixel + spread + 0.0625;
 #if defined(GLASS_SINGLE) || defined(GLASS_PILLS) || defined(GLASS_BAR)
@@ -656,20 +649,27 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       // The shadow fills the remaining area outside both the face and the hairline.
       dark += (1.0 - cover - dark) * uParams.z * shade * f.alpha;
     }
+  }
+  // Light tinted glass ends in a darker line of its own color, all the way round.
+  float tint = uOptics.x > 0.5 ? 0.0 : max(uTint.a, f.tint.a);
+  float line = tint > 0.0 && spread == 0.0 ? tint * (coverage(f.d - 0.5) - coverage(f.d)) * f.alpha : 0.0;
+  if (max(cover, line) > 0.0) {
 #if defined(GLASS_PILLS) || defined(GLASS_BAR) || defined(GLASS_EXTENDED)
     if (cover > 0.0) {
       ink = pillsAt(p, selected, settled);
       pillHaze = settled;
     }
 #endif
-    if (cover > 0.0) body = bodyColor(p, f, tabLift);
-    // Light tinted glass ends in a darker line of its own color, all the way round.
-    float tint = uOptics.x > 0.5 ? 0.0 : max(uTint.a, f.tint.a);
-    float line = tint > 0.0 && spread == 0.0 ? tint * (coverage(f.d - 0.5) - coverage(f.d)) * f.alpha : 0.0;
+    vec3 rim = vec3(0.0);
+    // The line's color first, then the face: one call site for both.
+    for (int part = line > 0.0 ? 0 : 1; part < (cover > 0.0 ? 2 : 1); part += 1) {
+      Field g = f;
+      if (part == 0) g.d = -EDGE_DEPTH;
+      body = bodyColor(p, g, tabLift);
+      if (part == 0) rim = (0.79 + 0.07 * abs(f.n.y)) * body;
+    }
     if (line > 0.0) {
-      Field inside = f;
-      inside.d = -EDGE_DEPTH;
-      vec3 rim = (0.79 + 0.07 * abs(f.n.y)) * bodyColor(p, inside, tabLift);
+      if (cover <= 0.0) body = vec3(0.0);
       body = (body * cover + rim * line) / (cover + line);
       cover += line;
       dark *= 1.0 - tint;

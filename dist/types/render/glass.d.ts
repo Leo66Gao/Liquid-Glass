@@ -121,9 +121,10 @@ export declare class GlassPass {
     warmNext(order: readonly GlassVariant[]): boolean;
     /**
      * Take in the links that have finished, never waiting for one where links can be watched (and
-     * finishing every pending one where they can't). Returns whether any is still linking.
+     * finishing every pending one where they can't). Returns whether any is still linking, or
+     * waits for a `quiet` moment.
      */
-    settle(): boolean;
+    settle(quiet?: boolean): boolean;
     /**
      * Draw one empty pixel with a program that has just linked. Metal and D3D only build the final
      * pipeline at a program's first draw, 40 to 200 ms for these shaders: paid here, ahead of use,

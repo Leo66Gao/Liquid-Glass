@@ -380,14 +380,15 @@ export class Renderer {
   /**
    * Link the next glass variant this scene may draw (see `warmOrder`) ahead of its first use, and
    * take in those that finished. Returns whether there is more to do: call again later. Where links
-   * can't be watched each call links one variant, holding the worker until it is done.
+   * can't be watched each call links one variant, holding the worker until it is done. Without
+   * `quiet` (something is moving) finished links are left for later.
    */
-  warm(motion: Iterable<PreparedMotion>): boolean {
+  warm(motion: Iterable<PreparedMotion>, quiet = true): boolean {
     // Taking a link in draws a pixel into the shared canvas (see `GlassPass.prime`). A frame that
     // waits to be shown has left it already (see `present`), and the next one clears it.
     const glass = this.gpu?.glass;
     if (!glass || this.gl.isContextLost()) return false;
-    if (glass.settle()) return true;
+    if (glass.settle(quiet)) return true;
     if (!glass.warmNext(warmOrder(motion))) return false;
     return true;
   }

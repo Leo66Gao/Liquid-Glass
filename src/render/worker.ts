@@ -37,6 +37,8 @@ const START_POLL_MS = 2;
 const WARM_AFTER_MS = 32;
 /** How often background links are looked in on. */
 const WARM_POLL_MS = 16;
+/** Their pipelines are only built once nothing has been drawn for this long: it stalls the GPU. */
+const QUIET_MS = 100;
 /**
  * Where links can't be watched, warming holds the worker for each link: it waits until no frame
  * has been drawn for this long (nothing is moving), and leaves as long between links.
@@ -246,7 +248,7 @@ function warm(): void {
   }
   let more: boolean;
   try {
-    more = renderer.warm(prepared);
+    more = renderer.warm(prepared, !latest && performance.now() - lastDraw > QUIET_MS);
   } catch (error) {
     fail(messageOf(error));
     return;

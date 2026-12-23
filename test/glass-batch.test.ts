@@ -236,16 +236,19 @@ test("startup links only the variant that draws lone bodies; the rest link in th
   const glass = new GlassPass(recording.gl, pending);
   expect(statusChecks()).toHaveLength(1);
 
-  // A menu's morph (several bodies) links first, then the general variant. A settled menu, with or
-  // without its highlight, draws with the program from startup. Nothing waits for any of them.
+  // A menu's morph (several bodies) starts linking at once, then the general variant. A settled
+  // menu, with or without its highlight, draws with the program from startup. Nothing waits.
   const order = warmOrder([]);
-  expect(glass.warmNext(order)).toBe(true);
   expect(linked()).toEqual(["GLASS_PILLS", "GLASS_MULTI"]);
   expect(glass.settle()).toBe(true);
   expect(glass.isLinked(GlassVariant.Multi)).toBe(false);
   expect(statusChecks()).toHaveLength(1);
 
+  // While something moves a finished link is left alone: building its pipeline stalls the GPU.
   done.add("GLASS_MULTI");
+  expect(glass.settle(false)).toBe(true);
+  expect(glass.isLinked(GlassVariant.Multi)).toBe(false);
+  expect(statusChecks()).toHaveLength(1);
   expect(glass.settle()).toBe(false);
   expect(glass.isLinked(GlassVariant.Multi)).toBe(true);
   expect(statusChecks()).toHaveLength(2);
