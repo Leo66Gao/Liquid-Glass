@@ -31,6 +31,8 @@ export interface GlassSceneProps extends ComponentPropsWithRef<"div"> {
      * bright content, labels follow `data-lg-tone`). Default: true.
      */
     adaptive?: boolean;
+    /** Whether small regular glass changes appearance over contrasting content. */
+    toneFlips?: "auto" | boolean;
     /** Highlights that follow the pointer (or device tilt) on every surface. Default: false. */
     specular?: boolean;
 }
@@ -50,5 +52,5 @@ export declare function sameSceneOptions(a: SceneOptions, b: SceneOptions): bool
  * loads when the first scene mounts; until then components render as plain DOM and
  * `useGlassScene()` returns null.
  */
-export declare function GlassScene({ captureRoot, captureClosest, material, onHaptic, appearance, tintAmount, backdrop, telemetry, adaptive, specular, children, ref, ...props }: GlassSceneProps): import("react").JSX.Element;
+export declare function GlassScene({ captureRoot, captureClosest, material, onHaptic, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, specular, children, ref, ...props }: GlassSceneProps): import("react").JSX.Element;
 export {};

@@ -36,6 +36,8 @@ export interface GlassSceneProps extends ComponentPropsWithRef<"div"> {
    * bright content, labels follow `data-lg-tone`). Default: true.
    */
   adaptive?: boolean;
+  /** Whether small regular glass changes appearance over contrasting content. */
+  toneFlips?: "auto" | boolean;
   /** Highlights that follow the pointer (or device tilt) on every surface. Default: false. */
   specular?: boolean;
 }
@@ -95,6 +97,7 @@ export function sameSceneOptions(a: SceneOptions, b: SceneOptions): boolean {
     Object.is(a.backdrop, b.backdrop) &&
     Object.is(a.telemetry, b.telemetry) &&
     Object.is(a.adaptive, b.adaptive) &&
+    Object.is(a.toneFlips, b.toneFlips) &&
     Object.is(a.specular, b.specular)
   );
 }
@@ -115,6 +118,7 @@ export function GlassScene({
   backdrop,
   telemetry = false,
   adaptive = true,
+  toneFlips = "auto",
   specular = false,
   children,
   ref,
@@ -123,7 +127,7 @@ export function GlassScene({
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const [loaded, setLoaded] = useState<{ scene: Scene; engine: Engine } | null>(null);
   const mergedRef = useMergedRef<HTMLDivElement>(setRoot, ref);
-  const options = { material, appearance, tintAmount, backdrop, telemetry, adaptive, specular };
+  const options = { material, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, specular };
   const latest = useRef(options);
   useIsomorphicLayoutEffect(() => {
     latest.current = options;
@@ -172,10 +176,10 @@ export function GlassScene({
     if (!scene) return;
     const made = fresh.current;
     fresh.current = null;
-    const next = { material, appearance, tintAmount, backdrop, telemetry, adaptive, specular };
+    const next = { material, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, specular };
     if (made?.scene === scene && sameSceneOptions(made.options, next)) return;
     scene.configure(next);
-  }, [scene, material, appearance, tintAmount, backdrop, telemetry, adaptive, specular]);
+  }, [scene, material, appearance, tintAmount, backdrop, telemetry, adaptive, toneFlips, specular]);
 
   const fallbackAppearance: Appearance | null = scene
     ? null

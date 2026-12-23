@@ -279,7 +279,12 @@ createGlassScene({ tintAmount: 0.25 }); // scene.configure({ tintAmount }) chang
 The worker measures what is behind every surface it draws (mean luma, contrast, the bright
 share and fine detail, on the GPU) and the page adapts the glass:
 
-- **Small regular glass flips.** Controls, toolbars and tab bars (88 px or less on the shorter
+- **Small regular glass can change tone.** With the default `toneFlips="auto"`,
+  fine pointers keep the system or explicitly selected appearance. This follows the
+  Mac glass and toolbar captures. Coarse pointers retain the existing unverified
+  thresholds. Set `toneFlips={true}` for the previous behavior on every input or
+  `toneFlips={false}` to keep appearance stable without disabling shadows or dimming.
+  When enabled, controls, toolbars and tab bars (88 px or less on the shorter
   side, not floating, not tinted, no pinned `appearance`) turn into dark glass over dark content
   and light glass over light content, with hysteresis: in light mode dark below a
   mean luma of 0.34 and light again above 0.48, in dark mode light above 0.63 and dark again below

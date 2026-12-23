@@ -289,7 +289,7 @@ function en(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var tn = null, nn = null, rn = () => tn ??= Promise.all([
-	import("./engine-CuY4c_Yp.js"),
+	import("./engine-C0ixiruS.js"),
 	import("./client-zKAcXzyv.js").then((e) => (e.warmRenderWorker(), e)),
 	import("./capture-hHkreeuY.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), nn = e), (e) => {
@@ -298,33 +298,34 @@ var tn = null, nn = null, rn = () => tn ??= Promise.all([
 	typeof window < "u" && (nn ? import("./client-zKAcXzyv.js").then((e) => e.warmRenderWorker()) : rn()).catch(() => {});
 };
 function on(e, t) {
-	return Object.is(e.material, t.material) && Object.is(e.appearance, t.appearance) && Object.is(e.tintAmount, t.tintAmount) && Object.is(e.backdrop, t.backdrop) && Object.is(e.telemetry, t.telemetry) && Object.is(e.adaptive, t.adaptive) && Object.is(e.specular, t.specular);
+	return Object.is(e.material, t.material) && Object.is(e.appearance, t.appearance) && Object.is(e.tintAmount, t.tintAmount) && Object.is(e.backdrop, t.backdrop) && Object.is(e.telemetry, t.telemetry) && Object.is(e.adaptive, t.adaptive) && Object.is(e.toneFlips, t.toneFlips) && Object.is(e.specular, t.specular);
 }
-function sn({ captureRoot: e, captureClosest: t, material: n = "regular", onHaptic: r, appearance: i = "auto", tintAmount: a = "default", backdrop: o, telemetry: s = !1, adaptive: c = !0, specular: u = !1, children: m, ref: h, ...g }) {
-	let [_, v] = p(null), [y, b] = p(null), S = Y(v, h), C = {
+function sn({ captureRoot: e, captureClosest: t, material: n = "regular", onHaptic: r, appearance: i = "auto", tintAmount: a = "default", backdrop: o, telemetry: s = !1, adaptive: c = !0, toneFlips: u = "auto", specular: m = !1, children: h, ref: g, ..._ }) {
+	let [v, y] = p(null), [b, S] = p(null), C = Y(y, g), w = {
 		material: n,
 		appearance: i,
 		tintAmount: a,
 		backdrop: o,
 		telemetry: s,
 		adaptive: c,
-		specular: u
-	}, w = f(C);
+		toneFlips: u,
+		specular: m
+	}, T = f(w);
 	H(() => {
-		w.current = C;
+		T.current = w;
 	});
-	let T = f(null);
+	let E = f(null);
 	l(() => x(), []), H(() => {
-		if (!_) return;
+		if (!v) return;
 		let n = null, r = !0, i = (r) => {
-			let i = t ? _.closest(t) : null, a = w.current;
+			let i = t ? v.closest(t) : null, a = T.current;
 			n = r.createGlassScene({
-				root: e ?? i ?? _,
+				root: e ?? i ?? v,
 				...a
-			}), T.current = {
+			}), E.current = {
 				scene: n,
 				options: a
-			}, b({
+			}, S({
 				scene: n,
 				engine: r
 			});
@@ -334,18 +335,18 @@ function sn({ captureRoot: e, captureClosest: t, material: n = "regular", onHapt
 		}, (e) => {
 			r && console.error("liquid-glass: the engine failed to load", e);
 		}), () => {
-			r = !1, n?.destroy(), b(null);
+			r = !1, n?.destroy(), S(null);
 		};
 	}, [
-		_,
+		v,
 		e,
 		t
 	]);
-	let E = y?.scene ?? null;
+	let D = b?.scene ?? null;
 	H(() => {
-		if (!E) return;
-		let e = T.current;
-		T.current = null;
+		if (!D) return;
+		let e = E.current;
+		E.current = null;
 		let t = {
 			material: n,
 			appearance: i,
@@ -353,40 +354,42 @@ function sn({ captureRoot: e, captureClosest: t, material: n = "regular", onHapt
 			backdrop: o,
 			telemetry: s,
 			adaptive: c,
-			specular: u
+			toneFlips: u,
+			specular: m
 		};
-		e?.scene === E && on(e.options, t) || E.configure(t);
+		e?.scene === D && on(e.options, t) || D.configure(t);
 	}, [
-		E,
+		D,
 		n,
 		i,
 		a,
 		o,
 		s,
 		c,
-		u
+		u,
+		m
 	]);
-	let D = E ? null : i === "auto" ? typeof matchMedia == "function" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" : i, O = d(() => ({
-		scene: E,
-		engine: y?.engine ?? null,
-		fallback: D,
-		root: _
+	let O = D ? null : i === "auto" ? typeof matchMedia == "function" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" : i, k = d(() => ({
+		scene: D,
+		engine: b?.engine ?? null,
+		fallback: O,
+		root: v
 	}), [
-		E,
-		y,
 		D,
-		_
+		b,
+		O,
+		v
 	]);
 	return /* @__PURE__ */ M("div", {
-		...g,
-		ref: S,
+		..._,
+		ref: C,
 		"data-lg-scene": "",
 		"data-lg-scheme": i,
 		children: /* @__PURE__ */ M(R, {
-			value: O,
+			value: k,
 			children: /* @__PURE__ */ M(F, {
 				value: r,
-				children: m
+				children: h
 			})
 		})
 	});

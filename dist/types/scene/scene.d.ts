@@ -39,6 +39,8 @@ export interface GlassSceneOptions {
      * reports the tone its labels should take (`data-lg-tone`, `onTone`). Default: true.
      */
     readonly adaptive?: boolean;
+    /** In auto mode, fine pointers keep system tone and coarse pointers retain adaptive flips. */
+    readonly toneFlips?: boolean | "auto";
     /**
      * Every surface's default for `specular`: highlights that follow the pointer, or the device's
      * tilt. Apple's glass doesn't do this on the Mac. Default: false.

@@ -95,6 +95,8 @@ export interface GlassSceneOptions {
    * reports the tone its labels should take (`data-lg-tone`, `onTone`). Default: true.
    */
   readonly adaptive?: boolean;
+  /** In auto mode, fine pointers keep system tone and coarse pointers retain adaptive flips. */
+  readonly toneFlips?: boolean | "auto";
   /**
    * Every surface's default for `specular`: highlights that follow the pointer, or the device's
    * tilt. Apple's glass doesn't do this on the Mac. Default: false.
@@ -528,6 +530,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
 
   const colorScheme = safeMatchMedia("(prefers-color-scheme: dark)");
   const motionQuery = safeMatchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = safeMatchMedia("(pointer: fine)");
+  let toneFlips = options.toneFlips ?? "auto";
   const touchQuery = safeMatchMedia("(pointer: coarse)");
   let appearanceOption = options.appearance ?? "auto";
   let material: MaterialKind = options.material ?? "regular";
@@ -547,6 +551,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
    * nothing to measure.
    */
   const flipsOf = (record: SurfaceRecord): boolean =>
+    (toneFlips === "auto" ? !finePointer.matches : toneFlips) &&
     (record.options.material ?? material) === "regular" &&
     record.options.appearance === null &&
     record.options.tint === null &&
@@ -1285,6 +1290,12 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     scene.requestFrame();
   };
   colorScheme.addEventListener?.("change", onScheme);
+  const onPointerMode = () => {
+    if (toneFlips !== "auto") return;
+    groupsDirty = true;
+    scene.requestFrame();
+  };
+  finePointer.addEventListener?.("change", onPointerMode);
 
   // ------------------------------------------------------------------------------------------
   // Frames
@@ -2396,6 +2407,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       if ("tintAmount" in next) tintAmount = next.tintAmount;
       if (next.appearance !== undefined) appearanceOption = next.appearance;
       if (next.telemetry !== undefined) telemetry.setEnabled(next.telemetry);
+      if (next.toneFlips !== undefined) toneFlips = next.toneFlips;
       if (next.adaptive !== undefined) adaptiveOption = next.adaptive;
       if (next.specular !== undefined) {
         specularOption = next.specular;
@@ -2442,6 +2454,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       activity.destroy();
       abort.abort();
       colorScheme.removeEventListener?.("change", onScheme);
+      finePointer.removeEventListener?.("change", onPointerMode);
       boost?.remove();
       fresh?.remove();
       glide.destroy();

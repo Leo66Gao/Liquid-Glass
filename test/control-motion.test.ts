@@ -244,6 +244,7 @@ test("a scene's first configure is skipped only when its options are unchanged",
     specular: false,
   };
   expect(sameSceneOptions(options, { ...options })).toBe(true);
+  expect(sameSceneOptions(options, { ...options, toneFlips: false })).toBe(false);
   expect(sameSceneOptions(options, { ...options, appearance: "dark" })).toBe(false);
   expect(sameSceneOptions(options, { ...options, backdrop: "#000" })).toBe(false);
   expect(sameSceneOptions(options, { ...options, specular: true })).toBe(false);
