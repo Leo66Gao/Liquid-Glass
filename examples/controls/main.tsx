@@ -6,7 +6,7 @@ import {
   GlassGauge, GlassProgress, GlassActivityIndicator,
   GlassScene, GlassSidebar, GlassSlider, GlassStepper, GlassSwitch, GlassSegmented,
   GlassSegmentedItem, GlassSheet, GlassSheetPopup, GlassSheetTrigger, GlassSheetTitle,
-  GlassSheetClose, GlassInspector, GlassWheelPicker, GlassSplitButton, GlassMenuItem, GlassLevelSlider, GlassDatePicker, GlassNotificationStack,
+  GlassSheetClose, GlassInspector, GlassButton, GlassTooltip, GlassWheelPicker, GlassSplitButton, GlassMenuItem, GlassLevelSlider, GlassDatePicker, GlassNotificationStack,
 } from "mizu-glass/react";
 import "./style.css";
 
@@ -100,6 +100,9 @@ function Lab() {
                 </div>
                 <GlassWheelPicker aria-label="Layer count" value={String(layers)} onValueChange={v=>count(Number(v))}
                   options={Array.from({length:14},(_,i)=>({label:(i+1)+(i?" layers":" layer"),value:String(i+1)}))}/>
+                <GlassTooltip text="Restore six layers and a 36° rotation">
+                  <GlassButton variant="prominent" onClick={()=>{ count(6); rotate(36); }}>Restore defaults</GlassButton>
+                </GlassTooltip>
                 <div className="row">Activity preview <GlassActivityIndicator /></div>
               </div>
               <GlassSheetClose>Done</GlassSheetClose>

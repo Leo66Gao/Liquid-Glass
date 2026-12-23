@@ -7,6 +7,8 @@ export interface GlassButtonProps extends ComponentPropsWithRef<"button"> {
      * reports it. Default: the scene's.
      */
     specular?: boolean;
+    /** Plain glass by default. Prominent supplies a blue tint unless overridden. */
+    variant?: "plain" | "prominent";
     material?: MaterialKind;
     tint?: string | null;
     /** Default: the button's own border-radius. */
@@ -23,7 +25,7 @@ export interface GlassButtonProps extends ComponentPropsWithRef<"button"> {
     pressScale?: number;
 }
 /** A real `<button>` that is glass: regular mouse presses shade the face, touch presses stretch and rebound. */
-export declare function GlassButton({ specular, material, tint, radius, labelsInGlass, bleed, appearance, adaptive, pressScale, ref, type, children, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, onKeyDown, onKeyUp, onBlur, ...props }: GlassButtonProps): import("react").JSX.Element;
+export declare function GlassButton({ specular, material, variant, tint, radius, labelsInGlass, bleed, appearance, adaptive, pressScale, ref, type, children, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, onKeyDown, onKeyUp, onBlur, ...props }: GlassButtonProps): import("react").JSX.Element;
 /**
  * A native action on an existing piece of glass. Deform its own face without
  * creating a canvas or changing which button receives the click on release.

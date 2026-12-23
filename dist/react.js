@@ -1,5 +1,5 @@
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p } from "react";
-import { A as m, C as h, D as g, E as _, I as v, N as y, S as b, T as x, a as S, c as C, i as w, j as T, k as E, m as D, n as O, p as k, r as A, t as j } from "./range-CpC68_Pu.js";
+import { A as m, C as h, D as g, E as _, I as v, N as y, S as b, T as x, a as S, c as C, i as w, j as T, k as E, m as D, n as O, p as k, r as A, t as j } from "./range-DGKoGf89.js";
 import { Fragment as M, jsx as N, jsxs as P } from "react/jsx-runtime";
 import { createPortal as F } from "react-dom";
 // src/react/haptics.ts
@@ -288,13 +288,13 @@ function en(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var tn = null, nn = null, rn = () => tn ??= Promise.all([
-	import("./engine-C9gCebCX.js"),
-	import("./client-BRQK2NrN.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-D0RkAYnW.js")
+	import("./engine-BLnDl0BX.js"),
+	import("./client-DWRXNel3.js").then((e) => (e.warmRenderWorker(), e)),
+	import("./capture-CbHhq_ix.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), nn = e), (e) => {
 	throw tn = null, e;
 }), an = () => {
-	typeof window < "u" && (nn ? import("./client-BRQK2NrN.js").then((e) => e.warmRenderWorker()) : rn()).catch(() => {});
+	typeof window < "u" && (nn ? import("./client-DWRXNel3.js").then((e) => e.warmRenderWorker()) : rn()).catch(() => {});
 };
 function on(e, t) {
 	return Object.is(e.material, t.material) && Object.is(e.appearance, t.appearance) && Object.is(e.tintAmount, t.tintAmount) && Object.is(e.backdrop, t.backdrop) && Object.is(e.telemetry, t.telemetry) && Object.is(e.adaptive, t.adaptive) && Object.is(e.toneFlips, t.toneFlips) && Object.is(e.specular, t.specular);
@@ -437,107 +437,108 @@ function nr({ width: e, height: t }, n) {
 	let r = (e) => n.map((t) => `${t / e * 100}%`).join(" ");
 	return `${r(e)} / ${r(t)}`;
 }
-function rr({ specular: e, material: t, tint: n, radius: r, labelsInGlass: i, bleed: s, appearance: c, adaptive: l, pressScale: u, ref: p, type: m = "button", children: h, onPointerDown: g, onPointerMove: _, onPointerUp: v, onPointerCancel: y, onLostPointerCapture: b, onKeyDown: x, onKeyUp: S, onBlur: C, ...w }) {
-	let T = se(), E = oe(), D = o(B), { ref: O, surface: k, element: A } = ce({
+function rr({ specular: e, material: t, variant: n = "plain", tint: r = n === "prominent" ? "var(--lg-prominent-tint)" : void 0, radius: i, labelsInGlass: s, bleed: c, appearance: l, adaptive: u, pressScale: p, ref: m, type: h = "button", children: g, onPointerDown: _, onPointerMove: v, onPointerUp: y, onPointerCancel: b, onLostPointerCapture: x, onKeyDown: S, onKeyUp: C, onBlur: w, ...T }) {
+	let E = se(), D = oe(), O = o(B), { ref: k, surface: A, element: j } = ce({
 		specular: e,
-		radius: r,
+		radius: i,
 		material: t,
-		tint: n,
-		labelsInGlass: i,
-		bleed: s,
-		appearance: c,
-		adaptive: l,
-		overhang: T ? 11 + T.press.pullLimit * 1.8 : void 0,
+		tint: r,
+		labelsInGlass: s,
+		bleed: c,
+		appearance: l,
+		adaptive: u,
+		overhang: E ? 11 + E.press.pullLimit * 1.8 : void 0,
 		body: !0,
 		floating: void 0,
 		lensHeight: void 0
-	}), j = X(O, p), M = d(() => T?.createPressMachine({
-		scale: u,
+	}), M = X(k, m), F = d(() => E?.createPressMachine({
+		scale: p,
 		reducedMotion: ie
-	}), [T, u]), F = f(null), I = f(!1), L = f(null), R = f(null), z = "data-lg-select-trigger" in w, ee = tt(k, "press", (e, t, n) => {
-		if (!M || !T) return {
+	}), [E, p]), I = f(null), L = f(!1), R = f(null), z = f(null), ee = "data-lg-select-trigger" in T, U = tt(A, "press", (e, t, n) => {
+		if (!F || !E) return {
 			shapes: [],
 			moving: !1
 		};
-		M.size(n.size.width, n.size.height);
-		let r = M.advance(t), a = !r.moving && !M.pressed && r.light === 0 && r.scale === 1, o = a ? [] : T.pressShapes(r, n.radii), { width: s, height: c } = n.size, l = tr(r.body, s, c), u = E?.controllers && r.moving ? er(M.revision, () => un(M, (e) => M.advance(e))) : void 0;
+		F.size(n.size.width, n.size.height);
+		let r = F.advance(t), i = !r.moving && !F.pressed && r.light === 0 && r.scale === 1, a = i ? [] : E.pressShapes(r, n.radii), { width: o, height: c } = n.size, l = tr(r.body, o, c), u = D?.controllers && r.moving ? er(F.revision, () => un(F, (e) => F.advance(e))) : void 0;
 		l ? ne.set(n.element, r.body) : ne.delete(n.element), u ? V.set(n.element, u) : V.delete(n.element);
-		let d = u?.plan((e) => ({ transform: tr(e.body, s, c) })), f = i && !D;
-		return L.current && $(E, L.current, { transform: f ? "" : l }, f ? void 0 : d), R.current && (z || R.current.style.borderRadius || R.current.style.transform || n.element === n.element.ownerDocument.activeElement) && (R.current.style.borderRadius = l && o[0] ? nr(r.body, o[0].radii) : "", $(E, R.current, { transform: l }, d)), a && n.element.removeAttribute("data-lg-press"), {
-			shapes: o,
+		let d = u?.plan((e) => ({ transform: tr(e.body, o, c) })), f = s && !O;
+		return R.current && $(D, R.current, { transform: f ? "" : l }, f ? void 0 : d), z.current && (ee || z.current.style.borderRadius || z.current.style.transform || n.element === n.element.ownerDocument.activeElement) && (z.current.style.borderRadius = l && a[0] ? nr(r.body, a[0].radii) : "", $(D, z.current, { transform: l }, d)), i && n.element.removeAttribute("data-lg-press"), {
+			shapes: a,
 			moving: r.moving
 		};
 	}, "still");
 	H(() => () => {
-		F.current = null, A?.removeAttribute("data-lg-press"), A && (ne.delete(A), V.delete(A));
-	}, [A, M]);
-	let U = (e, r = !1) => {
-		!w.disabled && M && (A?.setAttribute("data-lg-press", "held"), M.press(e, r && u === void 0 && !n && (t ?? E?.material) === "regular"), ee());
-	}, W = a(() => {
-		F.current = null, M?.pressed && (A?.setAttribute("data-lg-press", "return"), M.release(), ee());
+		I.current = null, j?.removeAttribute("data-lg-press"), j && (ne.delete(j), V.delete(j));
+	}, [j, F]);
+	let W = (e, i = !1) => {
+		!T.disabled && F && (j?.setAttribute("data-lg-press", "held"), F.press(e, i && p === void 0 && (!r || n === "prominent") && (t ?? D?.material) === "regular"), U());
+	}, G = a(() => {
+		I.current = null, F?.pressed && (j?.setAttribute("data-lg-press", "return"), F.release(), U());
 	}, [
-		A,
-		M,
-		ee
+		j,
+		F,
+		U
 	]);
 	return H(() => {
-		w.disabled && W();
-	}, [w.disabled, W]), H(() => {
-		if (!E?.controllers || !A || !M) return;
+		T.disabled && G();
+	}, [T.disabled, G]), H(() => {
+		if (!D?.controllers || !j || !F) return;
 		let e = (e) => {
 			let t = e.targetTouches[0];
-			t && e.targetTouches.length === 1 && F.current !== null && (M.move(ut(t, A)), ee());
+			t && e.targetTouches.length === 1 && I.current !== null && (F.move(ut(t, j)), U());
 		};
-		return A.addEventListener("touchmove", e, { passive: !0 }), () => A.removeEventListener("touchmove", e);
+		return j.addEventListener("touchmove", e, { passive: !0 }), () => j.removeEventListener("touchmove", e);
 	}, [
-		E,
-		A,
-		M,
-		ee
+		D,
+		j,
+		F,
+		U
 	]), /* @__PURE__ */ N("button", {
-		...w,
-		type: m,
-		ref: j,
+		...T,
+		type: h,
+		ref: M,
 		"data-lg-button": "",
+		"data-lg-prominent": n === "prominent" || void 0,
 		onPointerDown: Q((e) => {
-			e.defaultPrevented || e.button !== 0 || F.current !== null || (F.current = e.pointerId, I.current = !1, re(e.currentTarget, e.pointerId), U(ut(e, e.currentTarget), e.pointerType === "mouse"));
-		}, g),
-		onPointerMove: Q((e) => {
-			e.pointerId === F.current && A && M && (M.move(ut(e, A)), ee());
+			e.defaultPrevented || e.button !== 0 || I.current !== null || (I.current = e.pointerId, L.current = !1, re(e.currentTarget, e.pointerId), W(ut(e, e.currentTarget), e.pointerType === "mouse"));
 		}, _),
-		onPointerUp: Q((e) => {
-			if (e.pointerId !== F.current) return;
-			let t = e.currentTarget.getBoundingClientRect();
-			I.current = e.pointerType === "mouse" && t.width > 0 && (e.clientX < t.left || e.clientX >= t.right || e.clientY < t.top || e.clientY >= t.bottom), W();
+		onPointerMove: Q((e) => {
+			e.pointerId === I.current && j && F && (F.move(ut(e, j)), U());
 		}, v),
+		onPointerUp: Q((e) => {
+			if (e.pointerId !== I.current) return;
+			let t = e.currentTarget.getBoundingClientRect();
+			L.current = e.pointerType === "mouse" && t.width > 0 && (e.clientX < t.left || e.clientX >= t.right || e.clientY < t.top || e.clientY >= t.bottom), G();
+		}, y),
 		onClickCapture: (e) => {
-			I.current && e.detail > 0 ? (I.current = !1, e.preventDefault(), e.stopPropagation()) : w.onClickCapture?.(e);
+			L.current && e.detail > 0 ? (L.current = !1, e.preventDefault(), e.stopPropagation()) : T.onClickCapture?.(e);
 		},
 		onPointerCancel: Q((e) => {
-			e.pointerId === F.current && W();
-		}, y),
-		onLostPointerCapture: Q((e) => {
-			e.pointerId === F.current && W();
+			e.pointerId === I.current && G();
 		}, b),
-		onKeyDown: Q((e) => {
-			e.repeat || e.key !== " " && e.key !== "Enter" || U();
+		onLostPointerCapture: Q((e) => {
+			e.pointerId === I.current && G();
 		}, x),
-		onKeyUp: Q((e) => {
-			(e.key === " " || e.key === "Enter") && W();
+		onKeyDown: Q((e) => {
+			e.repeat || e.key !== " " && e.key !== "Enter" || W();
 		}, S),
-		onBlur: Q(() => {
-			M?.pressed && W();
+		onKeyUp: Q((e) => {
+			(e.key === " " || e.key === "Enter") && G();
 		}, C),
+		onBlur: Q(() => {
+			F?.pressed && G();
+		}, w),
 		children: /* @__PURE__ */ P(te, {
-			value: k,
+			value: A,
 			children: [/* @__PURE__ */ N("span", {
-				ref: L,
-				"data-lg-button-face": "",
-				children: h
-			}), /* @__PURE__ */ N("span", {
 				ref: R,
+				"data-lg-button-face": "",
+				children: g
+			}), /* @__PURE__ */ N("span", {
+				ref: z,
 				"data-lg-button-ring": "",
-				"data-lg-select-ring": z ? "" : void 0,
+				"data-lg-select-ring": ee ? "" : void 0,
 				"data-lg-ignore": "",
 				"aria-hidden": "true"
 			})]
@@ -5885,4 +5886,53 @@ function l4({ options: e, value: t, defaultValue: n, onValueChange: r, disabled:
 		})]
 	});
 }
-export { dm as GlassActionSheet, ih as GlassActionSheetAction, nh as GlassActionSheetDescription, rh as GlassActionSheetPopup, th as GlassActionSheetTitle, eh as GlassActionSheetTrigger, a4 as GlassActivityIndicator, rr as GlassButton, rs as GlassCallout, e4 as GlassCheckbox, uy as GlassColorPicker, u2 as GlassComboBox, eg as GlassComposer, id as GlassContextMenu, ld as GlassContextMenuTrigger, o2 as GlassDatePicker, tl as GlassDialog, tl as GlassSheet, cl as GlassDialogAction, sl as GlassDialogActions, ll as GlassDialogClose, ll as GlassSheetClose, ol as GlassDialogDescription, rl as GlassDialogPopup, al as GlassDialogTitle, al as GlassSheetTitle, nl as GlassDialogTrigger, nl as GlassSheetTrigger, i4 as GlassGauge, ni as GlassGroup, ng as GlassHighlight, o4 as GlassInspector, c4 as GlassLevelSlider, rd as GlassMenu, ip as GlassMenuActions, ap as GlassMenuHeading, rp as GlassMenuItem, uf as GlassMenuPopup, op as GlassMenuSeparator, sp as GlassMenuSubmenu, lp as GlassMenuSubmenuPopup, cp as GlassMenuSubmenuTrigger, ad as GlassMenuTrigger, ai as GlassMorph, a2 as GlassNavigationBar, tg as GlassNotice, s2 as GlassNotification, c2 as GlassNotificationStack, si as GlassPageControl, am as GlassPopover, sm as GlassPopoverClose, lm as GlassPopoverPopup, cm as GlassPopoverTitle, om as GlassPopoverTrigger, r4 as GlassProgress, t4 as GlassRadio, sn as GlassScene, dh as GlassSearchField, og as GlassSegmented, sg as GlassSegmentedItem, a0 as GlassSelect, d0 as GlassSelectGroup, ev as GlassSelectLabel, l0 as GlassSelectOption, c0 as GlassSelectPopup, tv as GlassSelectSeparator, s0 as GlassSelectTrigger, t2 as GlassSheetPopup, n2 as GlassSidebar, e_ as GlassSlider, s4 as GlassSplitButton, r2 as GlassStepper, sr as GlassSurface, dg as GlassSwitch, n0 as GlassTab, d1 as GlassTabBar, l2 as GlassTextField, n4 as GlassToggleButton, o_ as GlassToolbar, s_ as GlassToolbarButton, c_ as GlassToolbarSeparator, l_ as GlassToolbarSpacer, l4 as GlassWheelPicker, an as preloadGlassEngine, L as useGlassHaptic, oe as useGlassScene, ce as useGlassSurface, K as useGlassSurfaceContext, q as useGlassTelemetry, Y as useGlassTone, ae as useHasGlassScene, R as vibrationFeedback };
+// src/react/tooltip.tsx
+function u4({ text: e, children: n, delay: r = 500, disabled: i }) {
+	let a = c(), o = f(null), s = f(null), [l, u] = p(!1), [d, m] = p(!1), [h, g] = p(!1), [_, v] = p(!1), y = !i && !_ && (d || l && h);
+	H(() => {
+		if (!l || i) return;
+		let e = window.setTimeout(() => g(!0), r);
+		return () => window.clearTimeout(e);
+	}, [
+		l,
+		i,
+		r
+	]), H(() => {
+		let e = o.current, t = s.current;
+		if (!y || !e || !t) return;
+		let n = () => {
+			let n = e.getBoundingClientRect(), r = n.left + (n.width - t.offsetWidth) / 2, i = n.bottom + 6;
+			t.style.left = Math.max(6, Math.min(innerWidth - t.offsetWidth - 6, r)) + "px", t.style.top = Math.max(6, i + t.offsetHeight > innerHeight - 6 ? n.top - t.offsetHeight - 6 : i) + "px";
+		}, r = (e) => {
+			e.key === "Escape" && (e.stopPropagation(), v(!0));
+		};
+		return n(), window.addEventListener("resize", n), window.addEventListener("scroll", n, !0), window.addEventListener("keydown", r, !0), () => {
+			window.removeEventListener("resize", n), window.removeEventListener("scroll", n, !0), window.removeEventListener("keydown", r, !0);
+		};
+	}, [y, e]);
+	let b = [n.props["aria-describedby"], !i && a].filter(Boolean).join(" ");
+	return /* @__PURE__ */ P("span", {
+		"data-lg-tip-anchor": "",
+		ref: o,
+		onPointerEnter: (e) => {
+			e.pointerType === "mouse" && (v(!1), u(!0));
+		},
+		onPointerLeave: () => {
+			u(!1), g(!1);
+		},
+		onPointerDown: () => v(!0),
+		onFocus: (e) => {
+			e.target.matches(":focus-visible") && (v(!1), m(!0));
+		},
+		onBlur: () => m(!1),
+		children: [t(n, { "aria-describedby": b || void 0 }), typeof document < "u" && F(/* @__PURE__ */ N("span", {
+			ref: s,
+			role: "tooltip",
+			id: a,
+			hidden: !y,
+			"data-lg-tooltip": "",
+			children: e
+		}), document.body)]
+	});
+}
+export { dm as GlassActionSheet, ih as GlassActionSheetAction, nh as GlassActionSheetDescription, rh as GlassActionSheetPopup, th as GlassActionSheetTitle, eh as GlassActionSheetTrigger, a4 as GlassActivityIndicator, rr as GlassButton, rs as GlassCallout, e4 as GlassCheckbox, uy as GlassColorPicker, u2 as GlassComboBox, eg as GlassComposer, id as GlassContextMenu, ld as GlassContextMenuTrigger, o2 as GlassDatePicker, tl as GlassDialog, tl as GlassSheet, cl as GlassDialogAction, sl as GlassDialogActions, ll as GlassDialogClose, ll as GlassSheetClose, ol as GlassDialogDescription, rl as GlassDialogPopup, al as GlassDialogTitle, al as GlassSheetTitle, nl as GlassDialogTrigger, nl as GlassSheetTrigger, i4 as GlassGauge, ni as GlassGroup, ng as GlassHighlight, o4 as GlassInspector, c4 as GlassLevelSlider, rd as GlassMenu, ip as GlassMenuActions, ap as GlassMenuHeading, rp as GlassMenuItem, uf as GlassMenuPopup, op as GlassMenuSeparator, sp as GlassMenuSubmenu, lp as GlassMenuSubmenuPopup, cp as GlassMenuSubmenuTrigger, ad as GlassMenuTrigger, ai as GlassMorph, a2 as GlassNavigationBar, tg as GlassNotice, s2 as GlassNotification, c2 as GlassNotificationStack, si as GlassPageControl, am as GlassPopover, sm as GlassPopoverClose, lm as GlassPopoverPopup, cm as GlassPopoverTitle, om as GlassPopoverTrigger, r4 as GlassProgress, t4 as GlassRadio, sn as GlassScene, dh as GlassSearchField, og as GlassSegmented, sg as GlassSegmentedItem, a0 as GlassSelect, d0 as GlassSelectGroup, ev as GlassSelectLabel, l0 as GlassSelectOption, c0 as GlassSelectPopup, tv as GlassSelectSeparator, s0 as GlassSelectTrigger, t2 as GlassSheetPopup, n2 as GlassSidebar, e_ as GlassSlider, s4 as GlassSplitButton, r2 as GlassStepper, sr as GlassSurface, dg as GlassSwitch, n0 as GlassTab, d1 as GlassTabBar, l2 as GlassTextField, n4 as GlassToggleButton, o_ as GlassToolbar, s_ as GlassToolbarButton, c_ as GlassToolbarSeparator, l_ as GlassToolbarSpacer, u4 as GlassTooltip, l4 as GlassWheelPicker, an as preloadGlassEngine, L as useGlassHaptic, oe as useGlassScene, ce as useGlassSurface, K as useGlassSurfaceContext, q as useGlassTelemetry, Y as useGlassTone, ae as useHasGlassScene, R as vibrationFeedback };

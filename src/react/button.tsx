@@ -43,6 +43,8 @@ export interface GlassButtonProps extends ComponentPropsWithRef<"button"> {
    * reports it. Default: the scene's.
    */
   specular?: boolean;
+  /** Plain glass by default. Prominent supplies a blue tint unless overridden. */
+  variant?: "plain" | "prominent";
   material?: MaterialKind;
   tint?: string | null;
   /** Default: the button's own border-radius. */
@@ -63,7 +65,8 @@ export interface GlassButtonProps extends ComponentPropsWithRef<"button"> {
 export function GlassButton({
   specular,
   material,
-  tint,
+  variant = "plain",
+  tint = variant === "prominent" ? "var(--lg-prominent-tint)" : undefined,
   radius,
   labelsInGlass,
   bleed,
@@ -181,7 +184,7 @@ export function GlassButton({
   const start = (point?: { x: number; y: number }, mouse = false) => {
     if (props.disabled || !machine) return;
     element?.setAttribute("data-lg-press", "held");
-    machine.press(point, mouse && pressScale === undefined && !tint && (material ?? scene?.material) === "regular");
+    machine.press(point, mouse && pressScale === undefined && (!tint || variant === "prominent") && (material ?? scene?.material) === "regular");
     wake();
   };
   const end = useCallback(() => {
@@ -216,6 +219,7 @@ export function GlassButton({
       type={type}
       ref={mergedRef}
       data-lg-button=""
+      data-lg-prominent={variant === "prominent" || undefined}
       onPointerDown={chain((event: PointerEvent<HTMLButtonElement>) => {
         if (event.defaultPrevented || event.button !== 0 || pointer.current !== null) return;
         pointer.current = event.pointerId;

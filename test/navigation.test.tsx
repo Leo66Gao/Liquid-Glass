@@ -331,3 +331,20 @@ test("wheel picker supports direct selection, keyboard bounds and form values", 
   expect(field.value).toBe("S");
   expect(wheel.getAttribute("aria-activedescendant")).toBe(host.querySelector("[aria-selected=true]")!.id);
 });
+
+import { GlassTooltip } from "../src/react/tooltip";
+import { GlassButton } from "../src/react/button";
+test("tooltip preserves descriptions and Escape dismisses help without moving focus", () => {
+  const host = mount(<GlassTooltip text="Add a layer">
+    <GlassButton aria-describedby="hint" variant="prominent">Add</GlassButton>
+  </GlassTooltip>);
+  const button = host.querySelector("button")!;
+  const tip = document.querySelector<HTMLElement>('[role="tooltip"]')!;
+  expect(button.hasAttribute("data-lg-prominent")).toBe(true);
+  expect(button.getAttribute("aria-describedby")).toBe("hint " + tip.id);
+  act(() => button.focus());
+  expect(tip.hidden).toBe(false);
+  key(button, "Escape");
+  expect(tip.hidden).toBe(true);
+  expect(document.activeElement).toBe(button);
+});

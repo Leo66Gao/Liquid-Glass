@@ -629,3 +629,10 @@ horizontally. Use `--lg-level-color` and `--lg-level-height` to customize it.
 Use `name` for form submission. Scroll or drag to select, or use arrows, Page Up, Page Down,
 Home and End. Native scrolling supplies touch momentum. Use separate labelled columns for
 independent values. The control sits on a surface and does not add another glass layer.
+
+Use `<GlassButton variant="prominent">` for the primary action, or `variant="plain"`
+for standard glass. A custom `tint` overrides the prominent blue. Check label contrast
+against your content. `GlassTooltip` takes one control that forwards `aria-describedby`
+and a short `text` description. It shows on keyboard focus or mouse hover and closes
+with Escape. Keep the control's own accessible label and any essential instructions
+visible without hover. The default `delay` is 500 ms, a web default.
