@@ -129,12 +129,17 @@ float3 veilAt(float2 p) {
 float3 softAt(float2 p) {
   return 0.25 * (sharpAt(p + float2(0.25, 0.25)) + sharpAt(p + float2(-0.25, 0.25)) + sharpAt(p - float2(0.25, 0.25)) + sharpAt(p + float2(0.25, -0.25)));
 }
-float3 hazeAt(float2 p, float r) {
-  float3 s = sharpAt(p + r * float2(-4.361, -1.356)) + sharpAt(p + r * float2(-3.086, 3.086)) + sharpAt(p + r * float2(-2.364, 1.356)) + sharpAt(p + r * float2(-1.818, -1.818));
-  s += sharpAt(p + r * float2(-1.356, -0.184)) + sharpAt(p + r * float2(-0.942, -4.361)) + sharpAt(p + r * float2(-0.555, 1.818)) + sharpAt(p + r * float2(-0.184, -0.555));
-  s += sharpAt(p + r * float2(0.184, -2.364)) + sharpAt(p + r * float2(0.555, 0.184)) + sharpAt(p + r * float2(0.942, 2.364)) + sharpAt(p + r * float2(1.356, 4.361));
-  s += sharpAt(p + r * float2(1.818, -0.942)) + sharpAt(p + r * float2(2.364, 0.942)) + sharpAt(p + r * float2(3.086, -3.086)) + sharpAt(p + r * float2(4.361, 0.555));
-  return s / 16.0;
+// Samples along a spiral. Too few of them show as separate copies of the text behind.
+float3 hazeAt(float2 p, float r, int count) {
+  float3 sum = float3(0.0);
+  float2 way = float2(1.0, 0.0);
+  for (int i = 0; i < 64; i++) {
+    if (i >= count) break;
+    float far = 2.25 * r * sqrt(-2.0 * log(1.0 - 0.97 * (float(i) + 0.5) / float(count)));
+    sum += sharpAt(p + way * far);
+    way = float2(-0.737369 * way.x - 0.675490 * way.y, 0.675490 * way.x - 0.737369 * way.y);
+  }
+  return sum / float(count);
 }
 float3 transmitted(float2 at, float2 p, float deep, float pill) {
   bool regular = uMix.y != 0.0;
@@ -146,6 +151,7 @@ float3 transmitted(float2 at, float2 p, float deep, float pill) {
   if (regular) {
     haze = share >= 1.0 ? pill : clamp(2.0 - 2.0 * share, 0.0, 1.0);
     frost = share > 0.5 ? 0.0 : 1.0 - 2.0 * share;
+    if (share >= 1.0) wide = 0.92;
   } else {
     // Evenly hazy, over a narrow width.
     if (!frosted) { haze = min(1.242 * haze, 1.0); wide = 0.6475; } else haze *= 0.573 + 0.427 * deep;
@@ -154,7 +160,7 @@ float3 transmitted(float2 at, float2 p, float deep, float pill) {
   float3 seen = float3(0.0);
   if (frost < 1.0) {
     if (haze < 1.0) seen = softAt(at) * (1.0 - haze);
-    if (haze > 0.0) seen += hazeAt(at, wide) * haze;
+    if (haze > 0.0) seen += hazeAt(at, wide, regular && share >= 1.0 ? 64 : 32) * haze;
     seen = toP3(seen);
   }
   if (frost > 0.0) seen = mix(seen, frostAt(at), frost);

@@ -317,18 +317,18 @@ vec3 behindAt(vec2 local) {
   return softAt(local);
 }
 
-// A haze too narrow for the frost's cells: a Gaussian of 2.25 px. Its 16 samples are spaced so
-// that they also follow the Gaussian along each axis, which keeps straight lines free of steps.
-vec3 hazeAt(vec2 local, float r) {
-  vec3 sum = sharpAt(local + r * vec2(-4.361, -1.356)) + sharpAt(local + r * vec2(-3.086, 3.086))
-           + sharpAt(local + r * vec2(-2.364, 1.356)) + sharpAt(local + r * vec2(-1.818, -1.818))
-           + sharpAt(local + r * vec2(-1.356, -0.184)) + sharpAt(local + r * vec2(-0.942, -4.361))
-           + sharpAt(local + r * vec2(-0.555, 1.818)) + sharpAt(local + r * vec2(-0.184, -0.555))
-           + sharpAt(local + r * vec2(0.184, -2.364)) + sharpAt(local + r * vec2(0.555, 0.184))
-           + sharpAt(local + r * vec2(0.942, 2.364)) + sharpAt(local + r * vec2(1.356, 4.361))
-           + sharpAt(local + r * vec2(1.818, -0.942)) + sharpAt(local + r * vec2(2.364, 0.942))
-           + sharpAt(local + r * vec2(3.086, -3.086)) + sharpAt(local + r * vec2(4.361, 0.555));
-  return sum / 16.0;
+// A haze too narrow for the frost's cells: a Gaussian of 2.25 px, from samples along a spiral. Too few
+// of them show as separate copies of the text behind: 16 did, under a tab bar's selection.
+vec3 hazeAt(vec2 local, float r, int count) {
+  vec3 sum = vec3(0.0);
+  vec2 way = vec2(1.0, 0.0);
+  for (int i = 0; i < 64; i += 1) {
+    if (i >= count) break;
+    float far = 2.25 * r * sqrt(-2.0 * log(1.0 - 0.97 * (float(i) + 0.5) / float(count)));
+    sum += sharpAt(local + way * far);
+    way = vec2(-0.737369 * way.x - 0.675490 * way.y, 0.675490 * way.x - 0.737369 * way.y);
+  }
+  return sum / float(count);
 }
 
 // The veil's wider frost: four reads of the one frost, which spread it from 5 to about 11.
@@ -378,7 +378,8 @@ vec3 transmitted(vec2 at, vec2 p, float detail, float deep) {
   vec3 seen = vec3(0.0);
   if (frost < 1.0) {
     if (haze < 1.0) seen = softAt(at) * (1.0 - haze);
-    if (haze > 0.0) seen += hazeAt(at, width) * haze;
+    // The selection's haze is all there is over sharp glass, so it is the smoothest.
+    if (haze > 0.0) seen += hazeAt(at, width, uFrosted == 1 && share >= 1.0 ? 64 : 32) * haze;
     seen = toP3(seen);
   }
   if (uFrosted == 0) return seen;

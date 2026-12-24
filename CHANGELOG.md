@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Text behind a tab bar's selected tab is softly blurred, as Apple's is. It showed as a grainy smear.
 - Sliders reach their end. On Android the color stopped under the middle of the knob, leaving a gap; it now
   hurries to the end as the knob nears it, as Apple's does. A maximum that isn't a whole number of steps away
   no longer stops the knob short of the edge, and a range of 0 to 1 is continuous unless it is given a `step`.
