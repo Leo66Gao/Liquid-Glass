@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassButton, GlassInspector, GlassSlider } from "mizu-glass/react";
+import { GlassButton, GlassInspector, GlassSlider } from "liquidui/react";
 
 export default function Inspector() {
   const [open, setOpen] = useState(true);

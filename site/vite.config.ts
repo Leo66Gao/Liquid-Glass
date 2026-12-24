@@ -17,9 +17,24 @@ const props: Plugin = {
   },
 };
 
+/** The glass engine loads on its own, after the page's code. Ask for it, and the first photo, right away. */
+const early: Plugin = {
+  name: "early",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler: (_, { bundle }) =>
+      Object.keys(bundle ?? {}).flatMap((file) =>
+        /\/(client|capture|engine)-[^/]+\.js$/.test(file)
+          ? [{ tag: "link", attrs: { rel: "modulepreload", crossorigin: true, href: `./${file}` }, injectTo: "head" as const }]
+          : [],
+      ),
+  },
+};
+
 export default defineConfig({
   base: "./",
-  plugins: [react(), props],
-  // `mizu-glass` is the source next door, as tsconfig.json says.
+  plugins: [react(), props, early],
+  // `liquidui` is the source next door, as tsconfig.json says.
   resolve: { tsconfigPaths: true },
 });

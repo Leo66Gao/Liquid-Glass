@@ -1,6 +1,6 @@
 import {
   GlassActionSheet, GlassActionSheetAction, GlassActionSheetPopup, GlassActionSheetTitle, GlassActionSheetTrigger,
-} from "mizu-glass/react";
+} from "liquidui/react";
 
 export default function ActionSheet() {
   return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassComposer, GlassSearchField, GlassSurface } from "mizu-glass/react";
+import { GlassComposer, GlassSearchField, GlassSurface } from "liquidui/react";
 
 export default function Fields() {
   const [query, setQuery] = useState("");

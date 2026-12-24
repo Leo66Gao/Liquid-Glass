@@ -1,4 +1,4 @@
-import { GlassTab, GlassTabBar } from "mizu-glass/react";
+import { GlassTab, GlassTabBar } from "liquidui/react";
 
 const icon = (d: string) => <svg viewBox="0 0 24 24" fill="currentColor"><path d={d} /></svg>;
 

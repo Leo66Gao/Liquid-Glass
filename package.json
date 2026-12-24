@@ -1,5 +1,5 @@
 {
-  "name": "mizu-glass",
+  "name": "liquidui",
   "version": "0.3.0",
   "description": "Liquid Glass for the web: refraction, frost, rim light and springy motion, matched to macOS and iOS.",
   "keywords": ["liquid-glass", "glass", "react", "webgl", "ui", "components", "macos", "ios"],

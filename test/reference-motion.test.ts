@@ -111,10 +111,11 @@ test("regular and clear glass have different circular profiles, capped at 20 and
   const material = (height: number, kind: "clear" | "regular") =>
     resolveMaterial({ kind, width: 320, height, appearance: "light", tint: null });
   expect(material(40, "regular")).toMatchObject({ bezel: 10, pull: 1, falloff: 0 });
-  expect(material(40, "clear").bezel).toBeCloseTo(14.4);
-  expect(material(40, "clear").pull).toBe(1.3);
+  expect(material(40, "clear").bezel).toBeCloseTo(14.24);
+  expect(material(40, "clear").pull).toBe(1.296);
   for (const kind of ["clear", "regular"] as const) {
-    expect(material(160, kind)).toMatchObject({ bezel: 20, pull: 0.75 });
+    expect(material(160, kind).bezel).toBe(20);
+    expect(material(160, kind).pull * 80).toBeCloseTo(60, 0);
   }
 });
 

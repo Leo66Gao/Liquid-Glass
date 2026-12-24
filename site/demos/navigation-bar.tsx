@@ -1,4 +1,4 @@
-import { GlassButton, GlassNavigationBar } from "mizu-glass/react";
+import { GlassButton, GlassNavigationBar } from "liquidui/react";
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Next week", "Next month"];
 

@@ -71,11 +71,15 @@ export function panelAmount(size: number): number {
   return clamp01((size - 64) / 96);
 }
 
-/** The bend at the rim: how deep it runs and how far the very edge looks inward. */
+/**
+ * The bend at the rim: how deep it runs and how far the very edge looks inward. Clear glass's is
+ * measured over ramps, for 12 sizes from 24 to 160: the edge looks 0.648 of the size inward, up
+ * to 60.1, over the outer 0.356 of it, up to 20.
+ */
 function rim(shorter: number, clear: boolean) {
   return {
-    bezel: Math.min(20, shorter * (clear ? 0.36 : 0.25)),
-    pull: Math.min(clear ? 1.3 : 1, 120 / shorter),
+    bezel: Math.min(20, shorter * (clear ? 0.356 : 0.25)),
+    pull: Math.min(clear ? 1.296 : 1, 120.2 / shorter),
     falloff: 0,
   };
 }
@@ -147,8 +151,8 @@ export function resolveMaterial(options: MaterialOptions): Material {
   const flat = dark ? 0.5 * high : (mac ? lerp(0.195, 0.21, panel) : 0.2) * low + 0.3 * high;
   // On a Mac's large light glass that white takes less of the color than of the tone.
   const washed = mac && !dark ? lerp(flat, 0.145 * low + 0.355 * high, panel) : flat;
-  const black = dark ? (banner ? 0.12 : options.floating ? 0.125 : lerp(0.125, 0.116, panel)) : mac ? lerp(0.407, 0.411, panel) : 0.407;
-  const white = dark ? 1.125 : lerp(0.995, 1.05, panel);
+  const black = dark ? (banner ? 0.12 : options.floating ? 0.1251 : lerp(0.1251, 0.116, panel)) : mac ? lerp(0.407, 0.411, panel) : 0.407;
+  const white = dark ? 1.121 : lerp(0.995, 1.05, panel);
   if (options.floating === "sidebar") {
     // Measured from UISplitViewController's sidebar on screen, over three grays and four patterns.
     const [base, slope, bend, color] = dark
@@ -172,7 +176,8 @@ export function resolveMaterial(options: MaterialOptions): Material {
       shadow: null,
     };
   }
-  const ceiling = lerp(0.6, lerp(0.45, 0.35, low), ramp(size, 64, 104));
+  // Dark glass holds bright pages back, large glass more: measured over five grays at 12 sizes.
+  const ceiling = lerp(0.603, lerp(0.45, 0.357, low), ramp(size, 63, 104));
   return {
     ...common,
     frost: FROST,

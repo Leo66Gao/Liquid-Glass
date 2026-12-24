@@ -27,7 +27,7 @@ import {
   GlassSwitch,
   GlassTab,
   GlassTabBar,
-} from "mizu-glass/react";
+} from "liquidui/react";
 import { Drops } from "./Drops";
 import * as Icon from "./icons";
 import { PHOTOS } from "./photos";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassSegmented, GlassSegmentedItem } from "mizu-glass/react";
+import { GlassSegmented, GlassSegmentedItem } from "liquidui/react";
 
 export default function Segmented() {
   const [view, setView] = useState("day");

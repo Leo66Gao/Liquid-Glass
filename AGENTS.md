@@ -1,6 +1,6 @@
-# mizu-glass for coding agents
+# LiquidUI for coding agents
 
-Liquid Glass components for the web. Import from `mizu-glass/react` (React 19), or from `mizu-glass`
+Liquid Glass components for the web. Import from `liquidui/react` (React 19), or from `liquidui`
 without React. TypeScript types are included: `dist/types/react/*.d.ts` lists every prop.
 
 ```sh
@@ -29,7 +29,7 @@ Building an Android app? Use the Kotlin version instead: [android/AGENTS.md](htt
 
 ```tsx
 import { useState } from "react";
-import { GlassButton, GlassScene, GlassSegmented, GlassSegmentedItem, GlassSwitch } from "mizu-glass/react";
+import { GlassButton, GlassScene, GlassSegmented, GlassSegmentedItem, GlassSwitch } from "liquidui/react";
 
 export function App() {
   const [view, setView] = useState("day");

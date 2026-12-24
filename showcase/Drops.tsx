@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { GlassGroup, GlassSurface } from "mizu-glass/react";
+import { GlassGroup, GlassSurface } from "liquidui/react";
 
 interface Drop {
   readonly x: number;

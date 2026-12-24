@@ -1,4 +1,4 @@
-import { GlassPopover, GlassPopoverPopup, GlassPopoverTitle, GlassPopoverTrigger, GlassSlider } from "mizu-glass/react";
+import { GlassPopover, GlassPopoverPopup, GlassPopoverTitle, GlassPopoverTrigger, GlassSlider } from "liquidui/react";
 
 export default function Popover() {
   return (

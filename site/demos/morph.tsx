@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassButton, GlassMorph } from "mizu-glass/react";
+import { GlassButton, GlassMorph } from "liquidui/react";
 
 export default function Morph() {
   const [expanded, setExpanded] = useState(false);

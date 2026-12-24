@@ -1,4 +1,4 @@
-import { GlassSelect, GlassSelectOption, GlassSelectPopup, GlassSelectTrigger } from "mizu-glass/react";
+import { GlassSelect, GlassSelectOption, GlassSelectPopup, GlassSelectTrigger } from "liquidui/react";
 
 export default function Select() {
   return (

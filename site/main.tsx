@@ -10,7 +10,7 @@ import {
   GlassSegmented,
   GlassSegmentedItem,
   GlassSlider,
-} from "mizu-glass/react";
+} from "liquidui/react";
 import props from "virtual:props";
 import { Drops } from "../showcase/Drops";
 import { PHOTOS } from "../showcase/photos";
@@ -24,7 +24,7 @@ const sources = import.meta.glob<string>("./demos/*.tsx", { eager: true, import:
 
 const REPO = "https://github.com/Leo66Gao/Liquid-Glass";
 const INSTALL = "npm install github:Leo66Gao/Liquid-Glass";
-const START = `import { GlassButton, GlassScene } from "mizu-glass/react";
+const START = `import { GlassButton, GlassScene } from "liquidui/react";
 
 export function App() {
   return (
@@ -92,7 +92,7 @@ function App() {
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   useEffect(() => {
-    document.title = `${title} · mizu-glass`;
+    document.title = `${title} · LiquidUI`;
     // After following a link, reading starts at the new page's title.
     if (!first.current) heading.current?.focus({ preventScroll: true });
     first.current = false;
@@ -129,7 +129,7 @@ function App() {
   return (
     <GlassScene className="site" data-theme={look.appearance} {...look} tintAmount={tintAmount} backdrop={look.appearance === "dark" ? "#000" : "#fff"}>
       <header>
-        <a className="name" href="#/">mizu-glass</a>
+        <a className="name" href="#/">LiquidUI</a>
         <GlassMenu>
           <GlassMenuTrigger className="pages">Components</GlassMenuTrigger>
           <GlassMenuPopup width={240} aria-label="Pages">
@@ -149,7 +149,7 @@ function App() {
       </header>
 
       <nav aria-label="Pages">
-        <a className="name" href="#/">mizu-glass</a>
+        <a className="name" href="#/">LiquidUI</a>
         <ul>
           <Link id="" route={route}>Overview</Link>
           <Link id="start" route={route}>Getting started</Link>
@@ -234,7 +234,7 @@ function Start() {
       <p className="about">One install, one wrapper. There is no stylesheet to import and nothing to set up in your bundler.</p>
       <h2>Install</h2>
       <Code label="Install">{INSTALL}</Code>
-      <p>You need React 19. Without React, import from <code>mizu-glass</code> instead and read <a href={`${REPO}/blob/main/docs/advanced.md`}>Advanced</a>.</p>
+      <p>You need React 19. Without React, import from <code>liquidui</code> instead and read <a href={`${REPO}/blob/main/docs/advanced.md`}>Advanced</a>.</p>
       <h2>Wrap your app</h2>
       <Code>{START}</Code>
       <p>Put everything inside one <code>GlassScene</code>, the background too. Glass can only bend what is in its scene.</p>

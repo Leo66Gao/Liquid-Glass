@@ -310,13 +310,13 @@ function ht(e) {
 }
 // src/react/scene.tsx
 var gt = null, _t = null, en = () => gt ??= Promise.all([
-	import("./engine-DI8tH7Ed.js"),
-	import("./client-BRCZNMf0.js").then((e) => (e.warmRenderWorker(), e)),
+	import("./engine-NFFsT4NB.js"),
+	import("./client-KDtCcpX8.js").then((e) => (e.warmRenderWorker(), e)),
 	import("./capture-BFkxen0o.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), _t = e), (e) => {
 	throw gt = null, e;
 }), tn = () => {
-	typeof window < "u" && (_t ? import("./client-BRCZNMf0.js").then((e) => e.warmRenderWorker()) : en()).catch(() => {});
+	typeof window < "u" && (_t ? import("./client-KDtCcpX8.js").then((e) => e.warmRenderWorker()) : en()).catch(() => {});
 };
 function nn(e, t) {
 	return Object.is(e.material, t.material) && Object.is(e.appearance, t.appearance) && Object.is(e.tintAmount, t.tintAmount) && Object.is(e.backdrop, t.backdrop) && Object.is(e.telemetry, t.telemetry) && Object.is(e.adaptive, t.adaptive) && Object.is(e.toneFlips, t.toneFlips) && Object.is(e.platform, t.platform) && Object.is(e.specular, t.specular);

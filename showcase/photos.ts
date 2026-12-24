@@ -1,8 +1,8 @@
 import * as Icon from "./icons";
-import cove from "./photos/cove.jpg";
-import pier from "./photos/pier.jpg";
-import stars from "./photos/stars.jpg";
-import summit from "./photos/summit.jpg";
+import cove from "./photos/cove.webp";
+import pier from "./photos/pier.webp";
+import stars from "./photos/stars.webp";
+import summit from "./photos/summit.webp";
 
 /** From Unsplash, under its license: https://unsplash.com/license */
 export const PHOTOS = [

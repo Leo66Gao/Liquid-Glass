@@ -1,4 +1,4 @@
-import { GlassButton, GlassToggleButton } from "mizu-glass/react";
+import { GlassButton, GlassToggleButton } from "liquidui/react";
 
 export default function Buttons() {
   return (

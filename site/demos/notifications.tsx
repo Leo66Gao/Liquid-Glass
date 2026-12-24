@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassButton, GlassNotificationStack } from "mizu-glass/react";
+import { GlassButton, GlassNotificationStack } from "liquidui/react";
 
 export default function Notifications() {
   const [ids, setIds] = useState<number[]>([]);

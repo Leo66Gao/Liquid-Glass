@@ -1,6 +1,6 @@
 # Credits
 
-mizu-glass is a fork of `packages/liquid-glass` in
+LiquidUI is a fork of `packages/liquid-glass` in
 [unzoid/liquid-glass](https://github.com/unzoid/liquid-glass), taken at commit
 `b9844c349a5412d02c7441ccaad6e849eb98bf07` (after npm release 0.1.0). It is MIT licensed: keep
 `LICENSE` with any copy you share or publish.
@@ -10,8 +10,10 @@ mizu-glass is a fork of `packages/liquid-glass` in
   button. Their licenses are included in `LICENSE`.
 - The structure of the material (two layers, the size ramps, the dark highlight cap, the split of
   the clear-to-tinted slider) follows
-  [liquid-glass-renderer](https://github.com/SaMaili/liquid-glass-renderer). No code was copied
-  from it.
+  [liquid-glass-renderer](https://github.com/SaMaili/liquid-glass-renderer), and it was the first
+  guide to several values. No code was copied from it. The bend of clear glass, the tone of dark
+  glass and the edge light have since been measured again from captures of Apple's own controls. The
+  frost and the veil of regular glass still start from its values.
 - The final numbers were set by comparing with captures of Apple's own controls on
   macOS 27.3 and iOS 27.3.
 

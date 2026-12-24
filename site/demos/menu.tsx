@@ -1,7 +1,7 @@
 import {
   GlassMenu, GlassMenuItem, GlassMenuPopup, GlassMenuSeparator, GlassMenuSubmenu, GlassMenuSubmenuPopup,
   GlassMenuSubmenuTrigger, GlassMenuTrigger,
-} from "mizu-glass/react";
+} from "liquidui/react";
 
 export default function Menu() {
   return (

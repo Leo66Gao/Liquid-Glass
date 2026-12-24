@@ -1,4 +1,4 @@
-import { GlassSidebar } from "mizu-glass/react";
+import { GlassSidebar } from "liquidui/react";
 
 export default function Sidebar() {
   return (

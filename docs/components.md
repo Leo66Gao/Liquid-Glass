@@ -1,6 +1,6 @@
 # Components
 
-Everything here comes from `mizu-glass/react` and goes inside a `<GlassScene>`. For a first use, start
+Everything here comes from `liquidui/react` and goes inside a `<GlassScene>`. For a first use, start
 with [AGENTS.md](../AGENTS.md): it has a short example of each. Every prop, with its default, is in
 the types under `dist/types/react`.
 
@@ -62,7 +62,7 @@ follow theme changes.
 
 ## Resizable sheets
 
-Inside a GlassScene, import these components from `mizu-glass/react`.
+Inside a GlassScene, import these components from `liquidui/react`.
 
 ```tsx
 <GlassSheet>
@@ -256,7 +256,7 @@ lens still render on the canvas. `GlassGroup` leaves labels in the DOM unless it
 ## Search, compose and show feedback
 
 Import `GlassSearchField`, `GlassComposer` and `GlassNotice` from
-`mizu-glass/react` and render them inside a `GlassScene`.
+`liquidui/react` and render them inside a `GlassScene`.
 
 ```tsx
 <GlassSearchField expandable label="Search notes" value={query} onValueChange={setQuery} />

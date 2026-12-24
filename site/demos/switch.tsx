@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassSwitch } from "mizu-glass/react";
+import { GlassSwitch } from "liquidui/react";
 
 export default function Switch() {
   const [on, setOn] = useState(true);

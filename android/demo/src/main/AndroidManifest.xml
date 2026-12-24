@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="Mizu Glass" android:theme="@style/App" android:hardwareAccelerated="true">
+    <application android:label="LiquidUI" android:theme="@style/App" android:hardwareAccelerated="true">
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode">
             <intent-filter>

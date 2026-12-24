@@ -1,4 +1,4 @@
-import { GlassSheet, GlassSheetClose, GlassSheetPopup, GlassSheetTitle, GlassSheetTrigger } from "mizu-glass/react";
+import { GlassSheet, GlassSheetClose, GlassSheetPopup, GlassSheetTitle, GlassSheetTrigger } from "liquidui/react";
 
 export default function Sheet() {
   return (

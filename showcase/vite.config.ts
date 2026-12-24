@@ -3,6 +3,6 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react()],
-  // `mizu-glass` is the source next door, as tsconfig.json says.
+  // `liquidui` is the source next door, as tsconfig.json says.
   resolve: { tsconfigPaths: true },
 });

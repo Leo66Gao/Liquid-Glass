@@ -16,19 +16,20 @@ const float HAIRLINE_WIDTH = 0.85;
 const float EDGE_DEPTH = 12.0;
 
 // Light from straight above and below, fixed to the screen: a sharp edge one point deep and a
-// soft glow that fades over eight. The glow keeps to edges that face the light more squarely.
+// soft glow that fades over ten. The glow keeps to edges that face the light more squarely.
+// Both are fitted to a circle of Apple's glass on black, by depth and by angle.
 // `crisp` is the strength of its sharp part; from 2 on the glass has a popover's rim.
 vec3 edgeLight(vec3 seen, vec2 n, float d, float gain, vec2 light, float crisp) {
   float within = max(-d, 0.0);
   if (within >= 8.0) return seen;
   float facing = abs(dot(n, uLight.xy));
-  float narrow = clamp((facing - 0.616) / 0.384, 0.0, 1.0);
-  float fade = 1.0 - within * 0.125;
-  float edge = 0.84 * clamp(1.2 - within, 0.0, 1.0) * clamp((facing - 0.174) / 0.826, 0.0, 1.0);
+  float narrow = clamp((facing - 0.37) / 0.63, 0.0, 1.0);
+  float fade = 1.0 - within / 10.35;
+  float edge = 0.84 * clamp(1.2 - within, 0.0, 1.0) * clamp((facing - 0.06) / 0.94, 0.0, 1.0);
   // It is strongest where the edge lies flat, and weakens as soon as it turns.
   edge *= 0.7 + 0.3 * smoothstep(0.92, 1.0, facing);
   edge *= min(crisp, 1.0);
-  float glow = 0.26 * fade * fade * sqrt(fade) * narrow / (1.0 + 3.0 * (1.0 - narrow));
+  float glow = 0.227 * fade * fade * fade * narrow * narrow * narrow;
   vec3 soft = vec3(glow);
   // On an iPhone's clear glass the glow can only take up what is left to white: it fades out over bright glass.
   if (uTouch > 0.5 && uLighting.w >= 0.0) soft *= min(vec3(1.0), (1.0 - seen) / 0.39);

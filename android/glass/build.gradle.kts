@@ -4,7 +4,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 android {
-    namespace = "mizu.glass"
+    namespace = "liquidui.glass"
     compileSdk = 36
     defaultConfig { minSdk = 26 }
     buildFeatures { compose = true }

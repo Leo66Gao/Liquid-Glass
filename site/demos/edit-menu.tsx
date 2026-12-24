@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassButton, GlassEditMenu, GlassEditMenuItem } from "mizu-glass/react";
+import { GlassButton, GlassEditMenu, GlassEditMenuItem } from "liquidui/react";
 
 export default function EditMenu() {
   const [at, setAt] = useState<DOMRect | null>(null);

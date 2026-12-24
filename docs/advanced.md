@@ -18,7 +18,7 @@ trigger, and its glass draws without waiting for a renderer to start.
 ## Without React
 
 ```ts
-import { createGlassScene } from "mizu-glass";
+import { createGlassScene } from "liquidui";
 
 const scene = createGlassScene({ root: document.body, appearance: "auto" });
 const surface = scene.addSurface(document.querySelector(".toolbar")!, {

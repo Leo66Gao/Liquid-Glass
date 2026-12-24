@@ -1,7 +1,7 @@
 import {
   GlassDialog, GlassDialogAction, GlassDialogActions, GlassDialogClose, GlassDialogDescription, GlassDialogPopup,
   GlassDialogTitle, GlassDialogTrigger,
-} from "mizu-glass/react";
+} from "liquidui/react";
 
 export default function Dialog() {
   return (

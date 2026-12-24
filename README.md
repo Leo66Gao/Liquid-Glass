@@ -1,11 +1,11 @@
-# mizu-glass
+# LiquidUI
 
 ![The showcase: glass controls and two clear drops over a photo of a pier at sunset](showcase/preview.jpg)
 
 Liquid Glass for the web, matched to macOS and iOS: it bends and frosts what is really behind it,
 with Apple's edge light and springs. As React components, or plain JavaScript.
 
-**[Try every component in the docs](https://claude.ai/artifact/MYdboPNT6DifmgsKtP4D9h)**
+**[Try every component at liquidui.pages.dev](https://liquidui.pages.dev)**
 
 ## What's in it
 
@@ -24,13 +24,13 @@ screen reader support.
 npm install github:Leo66Gao/Liquid-Glass
 ```
 
-It isn't on the npm registry. The built files are in the repository, so nothing is compiled on
+This installs it as `liquidui`. It isn't on the npm registry. The built files are in the repository, so nothing is compiled on
 install, and no bundler setup is needed. The React components need React 19.
 
 ## Use it
 
 ```tsx
-import { GlassButton, GlassScene, GlassSurface } from "mizu-glass/react";
+import { GlassButton, GlassScene, GlassSurface } from "liquidui/react";
 
 export function App() {
   return (
@@ -51,7 +51,7 @@ the whole app, background included.
 
 Paste this to it:
 
-> Install `github:Leo66Gao/Liquid-Glass`, read `node_modules/mizu-glass/AGENTS.md`, and use its
+> Install `github:Leo66Gao/Liquid-Glass`, read `node_modules/liquidui/AGENTS.md`, and use its
 > components for the interface.
 
 [AGENTS.md](AGENTS.md) has the rules, a working example of every component and the usual mistakes.

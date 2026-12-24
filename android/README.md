@@ -1,4 +1,4 @@
-# mizu-glass for Android
+# LiquidUI for Android
 
 Apple's Liquid Glass for Jetpack Compose. Real glass that bends what is behind it, on Android 13 and
 later. Android 12 gets blurred panels, and older phones (from Android 8) plain ones, in the same places.

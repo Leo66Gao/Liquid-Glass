@@ -1,4 +1,4 @@
-import { GlassContextMenu, GlassContextMenuTrigger, GlassMenuItem, GlassMenuPopup } from "mizu-glass/react";
+import { GlassContextMenu, GlassContextMenuTrigger, GlassMenuItem, GlassMenuPopup } from "liquidui/react";
 
 export default function ContextMenu() {
   return (

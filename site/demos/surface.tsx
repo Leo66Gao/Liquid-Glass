@@ -1,4 +1,4 @@
-import { GlassSurface } from "mizu-glass/react";
+import { GlassSurface } from "liquidui/react";
 
 export default function Surface() {
   return (

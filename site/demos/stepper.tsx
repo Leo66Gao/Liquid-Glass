@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassStepper } from "mizu-glass/react";
+import { GlassStepper } from "liquidui/react";
 
 export default function Stepper() {
   const [copies, setCopies] = useState(2);

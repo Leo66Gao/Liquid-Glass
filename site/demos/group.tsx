@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassGroup, GlassSlider, GlassSurface } from "mizu-glass/react";
+import { GlassGroup, GlassSlider, GlassSurface } from "liquidui/react";
 
 export default function Group() {
   const [gap, setGap] = useState(6);

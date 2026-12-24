@@ -1,4 +1,4 @@
-import { GlassMenuItem, GlassSplitButton } from "mizu-glass/react";
+import { GlassMenuItem, GlassSplitButton } from "liquidui/react";
 
 export default function SplitButton() {
   return (

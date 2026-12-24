@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassDatePicker } from "mizu-glass/react";
+import { GlassDatePicker } from "liquidui/react";
 
 export default function DatePicker() {
   const [date, setDate] = useState(() => new Date());

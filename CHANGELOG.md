@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Renamed from mizu-glass to LiquidUI.** Import from `liquidui/react` or `liquidui`. On Android the
+  package is `liquidui.glass`. Component names are the same.
+- The edge light fades around corners more gradually, fitted to a circle of Apple's glass on black.
+- The bend of clear glass and the tone of dark glass use values measured at 12 sizes.
+
 - Tab bars, segmented controls and, on Android, switches and sliders go back when the app doesn't take a change.
 - Android fixes. A slider whose range has no length no longer breaks the page. Menus open at their button when the
   scene doesn't begin at the window's corner. A second tap on a closing menu or alert does nothing. Long alerts
@@ -104,7 +109,7 @@
 
 ## 0.1.0
 
-The first version of mizu-glass, forked from
+The first version of LiquidUI, forked from
 [unzoid/liquid-glass](https://github.com/unzoid/liquid-glass) (see [CREDITS.md](CREDITS.md)).
 
 - Regular, clear and tinted glass match captures of Apple's on macOS 27.3: tone, blur, bending at

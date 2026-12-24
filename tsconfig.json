@@ -5,8 +5,8 @@
     "strict": true, "verbatimModuleSyntax": true, "skipLibCheck": true, "noEmit": true,
     "types": ["vite/client"],
     "paths": {
-      "mizu-glass": ["./src/index.ts"],
-      "mizu-glass/react": ["./src/react/index.ts"]
+      "liquidui": ["./src/index.ts"],
+      "liquidui/react": ["./src/react/index.ts"]
     }
   },
   "include": ["src", "showcase", "site"]

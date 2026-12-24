@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GlassSlider } from "mizu-glass/react";
+import { GlassSlider } from "liquidui/react";
 
 export default function Slider() {
   const [volume, setVolume] = useState(60);
