@@ -434,7 +434,7 @@ function DialogPanel({
   );
   const { ref: surfaceRef, surface } = useGlassSurface({
     body: true,
-    floating: true,
+    floating: ios && backdrop && placement === "center" ? "alert" : true,
     shadowLift: 1,
     specular: false,
     material,

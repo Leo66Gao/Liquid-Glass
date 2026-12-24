@@ -41,7 +41,7 @@ export interface MaterialOptions {
     readonly shadowLift?: number;
 }
 /** Glass above the content, and which shadow it casts. */
-export type Floating = boolean | "popover" | "sidebar" | "banner";
+export type Floating = boolean | "popover" | "sidebar" | "banner" | "alert";
 /**
  * How tinted regular glass is: from 0, "clear" (more of what is behind shows through), to 1,
  * "tinted" (a stronger veil and a flatter face). "default" is 0.5, like the system's own slider.

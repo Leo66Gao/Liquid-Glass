@@ -1,5 +1,5 @@
-import { a as e, i as t, l as n, n as r, r as i, t as a, u as o } from "./backdrop-CKcMtxPl.js";
-import { A as s, B as c, E as l, H as u, I as d, J as f, K as p, M as m, N as h, O as g, R as _, S as v, U as y, V as b, Z as x, _ as S, a as C, d as w, f as T, g as E, h as D, i as O, j as k, l as A, m as j, p as ee, q as te, u as ne, v as re, x as ie, y as ae, z as M } from "./range-CQCPTq2U.js";
+import { a as e, i as t, l as n, n as r, r as i, t as a, u as o } from "./backdrop-DqtIF8tn.js";
+import { A as s, B as c, E as l, H as u, I as d, J as f, K as p, M as m, N as h, O as g, R as _, S as v, U as y, V as b, Z as x, _ as S, a as C, d as w, f as T, g as E, h as D, i as O, j as k, l as A, m as j, p as ee, q as te, u as ne, v as re, x as ie, y as ae, z as M } from "./range-B1jItydB.js";
 import { n as oe, t as se } from "./detect-BHTmOupb.js";
 // src/core/material.ts
 var N = (e) => Math.min(1, Math.max(0, e)), P = (e, t, n) => e + (t - e) * n;
@@ -110,6 +110,19 @@ function de(e) {
 				lift: y * (1 - _) + _ + .01,
 				gain: (b - y) * (1 - _) - .022
 			}
+		} : null,
+		...e.touch && u.dim > 0 && e.floating !== "popover" ? a ? e.floating === "alert" && {
+			lift: .1255,
+			gain: .878 * (1 - _),
+			curve: .504
+		} : e.floating === "alert" ? {
+			lift: .417 * (1 - _) + _,
+			gain: .739 * (1 - _),
+			curve: .179
+		} : {
+			lift: .402 * (1 - _) + _,
+			gain: .649 * (1 - _),
+			curve: .05
 		} : null
 	};
 }
@@ -1981,7 +1994,7 @@ function as(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), rs ? Z(rs.createRenderClient, rs.createCapture) : Promise.all([import("./client-BLja39S6.js"), import("./capture-CLpgeydM.js")]).then(([e, t]) => {
+	return Q.wake(), rs ? Z(rs.createRenderClient, rs.createCapture) : Promise.all([import("./client-BLja39S6.js"), import("./capture-CTo_P2uZ.js")]).then(([e, t]) => {
 		is(e.createRenderClient, t.createCapture), Z(e.createRenderClient, t.createCapture);
 	}, (e) => cd(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }

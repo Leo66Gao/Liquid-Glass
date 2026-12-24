@@ -1,6 +1,6 @@
 "use client";
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p, useSyncExternalStore as m } from "react";
-import { A as h, C as g, D as _, E as v, L as y, M as b, O as x, P as S, a as C, f as w, h as T, i as E, j as D, l as O, m as k, n as A, r as j, t as M, w as N } from "./range-CQCPTq2U.js";
+import { A as h, C as g, D as _, E as v, L as y, M as b, O as x, P as S, a as C, f as w, h as T, i as E, j as D, l as O, m as k, n as A, r as j, t as M, w as N } from "./range-B1jItydB.js";
 import { Fragment as P, jsx as F, jsxs as I } from "react/jsx-runtime";
 import { createPortal as L } from "react-dom";
 // src/react/haptics.ts
@@ -302,9 +302,9 @@ function ft(e, t, n = !1) {
 }
 // src/react/scene.tsx
 var pt = null, mt = null, ht = () => pt ??= Promise.all([
-	import("./engine-fWxjh7T-.js"),
+	import("./engine-COVhKWDP.js"),
 	import("./client-BLja39S6.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-CLpgeydM.js")
+	import("./capture-CTo_P2uZ.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), mt = e), (e) => {
 	throw pt = null, e;
 }), gt = () => {
@@ -1721,7 +1721,7 @@ function es({ material: e, tint: t, solid: n = 0, appearance: r, adaptive: i, ra
 		o
 	], [a, o]), { ref: P, surface: L } = oe({
 		body: !0,
-		floating: !0,
+		floating: w && u && c === "center" ? "alert" : !0,
 		shadowLift: 1,
 		specular: !1,
 		material: e,

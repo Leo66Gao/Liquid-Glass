@@ -788,10 +788,11 @@ const css = `
 [data-lg-menu-content][data-lg-upward]>*{flex:none}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-overlay]:not([data-placement=bottom])){padding-block:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom))}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-popup]:not([data-lg-sheet],[data-lg-action-sheet])){--lg-dialog-width:320px;--lg-dialog-padding:22px 16px 16px;--lg-dialog-action-height:48px}
-:where([data-lg-platform=ios]) :where([data-lg-dialog-title],[data-lg-dialog-description]){padding-inline:15px}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-title],[data-lg-dialog-description]){padding-inline:14px}
 [data-lg-platform=ios] :where([data-lg-dialog-popup]:not([data-lg-sheet],[data-lg-action-sheet],[data-lg-appearance=dark]),[data-lg-popover][data-lg-action-sheet]:not([data-lg-appearance=dark])) [data-lg-dialog-action]{--_lg-dialog-sec:light-dark(rgb(0 0 0 / .14),rgb(255 255 255 / .14))}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-title]){font-weight:600}
-:where([data-lg-platform=ios]) :where([data-lg-dialog-description]){margin-top:5px;font-size:15px;opacity:.55}
+:where([data-lg-platform=ios]) :where([data-lg-dialog-description]){margin-top:5px;font-size:15px;opacity:.49}
+:where([data-lg-platform=ios] [data-lg-dialog-popup][data-lg-appearance=dark]) :where([data-lg-dialog-description]){opacity:.42}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-actions]){gap:8px;margin-top:19px}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-action]){--_lg-r:calc(var(--lg-dialog-action-height,48px) / 2);font-size:17px;font-weight:500}
 :where([data-lg-platform=ios]) :where([data-lg-dialog-action=destructive]){color:var(--lg-dialog-destructive,light-dark(#d91d1f,#ff898d));background:var(--lg-dialog-action-bg,var(--_lg-dialog-sec))}

@@ -43,7 +43,7 @@ export interface MaterialOptions {
 }
 
 /** Glass above the content, and which shadow it casts. */
-export type Floating = boolean | "popover" | "sidebar" | "banner";
+export type Floating = boolean | "popover" | "sidebar" | "banner" | "alert";
 
 /**
  * How tinted regular glass is: from 0, "clear" (more of what is behind shows through), to 1,
@@ -202,6 +202,14 @@ export function resolveMaterial(options: MaterialOptions): Material {
             gain: (white - black) * (1 - flat) - 0.022,
           }),
         }
+      : null),
+    // An iPhone's sheet and alert, over a dimmed page. (Measured on iOS 27.3 over five grays.)
+    ...(options.touch && common.dim > 0 && options.floating !== "popover"
+      ? dark
+        ? options.floating === "alert" && { lift: 0.1255, gain: 0.878 * (1 - flat), curve: 0.504 }
+        : options.floating === "alert"
+          ? { lift: 0.417 * (1 - flat) + flat, gain: 0.739 * (1 - flat), curve: 0.179 }
+          : { lift: 0.402 * (1 - flat) + flat, gain: 0.649 * (1 - flat), curve: 0.05 }
       : null),
   };
 }
