@@ -356,7 +356,8 @@ interface Starting {
   readonly item: PendingProgram;
   readonly frost: { down: PendingProgram; blur: PendingProgram };
   readonly glass: PendingProgram;
-  readonly measure: PendingProgram;
+  /** Null where links run in the background: the meter starts its own after the first frame. */
+  readonly measure: PendingProgram | null;
 }
 
 export class Renderer {
@@ -2012,7 +2013,7 @@ function beginGpu(gl: GL): Starting {
     item: ItemPainter.begin(gl),
     frost: FrostCache.begin(gl),
     glass: GlassPass.begin(gl),
-    measure: BackdropMeter.begin(gl),
+    measure: completionQuery(gl) === null ? BackdropMeter.begin(gl) : null,
   };
 }
 

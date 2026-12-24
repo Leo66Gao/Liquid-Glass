@@ -83,9 +83,9 @@ export class BackdropMeter {
 
   constructor(
     private readonly gl: GL,
-    pending?: PendingProgram,
+    pending: PendingProgram | null = null,
   ) {
-    this.linking = pending ?? BackdropMeter.begin(gl);
+    this.linking = pending;
     this.completion = completionQuery(gl);
     this.target = createTarget(gl, WIDTH, 1);
     for (let i = 0; i < BUFFERS; i += 1) {
@@ -100,8 +100,8 @@ export class BackdropMeter {
    */
   private linked(): boolean {
     if (this.program) return true;
-    const pending = this.linking;
-    if (!pending) return false;
+    // The first call comes at the end of the first frame, which this link would hold up before then.
+    const pending = (this.linking ??= BackdropMeter.begin(this.gl));
     if (this.completion !== null) {
       const now = performance.now();
       if (now - this.linkPolledAt < LINK_POLL_MS) return false;

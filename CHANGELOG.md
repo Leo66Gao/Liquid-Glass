@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The first glass appears sooner when a browser has never drawn it before: 406 ms instead of 528 (Chrome on
+  an M5). Only the shaders the first frame needs are built first, and glass with nothing to draw needs none.
+- Shaders ship without their comments and spacing: 5% less to download.
+- iPhone glass, on the web and Android, measured part by part against iOS 27.3: clear glass has Apple's
+  softness, tinted glass its colors over dark pages and its brighter edge light, and the outline of menus,
+  sheets and alerts goes by the light that is really behind it.
+- On Android the glass is compiled as the app is installed (a baseline profile), and menus have Apple's corners.
 - Liquid Glass for Android: the same components in Kotlin for Jetpack Compose, in `android`.
 - An iPhone's alert and sheet have Apple's exact brightness over any gray, and the alert's message its strength.
 - Clear glass is as sharp as Apple's over fine lines, and its haze grows from the edge to the middle as Apple's does.

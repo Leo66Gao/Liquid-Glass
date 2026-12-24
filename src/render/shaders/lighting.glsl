@@ -39,7 +39,8 @@ vec3 edgeLight(vec3 seen, vec2 n, float d, float gain, vec2 light, float crisp) 
 
 // The dark line in the half point outside the edge, strongest on the flanks. It darkens what is
 // there in proportion, so it never turns solid over black.
-float edgeLine(vec2 p, vec2 n, float d, float crisp) {
+// `lit` is what the dimming and the glass's own shadow leave of the page's light there.
+float edgeLine(vec2 p, vec2 n, float d, float crisp, float lit) {
   // A pixel is wider across its corners, so a slanted line is spread over more of them.
   float soft = 1.0 / (abs(n.x) + abs(n.y));
   float band = coverage((d - 0.5) * soft) - coverage(d * soft);
@@ -58,7 +59,10 @@ float edgeLine(vec2 p, vec2 n, float d, float crisp) {
   if (uTouch > 0.5) {
     // An iPhone draws it darker, and further around the corners. (Measured on iOS 27.3.)
     bool dark = uLighting.w < 0.0 && uLighting.w > -5.0;
-    strength = dark ? 0.605 : min(0.305 * (3.0 - 2.0 * luma), 0.605);
+    // It goes by the light that is really there. On dark panels it is darker still.
+    luma *= lit;
+    float panel = clamp((uLighting.z - 0.11) / 0.215, 0.0, 1.0);
+    strength = dark ? mix(0.605, 0.67 + 0.35 * abs(luma - 0.47), panel) : 0.305 * (3.0 - 2.0 * luma);
   }
   if (uLighting.w < 0.0 && uTouch > 0.5) {
     lobe = mix(uLighting.w > -5.0 ? 0.0 : 0.31, 1.0, pow(abs(n.x), 2.5));

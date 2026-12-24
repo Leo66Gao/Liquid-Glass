@@ -25,7 +25,7 @@ export declare class BackdropMeter {
     private gathering;
     private readAt;
     static begin(gl: GL): PendingProgram;
-    constructor(gl: GL, pending?: PendingProgram);
+    constructor(gl: GL, pending?: PendingProgram | null);
     /**
      * Whether the program has linked, taking it in once it has; never waits where links can be
      * watched. Where they can't, the first measurement finishes the link.

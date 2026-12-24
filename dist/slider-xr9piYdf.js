@@ -101,6 +101,7 @@ function de(e) {
 		hairlineCap: a ? -3 : -8,
 		shadow: h,
 		...e.floating === "popover" && { crisp: e.touch ? 1 : 2 },
+		...e.touch && (e.floating === !0 || e.floating === "alert") && { crisp: 1 },
 		...!e.touch && e.floating === !0 && { crisp: .75 },
 		...e.touch && e.floating === !0 && !u.dim && !u.solid ? {
 			frost: 9,
@@ -1994,7 +1995,7 @@ function as(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), rs ? Z(rs.createRenderClient, rs.createCapture) : Promise.all([import("./client-BLja39S6.js"), import("./capture-CTo_P2uZ.js")]).then(([e, t]) => {
+	return Q.wake(), rs ? Z(rs.createRenderClient, rs.createCapture) : Promise.all([import("./client-CEDekyJ9.js"), import("./capture-CTo_P2uZ.js")]).then(([e, t]) => {
 		is(e.createRenderClient, t.createCapture), Z(e.createRenderClient, t.createCapture);
 	}, (e) => cd(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }

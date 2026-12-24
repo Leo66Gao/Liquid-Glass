@@ -271,7 +271,7 @@ internal fun Unfolding(open: Boolean, content: @Composable () -> Unit) {
 /** The menu of any trigger marked with [glassAnchor]. */
 @Composable
 fun GlassMenu(state: GlassPopupState, width: Dp = 250.dp, align: Alignment.Horizontal? = null, content: @Composable GlassMenuScope.() -> Unit) =
-    GrowingPanel(state, width, 34.dp, Growth.Menu, align) {
+    GrowingPanel(state, width, 32.dp, Growth.Menu, align) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(10.dp)) { GlassMenuScope(this, state).content() }
     }
 
@@ -303,7 +303,7 @@ fun GlassContextMenu(modifier: Modifier = Modifier, width: Dp = 250.dp, menu: @C
             .pointerInput(Unit) { detectTapGestures(onLongPress = { feel(); state.show() }) },
         content = content,
     )
-    GrowingPanel(state, width, 34.dp, Growth.Context, Alignment.Start, layer, { lift.value.toFloat() }) {
+    GrowingPanel(state, width, 32.dp, Growth.Context, Alignment.Start, layer, { lift.value.toFloat() }) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(10.dp)) { GlassMenuScope(this, state).menu() }
     }
 }

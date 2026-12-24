@@ -83,7 +83,7 @@ internal fun resolveLook(material: GlassMaterial, kind: GlassKind, dark: Boolean
         else -> Triple(mix(0.012f, if (dark) 0.18f else 0.12f, panel), mix(7f, 8f, panel), mix(2.2f, 15f, panel))
     }
     return Look(
-        min(20f, shorter * 0.25f), min(1f, 120 / shorter), if (kind == GlassKind.Popover) 1f else 0.8f,
+        min(20f, shorter * 0.25f), min(1f, 120 / shorter), if (kind == GlassKind.Control || kind == GlassKind.Banner) 0.8f else 1f,
         lift, gain, bend, color, 0.22f, -0.128f,
         if (dark) mix(0.11f, 0.325f, unit(2 * panel)) else mix(0.233f, 0.26f, unit(2 * panel)), if (dark) -3f else -8f,
         1 - unit((shorter - 64) / 72), mix(0.675f, 0.92f, low) * (if (dark) -1 else 1), 0.5f * low + 0.5f * high, spread,

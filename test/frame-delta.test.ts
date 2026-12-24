@@ -251,13 +251,14 @@ test("startup never waits for a link where links can be watched, and warms varia
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const canvas = { width: 256, height: 256 } as unknown as OffscreenCanvas;
   const renderer = new Renderer(canvas, recording.gl, false);
-  expect(recording.named("linkProgram")).toHaveLength(5);
+  // Only what the first frame draws with: a driver links one after another, so more would delay it.
+  expect(recording.named("linkProgram")).toHaveLength(4);
   expect(renderer.start()).toBe(false);
   expect(renderer.lost).toBe(true);
   expect(renderer.startPending).toBe(true);
   expect(statusChecks()).toHaveLength(0);
 
-  // Everything but the meter links: the renderer can draw; the meter links on its own time.
+  // The renderer can draw; the meter links on its own time, after the first frame.
   for (const program of names.values()) if (program !== "measure") done.add(program);
   expect(renderer.start()).toBe(true);
   expect(renderer.lost).toBe(false);
@@ -269,14 +270,14 @@ test("startup never waits for a link where links can be watched, and warms varia
   const linked = () => recording.named("linkProgram").length;
   const checked = statusChecks().length;
   expect(renderer.warm(["thumb"])).toBe(true);
-  expect(linked()).toBe(9);
+  expect(linked()).toBe(8);
   expect(renderer.warm(["thumb"])).toBe(true);
-  expect(linked()).toBe(9);
+  expect(linked()).toBe(8);
   expect(statusChecks()).toHaveLength(checked);
   done.add("*");
   for (let step = 0; step < 20 && renderer.warm(["thumb"]); step += 1);
   // Five at startup, then Switch, Slider, Multi and Extended: lone bodies draw with the first.
-  expect(linked()).toBe(9);
+  expect(linked()).toBe(8);
   expect(renderer.warm(["thumb"])).toBe(false);
   renderer.dispose();
 });

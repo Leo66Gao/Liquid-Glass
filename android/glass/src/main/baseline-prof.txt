@@ -1,0 +1,3 @@
+# Compiled when the app is installed, so the first glass and the first pop-up don't wait for it.
+HSPLmizu/glass/**->**(**)**
+Lmizu/glass/**;

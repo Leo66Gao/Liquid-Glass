@@ -492,8 +492,8 @@ export class GlassPass {
     this.completion = completionQuery(gl);
     this.parallel = this.completion !== null;
     const primary = primaryVariant(this.parallel);
-    // Glass that melts together or morphs is next in nearly every scene, often in the first frame.
-    if (this.parallel) this.begin(GlassVariant.Multi);
+    // Nothing else starts here: a driver builds programs one after another, so any that the first
+    // frame doesn't draw with would hold it up. `prepare` starts those it does, `warmNext` the rest.
     this.programs[primary] = this.finish(pending ?? beginVariant(gl, primary));
     this.empty = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.empty);
@@ -686,7 +686,8 @@ export class GlassPass {
 
   draw(d: GlassDraw): void {
     const [x0, y0, x1, y1] = d.scissor;
-    if (x1 <= x0 || y1 <= y0) return;
+    // Glass without a shape shows nothing, and isn't worth a program of its own.
+    if (x1 <= x0 || y1 <= y0 || !d.set.shapes.length) return;
     if (!this.batching) this.forget();
     const lens = d.set.lensEnd === d.set.bodyEnd + 1 ? d.set.shapes[d.set.bodyEnd] : null;
     if (lens?.selectionLens && lens.lift > 0 && lens.alpha > 0) {

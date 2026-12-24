@@ -129,11 +129,11 @@ float3 veilAt(float2 p) {
 float3 softAt(float2 p) {
   return 0.25 * (sharpAt(p + float2(0.25, 0.25)) + sharpAt(p + float2(-0.25, 0.25)) + sharpAt(p - float2(0.25, 0.25)) + sharpAt(p + float2(0.25, -0.25)));
 }
-float3 hazeAt(float2 p) {
-  float3 s = sharpAt(p + float2(-4.361, -1.356)) + sharpAt(p + float2(-3.086, 3.086)) + sharpAt(p + float2(-2.364, 1.356)) + sharpAt(p + float2(-1.818, -1.818));
-  s += sharpAt(p + float2(-1.356, -0.184)) + sharpAt(p + float2(-0.942, -4.361)) + sharpAt(p + float2(-0.555, 1.818)) + sharpAt(p + float2(-0.184, -0.555));
-  s += sharpAt(p + float2(0.184, -2.364)) + sharpAt(p + float2(0.555, 0.184)) + sharpAt(p + float2(0.942, 2.364)) + sharpAt(p + float2(1.356, 4.361));
-  s += sharpAt(p + float2(1.818, -0.942)) + sharpAt(p + float2(2.364, 0.942)) + sharpAt(p + float2(3.086, -3.086)) + sharpAt(p + float2(4.361, 0.555));
+float3 hazeAt(float2 p, float r) {
+  float3 s = sharpAt(p + r * float2(-4.361, -1.356)) + sharpAt(p + r * float2(-3.086, 3.086)) + sharpAt(p + r * float2(-2.364, 1.356)) + sharpAt(p + r * float2(-1.818, -1.818));
+  s += sharpAt(p + r * float2(-1.356, -0.184)) + sharpAt(p + r * float2(-0.942, -4.361)) + sharpAt(p + r * float2(-0.555, 1.818)) + sharpAt(p + r * float2(-0.184, -0.555));
+  s += sharpAt(p + r * float2(0.184, -2.364)) + sharpAt(p + r * float2(0.555, 0.184)) + sharpAt(p + r * float2(0.942, 2.364)) + sharpAt(p + r * float2(1.356, 4.361));
+  s += sharpAt(p + r * float2(1.818, -0.942)) + sharpAt(p + r * float2(2.364, 0.942)) + sharpAt(p + r * float2(3.086, -3.086)) + sharpAt(p + r * float2(4.361, 0.555));
   return s / 16.0;
 }
 float3 transmitted(float2 at, float2 p, float deep, float pill) {
@@ -141,18 +141,20 @@ float3 transmitted(float2 at, float2 p, float deep, float pill) {
   bool frosted = regular || uFrostSize.x > 2.0;
   float share = uMix.x;
   float haze = uMix.z;
+  float wide = 1.0;
   float frost = 0.0;
   if (regular) {
     haze = share >= 1.0 ? pill : clamp(2.0 - 2.0 * share, 0.0, 1.0);
     frost = share > 0.5 ? 0.0 : 1.0 - 2.0 * share;
   } else {
-    haze *= 0.573 + 0.427 * deep;
+    // Evenly hazy, over a narrow width.
+    if (!frosted) { haze = min(1.242 * haze, 1.0); wide = 0.6475; } else haze *= 0.573 + 0.427 * deep;
     if (share <= 0.0 && frosted) frost = 1.0;
   }
   float3 seen = float3(0.0);
   if (frost < 1.0) {
     if (haze < 1.0) seen = softAt(at) * (1.0 - haze);
-    if (haze > 0.0) seen += hazeAt(at) * haze;
+    if (haze > 0.0) seen += hazeAt(at, wide) * haze;
     seen = toP3(seen);
   }
   if (frost > 0.0) seen = mix(seen, frostAt(at), frost);
@@ -173,31 +175,47 @@ float3 face(float3 seen) {
 }
 float3 tintedP3(float3 seen, float4 tint) {
   float behind = dot(seen, LUMA_P3);
-  float4 of = float4(dot(tint.rgb, LUMA), max(tint.r, max(tint.g, tint.b)), min(tint.r, min(tint.g, tint.b)), 1.0);
-  float3 c = uDark > 0.5
-    ? tint.rgb * (1.0377 - 0.2535 * behind) + dot(of, float4(-0.0118, -0.026, -0.0545, 0.0056) + float4(-0.0009, 0.2406, 0.2589, -0.0339) * behind)
-    : tint.rgb * (0.8736 + 0.1302 * behind) + dot(of, float4(0.119, -0.1638, 0.3203, -0.1539) + float4(-0.1216, 0.1109, -0.3189, 0.2009) * behind);
+  float hi = max(tint.r, max(tint.g, tint.b));
+  float lo = min(tint.r, min(tint.g, tint.b));
+  float luma = dot(tint.rgb, LUMA);
+  float3 c;
+  if (uDark > 0.5) {
+    c = tint.rgb * (1.0377 - 0.2535 * behind)
+      + dot(float4(luma, hi, lo, 1.0), float4(-0.0118, -0.026, -0.0545, 0.0056) + float4(-0.0009, 0.2406, 0.2589, -0.0339) * behind);
+  } else {
+    // Light glass darkens as what is behind it does. Reds and purples keep their richness as they darken,
+    // and grays stay lighter than they were asked to be.
+    float deep = (0.992 - behind) / 0.47;
+    c = tint.rgb * (1.0 - 0.2085 * deep);
+    float middle = 0.5 * (hi + lo) * (1.0 - 0.2085 * deep);
+    c += deep * max(tint.r - tint.g, 0.0) * (0.2345 + 0.6257 * tint.b) * (c - middle);
+    float gray = max(0.0, 1.0 - (hi - lo) / 0.3);
+    c = mix(c, float3(luma + (1.0 - deep) * (1.0 - luma) * (0.06 + 0.47 * luma)), gray);
+  }
   return mix(seen, toP3(clamp(c, 0.0, 1.0)), tint.a);
 }
-float3 edgeLight(float3 seen, float2 n, float d, float2 light) {
+float3 edgeLight(float3 seen, float2 n, float d, float2 light, float crisp) {
   float within = max(-d, 0.0);
   if (within >= 8.0) return seen;
   float facing = abs(n.y);
   float narrow = clamp((facing - 0.616) / 0.384, 0.0, 1.0);
   float fade = 1.0 - within * 0.125;
   float edge = 0.84 * clamp(1.2 - within, 0.0, 1.0) * clamp((facing - 0.174) / 0.826, 0.0, 1.0);
-  edge *= (0.7 + 0.3 * smoothstep(0.92, 1.0, facing)) * uOptics.z;
+  edge *= (0.7 + 0.3 * smoothstep(0.92, 1.0, facing)) * crisp;
   float3 soft = float3(0.26 * fade * fade * sqrt(fade) * narrow / (1.0 + 3.0 * (1.0 - narrow)));
   if (uLighting.w >= 0.0) soft *= min(float3(1.0), (1.0 - seen) / 0.39);
   return min(seen + (edge + soft) * (light.x + light.y * seen), float3(1.0));
 }
-float edgeLine(float2 p, float2 n, float d) {
+// `left` is what the dimming and the glass's own shadow leave of the page's light there.
+float edgeLine(float2 p, float2 n, float d, float left) {
   float soft = 1.0 / (abs(n.x) + abs(n.y));
   float band = coverage((d - 0.5) * soft) - coverage(d * soft);
   if (band <= 0.0) return 0.0;
-  float luma = dot(sharpAt(p), LUMA);
+  float luma = dot(sharpAt(p), LUMA) * left;
   bool dark = uLighting.w < 0.0 && uDark > 0.5;
-  float strength = dark ? 0.605 : min(0.305 * (3.0 - 2.0 * luma), 0.605);
+  // Darker still on dark panels.
+  float panel = clamp((uLighting.z - 0.11) / 0.215, 0.0, 1.0);
+  float strength = dark ? mix(0.605, 0.67 + 0.35 * abs(luma - 0.47), panel) : 0.305 * (3.0 - 2.0 * luma);
   float lobe;
   if (uLighting.w < 0.0) lobe = mix(dark ? 0.0 : 0.31, 1.0, pow(abs(n.x), 2.5));
   else {
@@ -295,8 +313,8 @@ float3 bodyColor(float2 p, Field f, float pill, float2 look, out float3 lit) {
   if (uGlow.z > 0.0) { float2 from = (p - uGlow.xy) / 40.0; near = uGlow.z * exp(-0.5 * dot(from, from)); }
   if (uTint.a > 0.0) {
     float3 deep = tintedP3(toP3(seen), uTint);
-    float2 light = uLighting.w < 0.0 ? (uDark > 0.5 ? float2(0.015, 0.21) : float2(0.05, 0.21)) : uLighting.xy;
-    lit = max(edgeLight(pastSrgb(deep), f.n, f.d, light), float3(0.0));
+    float2 light = uLighting.w < 0.0 ? (uDark > 0.5 ? float2(0.04, 0.232) : float2(0.094, 0.226)) : uLighting.xy;
+    lit = max(edgeLight(pastSrgb(deep), f.n, f.d, light, uLighting.w < 0.0 ? 1.0 : uOptics.z), float3(0.0));
     seen = fromP3(deep);
     float3 held = touchGlow(seen, uGlow.z, near);
     lit += held - seen;
@@ -308,7 +326,7 @@ float3 bodyColor(float2 p, Field f, float pill, float2 look, out float3 lit) {
       float d = length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0) - f.r;
       seen *= 1.0 - 0.02 * gaussianEdge((d + 8.5) * 0.25);
     }
-    lit = edgeLight(seen, f.n, f.d, uLighting.xy);
+    lit = edgeLight(seen, f.n, f.d, uLighting.xy, uOptics.z);
   }
   if (uParams.w > 0.0) lit = mix(lit, uDark > 0.5 ? float3(0.110, 0.110, 0.118) : float3(1.0), uParams.w);
   if (uParams.x > 0.0 && uMix.y != 0.0 && within < 24.0) {
@@ -337,13 +355,11 @@ half4 main(float2 coord) {
     look = float2(0.0, -uTip.z * max(abs(p.y - uBox[0].y) - uBox[0].w + 12.0, 0.0) * (1.0 - s));
   }
   float cover = coverage(f.d) * f.alpha;
-  float dark = edgeLine(p, f.n, f.d) * f.alpha;
-  if (uParams.z > 0.0 && cover < 1.0) {
-    float shade = 1.0 - gaussianEdge(outline(p - float2(0.0, uShadow.x)) / uShadow.y);
-    dark += (1.0 - cover - dark) * uParams.z * shade * f.alpha;
-  }
+  float shade = uParams.z > 0.0 && cover < 1.0 ? uParams.z * (1.0 - gaussianEdge(outline(p - float2(0.0, uShadow.x)) / uShadow.y)) : 0.0;
+  float dark = edgeLine(p, f.n, f.d, (1.0 - uParams.y) * (1.0 - shade)) * f.alpha;
+  dark += (1.0 - cover - dark) * shade * f.alpha;
   float tint = uDark > 0.5 ? 0.0 : uTint.a;
-  float line = tint > 0.0 ? tint * (coverage(f.d - 0.5) - coverage(f.d)) * f.alpha : 0.0;
+  float line = tint > 0.0 ? tint * (coverage((f.d - 0.54) / (abs(f.n.x) + abs(f.n.y))) - coverage(f.d)) * f.alpha : 0.0;
   if (cover + line <= 0.0) return half4(0.0, 0.0, 0.0, dark);
   float pill = 0.0;
   if (uPillAlpha > 0.0) {
@@ -358,7 +374,8 @@ half4 main(float2 coord) {
   if (pill > 0.0) body = mix(body, settled(body), pill);
   if (line > 0.0) {
     // Colored light glass ends in a darker line of its own color.
-    float3 take = float3((0.225 - 0.15 * dot(sharpAt(p), LUMA)) * (1.0 - 0.3 * abs(f.n.y)));
+    float under = dot(sharpAt(p), LUMA);
+    float3 take = float3(0.118 + under * mix(0.091 - 0.142 * under, -0.044 - 0.056 * under, abs(f.n.y)));
     take *= 1.0 + 1.35 * smoothstep(0.25, 0.45, even.g) * (even - 0.5);
     body = (body * cover + max(even - take, float3(0.0)) * line) / (cover + line);
     cover += line;

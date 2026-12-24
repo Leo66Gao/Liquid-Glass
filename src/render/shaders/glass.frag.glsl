@@ -367,7 +367,14 @@ vec3 transmitted(vec2 at, vec2 p, float detail, float deep) {
     frost = share > 0.5 ? 0.0 : share > 1e-3 ? 1.0 - 2.0 * share : 1.0;
   }
   // Clear glass is haziest in its middle. (Measured on five shapes on macOS 27.3.)
-  if (uSharp.y == 0.0) haze *= 0.573 + 0.427 * deep;
+  // An iPhone's is evenly hazy, more so but over a narrower width.
+  bool even = uTouch > 0.5 && uFrosted == 0;
+  if (even) {
+    haze = min(1.242 * haze, 1.0);
+    width = 0.6475;
+  } else if (uSharp.y == 0.0) {
+    haze *= 0.573 + 0.427 * deep;
+  }
   vec3 seen = vec3(0.0);
   if (frost < 1.0) {
     if (haze < 1.0) seen = softAt(at) * (1.0 - haze);
@@ -404,17 +411,24 @@ vec3 face(vec3 seen) {
 // dark glass lifts it. Fitted to ten tints of NSButton's glass over black, gray and white.
 const mat3 TINT_LIGHT = mat3(1.363, -0.137, -0.085, -0.343, 1.149, -0.065, -0.029, -0.041, 1.143);
 const mat3 TINT_DARK = mat3(1.277, -0.038, -0.008, -0.194, 1.12, -0.072, 0.018, 0.038, 1.198);
-// The iPhone's, fitted to nine tints of UIButton's glass on iOS 27.3 the same way: over white, light
-// glass is the tint itself, and dark glass is over black.
+// The iPhone's, measured on ten tints of UIButton's glass on iOS 27.3: over white, light glass is the
+// tint itself, and dark glass is over black.
 vec3 touchTint(vec3 tint, float behind) {
   float hi = max(tint.r, max(tint.g, tint.b));
   float lo = min(tint.r, min(tint.g, tint.b));
-  vec4 of = vec4(dot(tint, vec3(0.2126, 0.7152, 0.0722)), hi, lo, 1.0);
-  return uOptics.x > 0.5
-    ? tint * (1.0377 - 0.2535 * behind)
-        + dot(of, vec4(-0.0118, -0.026, -0.0545, 0.0056) + vec4(-0.0009, 0.2406, 0.2589, -0.0339) * behind)
-    : tint * (0.8736 + 0.1302 * behind)
-        + dot(of, vec4(0.119, -0.1638, 0.3203, -0.1539) + vec4(-0.1216, 0.1109, -0.3189, 0.2009) * behind);
+  float luma = dot(tint, vec3(0.2126, 0.7152, 0.0722));
+  if (uOptics.x > 0.5) {
+    return tint * (1.0377 - 0.2535 * behind)
+      + dot(vec4(luma, hi, lo, 1.0), vec4(-0.0118, -0.026, -0.0545, 0.0056) + vec4(-0.0009, 0.2406, 0.2589, -0.0339) * behind);
+  }
+  // Light glass darkens as what is behind it does. Reds and purples keep their richness as they darken, and
+  // grays stay lighter than they were asked to be.
+  float deep = (0.992 - behind) / 0.47;
+  vec3 color = tint * (1.0 - 0.2085 * deep);
+  float middle = 0.5 * (hi + lo) * (1.0 - 0.2085 * deep);
+  color += deep * max(tint.r - tint.g, 0.0) * (0.2345 + 0.6257 * tint.b) * (color - middle);
+  float gray = max(0.0, 1.0 - (hi - lo) / 0.3);
+  return mix(color, vec3(luma + (1.0 - deep) * (1.0 - luma) * (0.06 + 0.47 * luma)), gray);
 }
 vec3 tintedP3(vec3 seen, vec4 tint) {
   float behind = dot(seen, LUMA_P3);
@@ -548,9 +562,9 @@ vec3 bodyColor(vec2 p, Field f, float tabLift) {
     if (uTouch < 0.5) seen = mouseGlow(pressLight(seen, f.light, tabLift), f.glow);
     // An iPhone's deepens the glass's own color, unless that is clear; a Mac's is whiter.
     bool touch = uTouch > 0.5;
-    vec2 light = touch && uLighting.w < 0.0 ? (uOptics.x > 0.5 ? vec2(0.015, 0.21) : vec2(0.05, 0.21))
+    vec2 light = touch && uLighting.w < 0.0 ? (uOptics.x > 0.5 ? vec2(0.04, 0.232) : vec2(0.094, 0.226))
       : uLighting.w < 0.0 ? vec2(mix(0.132, 0.155, uOptics.x), 0.0) : uLighting.xy;
-    lit = max(edgeLight(pastSrgb(seen), f.n, f.d, touch ? 1.0 : (uOptics.x > 0.5 ? 1.06 : 1.45), light, uParams.w), 0.0);
+    lit = max(edgeLight(pastSrgb(seen), f.n, f.d, touch ? 1.0 : (uOptics.x > 0.5 ? 1.06 : 1.45), light, touch && uLighting.w < 0.0 ? 1.0 : uParams.w), 0.0);
     seen = fromP3(seen);
     if (touch) {
       vec3 held = touchGlow(seen, f.light, f.glow);
@@ -702,23 +716,31 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       // its silhouette across that footprint to avoid a hard RGB contour.
       float footprint = 0.55 * uPixel + spread;
       cover = (1.0 - smoothstep(-footprint, footprint, f.d)) * f.alpha;
-      dark = edgeLine(p, f.n, f.d, uParams.w) * f.alpha * (uPixel / (uPixel + spread));
-      dark *= 1.0 - 0.8 * tabLift;
     }
+    float shade = 0.0;
     if (uParams.z > 0.0 && cover < 1.0) {
 #if defined(GLASS_SINGLE) || defined(GLASS_PILLS) || defined(GLASS_BAR)
       float castDistance = shapeDistanceOnly(0, p - uShadow.xy) - uShadow.w;
 #else
       float castDistance = groupDistance(0, uBodyEnd, p - uShadow.xy) - uShadow.w;
 #endif
-      float shade = uShadow.z > 0.0 ? 1.0 - gaussianEdge(castDistance / uShadow.z) : coverage(castDistance);
-      // The shadow fills the remaining area outside both the face and the hairline.
-      dark += (1.0 - cover - dark) * uParams.z * shade * f.alpha;
+      shade = uParams.z * (uShadow.z > 0.0 ? 1.0 - gaussianEdge(castDistance / uShadow.z) : coverage(castDistance));
     }
+    if (!outsideLone) {
+      dark = edgeLine(p, f.n, f.d, uParams.w, (1.0 - uParams.y) * (1.0 - shade)) * f.alpha * (uPixel / (uPixel + spread));
+      dark *= 1.0 - 0.8 * tabLift;
+    }
+    // The shadow fills the remaining area outside both the face and the hairline.
+    dark += (1.0 - cover - dark) * shade * f.alpha;
   }
   // Light tinted glass ends in a darker line of its own color, all the way round.
   float tint = uOptics.x > 0.5 ? 0.0 : max(uTint.a, f.tint.a);
-  float line = tint > 0.0 && spread == 0.0 ? tint * (coverage(f.d - 0.5) - coverage(f.d)) * f.alpha : 0.0;
+  float line = 0.0;
+  if (tint > 0.0 && spread == 0.0) {
+    // On an iPhone a slanted line is spread over more pixels, as they are wider across (see `edgeLine`).
+    float outer = uTouch > 0.5 ? (f.d - 0.54) / (abs(f.n.x) + abs(f.n.y)) : f.d - 0.5;
+    line = tint * (coverage(outer) - coverage(f.d)) * f.alpha;
+  }
   if (max(cover, line) > 0.0) {
 #if defined(GLASS_PILLS) || defined(GLASS_BAR) || defined(GLASS_EXTENDED)
     if (cover > 0.0) {
@@ -733,7 +755,9 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       if (part == 0) g.d = -EDGE_DEPTH;
       body = bodyColor(p, g, tabLift);
       if (part == 0 && uTouch > 0.5) {
-        float dim = (0.225 - 0.15 * dot(sharpAt(p), LUMA)) * (1.0 - 0.3 * abs(f.n.y));
+        // Over black it is the same all the way round, over white it nearly goes at the top and bottom.
+        float under = dot(sharpAt(p), LUMA);
+        float dim = 0.118 + under * mix(0.091 - 0.142 * under, -0.044 - 0.056 * under, abs(f.n.y));
         vec3 take = vec3(dim);
         // On light glass colored blue, green or yellow it takes most from the strongest part of
         // the color, or a blue button gets a bluer line. (Five tints of UIButton's glass.)

@@ -190,6 +190,7 @@ export function resolveMaterial(options: MaterialOptions): Material {
     hairlineCap: dark ? -3 : -8,
     shadow,
     ...(options.floating === "popover" && { crisp: options.touch ? 1 : 2 }),
+    ...(options.touch && (options.floating === true || options.floating === "alert") && { crisp: 1 }),
     ...(!options.touch && options.floating === true && { crisp: 0.75 }),
     // An iPhone's menu blurs wider, in slightly quieter colors. (Measured on iOS 27.3.)
     ...(options.touch && options.floating === true && !common.dim && !common.solid
