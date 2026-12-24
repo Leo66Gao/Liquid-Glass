@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef, CSSProperties, KeyboardEvent } from "react";
 import type { Appearance, MaterialKind } from "../protocol";
 // Pure value math with no imports: the thumb and fill are placed before the engine loads.
-import { snapValue, valueAt, valueFraction } from "../motion/range";
+import { defaultStep, lastStop, snapValue, valueAt, valueFraction } from "../motion/range";
 import type { SliderRange } from "../motion/range";
 import { forecast, lookAhead } from "../scene/ios/forecast";
 import { placeThumb, sliderFill, thumbTransform, useThumbStage } from "./thumb-stage";
@@ -37,9 +37,9 @@ export interface GlassSliderProps extends Omit<
   onValueCommit?: (value: number) => void;
   /** Default: 0. */
   min?: number;
-  /** Default: 100. */
+  /** Default: 100. Between two steps, the slider ends at the one before, as Apple's does. */
   max?: number;
-  /** Default: 1. 0 for continuous. The thumb glides between fine steps and snaps to coarse ones or `ticks`. */
+  /** Default: 1, or 0 where the range is 1 or less. 0 for continuous. The thumb glides between fine steps and snaps to coarse ones or `ticks`. */
   step?: number;
   /** Drag weight from 0 (direct) to 2 (heaviest). Default: 0 for direct mouse and touch tracking. */
   weight?: number;
@@ -74,8 +74,8 @@ export function GlassSlider({
   onValueChange,
   onValueCommit,
   min = 0,
-  max = 100,
-  step = 1,
+  max: limit = 100,
+  step = defaultStep(min, limit),
   weight = 0,
   ticks = false,
   disabled = false,
@@ -99,6 +99,7 @@ export function GlassSlider({
 }: GlassSliderProps) {
   const scene = useGlassScene();
   const engine = useGlassEngine();
+  const max = lastStop({ min, max: limit, step });
   const range: SliderRange = useMemo(() => ({ min, max, step }), [min, max, step]);
   const feedback = useGlassHaptic();
   const [value, setValue] = useControllable(

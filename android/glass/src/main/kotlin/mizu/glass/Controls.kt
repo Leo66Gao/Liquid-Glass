@@ -151,7 +151,8 @@ fun GlassSlider(
                         if (moved && m.width > 0) {
                             val raw = startAt + (at - startX) / m.width
                             val edge = raw.coerceIn(0.0, 1.0)
-                            m.x.snap(edge)
+                            // Between a few steps the knob jumps, between many it glides.
+                            m.x.snap(if (steps in 1..48) snap(edge) else edge)
                             m.pull.snap(rubberBand((raw - edge) * m.width, 12.0))
                             val next = (range.start + snap(edge) * span).toFloat()
                             if (next != current) { if (steps > 0 || edge == 0.0 || edge == 1.0) feel(); change(next) }
@@ -183,7 +184,11 @@ fun GlassSlider(
                     val y = size.height / 2
                     fun part(to: Double, c: Color) = drawRoundRect(c, Offset(left.dp.toPx(), (22 - thick / 2).dp.toPx()), Size((to - left).dp.toPx(), thick.dp.toPx()), CornerRadius(thick.dp.toPx() / 2))
                     part(right, rail)
-                    part(x + 18.5, style.live(fill))
+                    // The color ends under the knob's middle, and hurries to the end of the line as the knob
+                    // nears it, so nothing is left over at either end.
+                    val at = m.x.value
+                    val half = 18.5 * minOf(1.0, at / 0.02, (1 - at) / 0.02).coerceAtLeast(0.0)
+                    if (at > 0) part(left + half + at * (right - left - 2 * half), style.live(fill))
                     if (steps in 1..20) for (i in 0..steps + 1) drawCircle(style.label.copy(alpha = 0.35f), 1.dp.toPx(), Offset((18.5 + m.width * i / (steps + 1)).dp.toPx(), 33.dp.toPx()))
                 }
                 line()

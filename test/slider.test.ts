@@ -1,3 +1,4 @@
+import { defaultStep, lastStop } from "../src/motion/range";
 import { expect, test } from "vite-plus/test";
 import { createSliderMachine } from "../src/motion/slider";
 import { thumbLensRect, thumbShapes } from "../src/motion/thumb";
@@ -236,3 +237,14 @@ for (const hz of [60, 120]) {
     expect(at(900)).toMatchObject({ position: 0, moving: false });
   });
 }
+
+test("a slider ends at its last whole step, and a short range is continuous", () => {
+  expect(lastStop({ min: 0, max: 10, step: 3 })).toBe(9);
+  expect(lastStop({ min: 1, max: 30, step: 5 })).toBe(26);
+  expect(lastStop({ min: 0, max: 1, step: 0.1 })).toBe(1);
+  expect(lastStop({ min: 0, max: 0.7, step: 0.1 })).toBe(0.7);
+  expect(lastStop({ min: 0, max: 100, step: 0 })).toBe(100);
+  expect(lastStop({ min: 0, max: 2, step: 5 })).toBe(2);
+  expect(defaultStep(0, 1)).toBe(0);
+  expect(defaultStep(0, 5)).toBe(1);
+});

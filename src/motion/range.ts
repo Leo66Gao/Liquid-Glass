@@ -26,6 +26,20 @@ export function snapValue(value: number, { min, max, step }: SliderRange): numbe
   return next;
 }
 
+/**
+ * Where a slider ends: at the last whole step, as Apple's does. From 0 to 10 in steps of 3 that is 9,
+ * and the thumb reaches the very end of the track there. (SwiftUI's Slider, iOS 27.3.)
+ */
+export function lastStop({ min, max, step }: SliderRange): number {
+  if (!(max > min) || !(step > 0) || step > max - min) return max;
+  const decimals = Math.max(...[min, step].map((n) => (String(n).split(".")[1] ?? "").length));
+  return Math.min(max, Number((min + Math.floor((max - min) / step + 1e-6) * step).toFixed(decimals)));
+}
+
+/** The step of a slider that names none: 1, or none in a range too short for that, such as 0 to 1. */
+export const defaultStep = (min: number, max: number): number =>
+  max - min > 1 || !(max > min) ? 1 : 0;
+
 /** 0..1 along the track for a value. */
 export const valueFraction = (value: number, { min, max }: SliderRange): number =>
   max > min ? clamp((value - min) / (max - min), 0, 1) : 0;

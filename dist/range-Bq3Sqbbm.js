@@ -1271,5 +1271,10 @@ function $(e, { min: t, max: n, step: r }) {
 	}
 	return i;
 }
-var ue = (e, { min: t, max: n }) => n > t ? Q((e - t) / (n - t), 0, 1) : 0, de = (e, t, n) => $(n.min + (t > 0 ? Q(e / t, 0, 1) : 0) * (n.max - n.min), n);
-export { k as A, m as B, z as C, re as D, E, g as F, a as G, i as H, v as I, o as J, p as K, _ as L, M, w as N, A as O, h as P, u as R, L as S, D as T, c as U, d as V, s as W, l as X, r as Y, e as Z, U as _, X as a, N as b, se as c, V as d, J as f, H as g, W as h, le as i, O as j, j as k, oe as l, ie as m, de as n, ce as o, K as p, f as q, ue as r, Z as s, $ as t, B as u, G as v, R as w, P as x, F as y, t as z };
+function ue({ min: e, max: t, step: n }) {
+	if (!(t > e) || !(n > 0) || n > t - e) return t;
+	let r = Math.max(...[e, n].map((e) => (String(e).split(".")[1] ?? "").length));
+	return Math.min(t, Number((e + Math.floor((t - e) / n + 1e-6) * n).toFixed(r)));
+}
+var de = (e, t) => +(t - e > 1 || !(t > e)), et = (e, { min: t, max: n }) => n > t ? Q((e - t) / (n - t), 0, 1) : 0, tt = (e, t, n) => $(n.min + (t > 0 ? Q(e / t, 0, 1) : 0) * (n.max - n.min), n);
+export { e as $, A, u as B, P as C, D, R as E, w as F, c as G, m as H, h as I, p as J, s as K, g as L, k as M, O as N, E as O, M as P, l as Q, v as R, N as S, z as T, d as U, t as V, i as W, o as X, f as Y, r as Z, W as _, et as a, G as b, ce as c, oe as d, B as f, ie as g, K as h, tt as i, j, re as k, Z as l, J as m, ue as n, le as o, V as p, a as q, $ as r, X as s, de as t, se as u, H as v, L as w, F as x, U as y, _ as z };

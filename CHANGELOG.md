@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Sliders reach their end. On Android the color stopped under the middle of the knob, leaving a gap; it now
+  hurries to the end as the knob nears it, as Apple's does. A maximum that isn't a whole number of steps away
+  no longer stops the knob short of the edge, and a range of 0 to 1 is continuous unless it is given a `step`.
 - The first glass appears sooner when a browser has never drawn it before: 406 ms instead of 528 (Chrome on
   an M5). Only the shaders the first frame needs are built first, and glass with nothing to draw needs none.
 - Shaders ship without their comments and spacing: 5% less to download.
