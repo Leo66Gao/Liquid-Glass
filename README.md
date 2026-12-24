@@ -5,7 +5,7 @@
 Liquid Glass for the web, matched to macOS and iOS: it bends and frosts what is really behind it,
 with Apple's edge light and springs. As React components, or plain JavaScript.
 
-**[Try it in the playground](https://claude.ai/artifact/ET2YjYDgv7xQCUKYqBmuvs)**
+**[Try every component in the docs](https://claude.ai/artifact/MYdboPNT6DifmgsKtP4D9h)**
 
 ## What's in it
 
