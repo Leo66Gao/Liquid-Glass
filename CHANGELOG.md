@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Android: a tab bar's bubble splits a blue icon into cyan and purple at its edge, as Apple's does, not dark green.
 - Text behind a tab bar's selected tab is softly blurred, as Apple's is. It showed as a grainy smear.
 - Sliders reach their end. On Android the color stopped under the middle of the knob, leaving a gap; it now
   hurries to the end as the knob nears it, as Apple's does. A maximum that isn't a whole number of steps away

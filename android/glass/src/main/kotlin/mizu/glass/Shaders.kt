@@ -507,10 +507,13 @@ half4 main(float2 coord) {
   float rim = clamp(1.07 - within / (0.398 * r), 0.0, 1.0) * uLift;
   float2 fan = float2(0.312 * n.x - 1.053 * n.y, -0.523 * n.x - 0.158 * n.y) * (size * uLift / 39.0) * rim;
   float3 seen = sharpAt(ground);
+  // Each color is covered where its own image of the label is, or shifted ones would leave only green.
   float4 ink = inkAt(label);
+  float3 over = float3(ink.a);
   if (rim > 0.0) {
     float3 sum = float3(0.0, seen.g * 3.0, 0.0);
-    float4 inks = float4(0.0, ink.g * 3.0, 0.0, ink.a * 3.0);
+    float3 inks = float3(0.0, ink.g * 3.0, 0.0);
+    float3 covers = float3(0.0, ink.a * 3.0, 0.0);
     for (int i = 1; i <= 3; i++) {
       float k = float(i);
       float3 warm = sharpAt(ground + k * fan);
@@ -518,12 +521,14 @@ half4 main(float2 coord) {
       sum += float3(k * warm.r, (3.0 - k) * (warm.g + cool.g), k * cool.b);
       float4 a = inkAt(label + k * fan);
       float4 b = inkAt(label - k * fan);
-      inks += float4(k * a.r, (3.0 - k) * (a.g + b.g), k * b.b, (3.0 - k) * (a.a + b.a));
+      inks += float3(k * a.r, (3.0 - k) * (a.g + b.g), k * b.b);
+      covers += float3(k * a.a, (3.0 - k) * (a.a + b.a), k * b.a);
     }
     seen = sum / float3(6.0, 9.0, 6.0);
-    ink = inks / float4(6.0, 9.0, 6.0, 9.0);
+    ink.rgb = inks / float3(6.0, 9.0, 6.0);
+    over = covers / float3(6.0, 9.0, 6.0);
   }
-  seen = seen * (1.0 - ink.a) + ink.rgb;
+  seen = seen * (1.0 - over) + ink.rgb;
   float edge = clamp(1.2 - within, 0.0, 1.0);
   seen = min(seen + (0.055 * edge + 0.06 * exp(-within / 1.1)) * n.y * n.y * uLift, float3(1.0));
   return half4(half3(seen * cover), cover + shade * (1.0 - cover));
