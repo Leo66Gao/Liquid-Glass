@@ -35,6 +35,21 @@ export function App() {
   );
 }`;
 
+const ANDROID = `setContent {
+    GlassScene(
+        background = { Image(painterResource(R.drawable.photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) },
+        bars = {
+            var tab by remember { mutableIntStateOf(0) }
+            GlassTabBar(
+                listOf(GlassTab("Home", GlassIcon.Home), GlassTab("You", GlassIcon.Person)),
+                tab, { tab = it }, Modifier.align(Alignment.BottomCenter).padding(21.dp),
+            )
+        },
+    ) {
+        GlassButton("Today", {}, Modifier.align(Alignment.Center), prominent = true)
+    }
+}`;
+
 const looks = {
   platform: { label: "Mac or iPhone", mac: "Mac", ios: "iPhone" },
   material: { label: "Kind of glass", regular: "Regular", clear: "Clear" },
@@ -73,7 +88,7 @@ function App() {
   // Apple's own setting: 0 is clear, 1 is tinted, and a Mac starts halfway.
   const [tintAmount, setTintAmount] = useState(0.5);
   const page = PAGES.find(({ id }) => id === route);
-  const title = page?.title ?? (route === "start" ? "Getting started" : "Overview");
+  const title = page?.title ?? (route === "start" ? "Getting started" : route === "android" ? "Android" : "Overview");
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   useEffect(() => {
@@ -120,6 +135,7 @@ function App() {
           <GlassMenuPopup width={240} aria-label="Pages">
             <GlassMenuItem current={!route} onSelect={() => { location.hash = "#/"; }}>Overview</GlassMenuItem>
             <GlassMenuItem current={route === "start"} onSelect={() => { location.hash = "#/start"; }}>Getting started</GlassMenuItem>
+            <GlassMenuItem current={route === "android"} onSelect={() => { location.hash = "#/android"; }}>Android</GlassMenuItem>
             {SECTIONS.map((section) => (
               <div key={section.title} role="group" aria-label={section.title}>
                 <GlassMenuHeading>{section.title}</GlassMenuHeading>
@@ -137,6 +153,7 @@ function App() {
         <ul>
           <Link id="" route={route}>Overview</Link>
           <Link id="start" route={route}>Getting started</Link>
+          <Link id="android" route={route}>Android</Link>
         </ul>
         {SECTIONS.map((section) => (
           <section key={section.title}>
@@ -150,8 +167,8 @@ function App() {
       </nav>
 
       <main>
-        <h1 ref={heading} tabIndex={-1}>{page || route === "start" ? title : "Liquid Glass for the web"}</h1>
-        {page ? <Component key={page.id} page={page} stage={stage} /> : route === "start" ? <Start /> : (
+        <h1 ref={heading} tabIndex={-1}>{page || route === "start" || route === "android" ? title : "Liquid Glass for the web"}</h1>
+        {page ? <Component key={page.id} page={page} stage={stage} /> : route === "start" ? <Start /> : route === "android" ? <Android /> : (
           <>
             <p className="about">Matched to macOS and iOS, piece by piece. Every page here is live: press, drag and hold anything.</p>
             {stage("pier", <Drops />, true)}
@@ -240,6 +257,29 @@ function Start() {
         </dl>
       </section>
       <p className="next"><a href={`#/${PAGES[0]!.id}`}>Next: {PAGES[0]!.title}</a></p>
+    </>
+  );
+}
+
+function Android() {
+  return (
+    <>
+      <p className="about">The same components in Kotlin, for Jetpack Compose. Not a web view: the glass is drawn by Android itself.</p>
+      <h2>Install</h2>
+      <p>Copy the <code>glass</code> folder from <a href={`${REPO}/tree/main/android`}>android</a> next to your app module. Then add these two lines:</p>
+      <Code label="Install">{`include(":glass") // settings.gradle.kts
+implementation(project(":glass")) // your app's build.gradle.kts`}</Code>
+      <h2>Wrap your screen</h2>
+      <Code>{ANDROID}</Code>
+      <h2>Good to know</h2>
+      <ul className="notes">
+        <li>Android 13 and later get real glass that bends what is behind it. Android 12 gets blurred panels, and older phones plain ones.</li>
+        <li>Put tab bars and title bars in <code>bars</code>. Their glass also shows the page scrolling by.</li>
+        <li>Call <code>preloadGlass()</code> in <code>onCreate</code>, so the first menu opens without a pause.</li>
+        <li>Set <code>backgroundMoves = true</code> when the background is a video or an endless animation.</li>
+        <li>The <code>demo</code> app shows every component and has a speed test on its Look page.</li>
+        <li>Using a coding agent? Point it at <a href={`${REPO}/blob/main/android/AGENTS.md`}>android/AGENTS.md</a>.</li>
+      </ul>
     </>
   );
 }

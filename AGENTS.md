@@ -7,6 +7,8 @@ without React. TypeScript types are included: `dist/types/react/*.d.ts` lists ev
 npm install github:Leo66Gao/Liquid-Glass
 ```
 
+Building an Android app? Use the Kotlin version instead: [android/AGENTS.md](https://github.com/Leo66Gao/Liquid-Glass/blob/main/android/AGENTS.md).
+
 ## Rules
 
 1. **Wrap the whole app in one `<GlassScene>`, background included.** Glass shows only what is inside

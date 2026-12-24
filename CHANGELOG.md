@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Liquid Glass for Android: the same components in Kotlin for Jetpack Compose, in `android`.
 - An iPhone's alert and sheet have Apple's exact brightness over any gray, and the alert's message its strength.
 - Clear glass is as sharp as Apple's over fine lines, and its haze grows from the edge to the middle as Apple's does.
 - Large light glass on a Mac keeps more of the color behind it.

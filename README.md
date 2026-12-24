@@ -56,6 +56,12 @@ Paste this to it:
 
 [AGENTS.md](AGENTS.md) has the rules, a working example of every component and the usual mistakes.
 
+## Android
+
+[android](android) has the same components for Jetpack Compose, written in Kotlin: real refraction on
+Android 13 and later, blurred panels on 12, plain ones before that. Copy its `glass` module into your
+project and read [android/AGENTS.md](android/AGENTS.md).
+
 ## Guides
 
 - [Components](docs/components.md): every component, sizes and colors, text and icons
