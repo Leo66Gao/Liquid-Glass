@@ -29,6 +29,7 @@ import {
   useGlassSurface,
   useIsomorphicLayoutEffect,
   useMergedRef,
+  useRecheck,
   useSurfaceMotion,
 } from "./hooks";
 
@@ -322,9 +323,18 @@ export function SegmentedBar({
     }
   }, [value, wake]);
 
+  const recheck = useRecheck(() => {
+    const machine = machineRef.current;
+    const index = layoutRef.current?.values.indexOf(value ?? "") ?? -1;
+    if (!machine || machine.touching || index < 0 || index === machine.selected) return;
+    machine.select(index);
+    wake();
+  });
   const commitIndex = (index: number) => {
     const next = layoutRef.current?.values[index];
-    if (next !== undefined) setValue(next);
+    if (next === undefined) return;
+    setValue(next);
+    recheck();
   };
 
   /** The segment whose column of the bar holds a point, or -1. */

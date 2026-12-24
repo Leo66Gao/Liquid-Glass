@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Tab bars, segmented controls and, on Android, switches and sliders go back when the app doesn't take a change.
+- Android fixes. A slider whose range has no length no longer breaks the page. Menus open at their button when the
+  scene doesn't begin at the window's corner. A second tap on a closing menu or alert does nothing. Long alerts
+  scroll and keep their buttons. A sheet that stops halfway scrolls to its last line. Notifications follow the
+  finger exactly. Tab bars and segmented controls work right to left. A gathered `GlassGroup` keeps its size and
+  only its first piece can be touched. The color picker keeps its color through black. Wheels follow the app's value.
+  A stepper's last step reaches the end of its range.
 - Android: a tab bar's bubble splits a blue icon into cyan and purple at its edge, as Apple's does, not dark green.
 - Text behind a tab bar's selected tab is softly blurred, as Apple's is. It showed as a grainy smear.
 - Sliders reach their end. On Android the color stopped under the middle of the knob, leaving a gap; it now

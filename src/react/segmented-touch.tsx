@@ -16,6 +16,7 @@ import { seenAtRest,
   useGlassSurface,
   useIsomorphicLayoutEffect,
   useMergedRef,
+  useRecheck,
   useSurfaceMotion,
 } from "./hooks";
 import {
@@ -184,6 +185,13 @@ export function TouchSegmented({
     wake();
   }, [value, wake]);
 
+  const recheck = useRecheck(() => {
+    const machine = machineRef.current;
+    const index = layoutRef.current?.values.indexOf(value ?? "") ?? -1;
+    if (!machine || machine.touching || index < 0 || index === machine.selected) return;
+    machine.select(index);
+    wake();
+  });
   const press = (point: { x: number; y: number }): boolean => {
     const machine = disabled ? null : relayout();
     const layout = layoutRef.current?.layout;
@@ -203,7 +211,10 @@ export function TouchSegmented({
     if (!machine?.touching) return;
     const next = layoutRef.current?.values[machine.release(commit)];
     if (commit) {
-      if (next !== undefined) choose(next);
+      if (next !== undefined) {
+        choose(next);
+        recheck();
+      }
       clickGuard.mark();
     }
     wake();

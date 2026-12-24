@@ -22,6 +22,8 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import kotlin.math.exp
@@ -61,10 +63,11 @@ fun GlassSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: Str
     val change by rememberUpdatedState(onCheckedChange)
     val now by rememberUpdatedState(checked)
     val feel = tick()
+    val recheck = recheck { machine.set(now); runner.wake() }
     LaunchedEffect(checked) { machine.set(checked); runner.wake() }
     Box(
         modifier.size(63.dp, 28.dp).alpha(if (enabled) 1f else 0.5f).track(level, spot)
-            .semantics { contentDescription = label; role = Role.Switch; toggleableState = if (checked) ToggleableState.On else ToggleableState.Off; onClick { change(!now); true } }
+            .semantics { contentDescription = label; role = Role.Switch; toggleableState = if (checked) ToggleableState.On else ToggleableState.Off; if (!enabled) disabled(); onClick { if (enabled) change(!now); enabled } }
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 follow(true, sideways = true,
@@ -75,6 +78,7 @@ fun GlassSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: Str
                         runner.wake()
                         if (next != now) { change(next); feel() }
                         machine.set(next)
+                        recheck()
                     })
             }
             .drawBehind {
@@ -115,7 +119,8 @@ fun GlassSlider(
     val style = LocalGlassStyle.current
     val level = LocalGlassLevel.current
     val span = range.endInclusive - range.start
-    val share = ((value - range.start) / span).coerceIn(0f, 1f).toDouble()
+    // A range without a length, such as a song that is still loading, stands at its start.
+    val share = if (span > 0) ((value - range.start) / span).coerceIn(0f, 1f).toDouble() else 0.0
     val m = remember { SliderMotion(share) }
     val runner = rememberRunner(m)
     val painter = rememberGlassPainter()
@@ -126,17 +131,21 @@ fun GlassSlider(
     val current by rememberUpdatedState(value)
     val fill = color ?: style.accent
     val rail = if (style.dark) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.1f)
-    LaunchedEffect(share) { if (!m.held && abs(m.x.target - share) > 1e-6) { m.x.animate(share, SpringSpec(0.4, 0.8)); runner.wake() } }
+    val where by rememberUpdatedState(share)
+    fun follow() { if (!m.held && abs(m.x.target - where) > 1e-6) { m.x.animate(where, SpringSpec(0.4, 0.8)); runner.wake() } }
+    val recheck = recheck { follow() }
+    LaunchedEffect(share) { follow() }
     fun snap(p: Double) = if (steps > 0) (p * (steps + 1)).roundToInt() / (steps + 1.0) else p
     Box(
         modifier.fillMaxWidth().height(44.dp).alpha(if (enabled) 1f else 0.5f).track(level, spot)
             .semantics {
                 contentDescription = label
                 progressBarRangeInfo = ProgressBarRangeInfo(value, range, steps)
-                setProgress { change(it.coerceIn(range)); true }
+                if (!enabled) disabled()
+                setProgress { if (enabled && span > 0) change((range.start + snap(((it.coerceIn(range) - range.start) / span).toDouble()) * span).toFloat()); enabled }
             }
             .pointerInput(enabled, steps, range) {
-                if (!enabled) return@pointerInput
+                if (!enabled || span <= 0) return@pointerInput
                 var startX = 0.0
                 var startAt = 0.0
                 var moved = false
@@ -167,7 +176,7 @@ fun GlassSlider(
                             if (abs(startX - 18.5 - startAt * m.width) > 19) { m.x.animate(at, SpringSpec(0.4, 0.8)); change((range.start + at * span).toFloat()) }
                         } else m.x.animate(snap(m.x.value), SpringSpec(0.4, 1.0))
                         m.pull.animate(0.0, SpringSpec(0.4, 0.8))
-                        m.thumb.release(nowMs()); runner.wake(); done()
+                        m.thumb.release(nowMs()); runner.wake(); done(); recheck()
                     })
             }
             .drawBehind {
@@ -206,6 +215,7 @@ fun GlassSlider(
 fun GlassSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, label: String = "", enabled: Boolean = true) {
     val style = LocalGlassStyle.current
     val level = LocalGlassLevel.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val m = remember { LensMachine(selected, true) }
     val trackColor = Color(118, 118, 128, if (style.dark) 61 else 31)
     var solid by remember { mutableDoubleStateOf(1.0) }
@@ -226,22 +236,24 @@ fun GlassSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit
     DisposableEffect(Unit) { onDispose { context.releaseGraphicsLayer(inside) } }
     val pick by rememberUpdatedState(onSelect)
     val feel = tick()
+    val chosen by rememberUpdatedState(selected)
+    val recheck = recheck { m.select(chosen); runner.wake() }
     LaunchedEffect(selected) { m.select(selected); runner.wake() }
     Row(
         modifier.fillMaxWidth().height(36.dp).alpha(if (enabled) 1f else 0.5f).track(level, spot).semantics { if (label.isNotEmpty()) contentDescription = label; selectableGroup() }
-            .pointerInput(options.size, enabled) {
+            .pointerInput(options.size, enabled, rtl) {
                 if (!enabled) return@pointerInput
-                fun slot(x: Float) = (x / size.width * options.size).toInt().coerceIn(0, options.size - 1)
+                fun slot(x: Float) = (x / size.width * options.size).toInt().coerceIn(0, options.size - 1).let { if (rtl) options.size - 1 - it else it }
                 follow(true, sideways = true,
                     onDown = { m.press(slot(it.x), it.x / density.toDouble(), it.y / density.toDouble(), nowMs()); runner.wake(); true },
                     onMove = { if (m.move(it.x / density.toDouble(), it.y / density.toDouble(), nowMs())) feel(); runner.wake() },
-                    onEnd = { lifted -> val before = m.selected; val to = m.release(lifted, nowMs()); runner.wake(); if (to != before) { feel(); pick(to) } })
+                    onEnd = { lifted -> val before = m.selected; val to = m.release(lifted, nowMs()); runner.wake(); if (to != before) { feel(); pick(to); recheck() } })
             }
             .drawWithContent {
                 runner.frame
                 val w = size.width / density.toDouble()
                 val step = (w - 4 - 5 * (options.size - 1)) / options.size
-                m.layout(Shape(0.0, 0.0, w, 36.0), List(options.size) { Shape(2 + (step + 5) * it, 2.0, step, 32.0) })
+                m.layout(Shape(0.0, 0.0, w, 36.0), List(options.size) { Shape(2 + (step + 5) * if (rtl) options.size - 1 - it else it, 2.0, step, 32.0) })
                 val scope = this
                 val track: DrawScope.() -> Unit = { drawRoundRect(trackColor, cornerRadius = CornerRadius(size.height / 2)) }
                 track()
@@ -261,7 +273,7 @@ fun GlassSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit
             }.padding(horizontal = 2.dp), Arrangement.spacedBy(5.dp),
     ) {
         options.forEachIndexed { i, text ->
-            Box(Modifier.weight(1f).fillMaxHeight().semantics { this.selected = i == selected; role = Role.Tab; onClick { pick(i); true } }, Alignment.Center) {
+            Box(Modifier.weight(1f).fillMaxHeight().semantics { this.selected = i == selected; role = Role.Tab; if (!enabled) disabled(); onClick { if (enabled) pick(i); enabled } }, Alignment.Center) {
                 GlassText(text, size = 13.sp, weight = if (i == selected) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
             }
         }

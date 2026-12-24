@@ -50,6 +50,8 @@ class GlassPopupState {
     var open by mutableStateOf(false)
     internal var showing by mutableStateOf(false)
     internal var coordinates: LayoutCoordinates? = null
+    /** The scene it opens in, which needn't begin at the window's corner. */
+    internal var level: GlassLevel? = null
     internal var trigger by mutableStateOf(Rect.Zero)
     /** The button hides while its glass is part of the panel. */
     internal var hidden by mutableStateOf(false)
@@ -57,12 +59,15 @@ class GlassPopupState {
     internal var face: (@Composable () -> Unit)? = null
     fun show() { measure(); open = true }
     fun hide() { open = false }
-    internal fun measure() { coordinates?.takeIf { it.isAttached }?.let { trigger = it.boundsInRoot() } }
+    internal fun measure() { coordinates?.takeIf { it.isAttached }?.let { c ->
+        val scene = level?.root?.takeIf { it.isAttached }
+        trigger = scene?.localBoundingBoxOf(c) ?: c.boundsInRoot()
+    } }
 }
 @Composable fun rememberGlassPopup() = remember { GlassPopupState() }
 
 /** Marks what a pop-up grows out of. */
-fun Modifier.glassAnchor(state: GlassPopupState) = onGloballyPositioned { state.coordinates = it }.graphicsLayer { alpha = if (state.hidden) 0f else 1f }
+fun Modifier.glassAnchor(state: GlassPopupState) = onGloballyPositioned { state.coordinates = it; if (state.open) state.measure() }.graphicsLayer { alpha = if (state.hidden) 0f else 1f }
 
 /** Where a panel opens, and how. */
 internal enum class Growth {
@@ -88,8 +93,10 @@ internal fun GrowingPanel(
     val runner = rememberRunner(machine, over = true)
     val melts = growth == Growth.Menu
     val popover = !melts && growth != Growth.Context
+    val here = LocalGlassLevel.current
+    SideEffect { state.level = here }
     LaunchedEffect(state.open) {
-        if (state.open) state.showing = true
+        if (state.open) { if (!state.showing) state.measure(); state.showing = true }
         if (state.showing) { machine.aim(state.open); runner.wake() }
     }
     GlassOverlay(state.showing, fades = growth == Growth.Popover && state.open) {
@@ -211,7 +218,7 @@ class GlassMenuScope internal constructor(column: ColumnScope, internal val stat
         val feel = tick()
         Row(
             Modifier.fillMaxWidth().heightIn(min = 42.dp).semantics(true) { if (checked != null) this.selected = checked }
-                .pressable(press, runner, enabled) { feel(); onClick(); if (!keepOpen) state.hide() }
+                .pressable(press, runner, enabled) { if (state.open) { feel(); onClick(); if (!keepOpen) state.hide() } }
                 .drawBehind { runner.frame; val a = 0.11f * press.light.toFloat(); if (a > 0.003f) drawRoundRect(style.label.copy(alpha = a), cornerRadius = CornerRadius(min(size.height / 2, 21.dp.toPx()))) }
                 .alpha(if (enabled) 1f else 0.35f).padding(start = if (checked != null) 10.dp else 18.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
             Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
@@ -246,7 +253,7 @@ class GlassMenuActionsScope internal constructor(row: RowScope, private val stat
         val press = remember { PressMachine(0.0, 1.0) }
         val runner = rememberRunner(press)
         Column(
-            Modifier.weight(1f).height(56.dp).semantics(true) {}.pressable(press, runner, true) { onClick(); state.hide() }
+            Modifier.weight(1f).height(56.dp).semantics(true) {}.pressable(press, runner, true) { if (state.open) { onClick(); state.hide() } }
                 .drawBehind { runner.frame; val a = 0.11f * press.light.toFloat(); if (a > 0.003f) drawRoundRect(style.label.copy(alpha = a), cornerRadius = CornerRadius(18.dp.toPx())) },
             Arrangement.spacedBy(4.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
         ) { GlassIconView(icon, size = 20.dp); GlassText(text, size = 13.sp, maxLines = 1) }
@@ -365,7 +372,7 @@ fun GlassEditMenu(state: GlassPopupState, actions: List<Pair<String, () -> Unit>
                 if (i > 0) Box(Modifier.width(1.dp).height(18.dp).drawBehind { drawRect(style.label.copy(alpha = 0.12f)) })
                 val press = remember { PressMachine(0.0, 1.0) }
                 val runner = rememberRunner(press)
-                Box(Modifier.fillMaxHeight().pressable(press, runner, true) { act(); state.hide() }.graphicsLayer { runner.frame; alpha = 1 - 0.6f * press.light.toFloat() }.padding(horizontal = 16.3.dp), Alignment.Center) { GlassText(text, size = 15.sp, maxLines = 1) }
+                Box(Modifier.fillMaxHeight().pressable(press, runner, true) { if (state.open) { act(); state.hide() } }.graphicsLayer { runner.frame; alpha = 1 - 0.6f * press.light.toFloat() }.padding(horizontal = 16.3.dp), Alignment.Center) { GlassText(text, size = 15.sp, maxLines = 1) }
             }
         }
     }

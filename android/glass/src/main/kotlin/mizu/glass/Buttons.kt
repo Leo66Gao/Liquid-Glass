@@ -132,7 +132,8 @@ fun GlassStepper(value: Int, onValueChange: (Int) -> Unit, label: String, modifi
     val plain = if (style.dark) Color(0x14EBEBFF) else Color(0x163A3A42)
     Row(modifier.size(94.dp, 32.dp).drawBehind { drawRoundRect(plain, cornerRadius = CornerRadius(size.height / 2)) }.semantics { contentDescription = label; stateDescription = "$value" }) {
         @Composable fun half(icon: GlassIcon, name: String, by: Int) {
-            val can = value + by in range
+            // The last step goes as far as it can, as Apple's does.
+            val can = if (by > 0) value < range.last else value > range.first
             val press = remember { mizu.glass.motion.PressMachine(4.0) }
             val runner = rememberRunner(press)
             Box(

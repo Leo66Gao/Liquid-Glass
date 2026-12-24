@@ -166,3 +166,8 @@ export declare const macLike: (scene: GlassScene | null) => boolean;
 export declare function runMotion(scene: ReturnType<typeof useGlassScene>, tick: (now: number) => boolean, movesLayout?: boolean): () => void;
 /** Go back to the starting value when the field's form is reset. A controlled field's owner decides. */
 export declare function useFormReset(field: RefObject<HTMLInputElement | null>, reset: (() => void) | null): void;
+/**
+ * After a choice: if the app didn't take it, because it asks first or opens something else instead,
+ * the control goes back to what the app says. An app that needs a moment to answer gets one.
+ */
+export declare function useRecheck(back: () => void): () => void;

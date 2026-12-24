@@ -93,7 +93,11 @@ fun GlassGroup(modifier: Modifier = Modifier, spread: Boolean = true, gap: Dp = 
         with(painter) {
             // Melted glass meets where its edges are `spacing` apart, and settled neighbors keep their gap.
             drawSurface(level, spot.at, Surface(boxes.take(8).mapIndexed { i, b ->
-                Piece(Shape(boxes[0].x + (b.x - boxes[0].x) * t, b.y, b.width, b.height), (b.height / 2).toFloat(), merge = if (i == 0) 0f else (spacing.value * (1 - t).coerceIn(0.0, 1.0)).toFloat())
+                Piece(Shape(boxes[0].x + (b.x - boxes[0].x) * t, b.y, b.width, b.height), (b.height / 2).toFloat(), merge = if (i == 0) 0f else {
+                    // Pieces in the same place are one piece: melting them would only make it swell.
+                    val apart = (kotlin.math.abs((b.x - boxes[i - 1].x) * t) / (h / 2)).coerceAtMost(1.0)
+                    (spacing.value * (1 - t).coerceIn(0.0, 1.0) * apart).toFloat()
+                })
             }, look, style.dark))
         }
     }) { m, c ->
@@ -104,7 +108,9 @@ fun GlassGroup(modifier: Modifier = Modifier, spread: Boolean = true, gap: Dp = 
         val d = density.toDouble()
         boxes = p.mapIndexed { i, q -> Shape(xs[i] / d, (h - q.height) / 2 / d, q.width / d, q.height / d) }
         layout((x - gap.roundToPx()).coerceAtLeast(0), h) {
-            p.forEachIndexed { i, q -> q.placeWithLayer(0, (h - q.height) / 2) { runner.frame; translationX = (xs[i] * at.value).toFloat(); alpha = if (i == 0) 1f else at.value.toFloat().coerceIn(0f, 1f) } }
+            // Gathered, only the first one is there to be touched.
+            runner.frame
+            p.forEachIndexed { i, q -> if (i == 0 || spread || at.value > 0.02) q.placeWithLayer(0, (h - q.height) / 2, -i.toFloat()) { runner.frame; translationX = (xs[i] * at.value).toFloat(); alpha = if (i == 0) 1f else at.value.toFloat().coerceIn(0f, 1f) } }
         }
     }
 }
@@ -139,6 +145,6 @@ fun GlassMorph(expanded: Boolean, modifier: Modifier = Modifier, smallRadius: Dp
         fun mid(from: Int, to: Int) = if (to == 0) from else (from + (to - from) * t).toInt().coerceAtLeast(0)
         val w = mid(a.width, b.width)
         val h = mid(a.height, b.height)
-        layout(w, h) { a.place((w - a.width) / 2, (h - a.height) / 2); b.placeWithLayer((w - b.width) / 2, (h - b.height) / 2) { val fit = if (b.width > 0) minOf(1f, w.toFloat() / b.width) else 1f; scaleX = fit; scaleY = fit } }
+        layout(w, h) { if (!expanded || t < 0.5) a.place((w - a.width) / 2, (h - a.height) / 2); b.placeWithLayer((w - b.width) / 2, (h - b.height) / 2) { val fit = if (b.width > 0) minOf(1f, w.toFloat() / b.width) else 1f; scaleX = fit; scaleY = fit } }
     }
 }

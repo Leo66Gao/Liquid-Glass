@@ -677,3 +677,20 @@ export function useFormReset(field: RefObject<HTMLInputElement | null>, reset: (
     return () => form.removeEventListener("reset", onReset);
   }, [field]);
 }
+
+/**
+ * After a choice: if the app didn't take it, because it asks first or opens something else instead,
+ * the control goes back to what the app says. An app that needs a moment to answer gets one.
+ */
+export function useRecheck(back: () => void): () => void {
+  const latest = useRef(back);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useIsomorphicLayoutEffect(() => {
+    latest.current = back;
+  });
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => latest.current(), 400);
+  }, []);
+}

@@ -44,6 +44,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import mizu.glass.motion.PressMachine
 
@@ -179,9 +180,16 @@ fun GlassWheel(count: Int, selected: Int, onSelect: (Int) -> Unit, label: String
     fun LazyListState.place(px: Float) = firstVisibleItemIndex + firstVisibleItemScrollOffset / px
     val px = with(LocalDensity.current) { row.dp.toPx() }
     val middle by remember(px) { derivedStateOf { (list.place(px) + 0.5f).toInt() } }
-    LaunchedEffect(Unit) { snapshotFlow { middle % count }.drop(1).collect { feel() } }
+    LaunchedEffect(count) { snapshotFlow { middle % count }.drop(1).collect { feel() } }
     // Chosen once it has settled, as on iPhone.
-    LaunchedEffect(Unit) { snapshotFlow { if (list.isScrollInProgress) -1 else middle % count }.collect { if (it >= 0 && it != at) pick(it) } }
+    var told by remember { mutableIntStateOf(selected) }
+    LaunchedEffect(count) { snapshotFlow { if (list.isScrollInProgress) -1 else middle % count }.drop(1).collect { if (it >= 0 && it != at && it != told) { told = it; pick(it) } } }
+    // Turns to a value the app sets, by the shorter way round.
+    LaunchedEffect(selected, count) {
+        val by = ((selected - middle) % count + count) % count
+        told = selected
+        if (by != 0 && !list.isScrollInProgress) list.animateScrollToItem((middle + if (by > count / 2) by - count else by).coerceAtLeast(0))
+    }
     LazyColumn(
         modifier.fillMaxHeight().semantics { contentDescription = label; stateDescription = text(selected) },
         list, PaddingValues(vertical = (102 - row / 2).dp), flingBehavior = rememberSnapFlingBehavior(list),
@@ -203,10 +211,13 @@ fun GlassWheel(count: Int, selected: Int, onSelect: (Int) -> Unit, label: String
 /** A wheel of colors with a slider for brightness. */
 @Composable
 fun GlassColorPicker(color: Color, onColorChange: (Color) -> Unit, label: String, modifier: Modifier = Modifier, size: Dp = 220.dp) {
-    val hsv = remember(color) { FloatArray(3).also { android.graphics.Color.RGBToHSV((color.red * 255).toInt(), (color.green * 255).toInt(), (color.blue * 255).toInt(), it) } }
+    val hsv = remember(color) { FloatArray(3).also { android.graphics.Color.RGBToHSV((color.red * 255).roundToInt(), (color.green * 255).roundToInt(), (color.blue * 255).roundToInt(), it) } }
     // Gray and black have no hue of their own: keep the last one.
     var hue by remember { mutableFloatStateOf(hsv[0]) }
     if (hsv[1] > 0.01f && hsv[2] > 0.01f) hue = hsv[0]
+    // Nor has black a strength of color.
+    var strength by remember { mutableFloatStateOf(hsv[1]) }
+    if (hsv[2] > 0.01f) strength = hsv[1]
     val change by rememberUpdatedState(onColorChange)
     val value by rememberUpdatedState(hsv[2])
     Column(modifier.width(size), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
@@ -225,11 +236,11 @@ fun GlassColorPicker(color: Color, onColorChange: (Color) -> Unit, label: String
             drawCircle(Brush.radialGradient(listOf(Color.White, Color.White.copy(alpha = 0f))))
             drawCircle(Color.Black.copy(alpha = 1 - hsv[2]))
             val a = hue * PI / 180
-            val at = Offset(center.x + (cos(a) * hsv[1] * (r - 14.dp.toPx())).toFloat(), center.y + (sin(a) * hsv[1] * (r - 14.dp.toPx())).toFloat())
+            val at = Offset(center.x + (cos(a) * strength * (r - 14.dp.toPx())).toFloat(), center.y + (sin(a) * strength * (r - 14.dp.toPx())).toFloat())
             drawCircle(Color.Black.copy(alpha = 0.18f), 14.5.dp.toPx(), at)
             drawCircle(color, 13.dp.toPx(), at)
             drawCircle(Color.White, 13.dp.toPx(), at, style = Stroke(3.dp.toPx()))
         })
-        GlassSlider(hsv[2], { change(Color.hsv(hue, hsv[1], it)) }, "Brightness", color = color)
+        GlassSlider(hsv[2], { change(Color.hsv(hue, strength, it)) }, "Brightness", color = color)
     }
 }

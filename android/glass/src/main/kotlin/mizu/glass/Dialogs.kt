@@ -38,13 +38,13 @@ enum class GlassActionStyle { Normal, Cancel, Destructive }
 class GlassAction(val text: String, val style: GlassActionStyle = GlassActionStyle.Normal, val onClick: () -> Unit = {})
 
 @Composable
-private fun ActionButton(action: GlassAction, modifier: Modifier, close: () -> Unit) {
+private fun ActionButton(action: GlassAction, modifier: Modifier, take: () -> Boolean, close: () -> Unit) {
     val style = LocalGlassStyle.current
     val press = remember { PressMachine(8.0, 1.03) }
     val runner = rememberRunner(press)
     val color = if (action.style == GlassActionStyle.Destructive) (if (style.dark) Color(0xFFFF898D) else Color(0xFFD91D1F)) else style.label
     Box(
-        modifier.height(48.dp).pressable(press, runner, true) { action.onClick(); close() }.riding(press, runner)
+        modifier.height(48.dp).pressable(press, runner, true) { if (take()) { action.onClick(); close() } }.riding(press, runner)
             .drawBehind { runner.frame; drawRoundRect((if (style.dark) Color.White else Color.Black).copy(alpha = 0.14f + 0.08f * press.light.toFloat()), cornerRadius = CornerRadius(size.height / 2)) },
         Alignment.Center,
     ) { GlassText(action.text, color = color, weight = FontWeight.Medium, maxLines = 1) }
@@ -60,8 +60,13 @@ fun GlassAlert(visible: Boolean, onDismiss: () -> Unit, title: String, message: 
     val m = remember { Motion() }
     val runner = rememberRunner(m, over = true)
     var showing by remember { mutableStateOf(false) }
+    // One answer: a second tap while it fades away does nothing.
+    val answered = remember { booleanArrayOf(false) }
+    val asked by rememberUpdatedState(visible)
+    val again = recheck { answered[0] = false }
+    val take = { (asked && !answered[0]).also { if (it) { answered[0] = true; again() } } }
     LaunchedEffect(visible) {
-        if (visible) { if (!showing) m.scale.snap(1.2); showing = true }
+        if (visible) { answered[0] = false; if (!showing) m.scale.snap(1.2); showing = true }
         m.scale.animate(1.0, ALERT); m.alpha.animate(if (visible) 1.0 else 0.0, ALERT); runner.wake()
     }
     LaunchedEffect(Unit) { snapshotFlow { runner.frame }.collect { if (!m.alpha.active && m.alpha.target == 0.0) showing = false } }
@@ -89,12 +94,15 @@ fun GlassAlert(visible: Boolean, onDismiss: () -> Unit, title: String, message: 
                     .graphicsLayer { runner.frame; scaleX = m.scale.value.toFloat(); scaleY = scaleX; alpha = m.alpha.value.toFloat().coerceIn(0f, 1f) }
                     .padding(16.dp, 23.dp, 16.dp, 16.dp),
             ) {
-                GlassText(title, Modifier.padding(horizontal = 14.dp).semantics { heading() }, weight = FontWeight.SemiBold)
-                if (message != null) GlassText(message, Modifier.padding(horizontal = 14.dp).padding(top = 4.dp).alpha(if (style.dark) 0.42f else 0.49f), 15.sp)
+                // Long words scroll, so that the buttons stay in reach.
+                Column(Modifier.weight(1f, false).verticalScroll(rememberScrollState())) {
+                    GlassText(title, Modifier.padding(horizontal = 14.dp).semantics { heading() }, weight = FontWeight.SemiBold)
+                    if (message != null) GlassText(message, Modifier.padding(horizontal = 14.dp).padding(top = 4.dp).alpha(if (style.dark) 0.42f else 0.49f), 15.sp)
+                }
                 Spacer(Modifier.height(19.dp))
                 val ordered = actions.sortedBy { if (it.style == GlassActionStyle.Cancel) 0 else 1 }
-                if (actions.size == 2 && actions.all { it.text.length < 16 }) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { ordered.forEach { ActionButton(it, Modifier.weight(1f), onDismiss) } }
-                else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { ordered.reversed().forEach { ActionButton(it, Modifier.fillMaxWidth(), onDismiss) } }
+                if (actions.size == 2 && actions.all { it.text.length < 16 }) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { ordered.forEach { ActionButton(it, Modifier.weight(1f), take, onDismiss) } }
+                else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { ordered.reversed().forEach { ActionButton(it, Modifier.fillMaxWidth(), take, onDismiss) } }
             }
         }
     }
@@ -107,7 +115,7 @@ fun GlassActionSheet(state: GlassPopupState, title: String? = null, message: Str
         Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
             if (title != null) GlassText(title, Modifier.padding(horizontal = 14.dp), weight = FontWeight.SemiBold)
             if (message != null) GlassText(message, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 6.7.dp).alpha(0.5f), 15.sp)
-            actions.filter { it.style != GlassActionStyle.Cancel }.forEach { ActionButton(it, Modifier.fillMaxWidth()) { state.hide() } }
+            actions.filter { it.style != GlassActionStyle.Cancel }.forEach { ActionButton(it, Modifier.fillMaxWidth(), { state.open }) { state.hide() } }
         }
     }
 
@@ -159,10 +167,14 @@ fun GlassSheet(visible: Boolean, onDismiss: () -> Unit, label: String, stops: Li
                 val look = resolveLook(GlassMaterial.Regular, GlassKind.Sheet, style.dark, p.width.toFloat(), p.height.toFloat(), style.tintAmount)
                 with(painter) { drawSurface(level, spot.at, Surface(listOf(Piece(p, 37f, 53f)), look, style.dark, solid = max(0.0, 2 * m.height.value - 1).toFloat())) }
             })
+            // Where it was last drawn, which is what a finger's position counts from.
+            var laid = 0.0
+            // How much of the page shows at the height it stands at or is heading for.
+            val stop by remember(stops) { derivedStateOf { runner.frame; val h = max(m.height.value, m.height.target); stops.firstOrNull { it >= h - 0.005 } ?: stops.last() } }
             Column(
                 Modifier.offset { androidx.compose.ui.unit.IntOffset(((left + 8) * density).toInt(), 0) }
                     .width((screenW - 16).dp).height((screenH - statusBar).dp)
-                    .graphicsLayer { runner.frame; translationY = (panel().y * density).toFloat() }
+                    .graphicsLayer { runner.frame; laid = panel().y; translationY = (laid * density).toFloat() }
                     .semantics { paneTitle = label }
                     .pointerInput(Unit) { follow(true, { true }, {}, {}) },
             ) {
@@ -175,7 +187,7 @@ fun GlassSheet(visible: Boolean, onDismiss: () -> Unit, label: String, stops: Li
                             var at = 0.0
                             var last = 0.0
                             // The handle moves with the sheet, so the finger is followed on the screen.
-                            fun onScreen(p: Offset) = p.y / density + panel().y
+                            fun onScreen(p: Offset) = p.y / density + laid
                             follow(true,
                                 onDown = { from = m.height.value; y = onScreen(it); last = y; at = nowMs(); speed = 0.0; true },
                                 onMove = {
@@ -194,7 +206,8 @@ fun GlassSheet(visible: Boolean, onDismiss: () -> Unit, label: String, stops: Li
                         }
                         .drawBehind { drawRoundRect(style.label.copy(alpha = 0.3f), Offset(center.x - 28.5.dp.toPx(), 5.5.dp.toPx()), androidx.compose.ui.geometry.Size(57.dp.toPx(), 4.dp.toPx()), CornerRadius(2.dp.toPx())) },
                 )
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(), content = content)
+                val page = (screenH - statusBar) * stop + 14 + statusBar / 2 * (if (stop >= 1f) 0 else 1) - 28
+                Column(Modifier.fillMaxWidth().heightIn(max = page.coerceIn(0.0, screenH - statusBar - 28).dp).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(), content = content)
             }
         }
     }
@@ -213,13 +226,14 @@ fun GlassNotifications(items: List<GlassNotification>, onDismiss: (GlassNotifica
             val runner = rememberRunner(remember { object : Machine { override fun advance(dt: Double, now: Double) = y.step(dt).also { if (!it && y.target < -100) gone(item) } } })
             LaunchedEffect(Unit) { y.animate(0.0, SpringSpec(0.5, 0.8)); runner.wake() }
             Row(
-                Modifier.fillMaxWidth().offset { runner.frame; androidx.compose.ui.unit.IntOffset(0, (y.value * density).toInt()) }.heightIn(min = 66.dp)
-                    .pointerInput(Unit) {
+                // The finger is followed where the message rests, not on the message, which moves under it.
+                Modifier.fillMaxWidth().pointerInput(Unit) {
                         var start = 0f
                         follow(true, { start = it.y - (y.value * density).toFloat(); true },
-                            { val d = ((it.y + (y.value * density).toFloat()) - start - (y.value * density).toFloat()) / density; y.snap(if (d > 0) mizu.glass.motion.rubberBand(d.toDouble(), 30.0) else d.toDouble()); runner.wake() },
+                            { val d = (it.y - start) / density; y.snap(if (d > 0) mizu.glass.motion.rubberBand(d.toDouble(), 30.0) else d.toDouble()); runner.wake() },
                             { y.animate(if (y.value < -12) -160.0 else 0.0, SpringSpec(0.4, 0.85)); runner.wake() })
                     }
+                    .offset { runner.frame; androidx.compose.ui.unit.IntOffset(0, (y.value * density).toInt()) }.heightIn(min = 66.dp)
                     .semantics(true) { liveRegion = LiveRegionMode.Polite; dismiss { gone(item); true } }
                     .glass(24.dp, kind = GlassKind.Banner).padding(horizontal = 14.dp, vertical = 8.dp),
                 Arrangement.spacedBy(12.dp), Alignment.CenterVertically,

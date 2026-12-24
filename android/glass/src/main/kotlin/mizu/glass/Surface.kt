@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.min
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import mizu.glass.motion.Box as Shape
 import mizu.glass.motion.Machine
 import mizu.glass.motion.PressMachine
@@ -76,6 +78,17 @@ internal fun rememberRunner(machine: Machine, over: Boolean = false): Runner {
     val runner = remember(machine, floor) { Runner(machine, floor) }
     LaunchedEffect(runner) { runner.run() }
     return runner
+}
+
+/**
+ * After a choice: if the app didn't take it, because it asks first or opens something else instead, the
+ * control goes back to what the app says. An app that needs a moment to answer gets one.
+ */
+@Composable
+internal fun recheck(back: () -> Unit): () -> Unit {
+    val scope = rememberCoroutineScope()
+    val latest by rememberUpdatedState(back)
+    return remember { { scope.launch { delay(400); latest() } } }
 }
 
 /** Follows one finger. `onEnd` says whether it was lifted (rather than taken over by a scroll). */
