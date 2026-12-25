@@ -76,8 +76,8 @@ test.each([
 
 test.each([
   // jsdom puts the chosen row's middle at the top of the list.
-  { name: "with the chosen row on its button", y: 100, expected: ["194px", "118px"] },
-  { name: "above it without room below", y: 700, expected: ["194px", "580px"] },
+  { name: "with the chosen row on its button", y: 100, expected: ["195px", "118px"] },
+  { name: "above it without room below", y: 700, expected: ["195px", "580px"] },
 ])("a select's list opens $name", ({ y, expected }) => {
   show(
     <GlassSelect defaultValue="a" defaultOpen>

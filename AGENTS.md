@@ -72,6 +72,7 @@ export function App() {
 | Message in a corner, short message with undo | `GlassNotificationStack`, `GlassNotice` |
 | Search, message box | `GlassSearchField`, `GlassComposer` |
 | Page dots, color wheel, details pane | `GlassPageControl`, `GlassColorPicker`, `GlassInspector` |
+| Large glass text, such as a clock | `GlassText` |
 | Pieces of glass that melt together | `GlassGroup`, `GlassMorph` |
 
 Inputs work like React's own: pass `value` with `onValueChange` (or `checked` with `onCheckedChange`), or

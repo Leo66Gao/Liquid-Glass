@@ -58,6 +58,7 @@ import {
   computedRadii,
   createSurfaceCanvas,
   deliveredBox,
+  keepRoom,
   isSurfaceVisible,
   opacityProduct,
   placeCanvas,
@@ -65,7 +66,7 @@ import {
   resetSiblingStyles,
   siblingStyles,
 } from "./surface";
-import type { Bleed, CanvasHost } from "./surface";
+import type { Bleed, CanvasHost, KeptRoom } from "./surface";
 import { TelemetryCounter, createTelemetry } from "./telemetry";
 import { RESTING_ANGLE, approachAngle, lightAngle, subscribeLight } from "./light";
 import type { Telemetry } from "./telemetry";
@@ -171,6 +172,8 @@ export interface SurfaceOptions {
    * Keep the canvas in place when a folding surface switches to its smaller resting box.
    */
   readonly steady?: boolean;
+  /** Its size may change at any moment, as a group's does: keep room for it (see `keepRoom`). */
+  readonly roomy?: boolean;
 }
 
 /**
@@ -303,6 +306,7 @@ interface SurfaceRecord {
     shadowLift: number;
     specular: boolean | null;
     steady: boolean;
+    roomy: boolean;
   };
   /** The specular highlights' axis now, easing towards the light. */
   lightAngle: number;
@@ -368,6 +372,8 @@ interface SurfaceRecord {
   placedBleed: Bleed;
   /** The canvas it keeps after getting smaller, as a bleed (see `SurfaceOptions.steady`). */
   room: Bleed | null;
+  /** How much larger its picture is than its canvas's box (see `keepRoom`). */
+  kept: KeptRoom | null;
   host: CanvasHost;
   /** A sibling canvas's place in the containing block it shares with the surface. */
   offset: { left: number; top: number };
@@ -394,9 +400,12 @@ interface SurfaceRecord {
       top: number;
       readonly width: number;
       readonly height: number;
+      readonly crop: boolean;
     }[];
     polls: number;
   } | null;
+  /** The pixels of the picture its box was made for, when the box crops it. */
+  cropped: { readonly width: number; readonly height: number } | null;
   enterFrom: number;
   enterPolls: number;
   labelsShown: boolean;
@@ -435,6 +444,8 @@ interface CanvasPlace {
   readonly top: number;
   readonly width: number;
   readonly height: number;
+  /** The picture's size, CSS px: the box's own, or more (see `SurfaceRecord.kept`). */
+  readonly picture: { readonly width: number; readonly height: number };
   readonly mirrored: ReturnType<typeof siblingStyles> | null;
 }
 
@@ -456,10 +467,19 @@ const sameMirror = (
     a.opacity === b.opacity &&
     a.visibility === b.visibility);
 
+/** Cropped, both sides scale by the one that fits exactly, and the spare room falls off the end. */
+const writeCrop = (canvas: HTMLCanvasElement, crop: boolean): void => {
+  const fit = crop ? "cover" : "";
+  if (canvas.style.objectFit === fit) return;
+  canvas.style.objectFit = fit;
+  canvas.style.objectPosition = crop ? "0 0" : "";
+};
+
 const writeBox = (
   canvas: HTMLCanvasElement,
-  box: { left: number; top: number; width: number; height: number },
+  box: { left: number; top: number; width: number; height: number; crop: boolean },
 ): void => {
+  writeCrop(canvas, box.crop);
   canvas.style.left = `${box.left}px`;
   canvas.style.top = `${box.top}px`;
   canvas.style.width = `${box.width}px`;
@@ -1079,9 +1099,17 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       const index =
         pending.polls > patience
           ? boxes.length - 1
-          : deliveredBox(canvas, boxes, presentedFrame, window.devicePixelRatio || 1);
+          : deliveredBox(
+              canvas,
+              boxes,
+              presentedFrame,
+              window.devicePixelRatio || 1,
+              record.cropped,
+            );
       if (index >= 0) {
-        writeBox(canvas, boxes[index]!);
+        const box = boxes[index]!;
+        writeBox(canvas, box);
+        record.cropped = box.crop ? box.pixels : null;
         boxes.splice(0, index + 1);
         pending.polls = 0;
       }
@@ -1459,9 +1487,13 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     if (
       (!touchQuery.matches && !record.options.steady) ||
       record.host !== "child" ||
-      !record.placed
-    )
+      !record.placed ||
+      // Its picture has the size it keeps: the canvas goes along with the surface's start.
+      (record.kept && !record.pendingGeometry)
+    ) {
+      if (record.kept) record.offset = { left: element.offsetLeft, top: element.offsetTop };
       return;
+    }
     const dx = element.offsetLeft - offset.left;
     const dy = element.offsetTop - offset.top;
     if (!dx && !dy) return;
@@ -1960,6 +1992,23 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         if (record.room.every((side, i) => side >= bleed[i]! - 1)) bleed = record.room;
         else record.room = null;
       }
+      const box = bleed;
+      // iOS hands large pictures over at sizes of their own (see `handOver` in the renderer).
+      if (record.options.roomy && record.host === "child" && !record.options.steady && !gesture) {
+        record.kept = keepRoom(
+          record.kept,
+          { width: record.size.width + 2 * reach, height: record.size.height + 2 * reach },
+          viewport,
+          8192 / viewport.dpr,
+        );
+        if (record.kept) {
+          const { axis, length } = record.kept;
+          bleed =
+            axis === "width"
+              ? [box[0], length - record.size.width - reach, box[2], box[3]]
+              : [box[0], box[1], length - record.size.height - reach, box[3]];
+        }
+      } else record.kept = null;
       const was = record.bleed;
       if (bleed.some((side, i) => side !== was[i])) record.bleed = bleed;
       // Off screen, child canvases keep their last picture and box while sibling canvases hide so
@@ -2022,10 +2071,17 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       const geometry = canvasGeometry(
         record.size,
         record.border,
-        record.bleed,
+        box,
         host,
         record.offset,
       );
+      const crop = record.kept !== null;
+      const picture = crop
+        ? {
+            width: record.size.width + record.bleed[1] + record.bleed[3],
+            height: record.size.height + record.bleed[0] + record.bleed[2],
+          }
+        : { width: geometry.width, height: geometry.height };
       const mirrored = record.style ? siblingStyles(record.style, record.size, record.bleed) : null;
       const last = record.placed;
       const sized =
@@ -2033,14 +2089,24 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         last.left !== geometry.left ||
         last.top !== geometry.top ||
         last.width !== geometry.width ||
-        last.height !== geometry.height;
+        last.height !== geometry.height ||
+        last.picture.width !== picture.width ||
+        last.picture.height !== picture.height;
+      // The picture on screen fits the new box as well: only where it is cropped changes.
+      const recropped =
+        crop &&
+        last !== null &&
+        last.left === geometry.left &&
+        last.top === geometry.top &&
+        last.picture.width === picture.width &&
+        last.picture.height === picture.height;
       const misplaced =
         host === "child"
           ? canvas.parentNode !== element || element.firstChild !== canvas
           : canvas.nextSibling !== element;
       if (sized || last.host !== host || !sameMirror(last.mirrored, mirrored) || misplaced) {
         const placed = last !== null && !misplaced && canvas.style.display !== "none";
-        record.placed = { host, ...geometry, mirrored };
+        record.placed = { host, ...geometry, picture, mirrored };
         writes.push(() => {
           if (misplaced) {
             placeCanvas(canvas, element, host);
@@ -2050,22 +2116,24 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
           canvas.style.display = "";
           // A canvas already showing a frame keeps its box until the frame for the new box is
           // presented; a new or re-shown one takes it at once.
-          if (placed && sized) {
-            const dpr = window.devicePixelRatio || 1;
+          const dpr = window.devicePixelRatio || 1;
+          const pixels = {
+            width: Math.min(8192, Math.max(1, Math.ceil(picture.width * dpr))),
+            height: Math.min(8192, Math.max(1, Math.ceil(picture.height * dpr))),
+          };
+          const waiting = record.pendingGeometry?.boxes;
+          if (placed && recropped && waiting?.length) {
+            const { frame } = waiting.pop()!;
+            waiting.push({ ...geometry, crop, frame, pixels });
+          } else if (placed && sized && !recropped) {
             const pending = (record.pendingGeometry ??= { boxes: [], polls: 0 });
             if (pending.boxes.length >= 12) pending.boxes.shift();
-            pending.boxes.push({
-              ...geometry,
-              frame: sequence,
-              pixels: {
-                width: Math.min(8192, Math.max(1, Math.ceil(geometry.width * dpr))),
-                height: Math.min(8192, Math.max(1, Math.ceil(geometry.height * dpr))),
-              },
-            });
+            pending.boxes.push({ ...geometry, crop, frame: sequence, pixels });
             if (!geometryPoll) geometryPoll = requestAnimationFrame(pollGeometry);
           } else {
             record.pendingGeometry = null;
-            writeBox(canvas, geometry);
+            writeBox(canvas, { ...geometry, crop });
+            record.cropped = crop ? pixels : null;
           }
         });
       }
@@ -2297,6 +2365,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         adaptive: surfaceOptions.adaptive ?? null,
         shadowLift: surfaceOptions.shadowLift ?? 0,
         steady: surfaceOptions.steady ?? false,
+        roomy: surfaceOptions.roomy ?? false,
         specular: surfaceOptions.specular ?? null,
       },
       lightAngle: RESTING_ANGLE,
@@ -2352,6 +2421,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       bleed: [0, 0, 0, 0],
       placedBleed: [0, 0, 0, 0],
       room: null,
+      kept: null,
+      cropped: null,
       host: "child",
       offset: { left: 0, top: 0 },
       style: null,

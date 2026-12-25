@@ -445,7 +445,7 @@ export interface GlassMenuPopupProps extends Omit<ComponentPropsWithRef<"div">, 
   material?: MaterialKind;
   tint?: string | null;
   appearance?: Appearance;
-  /** The panel's corners. Default: 32. */
+  /** The panel's corners. Default: 13 on a Mac, 32 on an iPhone. */
   radius?: number;
   /** Maximum height in pixels before the menu scrolls. Default: 532. */
   maxHeight?: number;
@@ -533,7 +533,10 @@ function layoutTop(row: HTMLElement, panel: HTMLElement): number | null {
 }
 
 /** The panel's inset around its rows, a row's height and its line of text, px (styles.ts). */
-const PANEL_INSET = 6;
+const PANEL_INSET = 5;
+/** The panel's corners: an iPhone's, and a Mac's. */
+const RADIUS = 32;
+const MAC_RADIUS = 13;
 
 interface Placement {
   readonly left: number;
@@ -657,7 +660,7 @@ function MenuPanel({
   material,
   tint,
   appearance,
-  radius = 32,
+  radius: ownRadius,
   maxHeight = 532,
   width,
   style,
@@ -675,6 +678,7 @@ function MenuPanel({
   const scene = useGlassScene();
   /** Under a mouse menus open as on a Mac: there at once, beside a trigger that stays. */
   const mac = macLike(scene);
+  const radius = ownRadius ?? (mac ? MAC_RADIUS : RADIUS);
   const dropped = mac && !menu.sub && !menu.point && !alignItem && !keep;
   const keepTrigger = keep || (mac && !menu.sub && !menu.point);
   const touched = !mac && !menu.sub && !menu.point && !alignItem;

@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { PHOTOS } from "../showcase/photos";
+import { photoSources, type PhotoId } from "./photo";
 import cove from "./thumbs/cove.webp";
 import pier from "./thumbs/pier.webp";
 import stars from "./thumbs/stars.webp";
@@ -8,13 +9,19 @@ import summit from "./thumbs/summit.webp";
 const thumbs = { cove, pier, stars, summit };
 const PLAIN = { grid: "Grid", stripes: "Stripes", white: "White", black: "Black" } as const;
 
-type Photo = (typeof PHOTOS)[number]["id"];
 /** What the demos sit on: a photo, a plain ground, or a picture of the reader's own (its address). */
-export type Ground = Photo | keyof typeof PLAIN | { own: string };
+export type Ground = PhotoId | keyof typeof PLAIN | { own: string };
 
 export function Backdrop({ ground }: { ground: Ground }) {
-  const src = typeof ground === "object" ? ground.own : PHOTOS.find(({ id }) => id === ground)?.src;
-  return src ? <img className="ground" src={src} alt="" /> : <div className={`ground ${ground as string}`} />;
+  if (typeof ground === "object") return <img className="ground" src={ground.own} alt="" />;
+  const photo = PHOTOS.find(({ id }) => id === ground);
+  if (!photo) return <div className={`ground ${ground}`} />;
+  return (
+    <picture>
+      {photoSources(photo.id).map((source) => <source key={source.media} {...source} />)}
+      <img className="ground" src={photo.src} alt="" />
+    </picture>
+  );
 }
 
 export function Grounds({ ground, onChange }: { ground: Ground; onChange: (ground: Ground) => void }) {

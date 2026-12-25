@@ -184,6 +184,10 @@ interface Shown {
   readonly insideHi: number;
   readonly shapes: readonly number[];
   readonly boxes: readonly Box[];
+  /** What was drawn at all, local CSS px, and where the canvas starts outside the surface. */
+  readonly draw: Box;
+  readonly left: number;
+  readonly top: number;
 }
 
 /** A region of the GL canvas (x, y, size) to copy into a placeholder at (dx, dy). */
@@ -1395,8 +1399,23 @@ export class Renderer {
     const insideLo = hash.lo;
     const insideHi = hash.hi;
     const before = slot.shown;
-    slot.shown = { wholeLo, wholeHi, insideLo, insideHi, shapes, boxes };
-    if (!before || before.wholeLo !== wholeLo || before.wholeHi !== wholeHi) return full;
+    const { draw } = plan.facts;
+    const [top, , , left] = surface.bleed;
+    slot.shown = { wholeLo, wholeHi, insideLo, insideHi, shapes, boxes, draw, left, top };
+    if (!before || before.wholeLo !== wholeLo || before.wholeHi !== wholeHi) {
+      // All of the picture, but not the clear room around it: a canvas has some to spare while its
+      // surface changes size. Another size or place of the canvas starts it over.
+      if (!before || before.left !== left || before.top !== top) return full;
+      if (slot.canvas.width !== plan.width || slot.canvas.height !== plan.height) return full;
+      const both = union(draw, before.draw);
+      const picture = toPixels(
+        expand([both[0] + left, both[1] + top, both[2] + left, both[3] + top], 1 / plan.dpr),
+        plan.dpr,
+        plan.width,
+        plan.height,
+      );
+      return isEmpty(picture) || boxArea(picture) > 0.9 * boxArea(full) ? full : picture;
+    }
     // Refraction, frost, tone and the one-pixel outline: inside the shapes, a few px past them.
     let local: Box =
       before.insideLo !== insideLo || before.insideHi !== insideHi
@@ -1425,7 +1444,6 @@ export class Renderer {
         grown = true;
       }
     }
-    const [top, , , left] = surface.bleed;
     const region = toPixels(
       expand([local[0] + left, local[1] + top, local[2] + left, local[3] + top], 1 / plan.dpr),
       plan.dpr,
@@ -2516,6 +2534,7 @@ function hashShape(h: Hash, shape: Shape): void {
   if (shape.selectionColor) h.numbers(shape.selectionColor);
   h.text(shape.selectionLens ?? "");
   h.flag(!!shape.stretchLabels);
+  if (shape.outline) h.json(shape.outline.id);
   h.json(shape.light);
   if (shape.glow) h.numbers([shape.glow.x, shape.glow.y, shape.glow.strength]);
 }

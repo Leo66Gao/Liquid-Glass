@@ -18,6 +18,7 @@
 //   GLASS_BAR      1 body, 1 non-thumb lens, >=0 pills (lifted tab bar / segmented)
 //   GLASS_MULTI    0 or >1 bodies, 0 lenses, 0 pills (groups, split toolbars, morphing menus)
 //   GLASS_EXTENDED general fallback
+//   GLASS_OUTLINE  1 body in any outline (letters), read from a distance field in uLabels
 //
 // Functions keep a single return and set every out parameter up front. With early returns in
 // `cornerDistance`, D3D11's compiler (FXC) emits bytecode its own validator rejects (X8000), and
@@ -30,6 +31,9 @@
 precision highp float;
 precision highp int;
 
+#ifdef GLASS_OUTLINE
+#define GLASS_SINGLE
+#endif
 #ifdef GLASS_COMPACT_BAR
 #define GLASS_PILLS
 float lensSelection = 0.0;
@@ -145,8 +149,17 @@ float tipDistance(int i, vec2 p, out vec2 n) {
   return (past > 0.0 ? far : -far) - r;
 }
 
+#ifdef GLASS_OUTLINE
+vec3 outlineAt(vec2 p) {
+  return textureLod(uLabels, 0.5 + 0.5 * (p - uBox[0].xy) / uBox[0].zw, 0.0).xyz;
+}
+#endif
+
 // The same distance as cornerDistance, without the normal.
 float shapeDistanceOnly(int i, vec2 p) {
+#ifdef GLASS_OUTLINE
+  return outlineAt(p).x;
+#else
 #if defined(GLASS_MULTI) || defined(GLASS_EXTENDED)
   vec2 n;
   if (pointed(i)) return tipDistance(i, p, n);
@@ -162,6 +175,7 @@ float shapeDistanceOnly(int i, vec2 p) {
     }
   }
   return d;
+#endif
 }
 
 float glowAt(int i, vec2 p) {
@@ -172,25 +186,61 @@ float glowAt(int i, vec2 p) {
 }
 
 Field shapeField(int i, vec2 p) {
-  Corner c = shapeCorner(i, p);
   Field f;
   f.look = vec2(0.0);
+#ifdef GLASS_OUTLINE
+  vec3 edge = outlineAt(p);
+  f.d = edge.x;
+  f.n = edge.yz;
+  f.r = uRadii[0].x;
+#else
+  Corner c = shapeCorner(i, p);
   f.d = cornerDistance(c, uOptics.y, f.n);
   f.r = c.quadrant;
+#endif
 #if defined(GLASS_MULTI) || defined(GLASS_EXTENDED)
   if (pointed(i)) {
+    // One outline with the panel: inside, the nearest edge is a side of the tip or the corner where
+    // that side leaves the panel, so nothing shows where the two pieces meet.
+    vec2 rel = uBox[i].xy - uBox[0].xy;
+    bool upright = abs(rel.y) - uBox[0].w > abs(rel.x) - uBox[0].z;
+    vec2 q = p - uBox[i].xy;
+    float way = sign(upright ? rel.y : rel.x);
+    float along = upright ? q.x : q.y;
+    float side = along < 0.0 ? -1.0 : 1.0;
+    vec2 at = vec2(abs(along), (upright ? q.y : q.x) * way);
+    float rim = upright ? uBox[0].w - abs(rel.y) : uBox[0].z - abs(rel.x);
+    vec2 corner = at - vec2(max(uBox[i].z - abs(rim), 0.0), rim);
     f.d = tipDistance(i, p, f.n);
-    // Away from its sides the tip is as deep as the panel, or its own bend would show inside it.
-    f.d -= 24.0 * smoothstep(1.5, 7.0, -f.d);
-    f.r = uBox[i].z;
-    // It shows what lies behind the panel's edge, so no seam runs between them.
-    vec2 from = p - uBox[0].xy;
-    vec2 past = abs(from) - uBox[0].zw + 12.0;
-    f.look = past.y > past.x ? vec2(0.0, -sign(from.y) * max(past.y, 0.0)) : vec2(-sign(from.x) * max(past.x, 0.0), 0.0);
+    vec2 n = upright ? f.n : f.n.yx;
+    if (corner.y < 0.0 && corner.x > 0.0) {
+      f.d = max(f.d, corner.x);
+    } else if (corner.x <= 0.0 && corner.y < corner.x) {
+      f.d = -length(corner);
+      n = f.d < -1e-3 ? corner / f.d * vec2(side, way) : vec2(0.0, way);
+    } else if (at.y < 0.0) {
+      // Its square's other half lies inside the panel: only the two outer sides are edges.
+      f.d = (at.x + at.y - uBox[i].z) * 0.70710678;
+      n = normalize(vec2(2.0 * side, way));
+    }
+    // Deeper in, its two halves look the same way as the panel's edge does.
+    n = normalize(vec2(n.x * (1.0 - smoothstep(1.0, 7.0, -f.d)), n.y));
+    f.n = upright ? n : n.yx;
+    f.r = shapeCorner(0, p).quadrant;
   }
 #endif
-  f.c = uBox[i].xy;
-  f.h = uBox[i].zw;
+#ifdef GLASS_OUTLINE
+  // A stroke is as deep as it is wide, wherever it runs.
+  f.c = p;
+  f.h = vec2(f.r);
+#else
+  int own = i;
+#if defined(GLASS_MULTI) || defined(GLASS_EXTENDED)
+  if (pointed(i)) own = 0;
+#endif
+  f.c = uBox[own].xy;
+  f.h = uBox[own].zw;
+#endif
   f.lift = uShape[i].x;
   f.magnify = uShape[i].y;
   f.alpha = uShape[i].z;
@@ -341,6 +391,9 @@ vec3 veilAt(vec2 local) {
 // The direction the rim bends light in. Corners turn it earlier than the outline itself does,
 // as a circle about half as large again would (measured on nine shapes). Capsules and circles already are that circle.
 vec2 bendNormal(vec2 p, Field f) {
+#ifdef GLASS_OUTLINE
+  return f.n;
+#endif
   float R = min(1.55 * f.r, min(f.h.x, f.h.y));
   vec2 rel = p - f.c;
   vec2 q = abs(rel) - f.h + R;
@@ -533,6 +586,9 @@ vec3 solidified(vec3 color) {
 // Regular glass is faintly shaded inside its edge, most under the top one: the soft outline of its
 // own shape, moved down like its shadow. (Measured on macOS and iOS 27.3 over white, grays and black.)
 float innerShade(vec2 p, Field f) {
+#ifdef GLASS_OUTLINE
+  return 0.0;
+#endif
   vec2 q = abs(p - f.c - vec2(0.0, 7.0)) - f.h + f.r;
   float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - f.r;
   return 0.02 * gaussianEdge((d + 8.5) * 0.25);
@@ -674,7 +730,7 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
   Field f = Field(1e6, vec2(0.0, -1.0), vec2(0.0), vec2(1.0), 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, vec4(0.0), vec2(0.0));
   // A lone body's distance is never less than how far the point is outside its box.
   vec2 outBox = abs(p - uBox[0].xy) - uBox[0].zw;
-#if defined(GLASS_SINGLE) || defined(GLASS_PILLS)
+#if (defined(GLASS_SINGLE) || defined(GLASS_PILLS)) && !defined(GLASS_OUTLINE)
   // Deep inside an opaque lone body (clear of all corner transitions, rim pull, shade depth, and
   // AA ramp): distance is strictly <= -safeD, so cover = 1, hairline = 0, shadow is occluded,
   // rimPull = 0, and finish is identity. Skip SDF, normal, hairline, shadow and finish.

@@ -221,12 +221,25 @@ export interface Shape {
     readonly stretchLabels?: boolean;
     /** Touch brightness 0..1, or -1 for the shade of a button held down with a mouse. */
     readonly light: number;
+    /** A lone body in this outline instead of its rounded rect. */
+    readonly outline?: Outline;
     /** Light around a mouse press: where it is, in the surface's px, and how strong, 0..1. */
     readonly glow?: {
         readonly x: number;
         readonly y: number;
         readonly strength: number;
     };
+}
+/** Any outline as glass, such as letters: how much of each texel it covers. */
+export interface Outline {
+    /** Never used twice, so equal ids mean the same outline. */
+    readonly id: number;
+    /** Where the texels lie, in the surface's px. */
+    readonly rect: Rect;
+    readonly columns: number;
+    readonly rows: number;
+    /** 0..255, row by row from the top. */
+    readonly alpha: Uint8Array;
 }
 /** A glass surface for one frame. */
 export interface SurfaceFrame {

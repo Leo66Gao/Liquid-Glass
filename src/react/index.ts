@@ -141,3 +141,5 @@ export type { GlassNotificationProps, GlassNotificationStackProps } from "./noti
 export { GlassToggleButton, type GlassToggleButtonProps } from "./toggle-button";
 export { GlassInspector, type GlassInspectorProps } from "./inspector";
 export { GlassSplitButton, type GlassSplitButtonProps } from "./split-button";
+
+export { GlassText, type GlassTextProps } from "./text";

@@ -1,6 +1,7 @@
 import { backdropMargin } from "../core/backdrop";
 import { VEIL_SPREAD } from "../core/material";
-import type { Material, PreparedMotion, Shape, SurfaceFrame } from "../protocol";
+import type { Material, PreparedMotion, Shape, SurfaceFrame, Outline, Radii } from "../protocol";
+import { outlineField } from "./outline";
 import type { Frost } from "./frost";
 import {
   abortProgram,
@@ -204,9 +205,10 @@ export const enum GlassVariant {
   Extended = 6,
   CompactBar = 7,
   TabDispersion = 8,
+  Outline = 9,
 }
 
-const VARIANT_COUNT = 9;
+const VARIANT_COUNT = 10;
 
 /**
  * The program linked at startup, which draws every lone body. `Pills` draws one without pills
@@ -236,6 +238,9 @@ export function warmOrder(motion: Iterable<PreparedMotion>): GlassVariant[] {
   return [...new Set(order)];
 }
 
+/** How many outlines' textures are kept. */
+const OUTLINES = 8;
+
 const VARIANT_META: readonly {
   readonly name: string;
   readonly macro: string;
@@ -250,6 +255,7 @@ const VARIANT_META: readonly {
   { name: "glass extended", macro: "GLASS_EXTENDED" },
   { name: "glass compact bar", macro: "GLASS_COMPACT_BAR" },
   { name: "tab dispersion", macro: "GLASS_TAB_DISPERSION", source: tabDispersion },
+  { name: "glass outline", macro: "GLASS_OUTLINE" },
 ];
 
 const VARIANT_SOURCES: readonly string[] = VARIANT_META.map(({ macro, source = glassFragment }) =>
@@ -269,6 +275,7 @@ export function variantOf(set: ShapeSet): GlassVariant {
   const lenses = set.lensEnd - bodies;
   const pills = count - set.lensEnd;
   if (lenses === 0 && pills === 0) {
+    if (bodies === 1 && set.shapes[0]?.outline) return GlassVariant.Outline;
     return bodies === 1 ? GlassVariant.Single : GlassVariant.Multi;
   }
   if (bodies === 1 && lenses === 0 && pills > 0) return GlassVariant.Pills;
@@ -463,6 +470,7 @@ export class GlassPass {
   private readonly glow = new Float32Array(MAX_SHAPES * 3);
   private readonly smoothing = new Float32Array(MAX_SHAPES);
   private readonly empty: WebGLTexture;
+  private readonly outlines = new Map<number, { texture: WebGLTexture; radii: Radii }>();
   private bar: Target | null = null;
   private batching = false;
   /** Whether links run in the background (`KHR_parallel_shader_compile`) and can be watched. */
@@ -859,6 +867,37 @@ export class GlassPass {
     }
   }
 
+  /** The field of an outline, made when it is first drawn. The few last used are kept. */
+  private outlineOf(outline: Outline): { texture: WebGLTexture; radii: Radii } {
+    let kept = this.outlines.get(outline.id);
+    if (kept) this.outlines.delete(outline.id);
+    else {
+      const gl = this.gl;
+      const { texels, stem } = outlineField(outline);
+      const texture = gl.createTexture()!;
+      gl.activeTexture(gl.TEXTURE0 + UNIT_LABELS);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      this.bound.labels = texture;
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, outline.columns, outline.rows, 0, gl.RGBA, gl.FLOAT, texels);
+      for (const [name, value] of [
+        [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+        [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+        [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+      ] as const) gl.texParameteri(gl.TEXTURE_2D, name, value);
+      kept = { texture, radii: [stem, stem, stem, stem] };
+    }
+    this.outlines.set(outline.id, kept);
+    for (const [id, { texture }] of this.outlines) {
+      if (this.outlines.size <= OUTLINES) break;
+      this.gl.deleteTexture(texture);
+      this.outlines.delete(id);
+    }
+    return kept;
+  }
+
   private drawGlass(d: GlassDraw): void {
     const gl = this.gl;
     const { surface, set } = d;
@@ -884,7 +923,8 @@ export class GlassPass {
       gl.uniform1i(u.uFrosted, frosted);
       held.frosted = frosted;
     }
-    const labels = d.labels?.texture ?? this.empty;
+    const outline = set.shapes[0]?.outline && this.outlineOf(set.shapes[0].outline);
+    const labels = outline ? outline.texture : (d.labels?.texture ?? this.empty);
     if (bound.labels !== labels) {
       gl.activeTexture(gl.TEXTURE0 + UNIT_LABELS);
       gl.bindTexture(gl.TEXTURE_2D, labels);
@@ -892,7 +932,7 @@ export class GlassPass {
     }
     const bar = set.shapes[0];
     const accent = d.labels && bar?.selectionColor;
-    const labeled = accent ? 2 : d.labels ? 1 : bar?.selectionColor ? -1 : 0;
+    const labeled = outline ? 0 : accent ? 2 : d.labels ? 1 : bar?.selectionColor ? -1 : 0;
     if (accent) gl.uniform4f(u.uSelectionColor, accent[0], accent[1], accent[2], accent[3]);
     if (held.labeled !== labeled) {
       gl.uniform1i(u.uLabeled, labeled);
@@ -936,7 +976,7 @@ export class GlassPass {
       box[o + 1] = r.y + hy;
       box[o + 2] = hx;
       box[o + 3] = hy;
-      const corners = shape.radii;
+      const corners = outline ? outline.radii : shape.radii;
       const r0 = corners[0];
       const r1 = corners[1];
       const r2 = corners[2];
@@ -1056,6 +1096,8 @@ export class GlassPass {
         this.pending[i] = null;
       }
     }
+    for (const { texture } of this.outlines.values()) this.gl.deleteTexture(texture);
+    this.outlines.clear();
     deleteTarget(this.gl, this.bar);
     this.gl.deleteTexture(this.empty);
   }

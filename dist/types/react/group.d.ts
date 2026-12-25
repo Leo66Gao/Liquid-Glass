@@ -26,6 +26,25 @@ export declare const morphPose: WeakMap<HTMLElement, {
     scale: number;
 }>;
 export declare function morphRect(element: HTMLElement, host: HTMLElement): Rect;
+/** Where each member's middle was in a frame, in the group's px. */
+interface Places {
+    readonly frame: number;
+    readonly at: ReadonlyMap<number, {
+        readonly x: number;
+        readonly y: number;
+    }>;
+}
+/**
+ * How far to move the group's picture so it lies closest to its members. A picture shows them as
+ * they were a frame ago, and while they move apart each is off by its own distance: moving the
+ * picture by the middle of those leaves the farthest one half as far off.
+ */
+export declare function pictureShift(now: Places["at"], then: Places["at"]): {
+    readonly x: number;
+    readonly y: number;
+};
+/** Whether two frames have the same members in the same places. */
+export declare const samePlaces: (a: Places["at"], b: Places["at"]) => boolean;
 /**
  * A group of glass that melts together. Put glass components inside it (a `GlassTabBar` and a
  * round `GlassButton` beside it, a row of buttons): they are drawn as one piece of glass whose
@@ -33,3 +52,4 @@ export declare function morphRect(element: HTMLElement, host: HTMLElement): Rect
  * towards its neighbour. Lay the members out with CSS; the group is a plain `div`.
  */
 export declare function GlassGroup({ material, tint, appearance, floating, spacing, labelsInGlass, liftable, adaptive, ref, children, ...props }: GlassGroupProps): import("react").JSX.Element;
+export {};

@@ -257,7 +257,7 @@ export interface GlassSelectPopupProps extends GlassMenuPopupProps {
  * outside. Typing an option's first letters moves to it.
  */
 export function GlassSelectPopup({
-  radius = 28,
+  radius,
   alignItemWithTrigger = true,
   offset,
   ...props
@@ -268,7 +268,7 @@ export function GlassSelectPopup({
       data-align-trigger={alignItemWithTrigger ? "true" : "false"}
       {...props}
       offset={offset ?? (alignItemWithTrigger ? 0 : 6)}
-      radius={radius}
+      radius={radius ?? (macLike(useGlassScene()) ? undefined : 28)}
       role="listbox"
       alignItem={alignItemWithTrigger}
       keepTrigger={!alignItemWithTrigger}

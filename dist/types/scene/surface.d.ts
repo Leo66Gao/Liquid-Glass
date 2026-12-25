@@ -73,6 +73,29 @@ export declare function canvasGeometry(size: {
     width: number;
     height: number;
 };
+/** A picture with spare room past one end, for a surface that may change size (see `keepRoom`). */
+export interface KeptRoom {
+    readonly axis: "width" | "height";
+    /** The picture's size along that side, CSS px. */
+    readonly length: number;
+}
+/**
+ * How large a picture to draw for a surface whose size may change any moment along its longer side,
+ * as a group does when its members move apart. A canvas can only take the box for a new size once
+ * the picture of that size has arrived, some frames after the labels on it have moved, so its glass
+ * trailed them. With room to spare from the start the picture keeps its size, and nothing waits.
+ * The canvas's box stays as large as it would be without the room, and crops it (see `writeCrop`).
+ *
+ * `needed` is the size without spare room, and `view` the window's: more than that rarely shows.
+ * Null when it would make a canvas of more than `most` px.
+ */
+export declare function keepRoom(kept: KeptRoom | null, needed: {
+    readonly width: number;
+    readonly height: number;
+}, view: {
+    readonly width: number;
+    readonly height: number;
+}, most: number): KeptRoom | null;
 /**
  * Which of the `boxes` a resized canvas is waiting to take (oldest first) belongs to the picture
  * it shows now, or -1 while that is still the picture of the box it has.
@@ -87,7 +110,12 @@ export declare function deliveredBox(canvas: HTMLCanvasElement, boxes: readonly 
         readonly height: number;
     };
     readonly frame: number;
-}[], presented: number, dpr: number): number;
+}[], presented: number, dpr: number, 
+/** The size of the picture its box was made for, where that isn't the box's own. */
+has?: {
+    readonly width: number;
+    readonly height: number;
+} | null): number;
 /**
  * The CSS a sibling canvas needs to sit and move exactly like its surface: the same stacking
  * level, the surface's own opacity (its ancestors' applies to both), and every transform

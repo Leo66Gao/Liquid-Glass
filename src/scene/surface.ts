@@ -237,6 +237,36 @@ export function canvasGeometry(
   };
 }
 
+/** A picture with spare room past one end, for a surface that may change size (see `keepRoom`). */
+export interface KeptRoom {
+  readonly axis: "width" | "height";
+  /** The picture's size along that side, CSS px. */
+  readonly length: number;
+}
+
+/**
+ * How large a picture to draw for a surface whose size may change any moment along its longer side,
+ * as a group does when its members move apart. A canvas can only take the box for a new size once
+ * the picture of that size has arrived, some frames after the labels on it have moved, so its glass
+ * trailed them. With room to spare from the start the picture keeps its size, and nothing waits.
+ * The canvas's box stays as large as it would be without the room, and crops it (see `writeCrop`).
+ *
+ * `needed` is the size without spare room, and `view` the window's: more than that rarely shows.
+ * Null when it would make a canvas of more than `most` px.
+ */
+export function keepRoom(
+  kept: KeptRoom | null,
+  needed: { readonly width: number; readonly height: number },
+  view: { readonly width: number; readonly height: number },
+  most: number,
+): KeptRoom | null {
+  const axis = kept?.axis ?? (needed.width >= needed.height ? "width" : "height");
+  const length = needed[axis];
+  if (kept && kept.length >= length && kept.length <= 4 * length + 256) return kept;
+  const room = Math.ceil(Math.max(1.25 * length, Math.min(2 * length, view[axis])) / 32) * 32;
+  return room <= most ? { axis, length: room } : null;
+}
+
 /**
  * Which of the `boxes` a resized canvas is waiting to take (oldest first) belongs to the picture
  * it shows now, or -1 while that is still the picture of the box it has.
@@ -253,12 +283,20 @@ export function deliveredBox(
   }[],
   presented: number,
   dpr: number,
+  /** The size of the picture its box was made for, where that isn't the box's own. */
+  has: { readonly width: number; readonly height: number } | null = null,
 ): number {
   const shows = (width: number, height: number) =>
     Math.abs(canvas.width - width) <= 1 && Math.abs(canvas.height - height) <= 1;
   const index = boxes.findLastIndex(({ pixels }) => shows(pixels.width, pixels.height));
   const { width, height } = canvas.style;
-  if (index >= 0 || shows(parseFloat(width) * dpr, parseFloat(height) * dpr)) return index;
+  if (
+    index >= 0 ||
+    (has
+      ? shows(has.width, has.height)
+      : shows(parseFloat(width) * dpr, parseFloat(height) * dpr))
+  )
+    return index;
   return boxes.findLastIndex(({ frame }) => frame <= presented);
 }
 

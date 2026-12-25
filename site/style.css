@@ -131,7 +131,7 @@ main > section > h2 {
 .stage[data-big] {
   height: 520px;
 }
-.stage > .ground {
+.stage .ground {
   position: absolute;
   inset: 0;
   width: 100%;

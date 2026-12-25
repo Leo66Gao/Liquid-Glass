@@ -113,6 +113,8 @@ export interface SurfaceOptions {
      * Keep the canvas in place when a folding surface switches to its smaller resting box.
      */
     readonly steady?: boolean;
+    /** Its size may change at any moment, as a group's does: keep room for it (see `keepRoom`). */
+    readonly roomy?: boolean;
 }
 /**
  * The tone of a surface's glass as resolved against what is behind it: "dark" glass wants light

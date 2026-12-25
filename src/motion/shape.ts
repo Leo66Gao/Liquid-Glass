@@ -52,6 +52,7 @@ export function sameShapes(a: readonly Shape[], b: readonly Shape[], epsilon = 1
       p.stretchLabels !== q.stretchLabels ||
       p.containerSpacing !== q.containerSpacing ||
       p.taperMerge !== q.taperMerge ||
+      p.outline?.id !== q.outline?.id ||
       p.smoothing !== q.smoothing
     )
       return false;

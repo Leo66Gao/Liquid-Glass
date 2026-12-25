@@ -110,28 +110,28 @@ var h = {
 	restMs: 12.5,
 	tickMs: 1e3 / 120,
 	fastFrameMs: 11
-}, g = "lg-glide", ee = [
+}, g = "lg-glide", _ = [
 	"transform",
 	"opacity",
 	"translate",
 	"scale"
-], _ = (e, t) => {
+], v = (e, t) => {
 	t.transform !== void 0 && (e.style.transform = t.transform), t.opacity !== void 0 && (e.style.opacity = t.opacity), t.translate !== void 0 && (e.style.translate = t.translate), t.scale !== void 0 && (e.style.scale = t.scale);
-}, v = {
+}, y = {
 	set(e, t) {
-		t && _(e, t);
+		t && v(e, t);
 	},
 	destroy() {}
-}, te = 5, y = (e) => [...e].sort((e, t) => e - t)[e.length >> 1] ?? 1e400, b = {
+}, ee = 5, b = (e) => [...e].sort((e, t) => e - t)[e.length >> 1] ?? 1e400, x = {
 	px: .04,
 	number: 3e-4
-}, x = /(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)([a-z%]*)/gi;
-function ne(e, t) {
+}, S = /(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)([a-z%]*)/gi;
+function te(e, t) {
 	let n = [], r = [], i = "";
 	for (let a of t) {
 		let t = e[a] || (a === "opacity" ? "1" : "none");
-		i += `${t.replace(x, "#")};`;
-		for (let [, e, i] of t.matchAll(x)) n.push(Number(e)), r.push(i === "px" ? b.px : b.number);
+		i += `${t.replace(S, "#")};`;
+		for (let [, e, i] of t.matchAll(S)) n.push(Number(e)), r.push(i === "px" ? x.px : x.number);
 	}
 	return {
 		values: n,
@@ -139,8 +139,8 @@ function ne(e, t) {
 		shape: i
 	};
 }
-function re(e, t) {
-	let n = e.map((e) => ne(e.style, t)), r = (t, r) => {
+function ne(e, t) {
+	let n = e.map((e) => te(e.style, t)), r = (t, r) => {
 		let i = n[t], a = n[r];
 		if (i.shape !== a.shape) return !1;
 		let o = e[r].at - e[t].at;
@@ -162,21 +162,21 @@ function re(e, t) {
 	}
 	return i;
 }
-function ie(e) {
+function re(e) {
 	let t = e[0], n = e.at(-1);
 	if (!t || !n || !(n.at > t.at)) return null;
-	let r = ee.filter((n) => t.style[n] !== void 0 && e.some((e) => e.style[n] !== t.style[n]));
+	let r = _.filter((n) => t.style[n] !== void 0 && e.some((e) => e.style[n] !== t.style[n]));
 	if (!r.length) return null;
 	let i = n.at - t.at;
-	return re(e, r).map((e) => {
+	return ne(e, r).map((e) => {
 		let n = { offset: (e.at - t.at) / i };
 		for (let t of r) n[t] = e.style[t] || (t === "opacity" ? "1" : "none");
 		return n;
 	});
 }
-function S(e, t) {
+function C(e, t) {
 	let n = e.document;
-	if (typeof e.requestAnimationFrame != "function" || !n.timeline) return v;
+	if (typeof e.requestAnimationFrame != "function" || !n.timeline) return y;
 	let r = /* @__PURE__ */ new Map(), i = 0, a = !1, o = !1, s = -1e400, c = [], l = 0, u = (e, t) => {
 		t.animation?.cancel(), r.delete(e);
 	}, d = (e, t) => {
@@ -190,7 +190,7 @@ function S(e, t) {
 			style: i
 		});
 		t.until = r, t.course = n;
-		let a = ie(n);
+		let a = re(n);
 		if (!a || typeof e.animate != "function") {
 			u(e, t);
 			return;
@@ -211,7 +211,7 @@ function S(e, t) {
 	}, p = (e) => {
 		i = 0;
 		let a = e - s;
-		if (s = e, a > 0 && a < 50 && (c.push(a), c.length > te && c.shift(), c.length >= 3 && (o = y(c) < h.fastFrameMs)), ++l < 4 && f(), o) {
+		if (s = e, a > 0 && a < 50 && (c.push(a), c.length > ee && c.shift(), c.length >= 3 && (o = b(c) < h.fastFrameMs)), ++l < 4 && f(), o) {
 			for (let [e, t] of r) u(e, t);
 			return;
 		}
@@ -231,7 +231,7 @@ function S(e, t) {
 				s && u(e, s);
 				return;
 			}
-			if (_(e, t), a || (f(), o)) return;
+			if (v(e, t), a || (f(), o)) return;
 			if (!i) {
 				s && n < s.until - h.latencyMs && u(e, s);
 				return;
@@ -273,32 +273,32 @@ function S(e, t) {
 	};
 }
 // src/core/spring.ts
-var C = {
+var w = {
 	displacement: 1e-4,
 	speed: .001
-}, w = (e = 0) => ({
+}, T = (e = 0) => ({
 	value: e,
 	velocity: 0,
 	target: e,
 	params: null,
 	active: !1
-}), T = (e) => ({
+}), E = (e) => ({
 	...e,
 	clamp: !0
 });
-function E(e, t, n, r) {
+function D(e, t, n, r) {
 	e.target = t, e.params = n, e.active = !0, r !== void 0 && (e.velocity = r);
 }
-function D(e, t) {
+function O(e, t) {
 	e.value = t, e.target = t, e.velocity = 0, e.active = !1;
 }
-function O(e) {
+function k(e) {
 	let t = e.map((e) => ({ ...e }));
 	return () => {
 		for (let [n, r] of e.entries()) Object.assign(r, t[n]);
 	};
 }
-function k(e, t, n, r) {
+function A(e, t, n, r) {
 	let i = 2 * Math.PI / e.response, a = e.dampingRatio;
 	if (a < 1) {
 		let e = i * Math.sqrt(1 - a * a), o = Math.exp(-a * i * r), s = (n + a * i * t) / e, c = Math.cos(e * r), l = Math.sin(e * r);
@@ -320,12 +320,12 @@ function k(e, t, n, r) {
 		velocity: u * s * d + l * c * f
 	};
 }
-function A(e, t) {
+function j(e, t) {
 	if (!e.active || !e.params || !(t > 0)) return e.active;
-	let n = e.value - e.target, { offset: r, velocity: i } = k(e.params, n, e.velocity, t), a = e.params.clamp === !0 && (r === 0 || n !== 0 && Math.sign(r) !== Math.sign(n)), o = Math.abs(r) < C.displacement && Math.abs(i) < C.speed;
+	let n = e.value - e.target, { offset: r, velocity: i } = A(e.params, n, e.velocity, t), a = e.params.clamp === !0 && (r === 0 || n !== 0 && Math.sign(r) !== Math.sign(n)), o = Math.abs(r) < w.displacement && Math.abs(i) < w.speed;
 	return a || o ? (e.value = e.target, e.velocity = 0, e.active = !1) : (e.value = e.target + r, e.velocity = i), e.active;
 }
-function ae([e, t, n, r], i, a = 24) {
+function ie([e, t, n, r], i, a = 24) {
 	if (i <= 0) return 0;
 	if (i >= 1) return 1;
 	let o = (e, t, n) => {
@@ -336,39 +336,39 @@ function ae([e, t, n, r], i, a = 24) {
 	return o(l, t, r);
 }
 // src/scene/ios/panel.ts
-var j = "lg-panel", M = /* @__PURE__ */ new WeakMap();
-function oe({ attributeName: e, target: t }) {
+var M = "lg-panel", N = /* @__PURE__ */ new WeakMap();
+function ae({ attributeName: e, target: t }) {
 	return e === "style" && t instanceof HTMLElement && (t.hasAttribute("data-lg-receding") || t.matches("[data-lg-popover-clip],[data-lg-dialog-content]") && t.parentElement?.hasAttribute("data-lg-revealing") === !0);
 }
-var N = (e) => Math.round(e * 64) / 64;
-function P(e, t, n) {
+var P = (e) => Math.round(e * 64) / 64;
+function oe(e, t, n) {
 	if (!t.width || !t.height) return c(e);
 	let r = n.width / t.width, i = n.height / t.height;
 	return {
-		x: N(n.x + (e.left - t.left) * r),
-		y: N(n.y + (e.top - t.top) * i),
-		width: N(e.width * r),
-		height: N(e.height * i)
+		x: P(n.x + (e.left - t.left) * r),
+		y: P(n.y + (e.top - t.top) * i),
+		width: P(e.width * r),
+		height: P(e.height * i)
 	};
 }
 function F(e) {
 	let t = { ...e }, n = [t.value];
-	for (let e = 0; e < 60 && (A(t, 1 / 60), n.push(t.value), !(Math.abs(t.target - t.value) < .001 && Math.abs(t.velocity) < .04)); e++);
+	for (let e = 0; e < 60 && (j(t, 1 / 60), n.push(t.value), !(Math.abs(t.target - t.value) < .001 && Math.abs(t.velocity) < .04)); e++);
 	return n[n.length - 1] = e.target, n;
 }
 function I(e, t, n, { releaseOnFinish: r, interrupt: i, done: a } = {}) {
 	if (!t.length || t.some(({ element: e }) => typeof e.animate != "function")) return null;
 	let o = [], s = t.filter(({ element: e }) => e.matches("[data-lg-dialog-popup]")).map(({ element: e }) => ({
 		element: e,
-		box: { ...M.get(e) ?? c(e.getBoundingClientRect()) }
+		box: { ...N.get(e) ?? c(e.getBoundingClientRect()) }
 	})), l = () => {
 		for (let e of o) e.onfinish = null, e.cancel();
-		for (let { element: t, box: n } of s) M.get(t) === n && (M.delete(t), e.invalidate(t));
+		for (let { element: t, box: n } of s) N.get(t) === n && (N.delete(t), e.invalidate(t));
 	};
-	for (let { element: e, box: t } of s) M.set(e, t);
+	for (let { element: e, box: t } of s) N.set(e, t);
 	try {
 		for (let { element: e, frame: r } of t) o.push(e.animate(n.map(r), {
-			id: j,
+			id: M,
 			duration: (n.length - 1) * 1e3 / 60,
 			fill: "both"
 		}));
@@ -709,7 +709,7 @@ var H = "lg-tripwire", U = "lg-fresh", W = `
 :where([data-lg-menu-popup]){
   display:flex;flex-direction:column;box-sizing:border-box;width:var(--lg-menu-width,256px);max-width:calc(100vw - 16px);
   outline:none;font:var(--lg-menu-font,400 17px/22px -apple-system,BlinkMacSystemFont,"Inter Variable",system-ui,sans-serif);
-  letter-spacing:-.025em;-webkit-font-smoothing:antialiased;transform-origin:top center;
+  -webkit-font-smoothing:antialiased;transform-origin:top center;
   -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none
 }
 :where([data-lg-menu-clip]){position:relative;z-index:1;display:flex;flex-direction:column;min-height:0;border-radius:inherit;opacity:var(--lg-menu-content,1)}
@@ -915,6 +915,9 @@ var H = "lg-tripwire", U = "lg-fresh", W = `
   :where([data-lg-notification])>button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
 }
 :where([data-lg-notifications],[data-lg-notifications]>div){display:grid;gap:10px;--lg-button-height:44px}
+:where([data-lg-notifications]>div){position:relative}
+:where([data-lg-notifications] [data-lg-out]){pointer-events:none}
+:where([data-lg-notifications]>div>[data-lg-out]){inset-inline:0}
 :where([data-lg-notifications])>[data-lg-button]{justify-self:center}
 @media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active){
   [data-lg-notification]{background:Canvas;color:CanvasText;outline:1px solid CanvasText}
@@ -1122,6 +1125,27 @@ var H = "lg-tripwire", U = "lg-fresh", W = `
 :where([data-lg-platform=ios]) :where([data-lg-button][data-lg-colorless=tint]>[data-lg-button-face]){opacity:.35}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup],[data-lg-dialog-popup],[data-lg-dialog-title],[data-lg-dialog-action]){letter-spacing:normal}
 @media (prefers-reduced-motion:no-preference){:where([data-lg-platform=ios]) :where([data-lg-button]>[data-lg-button-face]){transition:opacity .2s}}
+/* Glass text: the letters themselves show until their glass does, or for good without it. */
+:where([data-lg-text]){display:inline-block}
+[data-lg-text][data-lg-entered]:not([data-lg-fallback]){-webkit-text-fill-color:transparent}
+[data-lg-text][data-lg-fallback]{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* A Mac's menu, measured on macOS 27.3: 13 pt text on 24 pt rows, the check before it. */
+:where([data-lg-platform=mac]) :where([data-lg-menu-popup]){
+  font:var(--lg-menu-font,400 13px/16px -apple-system,BlinkMacSystemFont,"Inter Variable",system-ui,sans-serif);
+  --lg-menu-padding:5px;--lg-menu-row:24px;--lg-select-row:24px;--lg-menu-row-radius:8px
+}
+:where([data-lg-platform=mac]) :where([data-lg-menu-item]){gap:7px;padding:4px 11px 4px 12px}
+:where([data-lg-platform=mac] [data-lg-menu-content]:has([aria-checked=true],[data-lg-select-check]))>:where([data-lg-menu-item],[data-lg-select-group]>[data-lg-menu-item],[data-lg-menu-submenu]>[data-lg-menu-item]){padding-inline-start:26px}
+:where([data-lg-platform=mac] [data-lg-select-group])>:where([data-lg-menu-item]){padding-inline-start:26px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-check],[data-lg-select-check]){position:absolute;inset-inline-start:7px;width:12px;height:12px;stroke-width:3.5}
+:where([data-lg-platform=mac]) :where([data-lg-menu-icon]){width:16px;height:16px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-chevron]){width:12px;height:12px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-subtitle],[data-lg-menu-heading],[data-lg-select-label]){font-size:11px;line-height:14px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-item]:has([data-lg-menu-subtitle])){min-height:38px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-heading],[data-lg-select-label]){padding:5px 12px 4px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-detail]){font-size:13px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-separator]){margin:5px 12px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-back]){min-height:24px}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup])){--lg-menu-padding:10px;--lg-menu-row:42px;--lg-menu-row-radius:21px;--lg-menu-destructive:light-dark(#f83337,#ff898d)}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-item]){padding-inline:18px 12px}
 :where([data-lg-platform=ios]) :where([data-lg-menu-content]:has([data-lg-menu-check],[aria-checked])>[data-lg-menu-item]){padding-inline-start:35px;gap:13px}
@@ -1194,8 +1218,7 @@ var K = /* @__PURE__ */ new WeakSet();
 function q(e = typeof document > "u" ? void 0 : document) {
 	if (!e || K.has(e)) return;
 	let t = e.head ?? e.documentElement;
-	if (!t) return;
-	K.add(e);
+	if (!t || (K.add(e), t.querySelector?.("style[data-lg-styles]")?.textContent === W)) return;
 	let n = e.createElement("style");
 	n.setAttribute("data-lg-styles", ""), n.textContent = W, se(e, "liquid-glass") ? t.append(n) : t.prepend(n);
 }
@@ -1278,7 +1301,7 @@ function tt(e, t, n = .001) {
 	if (e.length !== t.length) return !1;
 	for (let r = 0; r < e.length; r += 1) {
 		let i = e[r], a = t[r];
-		if (!i || !a || i.role !== a.role || i.tint !== a.tint || i.selectionColor !== a.selectionColor || i.selectionLens !== a.selectionLens || i.stretchLabels !== a.stretchLabels || i.containerSpacing !== a.containerSpacing || i.taperMerge !== a.taperMerge || i.smoothing !== a.smoothing || Math.abs(i.rect.x - a.rect.x) > n || Math.abs(i.rect.y - a.rect.y) > n || Math.abs(i.rect.width - a.rect.width) > n || Math.abs(i.rect.height - a.rect.height) > n || Math.abs(i.radii[0] - a.radii[0]) > n || Math.abs(i.radii[1] - a.radii[1]) > n || Math.abs(i.radii[2] - a.radii[2]) > n || Math.abs(i.radii[3] - a.radii[3]) > n || Math.abs(i.lift - a.lift) > n || Math.abs((i.expansion ?? i.lift) - (a.expansion ?? a.lift)) > n || Math.abs(i.magnify - a.magnify) > n || Math.abs(i.alpha - a.alpha) > n || Math.abs(i.merge - a.merge) > n || Math.abs(i.light - a.light) > n || Math.abs((i.glow?.strength ?? 0) - (a.glow?.strength ?? 0)) > n || Math.abs((i.glow?.x ?? 0) - (a.glow?.x ?? 0)) > n || Math.abs((i.glow?.y ?? 0) - (a.glow?.y ?? 0)) > n) return !1;
+		if (!i || !a || i.role !== a.role || i.tint !== a.tint || i.selectionColor !== a.selectionColor || i.selectionLens !== a.selectionLens || i.stretchLabels !== a.stretchLabels || i.containerSpacing !== a.containerSpacing || i.taperMerge !== a.taperMerge || i.outline?.id !== a.outline?.id || i.smoothing !== a.smoothing || Math.abs(i.rect.x - a.rect.x) > n || Math.abs(i.rect.y - a.rect.y) > n || Math.abs(i.rect.width - a.rect.width) > n || Math.abs(i.rect.height - a.rect.height) > n || Math.abs(i.radii[0] - a.radii[0]) > n || Math.abs(i.radii[1] - a.radii[1]) > n || Math.abs(i.radii[2] - a.radii[2]) > n || Math.abs(i.radii[3] - a.radii[3]) > n || Math.abs(i.lift - a.lift) > n || Math.abs((i.expansion ?? i.lift) - (a.expansion ?? a.lift)) > n || Math.abs(i.magnify - a.magnify) > n || Math.abs(i.alpha - a.alpha) > n || Math.abs(i.merge - a.merge) > n || Math.abs(i.light - a.light) > n || Math.abs((i.glow?.strength ?? 0) - (a.glow?.strength ?? 0)) > n || Math.abs((i.glow?.x ?? 0) - (a.glow?.x ?? 0)) > n || Math.abs((i.glow?.y ?? 0) - (a.glow?.y ?? 0)) > n) return !1;
 	}
 	return !0;
 }
@@ -1325,4 +1348,4 @@ function it({ min: e, max: t, step: n }) {
 	return Math.min(t, Number((e + Math.floor((t - e) / n + 1e-6) * n).toFixed(r)));
 }
 var at = (e, t) => +(t - e > 1 || !(t > e)), ot = (e, { min: t, max: n }) => n > t ? Q((e - t) / (n - t), 0, 1) : 0, st = (e, t, n) => $(n.min + (t > 0 ? Q(e / t, 0, 1) : 0) * (n.max - n.min), n);
-export { o as $, T as A, g as B, H as C, P as D, M as E, D as F, m as G, _ as H, E as I, c as J, d as K, A as L, ae as M, O as N, I as O, k as P, f as Q, S as R, B as S, j as T, u as U, v as V, t as W, a as X, s as Y, p as Z, G as _, ot as a, V as b, nt as c, et as d, r as et, Y as f, R as g, L as h, st as i, w as j, F as k, rt as l, J as m, it as n, e as nt, Z as o, de as p, i as q, $ as r, X as s, at as t, l as tt, tt as u, U as v, oe as w, z as x, q as y, h as z };
+export { o as $, E as A, g as B, H as C, oe as D, N as E, O as F, m as G, v as H, D as I, c as J, d as K, j as L, ie as M, k as N, I as O, A as P, f as Q, C as R, B as S, M as T, u as U, y as V, t as W, a as X, s as Y, p as Z, G as _, ot as a, V as b, nt as c, et as d, r as et, Y as f, R as g, L as h, st as i, T as j, F as k, rt as l, J as m, it as n, e as nt, Z as o, de as p, i as q, $ as r, X as s, at as t, l as tt, tt as u, U as v, ae as w, z as x, q as y, h as z };

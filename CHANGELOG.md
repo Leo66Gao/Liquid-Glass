@@ -11,10 +11,20 @@
   fixed to the window keep every touch.
 - A slider pulled past its end keeps its line almost as it was, as Apple's does: 5.6 px thick instead of 2.9. It also
   no longer jumps by whole pixels or breaks at the edge of the lens. On the web and Android.
+- New: `GlassText`, text made of glass, such as a Lock Screen clock. On the web.
+- Menus and selects on a Mac are the size of macOS's own: 13 px text without tightened spacing, 24 px rows, 13 px corners
+  and the check before the label. `--lg-menu-font`, `--lg-menu-row`, `--lg-select-row` and `radius` still change them.
+- Deleting a notification closes the gap at once, and "Show less" moves with it. They waited until the card was gone.
+  Folding a stack is animated too.
+- An iPhone popover's tip and panel are one piece of glass: a faint diamond showed where they met.
 - A tab bar's bubble dragged fast, far or on a phone that drops frames no longer turns long and flat. It stretches
   much the same at every frame rate, and less at most. On the web and Android.
 - A sticky sidebar or header no longer makes all glass on the page redraw while it scrolls. On the docs' front page
   that is about 60% less work for the glass and the graphics process.
+- The glass of a `GlassGroup` stays with its labels while they move apart. On a computer it trailed the last one by
+  11 px on average and 16 at most; now by 3 and 6. The group's canvas no longer changes size on every frame.
+- The docs show their page before any code has loaded, and each photo is about half the download. The code of the
+  other pages loads once the first is there.
 
 - Tab bars, segmented controls and, on Android, switches and sliders go back when the app doesn't take a change.
 - Android fixes. A slider whose range has no length no longer breaks the page. Menus open at their button when the

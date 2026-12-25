@@ -97,6 +97,7 @@ function setup(ids: number[], ios = true, mobile = ios) {
     renderer.attach(id, placeholder as unknown as OffscreenCanvas);
   }
   let sequence = 0;
+  let last = 0;
   /** Draws a frame and says what it presented. */
   const render = (surfaces: SurfaceFrame[], hold = false) => {
     sequence += 1;
@@ -113,10 +114,13 @@ function setup(ids: number[], ios = true, mobile = ios) {
       },
       hold,
     );
+    last = timings.pixels;
     return { presented: [...presented], held: timings.held };
   };
   const size = (id: number) => `${placeholders.get(id)?.width}x${placeholders.get(id)?.height}`;
-  return { render, renderer, presented, size };
+  /** Placeholder px the last frame drew. */
+  const pixels = () => last;
+  return { render, renderer, presented, size, pixels };
 }
 
 const surface = (
@@ -274,4 +278,29 @@ test("an Android phone that falls behind draws moving glass at 2x, and sharp onc
   expect(size(1)).toBe("1020x720");
   now += 50;
   expect(render(last).presented).toEqual([]);
+});
+
+test("the spare room of a canvas isn't drawn again when its surface changes size", () => {
+  const { render, size, pixels } = setup([1], false);
+  /** A canvas of 500 x 70 whatever the surface's width. */
+  const roomy = (width: number): SurfaceFrame => ({
+    ...surface(1, [20, 20, width, 30]),
+    bleed: [20, 480 - width, 20, 20],
+  });
+  // Its first picture is all of the canvas, spare room and all.
+  render([roomy(100)]);
+  expect(pixels()).toBe(500 * 3 * 70 * 3);
+  now += 16;
+  expect(render([roomy(110)]).presented).toEqual(["1 copied"]);
+  const grown = pixels();
+  expect(size(1)).toBe("1500x210");
+  // Past where the glass ends now, and ended before, nothing changed.
+  expect(grown).toBeLessThan(160 * 3 * 70 * 3);
+  now += 16;
+  render([roomy(100)]);
+  expect(pixels()).toBe(grown);
+  now += 16;
+  // A canvas of another size starts empty.
+  render([{ ...roomy(100), bleed: [20, 40, 20, 20] }]);
+  expect(pixels()).toBe(160 * 3 * 70 * 3);
 });

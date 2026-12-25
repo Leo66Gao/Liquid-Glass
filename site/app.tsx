@@ -1,0 +1,298 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  GlassMenu,
+  GlassMenuHeading,
+  GlassMenuItem,
+  GlassMenuPopup,
+  GlassMenuTrigger,
+  GlassScene,
+  GlassSegmented,
+  GlassSegmentedItem,
+  GlassSlider,
+} from "liquidui/react";
+import { PHOTOS } from "../showcase/photos";
+import { Code, Text } from "./code";
+import { contentOf, load, warm } from "./content";
+import { Backdrop, Grounds, type Ground } from "./grounds";
+import { Hero } from "./hero";
+import { PAGES, SECTIONS, type Page } from "./pages";
+
+const REPO = "https://github.com/Leo66Gao/Liquid-Glass";
+const INSTALL = "npm install github:Leo66Gao/Liquid-Glass";
+const START = `import { GlassButton, GlassScene } from "liquidui/react";
+
+export function App() {
+  return (
+    <GlassScene style={{ minHeight: "100dvh" }}>
+      <img src="/photo.jpg" alt="" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+      <GlassButton>Hello</GlassButton>
+    </GlassScene>
+  );
+}`;
+
+const ANDROID = `setContent {
+    GlassScene(
+        background = { Image(painterResource(R.drawable.photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) },
+        bars = {
+            var tab by remember { mutableIntStateOf(0) }
+            GlassTabBar(
+                listOf(GlassTab("Home", GlassIcon.Home), GlassTab("You", GlassIcon.Person)),
+                tab, { tab = it }, Modifier.align(Alignment.BottomCenter).padding(21.dp),
+            )
+        },
+    ) {
+        GlassButton("Today", {}, Modifier.align(Alignment.Center), prominent = true)
+    }
+}`;
+
+const looks = {
+  platform: { label: "Mac or iPhone", mac: "Mac", ios: "iPhone" },
+  material: { label: "Kind of glass", regular: "Regular", clear: "Clear" },
+  appearance: { label: "Light or dark", light: "Light", dark: "Dark" },
+} as const;
+export interface Look {
+  platform: "mac" | "ios";
+  material: "regular" | "clear";
+  appearance: "light" | "dark";
+}
+
+/** The page the address asks for: "" is the overview. */
+export const readRoute = () => location.hash.replace(/^#\/?/, "");
+
+/** The page to show. Its code is loaded first: until then the last page stays. */
+function useRoute(first: string) {
+  const [route, setRoute] = useState(first);
+  useEffect(() => {
+    const show = (next: string) => {
+      setRoute(next);
+      scrollTo(0, 0);
+    };
+    const change = () => {
+      const next = readRoute();
+      const wait = load(next);
+      if (!wait) show(next);
+      else
+        wait.then(
+          () => readRoute() === next && show(next),
+          // The site was published again and the old files are gone.
+          () => location.reload(),
+        );
+    };
+    // The address may have changed while the first page loaded.
+    if (readRoute() !== first) change();
+    addEventListener("hashchange", change);
+    return () => removeEventListener("hashchange", change);
+  }, [first]);
+  return route;
+}
+
+export function App({ route: firstRoute, look: firstLook }: { route: string; look: Look }) {
+  const route = useRoute(firstRoute);
+  const [look, setLook] = useState(firstLook);
+  // Each page has a photo that suits it, until the reader picks a background for all of them.
+  const [ground, setGround] = useState<Ground | null>(null);
+  // Apple's own setting: 0 is clear, 1 is tinted, and a Mac starts halfway.
+  const [tintAmount, setTintAmount] = useState(0.5);
+  const page = PAGES.find(({ id }) => id === route);
+  const title = page?.title ?? (route === "start" ? "Getting started" : route === "android" ? "Android" : "Overview");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    document.title = `${title} · LiquidUI`;
+    // After following a link, reading starts at the new page's title.
+    if (!first.current) heading.current?.focus({ preventScroll: true });
+    first.current = false;
+  }, [title]);
+
+  // A page's code and photo start loading as the pointer or finger reaches its link.
+  const reach = (event: { target: EventTarget }) => {
+    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#/"]');
+    if (link) warm(link.hash.replace(/^#\/?/, ""));
+  };
+
+  const stage = (photo: Page["photo"], children: ReactNode, big = false) => (
+    <>
+      <div className="stage" data-big={big || undefined}>
+        <Backdrop ground={ground ?? photo} />
+        <div className="demo">{children}</div>
+      </div>
+      <Grounds ground={ground ?? photo} onChange={setGround} />
+      <div className="looks">
+        {(Object.keys(looks) as (keyof Look)[]).map((key) => {
+          const { label, ...choices } = looks[key];
+          return (
+            <GlassSegmented key={key} kind="radio" aria-label={label} value={look[key]} material="regular" onValueChange={(value) => setLook({ ...look, [key]: value })}>
+              {Object.entries(choices).map(([value, name]) => <GlassSegmentedItem key={value} value={value}>{name}</GlassSegmentedItem>)}
+            </GlassSegmented>
+          );
+        })}
+      </div>
+      <div className="amount">
+        <span id="amount">Liquid Glass</span>
+        <div>
+          <GlassSlider aria-labelledby="amount" min={0} max={1} step={0.01} value={tintAmount} onValueChange={setTintAmount} />
+          <span aria-hidden="true">Clear</span>
+          <span aria-hidden="true">Tinted</span>
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <GlassScene className="site" data-theme={look.appearance} {...look} tintAmount={tintAmount} backdrop={look.appearance === "dark" ? "#000" : "#fff"} onPointerOver={reach} onFocus={reach}>
+      <header>
+        <a className="name" href="#/">LiquidUI</a>
+        <GlassMenu>
+          <GlassMenuTrigger className="pages">Components</GlassMenuTrigger>
+          <GlassMenuPopup width={240} aria-label="Pages">
+            <GlassMenuItem current={!route} onSelect={() => { location.hash = "#/"; }}>Overview</GlassMenuItem>
+            <GlassMenuItem current={route === "start"} onSelect={() => { location.hash = "#/start"; }}>Getting started</GlassMenuItem>
+            <GlassMenuItem current={route === "android"} onSelect={() => { location.hash = "#/android"; }}>Android</GlassMenuItem>
+            {SECTIONS.map((section) => (
+              <div key={section.title} role="group" aria-label={section.title}>
+                <GlassMenuHeading>{section.title}</GlassMenuHeading>
+                {section.pages.map(({ id, title }) => (
+                  <GlassMenuItem key={id} current={id === route} onSelect={() => { location.hash = `#/${id}`; }}>{title}</GlassMenuItem>
+                ))}
+              </div>
+            ))}
+          </GlassMenuPopup>
+        </GlassMenu>
+      </header>
+
+      <nav aria-label="Pages">
+        <a className="name" href="#/">LiquidUI</a>
+        <ul>
+          <Link id="" route={route}>Overview</Link>
+          <Link id="start" route={route}>Getting started</Link>
+          <Link id="android" route={route}>Android</Link>
+        </ul>
+        {SECTIONS.map((section) => (
+          <section key={section.title}>
+            <h2>{section.title}</h2>
+            <ul>{section.pages.map(({ id, title }) => <Link key={id} id={id} route={route}>{title}</Link>)}</ul>
+          </section>
+        ))}
+        <ul>
+          <li><a href={REPO}>GitHub</a></li>
+        </ul>
+      </nav>
+
+      <main>
+        <h1 ref={heading} tabIndex={-1}>{page || route === "start" || route === "android" ? title : "Liquid Glass for the web"}</h1>
+        {page ? <Component key={page.id} page={page} stage={stage} /> : route === "start" ? <Start /> : route === "android" ? <Android /> : (
+          <>
+            <p className="about">Matched to macOS and iOS, piece by piece. Every page here is live: press, drag and hold anything.</p>
+            {stage("pier", <Hero />, true)}
+            <Code label="Install">{INSTALL}</Code>
+            {SECTIONS.map((section) => (
+              <section key={section.title}>
+                <h2>{section.title}</h2>
+                <ul className="index">
+                  {section.pages.map(({ id, title, about }) => (
+                    <li key={id}><a href={`#/${id}`}><strong>{title}</strong><span>{about}</span></a></li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <footer>
+              Photos from Unsplash by {PHOTOS.map(({ by, page: link }, index) => (
+                <span key={by}>{index ? ", " : ""}<a href={link}>{by}</a></span>
+              ))}. This project isn't made or endorsed by Apple.
+            </footer>
+          </>
+        )}
+      </main>
+    </GlassScene>
+  );
+}
+
+function Link({ id, route, children }: { id: string; route: string; children: ReactNode }) {
+  return <li><a href={`#/${id}`} aria-current={id === route ? "page" : undefined}>{children}</a></li>;
+}
+
+function Component({ page, stage }: { page: Page; stage: (photo: Page["photo"], children: ReactNode) => ReactNode }) {
+  const { Demo, source, props } = contentOf(page.id);
+  const all = PAGES;
+  const next = all[(all.indexOf(page) + 1) % all.length]!;
+  return (
+    <>
+      <p className="about">{page.about}</p>
+      {stage(page.photo, <Demo />)}
+      <ul className="notes">{page.notes.map((note) => <li key={note}><Text>{note}</Text></li>)}</ul>
+      <Code>{source}</Code>
+      <h2>Props</h2>
+      {page.props.map((name) => (
+        <section key={name} className="props">
+          <h3>{name.replace(/(Own)?Props$/, "")}</h3>
+          <dl>
+            {props[name]!.map((prop) => (
+              <div key={prop.name}>
+                <dt><code>{prop.name}</code>{prop.required && <em>required</em>}</dt>
+                <dd>{prop.about && <p><Text>{prop.about}</Text></p>}<code>{prop.type}</code></dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+      <p className="next"><a href={`#/${next.id}`}>Next: {next.title}</a></p>
+    </>
+  );
+}
+
+function Start() {
+  const { props } = contentOf("start");
+  return (
+    <>
+      <p className="about">One install, one wrapper. There is no stylesheet to import and nothing to set up in your bundler.</p>
+      <h2>Install</h2>
+      <Code label="Install">{INSTALL}</Code>
+      <p>You need React 19. Without React, import from <code>liquidui</code> instead and read <a href={`${REPO}/blob/main/docs/advanced.md`}>Advanced</a>.</p>
+      <h2>Wrap your app</h2>
+      <Code>{START}</Code>
+      <p>Put everything inside one <code>GlassScene</code>, the background too. Glass can only bend what is in its scene.</p>
+      <h2>Good to know</h2>
+      <ul className="notes">
+        <li>Glass needs something behind it. It looks best over photos, color or content.</li>
+        <li>Touch screens get the iPhone's version and a mouse gets the Mac's. Set <code>platform</code> to choose.</li>
+        <li>Without WebGL2 the same components show a see-through CSS background.</li>
+        <li>Using a coding agent? Point it at <a href={`${REPO}/blob/main/AGENTS.md`}>AGENTS.md</a>.</li>
+      </ul>
+      <h2>GlassScene</h2>
+      <section className="props">
+        <dl>
+          {props.GlassSceneProps!.map((prop) => (
+            <div key={prop.name}>
+              <dt><code>{prop.name}</code></dt>
+              <dd>{prop.about && <p><Text>{prop.about}</Text></p>}<code>{prop.type}</code></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <p className="next"><a href={`#/${PAGES[0]!.id}`}>Next: {PAGES[0]!.title}</a></p>
+    </>
+  );
+}
+
+function Android() {
+  return (
+    <>
+      <p className="about">The same components in Kotlin, for Jetpack Compose. Not a web view: the glass is drawn by Android itself.</p>
+      <h2>Install</h2>
+      <p>Copy the <code>glass</code> folder from <a href={`${REPO}/tree/main/android`}>android</a> next to your app module. Then add these two lines:</p>
+      <Code label="Install">{`include(":glass") // settings.gradle.kts
+implementation(project(":glass")) // your app's build.gradle.kts`}</Code>
+      <h2>Wrap your screen</h2>
+      <Code>{ANDROID}</Code>
+      <h2>Good to know</h2>
+      <ul className="notes">
+        <li>Android 13 and later get real glass that bends what is behind it. Android 12 gets blurred panels, and older phones plain ones.</li>
+        <li>Put tab bars and title bars in <code>bars</code>. Their glass also shows the page scrolling by.</li>
+        <li>Call <code>preloadGlass()</code> in <code>onCreate</code>, so the first menu opens without a pause.</li>
+        <li>Set <code>backgroundMoves = true</code> when the background is a video or an endless animation.</li>
+        <li>The <code>demo</code> app shows every component and has a speed test on its Look page.</li>
+        <li>Using a coding agent? Point it at <a href={`${REPO}/blob/main/android/AGENTS.md`}>android/AGENTS.md</a>.</li>
+      </ul>
+    </>
+  );
+}

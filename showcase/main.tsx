@@ -25,6 +25,7 @@ import {
   GlassSlider,
   GlassSurface,
   GlassSwitch,
+  GlassText,
   GlassTab,
   GlassTabBar,
 } from "liquidui/react";
@@ -97,7 +98,7 @@ function Showcase() {
 
       {clock && (
         <h1>
-          <time>{time}</time>
+          <GlassText as="time">{time}</GlassText>
         </h1>
       )}
 

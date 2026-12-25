@@ -1,5 +1,5 @@
-import { c as e, i as t, l as n, o as r, s as i } from "./backdrop-CfRWsP10.js";
-import { w as a } from "./range-CQx4vfsp.js";
+import { c as e, i as t, l as n, o as r, s as i } from "./backdrop-8Fawyo_E.js";
+import { w as a } from "./range-DpTvqxvj.js";
 // src/capture/snapshot.ts
 var o = /* @__PURE__ */ new WeakSet();
 function s(e) {

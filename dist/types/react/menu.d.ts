@@ -116,7 +116,7 @@ export interface GlassMenuPopupProps extends Omit<ComponentPropsWithRef<"div">, 
     material?: MaterialKind;
     tint?: string | null;
     appearance?: Appearance;
-    /** The panel's corners. Default: 32. */
+    /** The panel's corners. Default: 13 on a Mac, 32 on an iPhone. */
     radius?: number;
     /** Maximum height in pixels before the menu scrolls. Default: 532. */
     maxHeight?: number;

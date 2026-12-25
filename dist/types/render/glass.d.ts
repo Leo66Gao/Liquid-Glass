@@ -30,7 +30,8 @@ export declare const enum GlassVariant {
     Multi = 5,
     Extended = 6,
     CompactBar = 7,
-    TabDispersion = 8
+    TabDispersion = 8,
+    Outline = 9
 }
 /**
  * The variants to link ahead of use, most wanted first, for a scene whose surfaces can show
@@ -98,6 +99,7 @@ export declare class GlassPass {
     private readonly glow;
     private readonly smoothing;
     private readonly empty;
+    private readonly outlines;
     private bar;
     private batching;
     /** Whether links run in the background (`KHR_parallel_shader_compile`) and can be watched. */
@@ -149,6 +151,8 @@ export declare class GlassPass {
     private drawTab;
     private setLighting;
     private bind;
+    /** The field of an outline, made when it is first drawn. The few last used are kept. */
+    private outlineOf;
     private drawGlass;
     dispose(): void;
 }

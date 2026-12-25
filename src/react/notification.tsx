@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type ComponentPropsWithRef, type RefObject } from "react";
 import { GlassSurface, type GlassSurfaceProps } from "./surface";
 import { ActionButton } from "./button";
-import { GlassButton } from "./button";
+import { GlassButton, type GlassButtonProps } from "./button";
 import { macLike, glideStyle, prefersReducedMotion, runMotion, useControllable, useGlassScene, useIsomorphicLayoutEffect, useMergedRef } from "./hooks";
 import { useGlassTransition } from "./transition";
 
@@ -32,9 +32,25 @@ export interface GlassNotificationProps extends Omit<GlassSurfaceProps, "title" 
 }
 
 /** Persistent in-app status. The parent owns removal. Only the message is announced. */
-export function GlassNotification({
-  title, icon, time, action, onDismiss, dismissLabel = "Dismiss", children, ref, ...props
-}: GlassNotificationProps) {
+export function GlassNotification(props: GlassNotificationProps) {
+  return <Card {...props} />;
+}
+
+/** What only a stack tells its cards. */
+interface StackedProps {
+  /** It was in the stack already and only comes into view, rather than just having arrived. */
+  revealed?: boolean;
+  /** The stack is folding it away. */
+  folding?: boolean;
+  /** The person dismissed it: it is on its way out, and `onDismiss` follows once it is gone. */
+  onLeave?: () => void;
+  onFolded?: () => void;
+}
+
+function Card({
+  title, icon, time, action, onDismiss, dismissLabel = "Dismiss", children, ref,
+  revealed = false, folding = false, onLeave, onFolded, ...props
+}: GlassNotificationProps & StackedProps) {
   const scene = useGlassScene();
   const node = useRef<HTMLDivElement>(null);
   const merged = useMergedRef<HTMLDivElement>(node, ref as React.Ref<HTMLDivElement>);
@@ -42,10 +58,20 @@ export function GlassNotification({
   const mac = macLike(scene);
   const drop = useRef({ shown: 0, way: 0 });
   // On an iPhone only the first card drops in like a banner. Those a stack unfolds keep a short fall.
-  const slides = () => mac || !node.current?.previousElementSibling;
+  const first = () => !node.current?.previousElementSibling;
+  const slides = () => (leaving ? mac || first() : !revealed && (mac || first()));
   useIsomorphicLayoutEffect(() => {
-    node.current?.toggleAttribute("data-lg-slides", slides());
-  }, [mac]);
+    node.current?.toggleAttribute("data-lg-slides", leaving || folding || slides());
+  }, [mac, leaving, folding]);
+  // Folded away, it goes up to the card that stays, and is gone before it gets there.
+  useGlassTransition(!folding, true, (v) => {
+    const el = node.current;
+    if (!el || leaving || (v === 1 && !el.style.opacity)) return;
+    glideStyle(scene, el, {
+      transform: v === 1 ? "" : `translate3d(0,${((v - 1) * Number.parseFloat(el.style.top || "0")).toFixed(2)}px,0)`,
+      opacity: v === 1 ? "" : String(Math.min(1, Math.max(0, v * 1.6 - 0.6))),
+    });
+  }, { ...SLIDE, openResponse: SLIDE.closeResponse, movesLayout: false, onRest: () => { if (folding) onFolded?.(); } });
   useGlassTransition(!leaving, false, (v) => {
     const el = node.current;
     if (!mac && el) {
@@ -56,7 +82,15 @@ export function GlassNotification({
   }, { ...(mac ? SLIDE : DROP), waitForGlass: node, movesLayout: false });
   useGlassTransition(!leaving, false, (v) => {
     const el = node.current;
-    if (!el || !slides()) return;
+    if (!el || folding) return;
+    if (!slides()) {
+      // Lower down an iPhone's stack it shrinks a little and fades where it is.
+      if (leaving) glideStyle(scene, el, {
+        transform: `scale(${(0.9 + 0.1 * v).toFixed(4)})`,
+        opacity: String(Math.min(1, Math.max(0, v))),
+      });
+      return;
+    }
     const away = 1 - v;
     let soft: number;
     if (mac) {
@@ -87,7 +121,7 @@ export function GlassNotification({
     </div>
     {time && <time>{time}</time>}
     {action && <ActionButton type="button" onClick={action.onClick}>{action.label}</ActionButton>}
-    {onDismiss && <ActionButton type="button" aria-label={dismissLabel} onClick={() => leave(true)}>
+    {onDismiss && <ActionButton type="button" aria-label={dismissLabel} onClick={() => { leave(true); onLeave?.(); }}>
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
         <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
@@ -96,7 +130,7 @@ export function GlassNotification({
 }
 
 /** Whatever stays in the stack glides to its new place when others come, go or fold away. */
-function useRestack(cards: RefObject<HTMLDivElement | null>, items: readonly unknown[], all: boolean) {
+function useRestack(cards: RefObject<HTMLDivElement | null>, order: string) {
   const scene = useGlassScene();
   const places = useRef(new Map<HTMLElement, number>());
   /** What is still on its way: how far it has to go and how fast it moves, px and px/s. */
@@ -111,6 +145,14 @@ function useRestack(cards: RefObject<HTMLDivElement | null>, items: readonly unk
     const more = list?.nextElementSibling;
     const rows = [...(list?.children ?? []), ...(more ? [more] : [])] as HTMLElement[];
     const before = places.current;
+    // One on its way out gives up its place at once, so the rest close the gap while it goes.
+    for (const row of list?.children ?? []) {
+      const { style, dataset } = row as HTMLElement;
+      const out = dataset.lgOut !== undefined;
+      if (out === (style.position === "absolute")) continue;
+      style.top = out ? `${(before.get(row as HTMLElement) ?? 0) - (list!.offsetParent === (row as HTMLElement).offsetParent ? list!.offsetTop : 0)}px` : "";
+      style.position = out ? "absolute" : "";
+    }
     places.current = new Map(rows.map((row) => [row, row.offsetTop]));
     for (const row of moving.current.keys()) if (!places.current.has(row)) moving.current.delete(row);
     if (prefersReducedMotion()) return;
@@ -142,7 +184,7 @@ function useRestack(cards: RefObject<HTMLDivElement | null>, items: readonly unk
       if (!moving.current.size) stop.current = null;
       return moving.current.size > 0;
     }, true);
-  }, [items, all]);
+  }, [order]);
 }
 
 export interface GlassNotificationStackProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
@@ -162,15 +204,67 @@ export function GlassNotificationStack({
   const [all, show] = useControllable(expanded, defaultExpanded, onExpandedChange);
   const list = useId();
   const cards = useRef<HTMLDivElement>(null);
-  useRestack(cards, items, all);
+  const [leaving, setLeaving] = useState<ReadonlySet<string>>(none);
+  /** Off the screen, though the owner may still list them. */
+  const [gone, setGone] = useState<ReadonlySet<string>>(none);
+  const [folding, setFolding] = useState<ReadonlySet<string>>(none);
+  const staying = items.filter((item) => !leaving.has(item.id));
+  const [unfolded, setUnfolded] = useState(all);
+  if (unfolded !== all) {
+    setUnfolded(all);
+    setFolding(all ? none : new Set(staying.slice(1).map((item) => item.id)));
+  }
+  // Those seen before were in the stack already: they come into view instead of arriving.
+  const seen = useRef(none);
+  useEffect(() => {
+    seen.current = new Set(items.map((item) => item.id));
+    setLeaving((ids) => without(ids, (id) => !seen.current.has(id)));
+    setGone((ids) => without(ids, (id) => !seen.current.has(id)));
+    setFolding((ids) => without(ids, (id) => !seen.current.has(id)));
+  }, [items]);
+  const shown = new Set((all ? staying : staying.slice(0, 1)).map((item) => item.id));
+  const drawn = items.filter(({ id }) => shown.has(id) || (leaving.has(id) && !gone.has(id)) || folding.has(id));
+  const out = (id: string) => !shown.has(id);
+  useRestack(cards, drawn.map(({ id }) => id + (out(id) ? "-" : "+")).join() + (staying.length > 1));
   if (!items.length) return null;
   return <div {...props} data-lg-notifications="">
     <div id={list} ref={cards}>
-      {(all ? items : items.slice(0, 1)).map(item =>
-        <GlassNotification key={item.id} {...item} />
+      {drawn.map(item =>
+        <Card key={item.id} {...item} aria-hidden={out(item.id) || undefined} data-lg-out={out(item.id) ? "" : undefined}
+          revealed={seen.current.has(item.id)} folding={out(item.id) && !leaving.has(item.id)}
+          onDismiss={item.onDismiss && (() => {
+            item.onDismiss?.();
+            setGone((ids) => new Set(ids).add(item.id));
+          })}
+          onLeave={() => setLeaving((ids) => new Set(ids).add(item.id))}
+          onFolded={() => setFolding((ids) => without(ids, (id) => id === item.id))} />
       )}
     </div>
-    {items.length > 1 && <GlassButton type="button" aria-expanded={all} aria-controls={list}
-      onClick={() => show(!all)}>{all ? lessLabel : moreLabel(items.length - 1)}</GlassButton>}
+    <Toggle needed={staying.length > 1} aria-expanded={all} aria-controls={list} onClick={() => show(!all)}>
+      {all ? lessLabel : moreLabel(staying.length - 1)}
+    </Toggle>
   </div>;
+}
+
+const none: ReadonlySet<string> = new Set();
+
+function without(ids: ReadonlySet<string>, gone: (id: string) => boolean): ReadonlySet<string> {
+  const left = [...ids].filter((id) => !gone(id));
+  return left.length === ids.size ? ids : new Set(left);
+}
+
+/** Show more or less. With one card left it fades as it glides up, keeping what it said. */
+function Toggle({ needed, children, ...props }: { needed: boolean } & GlassButtonProps) {
+  const scene = useGlassScene();
+  const button = useRef<HTMLButtonElement>(null);
+  const [there, setThere] = useState(needed);
+  if (needed && !there) setThere(true);
+  const said = useRef(children);
+  if (needed) said.current = children;
+  useGlassTransition(needed, needed, (v) => {
+    const el = button.current;
+    if (el && (v < 1 || el.style.opacity)) glideStyle(scene, el, { opacity: v === 1 ? "" : String(Math.min(1, Math.max(0, v))) });
+  }, { ...SLIDE, closeResponse: 0.2, movesLayout: false, onRest: () => { if (!needed) setThere(false); } });
+  if (!there) return null;
+  return <GlassButton {...props} ref={button} type="button" data-lg-out={needed ? undefined : ""}>{said.current}</GlassButton>;
 }

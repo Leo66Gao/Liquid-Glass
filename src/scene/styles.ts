@@ -363,7 +363,7 @@ const css = `
 :where([data-lg-menu-popup]){
   display:flex;flex-direction:column;box-sizing:border-box;width:var(--lg-menu-width,256px);max-width:calc(100vw - 16px);
   outline:none;font:var(--lg-menu-font,400 17px/22px -apple-system,BlinkMacSystemFont,"Inter Variable",system-ui,sans-serif);
-  letter-spacing:-.025em;-webkit-font-smoothing:antialiased;transform-origin:top center;
+  -webkit-font-smoothing:antialiased;transform-origin:top center;
   -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none
 }
 :where([data-lg-menu-clip]){position:relative;z-index:1;display:flex;flex-direction:column;min-height:0;border-radius:inherit;opacity:var(--lg-menu-content,1)}
@@ -569,6 +569,9 @@ const css = `
   :where([data-lg-notification])>button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
 }
 :where([data-lg-notifications],[data-lg-notifications]>div){display:grid;gap:10px;--lg-button-height:44px}
+:where([data-lg-notifications]>div){position:relative}
+:where([data-lg-notifications] [data-lg-out]){pointer-events:none}
+:where([data-lg-notifications]>div>[data-lg-out]){inset-inline:0}
 :where([data-lg-notifications])>[data-lg-button]{justify-self:center}
 @media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active){
   [data-lg-notification]{background:Canvas;color:CanvasText;outline:1px solid CanvasText}
@@ -776,6 +779,27 @@ const css = `
 :where([data-lg-platform=ios]) :where([data-lg-button][data-lg-colorless=tint]>[data-lg-button-face]){opacity:.35}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup],[data-lg-dialog-popup],[data-lg-dialog-title],[data-lg-dialog-action]){letter-spacing:normal}
 @media (prefers-reduced-motion:no-preference){:where([data-lg-platform=ios]) :where([data-lg-button]>[data-lg-button-face]){transition:opacity .2s}}
+/* Glass text: the letters themselves show until their glass does, or for good without it. */
+:where([data-lg-text]){display:inline-block}
+[data-lg-text][data-lg-entered]:not([data-lg-fallback]){-webkit-text-fill-color:transparent}
+[data-lg-text][data-lg-fallback]{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* A Mac's menu, measured on macOS 27.3: 13 pt text on 24 pt rows, the check before it. */
+:where([data-lg-platform=mac]) :where([data-lg-menu-popup]){
+  font:var(--lg-menu-font,400 13px/16px -apple-system,BlinkMacSystemFont,"Inter Variable",system-ui,sans-serif);
+  --lg-menu-padding:5px;--lg-menu-row:24px;--lg-select-row:24px;--lg-menu-row-radius:8px
+}
+:where([data-lg-platform=mac]) :where([data-lg-menu-item]){gap:7px;padding:4px 11px 4px 12px}
+:where([data-lg-platform=mac] [data-lg-menu-content]:has([aria-checked=true],[data-lg-select-check]))>:where([data-lg-menu-item],[data-lg-select-group]>[data-lg-menu-item],[data-lg-menu-submenu]>[data-lg-menu-item]){padding-inline-start:26px}
+:where([data-lg-platform=mac] [data-lg-select-group])>:where([data-lg-menu-item]){padding-inline-start:26px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-check],[data-lg-select-check]){position:absolute;inset-inline-start:7px;width:12px;height:12px;stroke-width:3.5}
+:where([data-lg-platform=mac]) :where([data-lg-menu-icon]){width:16px;height:16px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-chevron]){width:12px;height:12px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-subtitle],[data-lg-menu-heading],[data-lg-select-label]){font-size:11px;line-height:14px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-item]:has([data-lg-menu-subtitle])){min-height:38px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-heading],[data-lg-select-label]){padding:5px 12px 4px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-detail]){font-size:13px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-separator]){margin:5px 12px}
+:where([data-lg-platform=mac]) :where([data-lg-menu-back]){min-height:24px}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup])){--lg-menu-padding:10px;--lg-menu-row:42px;--lg-menu-row-radius:21px;--lg-menu-destructive:light-dark(#f83337,#ff898d)}
 :where([data-lg-platform=ios]) :where([data-lg-menu-popup]:not([data-lg-select-popup]) [data-lg-menu-item]){padding-inline:18px 12px}
 :where([data-lg-platform=ios]) :where([data-lg-menu-content]:has([data-lg-menu-check],[aria-checked])>[data-lg-menu-item]){padding-inline-start:35px;gap:13px}
@@ -868,6 +892,8 @@ export function injectStyles(
   const host = doc.head ?? doc.documentElement;
   if (!host) return;
   injected.add(doc);
+  // A page made on a server can bring them along, to look right before this code arrives.
+  if (host.querySelector?.("style[data-lg-styles]")?.textContent === css) return;
   const style = doc.createElement("style");
   style.setAttribute("data-lg-styles", "");
   style.textContent = css;
