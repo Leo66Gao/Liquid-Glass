@@ -98,6 +98,13 @@ function probeCommit(): void {
 
 const reported = new Set<string>();
 
+/**
+ * A context lost twice within this long is lost for good, ms. Browsers inside other apps take it
+ * back again and again, and restoring it each time made glass flash between its two looks.
+ */
+const LOST_AGAIN_MS = 60_000;
+let lostAt = -Infinity;
+
 const counters = new Map<string, { count: number; ms: number }>();
 let telemetryTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -189,9 +196,16 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
     return;
   }
   canvas.addEventListener("webglcontextlost", (event) => {
+    const now = performance.now();
+    const again = now - lostAt < LOST_AGAIN_MS;
+    lostAt = now;
+    renderer?.lose();
+    if (again) {
+      fail("The browser keeps taking the graphics context away");
+      return;
+    }
     // Without preventDefault the context would never be restored.
     event.preventDefault();
-    renderer?.lose();
     // The restored context links its programs afresh: warm them again after its first frame.
     presentedOnce = false;
     if (warmTimer) clearTimeout(warmTimer);

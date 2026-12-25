@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- In browsers that keep taking the graphics context away, as some inside other apps do, glass recovers once
+  and then keeps its plain look. It flashed between the two for as long as the page was open.
+
 ## 0.4.0
 
 **Renamed from mizu-glass to LiquidUI.** Import from `liquidui/react` or `liquidui`. Component names are
