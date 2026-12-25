@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createLensMachine } from "../src/motion/lens";
 
 const layout = (disabled?: boolean[], rtl = false) => ({

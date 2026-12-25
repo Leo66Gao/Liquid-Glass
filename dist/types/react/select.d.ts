@@ -35,6 +35,7 @@ export interface GlassSelectProps {
     autoComplete?: string;
     /** Associates the hidden form input with a form element by id. */
     form?: string;
+    /** A `GlassSelectTrigger` and a `GlassSelectPopup`. */
     children?: ReactNode;
 }
 /**
@@ -71,6 +72,7 @@ export declare function GlassSelectPopup({ radius, alignItemWithTrigger, offset,
 export interface GlassSelectOptionProps extends Omit<ComponentPropsWithRef<"div">, "role" | "onSelect"> {
     /** What choosing it sets the select's value to. */
     value: string;
+    /** Dims it and keeps it from being picked. Default: false. */
     disabled?: boolean;
     /** The text typing an option's first letters matches. Default: its text. */
     textValue?: string;

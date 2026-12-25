@@ -1,5 +1,5 @@
 import { renderToString } from "react-dom/server";
-import { PHOTOS } from "../showcase/photos";
+import { PHOTOS } from "../examples/shared/photos";
 import { injectStyles } from "../src/scene/styles";
 import { App } from "./app";
 import { PAGES } from "./pages";

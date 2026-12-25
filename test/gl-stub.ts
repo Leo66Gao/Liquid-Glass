@@ -59,7 +59,6 @@ export function recordingGl(overrides: Record<string, (...args: never[]) => unkn
     },
     ...overrides,
   };
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const gl = new Proxy(
     {},
     {

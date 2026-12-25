@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from "vite-plus/test";
+import { afterEach, expect, test, vi } from "vitest";
 import { createFrameClock, createPacer, loop } from "../src/scene/pacer";
 import { createTelemetry } from "../src/scene/telemetry";
 

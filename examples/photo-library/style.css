@@ -3,6 +3,7 @@ body { margin: 0; background: light-dark(#fff, #000); color: light-dark(#000, #f
 .library { min-height: 100dvh; background: light-dark(#fff, #000); }
 main { padding: calc(env(safe-area-inset-top) + 76px) 0 180px; }
 h1 { margin: 0 0 14px; padding: 0 16px; font-size: 34px; }
+main > p { padding: 0 16px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(31%, 190px), 1fr)); gap: 2px; }
 figure { position: relative; margin: 0; aspect-ratio: 1; background: light-dark(#eee, #1c1c1e); }
 img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -17,6 +18,6 @@ footer { position: fixed; z-index: 1; bottom: calc(env(safe-area-inset-bottom) +
 .rate { position: fixed; z-index: 2; top: calc(env(safe-area-inset-top) + 60px); right: 16px; padding: 3px 8px; border-radius: 8px; background: #000a; color: #fff; font: 600 12px/1.4 ui-monospace, Menlo, monospace; }
 .choice { padding: 4px; }
 .choice > * { width: 100%; }
-.like{z-index:1}
 /* Chrome on a Mac bounces past the ends without telling the page, so glass could not follow. */
 @media (hover: hover) { html { overscroll-behavior-y: none; } }
+footer [data-lg-tabbar] { justify-self: center; }

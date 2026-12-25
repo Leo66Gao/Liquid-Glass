@@ -33,6 +33,7 @@ export interface GlassSurfaceOwnProps {
      * joined, styles merged, handlers chained, refs merged).
      */
     render?: ReactElement;
+    /** What sits on the glass. */
     children?: ReactNode;
 }
 export type GlassSurfaceProps<T extends ElementType = "div"> = GlassSurfaceOwnProps & {

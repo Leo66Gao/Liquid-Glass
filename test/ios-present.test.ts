@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Material, Shape, SurfaceFrame } from "../src/protocol";
 import { Renderer } from "../src/render/renderer";
 import { recordingGl } from "./gl-stub";
@@ -55,7 +55,6 @@ afterEach(() => vi.restoreAllMocks());
 
 function setup(ids: number[], ios = true, mobile = ios) {
   const presented: string[] = [];
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const canvas = {
     width: 256,
     height: 256,
@@ -93,7 +92,6 @@ function setup(ids: number[], ios = true, mobile = ios) {
       },
     };
     placeholders.set(id, placeholder);
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     renderer.attach(id, placeholder as unknown as OffscreenCanvas);
   }
   let sequence = 0;

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { PHOTOS } from "../showcase/photos";
+import { PHOTOS } from "../examples/shared/photos";
 import { photoSources, type PhotoId } from "./photo";
 import cove from "./thumbs/cove.webp";
 import pier from "./thumbs/pier.webp";

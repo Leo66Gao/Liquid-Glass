@@ -1,4 +1,4 @@
-import { PHOTOS } from "../showcase/photos";
+import { PHOTOS } from "../examples/shared/photos";
 import cove from "./photos/cove.avif";
 import covePhone from "./photos/cove-phone.avif";
 import pier from "./photos/pier.avif";

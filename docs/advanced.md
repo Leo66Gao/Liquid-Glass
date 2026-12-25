@@ -7,7 +7,7 @@ the glass itself. Glass refracts what is inside the scene's root element, so put
 tree. `useGlassScene()` returns the scene once its engine has loaded (null before).
 
 The engine loads when the first scene mounts. `preloadGlassEngine()` starts loading it, and starts
-its renderer's worker on its WebGL context and shaders, earlier, such as as the app starts; a
+its renderer's worker on its WebGL context and shaders, earlier, such as when the app starts; a
 scene mounting once it's there draws its surfaces in the same commit. `scene.drawn()` resolves
 once every visible surface's glass is on screen and settled, so an app that keeps its window
 hidden until its first frame is complete (a desktop app) can show it with its glass. Every scene

@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { sheetStops, nearestStop } from "../src/react/sheet";
 test("sheet stops are sorted, bounded and unique", () => {
   expect(sheetStops([1,.5,-1,0,2,.5,NaN])).toEqual([.5,1]);

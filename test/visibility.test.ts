@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { isSurfaceVisible } from "../src/scene/surface";
 
 const visibleStyle = { visibility: "visible", contentVisibility: "visible" };

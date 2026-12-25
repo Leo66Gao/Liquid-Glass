@@ -1,97 +1,58 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
-- Scrolling a page full of photos and glass is much faster. On an Android phone with a glass button on every photo it
-  went from 19 to 55 frames a second. A canvas keeps room to stretch only while its glass is pressed or dragged,
-  glass far off screen is left alone, and photos nearest the window load first.
-- Glass no longer freezes for over 100 ms during a scroll. The pictures behind it take the places of those that left,
-  and are packed again only while the page rests.
-- Glass that changes size never shows an older picture squeezed into its new box, and `GlassMorph` in Safari no longer
-  waits up to 41 frames for its new size.
-- Pieces of a `GlassGroup` that overlap join in a straight line instead of bulging at the joints.
-- A `GlassGroup`'s labels stay exactly on their glass while the pieces move: the page now shows the group's picture and moves its labels in the same step.
-- Controls that draw their labels in the glass no longer vanish for a frame as they appear.
-- Opening a menu on a phone draws about a quarter of the pixels: large frosted panels are drawn at 2x while they move, and a panel that has arrived is no longer drawn again.
-- **Renamed from mizu-glass to LiquidUI.** Import from `liquidui/react` or `liquidui`. On Android the
-  package is `liquidui.glass`. Component names are the same.
-- The edge light fades around corners more gradually, fitted to a circle of Apple's glass on black.
-- The bend of clear glass and the tone of dark glass use values measured at 12 sizes.
-- A vertical swipe that starts on a tab bar, segmented control, switch, slider or page control scrolls the page and
-  changes nothing. It did nothing, or moved the control. Slanted and held drags are still the control's, and bars
-  fixed to the window keep every touch.
-- A slider pulled past its end keeps its line almost as it was, as Apple's does: 5.6 px thick instead of 2.9. It also
-  no longer jumps by whole pixels or breaks at the edge of the lens. On the web and Android.
-- Changing the scene's `backdrop`, as between light and dark, keeps the images behind glass. In Safari glass over a photo
-  went blank for two frames.
-- Without a graphics chip (a virtual machine, or a browser with hardware acceleration off) components take their CSS
-  look. Glass drawn by the processor made the docs scroll at 17 frames a second, now 60.
-- A slider dragged with a mouse from beside its knob keeps up with the pointer. It trailed by about 0.1 s.
-- On an iPhone, sliders and other dragged controls follow the touch itself where the browser doesn't scroll their pad.
+**Renamed from mizu-glass to LiquidUI.** Import from `liquidui/react` or `liquidui`. Component names are
+the same.
+
+### New
+
+- **Liquid Glass for Android:** the same components in Kotlin for Jetpack Compose, in `android`.
+- `GlassText`, text made of glass, such as a Lock Screen clock.
+- The [docs site](https://liquidui.pages.dev) lists every component live, with a choice of backgrounds,
+  Mac or iPhone, light or dark, and Apple's clear-to-tinted slider. Every prop is explained.
+
+### Faster
+
+- Scrolling a page full of photos and glass went from 19 to 55 frames a second on an Android phone, with a
+  glass button on every photo. Glass no longer freezes for over 100 ms during a scroll.
+- The first glass a browser ever draws appears after 406 ms instead of 528 (Chrome on an M5).
+- Opening a menu on a phone draws about a quarter of the pixels. On a phone whose GPU falls behind, moving
+  glass is drawn at 2x and is sharp again once it rests.
+- A long list under glass costs the browser's graphics process about 46% less, and a sticky sidebar or
+  header no longer makes all glass redraw.
+- Without a graphics chip, components take their CSS look instead of slowing the page down.
+
+### Closer to Apple's
+
+- Shadows, edge light, corners, clear glass and dark glass measured again on macOS and iOS 27.3, over white,
+  grays, black and strong colors.
+- iPhone glass measured part by part: tinted glass, alerts, sheets, menu outlines and the text behind a
+  tab bar's selected tab.
+- Mac menus and selects have macOS's own size: 13 px text, 24 px rows and the check before the label.
+- A slider reaches its end, and its line keeps its thickness when pulled past it.
+- An iPhone popover's tip and panel are one piece of glass.
+- Overlapping pieces of a `GlassGroup` join in a straight line, and their labels stay on them as they move.
+
+### Easier to use
+
+- Drags on tab bars, segmented controls and switches land where they were heading, even when short or
+  quick. This is easier than Apple's on purpose.
+- These controls can be grabbed 8 px above and below their edge.
+- A vertical swipe that starts on a control scrolls the page and changes nothing.
+- Deleting a notification closes the gap at once, and folding a stack is animated.
+
+### Fixed
+
+- Glass that changes size never shows an older picture squeezed into its new box, and `GlassMorph` in
+  Safari no longer waits up to 41 frames.
+- A tab bar's bubble no longer flies out of the bar or turns long and flat after a fast swipe.
+- A menu's button no longer jumps from frosted to clear as the menu closes into it.
+- Switching between light and dark keeps the photos behind glass in Safari.
+- Tab bars and segmented controls go back when the app doesn't take a change.
+- Plain glass beside a tinted button keeps its own label color.
 - An iPhone popover or action sheet that opens upwards no longer shows a colored block across from its tip.
-- A tab bar's bubble no longer flies out of the bar after a fast swipe. It went up to 39 px past the end, now about as
-  far as in a held pull. On the web and Android.
-- A menu's or select's glass turns into its button's as it closes into it. The button jumped from frosted to clear at the
-  end, and on a Mac its label from thin to bold.
-- New: `GlassText`, text made of glass, such as a Lock Screen clock. On the web.
-- Menus and selects on a Mac are the size of macOS's own: 13 px text without tightened spacing, 24 px rows, 13 px corners
-  and the check before the label. `--lg-menu-font`, `--lg-menu-row`, `--lg-select-row` and `radius` still change them.
-- Deleting a notification closes the gap at once, and "Show less" moves with it. They waited until the card was gone.
-  Folding a stack is animated too.
-- An iPhone popover's tip and panel are one piece of glass: a faint diamond showed where they met.
-- A tab bar's bubble dragged fast, far or on a phone that drops frames no longer turns long and flat. It stretches
-  much the same at every frame rate, and less at most. On the web and Android.
-- A sticky sidebar or header no longer makes all glass on the page redraw while it scrolls. On the docs' front page
-  that is about 60% less work for the glass and the graphics process.
-- The glass of a `GlassGroup` stays with its labels while they move apart. On a computer it trailed the last one by
-  11 px on average and 16 at most; now by 3 and 6. The group's canvas no longer changes size on every frame.
-- The docs show their page before any code has loaded, and each photo is about half the download. The code of the
-  other pages loads once the first is there.
-
-- Tab bars, segmented controls and, on Android, switches and sliders go back when the app doesn't take a change.
-- Android fixes. A slider whose range has no length no longer breaks the page. Menus open at their button when the
-  scene doesn't begin at the window's corner. A second tap on a closing menu or alert does nothing. Long alerts
-  scroll and keep their buttons. A sheet that stops halfway scrolls to its last line. Notifications follow the
-  finger exactly. Tab bars and segmented controls work right to left. A gathered `GlassGroup` keeps its size and
-  only its first piece can be touched. The color picker keeps its color through black. Wheels follow the app's value.
-  A stepper's last step reaches the end of its range.
-- Android: a tab bar's bubble splits a blue icon into cyan and purple at its edge, as Apple's does, not dark green.
-- Text behind a tab bar's selected tab is softly blurred, as Apple's is. It showed as a grainy smear.
-- Sliders reach their end. On Android the color stopped under the middle of the knob, leaving a gap; it now
-  hurries to the end as the knob nears it, as Apple's does. A maximum that isn't a whole number of steps away
-  no longer stops the knob short of the edge, and a range of 0 to 1 is continuous unless it is given a `step`.
-- The first glass appears sooner when a browser has never drawn it before: 406 ms instead of 528 (Chrome on
-  an M5). Only the shaders the first frame needs are built first, and glass with nothing to draw needs none.
-- Shaders ship without their comments and spacing: 5% less to download.
-- iPhone glass, on the web and Android, measured part by part against iOS 27.3: clear glass has Apple's
-  softness, tinted glass its colors over dark pages and its brighter edge light, and the outline of menus,
-  sheets and alerts goes by the light that is really behind it.
-- On Android the glass is compiled as the app is installed (a baseline profile), and menus have Apple's corners.
-- Liquid Glass for Android: the same components in Kotlin for Jetpack Compose, in `android`.
-- An iPhone's alert and sheet have Apple's exact brightness over any gray, and the alert's message its strength.
-- Clear glass is as sharp as Apple's over fine lines, and its haze grows from the edge to the middle as Apple's does.
-- Large light glass on a Mac keeps more of the color behind it.
-- The sidebar's glass has Apple's colors over strong colors.
-- Plain glass beside a tinted button keeps its own label color. It took the tinted button's, so a light page could show white labels on white.
-- The docs site has a background picker under each demo: photos, a grid, stripes, white, black or your own picture.
-- The docs site has Apple's clear-to-tinted slider under each demo.
-- Shadows and edges measured again on macOS and iOS 27.3, over white, grays and black. Shadows keep their
-  strength on light pages, regular glass has Apple's soft shade inside its edge, edge light is brightest on
-  dark glass, and dark glass on a Mac has its full outline on bright pages.
-- Mac corners turn along the same curve as an iPhone's, and the outline runs around them as Apple's does.
-- A Mac popover has its thin dark and light rim all the way round. Mac menus cast a slightly lighter shadow.
-- Color beside a large panel tints it as far as Apple's glass does, not farther.
-- The plain CSS look before the engine loads no longer has a heavy gray shadow, square panels or
-  gray main buttons.
-- Scrolling a long page under glass costs the browser's graphics process about 46% less (a list of 60
-  rows at 3x, Chrome on a Mac): text on several textures is drawn in one call instead of dozens, and
-  margins that the next frame would throw away are no longer painted.
-- On an Android phone whose GPU falls behind, glass that moves is drawn at 2x instead of 3x, less than
-  half the pixels, and sharp again once it rests.
-- Drags on tab bars, segmented controls and switches land where they were heading. A short or quick pull
-  moves the selection instead of falling back, a drag past the end picks the last one, and one the system
-  interrupts still counts. Apple's go by the exact point of release; this is easier on purpose.
-- These controls can be grabbed 8 px above and below their edge, with a mouse too.
+- A slider whose maximum isn't a whole number of steps away reaches it.
 
 ## 0.3.0
 

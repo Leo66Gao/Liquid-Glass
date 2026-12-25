@@ -3,18 +3,24 @@ import type { Appearance, MaterialKind } from "../protocol";
 import type { RadiusSpec } from "../core/geometry";
 import type { BarFold } from "./tabbar-fold";
 export interface GlassSegmentedProps extends Omit<ComponentPropsWithRef<"div">, "onChange" | "defaultValue" | "role"> {
+    /** The selected segment, if you keep it yourself. */
     value?: string | null;
+    /** The segment selected at first. */
     defaultValue?: string | null;
+    /** Called with the segment that was picked. */
     onValueChange?: (value: string) => void;
     /** Tabs (`tablist`/`tab`) or a choice (`radiogroup`/`radio`). Default: "tabs". */
     kind?: "tabs" | "radio";
+    /** Dims it and ignores input. Default: false. */
     disabled?: boolean;
     /**
      * Highlights along the rim that follow the pointer, or the device's tilt where the browser
      * reports it. Default: the scene's.
      */
     specular?: boolean;
+    /** Default: the scene's material. */
     material?: MaterialKind;
+    /** A CSS color laid over the glass. Its alpha is the strength. */
     tint?: string | null;
     /** The bar's corners. Default: "capsule". */
     radius?: RadiusSpec;
@@ -25,6 +31,7 @@ export interface GlassSegmentedProps extends Omit<ComponentPropsWithRef<"div">, 
      * magnifies and bends them at its rim. Default: true.
      */
     labelsInGlass?: boolean;
+    /** How far the glass may draw outside the element, in pixels. Default: room for its shadow. */
     bleed?: number;
     /**
      * The bar casts a floating shadow and uses the tab bar's lens motion. Default: false.
@@ -50,6 +57,7 @@ export declare function SegmentedBar({ value: valueProp, defaultValue, onValueCh
     fold?: RefObject<BarFold | null>;
 }): import("react").JSX.Element;
 export interface GlassSegmentedItemProps extends Omit<ComponentPropsWithRef<"button">, "value" | "role"> {
+    /** What `onValueChange` is called with. */
     value: string;
 }
 /** One segment: a real button, a `tab` or a `radio` by the control's kind. */

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, test, vi } from "vite-plus/test";
+import { expect, test, vi } from "vitest";
 import { GlassDialog, GlassDialogPopup, GlassDialogTrigger } from "../src/react/dialog";
 
 Object.assign(globalThis, {

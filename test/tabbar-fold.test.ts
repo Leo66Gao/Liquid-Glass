@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createLensMachine, lensShapes } from "../src/motion/lens";
 import { foldShapes, iconOffsets } from "../src/react/tabbar-fold";
 

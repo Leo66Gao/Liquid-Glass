@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { StrictMode, act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   GlassButton,
   GlassCallout,

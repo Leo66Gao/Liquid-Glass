@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { runKey, type TextStyle } from "../src/capture/text";
 
 const style: TextStyle = {

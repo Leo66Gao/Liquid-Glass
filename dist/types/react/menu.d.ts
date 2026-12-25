@@ -54,6 +54,7 @@ export interface GlassMenuProps {
     defaultOpen?: boolean;
     /** Called when the user requests a change in visibility. */
     onOpenChange?: (open: boolean) => void;
+    /** A `GlassMenuTrigger` and a `GlassMenuPopup`. */
     children?: ReactNode;
 }
 /**
@@ -113,8 +114,11 @@ export interface GlassMenuPopupProps extends Omit<ComponentPropsWithRef<"div">, 
      * the trigger sits in (a sidebar, a scrolling list) clips it.
      */
     container?: HTMLElement | null;
+    /** Default: the scene's material. */
     material?: MaterialKind;
+    /** A CSS color laid over the glass. Its alpha is the strength. */
     tint?: string | null;
+    /** Light or dark whatever the scene is. Default: the scene's. */
     appearance?: Appearance;
     /** The panel's corners. Default: 13 on a Mac, 32 on an iPhone. */
     radius?: number;
@@ -172,6 +176,7 @@ export interface GlassMenuItemProps extends Omit<ComponentPropsWithRef<"div">, "
     onSelect?: (event: Event) => void;
     /** Close the menu once the item is chosen. Default: true. */
     closeOnSelect?: boolean;
+    /** Dims it and keeps it from being picked. Default: false. */
     disabled?: boolean;
     /** A symbol before the label. */
     icon?: ReactNode;

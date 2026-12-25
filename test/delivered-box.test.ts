@@ -1,9 +1,8 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { deliveredBox } from "../src/scene/surface";
 
 /** A canvas 250 px wide on the page at 3x, showing a picture of the given size. */
 const showing = (width: number, height: number) =>
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   ({ width, height, style: { width: "250px", height: "70px" } }) as unknown as HTMLCanvasElement;
 /** The boxes of a bar that grows by 10 px a frame. */
 const boxes = [260, 270, 280].map((width, i) => ({

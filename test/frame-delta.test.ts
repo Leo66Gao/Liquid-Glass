@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import type { BoxItem, Clip, FrameUpdate, Material, Shape, SurfaceUpdate } from "../src/protocol";
 import { Renderer } from "../src/render/renderer";
 import { recordingGl } from "./gl-stub";
@@ -41,7 +41,6 @@ const shapes: Shape[] = [
 ];
 
 function setup(desynchronized = false) {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const canvas = {
     width: 256,
     height: 256,
@@ -50,7 +49,6 @@ function setup(desynchronized = false) {
   const renderer = new Renderer(canvas, recordingGl().gl, desynchronized);
   const placeholder = () => {
     const context = { globalCompositeOperation: "", clearRect() {}, drawImage() {} };
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     return { width: 0, height: 0, getContext: () => context } as unknown as OffscreenCanvas;
   };
   renderer.attach(1, placeholder());
@@ -248,7 +246,6 @@ test("startup never waits for a link where links can be watched, and warms varia
   });
   const statusChecks = () =>
     recording.named("getProgramParameter").filter((call) => call.args[1] !== COMPLETION);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const canvas = { width: 256, height: 256 } as unknown as OffscreenCanvas;
   const renderer = new Renderer(canvas, recording.gl, false);
   // Only what the first frame draws with: a driver links one after another, so more would delay it.

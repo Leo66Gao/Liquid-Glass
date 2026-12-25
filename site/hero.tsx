@@ -1,5 +1,5 @@
 import { GlassSlider, GlassSurface } from "liquidui/react";
-import * as Icon from "../showcase/icons";
+import * as Icon from "../examples/shared/icons";
 import TabBar from "./demos/tab-bar";
 import { early } from "./early";
 

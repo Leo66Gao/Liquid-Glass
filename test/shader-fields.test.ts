@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 
 // The tests' WebGL stub compiles nothing, so a constructor that misses a new field would only
 // fail in a browser, where all the glass falls back to plain CSS.

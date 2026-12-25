@@ -4,19 +4,15 @@ import type { TintAmount } from "../core/material";
 import type { Appearance, MaterialKind, Platform } from "../protocol";
 import type { GlassScene as Scene } from "../scene/scene";
 export interface GlassSceneProps extends ComponentPropsWithRef<"div"> {
-    /** Capture a wider ancestor for overlays that render in a portal, such as document.body. */
-    captureRoot?: HTMLElement;
-    onHaptic?: GlassHapticHandler;
-    /**
-     * Capture the scene's closest ancestor matching this selector (its scroller, say), found when
-     * the scene mounts: unlike `captureRoot` it needs no render that has already found the element.
-     * `captureRoot` wins when both are given.
-     */
-    captureClosest?: string;
     /** Default material for surfaces. Default: "regular". */
     material?: MaterialKind;
-    /** Default: follows `prefers-color-scheme`. */
+    /** Light or dark. Default: "auto", as the system is set. */
     appearance?: Appearance | "auto";
+    /**
+     * Whose version of the glass: a Mac's or an iPhone's colors, sizes, pop-up places and motion.
+     * Default: "auto", the iPhone's on touch screens and the Mac's under a mouse.
+     */
+    platform?: Platform | "auto";
     /**
      * How tinted regular glass is: "clear", "tinted",
      * or 0 (clear) to 1 (tinted). Default: "default" (0.5). The clear material doesn't take it.
@@ -24,24 +20,29 @@ export interface GlassSceneProps extends ComponentPropsWithRef<"div"> {
     tintAmount?: TintAmount;
     /** CSS color drawn where the page is transparent. Default: the first opaque background up the tree. */
     backdrop?: string;
-    /** Count frames and timings for `useGlassTelemetry`. Default: false. */
-    telemetry?: boolean;
-    /**
-     * Adapt glass to what is behind it (its shadow and veil deepen over text). Default: true.
-     */
-    adaptive?: boolean;
     /**
      * Go further than Apple for readability: small regular glass turns light or dark with what is
      * behind it, and clear glass dims bright content. Default: "auto", as Apple does: neither.
      */
     toneFlips?: "auto" | boolean;
     /**
-     * Whose version of the glass: a Mac's or an iPhone's colors, sizes, pop-up places and motion.
-     * Default: "auto", the iPhone's on touch screens and the Mac's under a mouse.
+     * Adapt glass to what is behind it (its shadow and veil deepen over text). Default: true.
      */
-    platform?: Platform | "auto";
+    adaptive?: boolean;
     /** Highlights that follow the pointer (or device tilt) on every surface. Default: false. */
     specular?: boolean;
+    /** Capture a wider ancestor for overlays that render in a portal, such as document.body. */
+    captureRoot?: HTMLElement;
+    /** Called when a control would tap an iPhone's haptics. Nothing vibrates without it. */
+    onHaptic?: GlassHapticHandler;
+    /**
+     * Capture the scene's closest ancestor matching this selector (its scroller, say), found when
+     * the scene mounts: unlike `captureRoot` it needs no render that has already found the element.
+     * `captureRoot` wins when both are given.
+     */
+    captureClosest?: string;
+    /** Count frames and timings for `useGlassTelemetry`. Default: false. */
+    telemetry?: boolean;
 }
 /**
  * Starts loading the engine and warming a renderer now, ahead of the next `<GlassScene>`, so

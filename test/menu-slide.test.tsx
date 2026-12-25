@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { GlassMenu, GlassMenuItem, GlassMenuPopup, GlassMenuTrigger } from "../src/react/menu";
 import { GlassSelect, GlassSelectOption, GlassSelectPopup, GlassSelectTrigger } from "../src/react/select";
 

@@ -30,7 +30,5 @@ export default defineConfig({
     },
   },
   worker: { format: "es", plugins: () => [shaders()] },
-  // The tests came from a project that runs them through vite-plus.
-  resolve: { alias: [{ find: "vite-plus/test", replacement: "vitest" }] },
   test: { include: ["test/**/*.test.{ts,tsx}"] },
 });

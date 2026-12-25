@@ -1,5 +1,5 @@
 node_modules
 .DS_Store
-showcase/dist
-*.tgz
 site/dist
+examples/*/dist
+*.tgz

@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "vite-plus/test";
+import { afterEach, expect, test } from "vitest";
 import { BitmapStore } from "../src/capture/bitmaps";
 import { Frames } from "../src/capture/frames";
 import { Ledger } from "../src/capture/ledger";

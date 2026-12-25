@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeAll, expect, test } from "vite-plus/test";
+import { afterEach, beforeAll, expect, test } from "vitest";
 import { SceneContext, type SceneContextValue } from "../src/react/hooks";
 import type { GlassScene, GlassSurfaceHandle } from "../src/scene/scene";
 import { injectStyles } from "../src/scene/styles";

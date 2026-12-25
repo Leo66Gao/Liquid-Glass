@@ -52,11 +52,15 @@ export interface GlassButtonProps extends ComponentPropsWithRef<"button"> {
   specular?: boolean;
   /** Plain glass by default. Prominent supplies a blue tint unless overridden. */
   variant?: "plain" | "prominent";
+  /** Default: the scene's material. */
   material?: MaterialKind;
+  /** A CSS color laid over the glass. Its alpha is the strength. */
   tint?: string | null;
   /** Default: the button's own border-radius. */
   radius?: RadiusSpec;
+  /** Draw text and icons in the glass, so a lens can bend them. */
   labelsInGlass?: boolean;
+  /** How far the glass may draw outside the element, in pixels. Default: room for its shadow. */
   bleed?: number;
   /** Light or dark glass whatever the scene's appearance. Default: the scene's. */
   appearance?: Appearance;

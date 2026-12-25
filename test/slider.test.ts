@@ -1,5 +1,5 @@
 import { defaultStep, lastStop } from "../src/motion/range";
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createSliderMachine } from "../src/motion/slider";
 import { thumbLensRect, thumbShapes } from "../src/motion/thumb";
 

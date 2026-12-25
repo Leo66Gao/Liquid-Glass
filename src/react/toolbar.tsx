@@ -24,12 +24,15 @@ export interface GlassToolbarProps extends ComponentPropsWithRef<"div"> {
    * reports it. Default: the scene's.
    */
   specular?: boolean;
+  /** Default: the scene's material. */
   material?: MaterialKind;
+  /** A CSS color laid over the glass. Its alpha is the strength. */
   tint?: string | null;
   /** Default: "capsule". */
   radius?: RadiusSpec;
   /** The toolbar floats over content (a window's toolbar over a scrolling page). */
   floating?: boolean;
+  /** Light or dark whatever the scene is. Default: the scene's. */
   appearance?: Appearance;
   /** Default: "horizontal". */
   orientation?: "horizontal" | "vertical";

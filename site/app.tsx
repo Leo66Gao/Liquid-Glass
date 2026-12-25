@@ -10,7 +10,7 @@ import {
   GlassSegmentedItem,
   GlassSlider,
 } from "liquidui/react";
-import { PHOTOS } from "../showcase/photos";
+import { PHOTOS } from "../examples/shared/photos";
 import { Code, Text } from "./code";
 import { contentOf, load, warm, type Content } from "./content";
 import { Backdrop, Grounds, type Ground } from "./grounds";
@@ -20,15 +20,18 @@ import { fetchPhoto } from "./photo";
 import { early } from "./early";
 import { relight, turn } from "./turn";
 
+/** Beside the docs once they are published (see `site:build`). */
+const PHOTO_LIBRARY = "./library/";
 const REPO = "https://github.com/Leo66Gao/Liquid-Glass";
 const INSTALL = "npm install github:Leo66Gao/Liquid-Glass";
 const START = `import { GlassButton, GlassScene } from "liquidui/react";
 
 export function App() {
   return (
-    <GlassScene style={{ minHeight: "100dvh" }}>
-      <img src="/photo.jpg" alt="" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-      <GlassButton>Hello</GlassButton>
+    <GlassScene style={{ minHeight: "100dvh", fontFamily: "system-ui, sans-serif" }}>
+      <main style={{ minHeight: "100dvh", padding: 40, background: "linear-gradient(120deg, #ff7ab8, #7a5cff, #20b8ff)" }}>
+        <GlassButton onClick={() => alert("Hello!")}>Hello</GlassButton>
+      </main>
     </GlassScene>
   );
 }`;
@@ -204,6 +207,11 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
                 ))}
               </div>
             ))}
+            <div role="group" aria-label="More">
+              <GlassMenuHeading>More</GlassMenuHeading>
+              <GlassMenuItem onSelect={() => { location.href = PHOTO_LIBRARY; }}>Scrolling test</GlassMenuItem>
+              <GlassMenuItem onSelect={() => { location.href = REPO; }}>GitHub</GlassMenuItem>
+            </div>
           </GlassMenuPopup>
         </GlassMenu>
       </header>
@@ -222,9 +230,13 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
             <ul>{section.pages.map(({ id, title }) => <Link key={id} id={id} route={asked}>{title}</Link>)}</ul>
           </section>
         ))}
-        <ul>
-          <li><a href={REPO}>GitHub</a></li>
-        </ul>
+        <section>
+          <h2>More</h2>
+          <ul>
+            <li><a href={PHOTO_LIBRARY}>Scrolling test</a></li>
+            <li><a href={REPO}>GitHub</a></li>
+          </ul>
+        </section>
       </nav>
 
       <main>
@@ -234,6 +246,7 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
             <p className="about">Matched to macOS and iOS, piece by piece. Every page here is live: press, drag and hold anything.</p>
             {stage("pier", <Hero />, true)}
             <Code label="Install">{INSTALL}</Code>
+            <p>Then wrap your app in a <code>GlassScene</code>: <a href="#/start">Getting started</a> shows how.</p>
             {SECTIONS.map((section) => (
               <section key={section.title}>
                 <h2>{section.title}</h2>
@@ -363,10 +376,12 @@ function Start() {
       <p>You need React 19. Without React, import from <code>liquidui</code> instead and read <a href={`${REPO}/blob/main/docs/advanced.md`}>Advanced</a>.</p>
       <h2>Wrap your app</h2>
       <Code>{START}</Code>
-      <p>Put everything inside one <code>GlassScene</code>, the background too. Glass can only bend what is in its scene.</p>
+      <p>That is a whole app: paste it and run it. Put everything inside one <code>GlassScene</code>, the background too. Glass can only bend what is in its scene.</p>
       <h2>Good to know</h2>
       <ul className="notes">
-        <li>Glass needs something behind it. It looks best over photos, color or content.</li>
+        <li>Glass needs something behind it. It looks best over photos, color or content, and nearly disappears on plain white, as Apple's does.</li>
+        <li>Set a font. Labels use your page's, and a page without one gets Times.</li>
+        <li>Call <code>preloadGlassEngine()</code> as your app starts, so the first glass appears sooner.</li>
         <li>Touch screens get the iPhone's version and a mouse gets the Mac's. Set <code>platform</code> to choose.</li>
         <li>Without WebGL2 the same components show a see-through CSS background.</li>
         <li>Using a coding agent? Point it at <a href={`${REPO}/blob/main/AGENTS.md`}>AGENTS.md</a>.</li>

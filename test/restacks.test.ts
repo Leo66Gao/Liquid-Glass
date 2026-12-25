@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { rankSurfaces, restacks } from "../src/scene/stacking";
 
 test("an inline style restacks only when it changes a stacking context or a z-index", () => {

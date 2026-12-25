@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createLensLift } from "../src/motion/lift";
 import { createMorph, retarget, stepMorph } from "../src/motion/menu";
 import { createSliderMachine } from "../src/motion/slider";

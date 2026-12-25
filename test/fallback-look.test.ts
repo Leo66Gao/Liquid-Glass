@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { readFileSync } from "node:fs";
 
 test("the corners of the look before the engine come before every component's own", () => {

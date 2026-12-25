@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import type { Shape, SurfaceFrame } from "../src/protocol";
 import { arrangeShapes } from "../src/render/glass";
 import { samePlaces } from "../src/react/group";

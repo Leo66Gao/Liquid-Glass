@@ -1,9 +1,9 @@
 {
   "name": "liquidui",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Liquid Glass for the web: refraction, frost, rim light and springy motion, matched to macOS and iOS.",
   "keywords": ["liquid-glass", "glass", "react", "webgl", "ui", "components", "macos", "ios"],
-  "homepage": "https://github.com/Leo66Gao/Liquid-Glass#readme",
+  "homepage": "https://liquidui.pages.dev",
   "bugs": "https://github.com/Leo66Gao/Liquid-Glass/issues",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/Leo66Gao/Liquid-Glass.git" },
@@ -15,9 +15,10 @@
     "./react": { "types": "./dist/types/react/index.d.ts", "default": "./dist/react.js" }
   },
   "scripts": {
-    "dev": "vite showcase",
-    "docs": "vite site",
-    "docs:build": "vite build site",
+    "dev": "vite site",
+    "showcase": "vite examples/showcase",
+    "photos": "vite examples/photo-library",
+    "site:build": "vite build site --emptyOutDir && vite build examples/photo-library --outDir ../../site/dist/library",
     "build": "vite build && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

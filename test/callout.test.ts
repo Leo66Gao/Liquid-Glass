@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { tipRect } from "../src/react/callout";
 
 const size = { width: 400, height: 300 };

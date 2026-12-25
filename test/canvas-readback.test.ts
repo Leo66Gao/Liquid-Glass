@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, expect, test, vi } from "vite-plus/test";
+import { afterEach, expect, test, vi } from "vitest";
 import { bitmapOf, canvasReadable } from "../src/capture/media";
 
 afterEach(() => vi.unstubAllGlobals());

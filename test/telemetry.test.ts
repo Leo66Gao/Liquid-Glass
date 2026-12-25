@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createTelemetry } from "../src/scene/telemetry";
 
 test("the worker counts only while telemetry is on or a meter listens", () => {

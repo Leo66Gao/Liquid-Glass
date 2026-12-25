@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import type { FrameMessage, Material, Shape, SurfaceFrame } from "../src/protocol";
 import type { GL } from "../src/render/gl";
 import { Renderer } from "../src/render/renderer";
@@ -100,7 +100,6 @@ function stubGl(): GL {
     getUniformLocation: object,
     fenceSync: object,
   };
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return new Proxy(
     {},
     {
@@ -128,14 +127,12 @@ function placeholder(): Placeholder {
       copies.push(box);
     },
   };
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const canvas = { width: 0, height: 0, getContext: () => context } as unknown as OffscreenCanvas;
   return { canvas, copies };
 }
 
 function setup(ids: number[]) {
   let snapshots = 0;
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const canvas = {
     width: 256,
     height: 256,

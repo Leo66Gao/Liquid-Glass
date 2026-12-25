@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { resolveMaterial } from "../src/core/material";
 
 /** Grays seen through NSGlassEffectView on macOS 27.3, 8 bit. */

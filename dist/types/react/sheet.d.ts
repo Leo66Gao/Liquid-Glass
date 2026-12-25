@@ -3,9 +3,13 @@ export { GlassDialog as GlassSheet, GlassDialogTrigger as GlassSheetTrigger, Gla
 export interface GlassSheetPopupProps extends Omit<GlassDialogPopupProps, "placement"> {
     /** Fractions of available height, from smallest to largest. */
     detents?: readonly number[];
+    /** The height it is at, one of `detents`, if you keep it yourself. */
     detent?: number;
+    /** The height it opens at, one of `detents`. */
     defaultDetent?: number;
+    /** Called with the height it was dragged to. */
     onDetentChange?: (height: number) => void;
+    /** What a screen reader calls the handle. Default: "Sheet height". */
     resizeLabel?: string;
 }
 export declare function sheetStops(values: readonly number[]): number[];

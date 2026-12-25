@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from "vite-plus/test";
+import { afterEach, beforeEach, expect, test } from "vitest";
 import { BackdropMeter } from "../src/render/measure";
 import { recordingGl } from "./gl-stub";
 

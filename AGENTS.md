@@ -36,7 +36,8 @@ export function App() {
   const [on, setOn] = useState(true);
   return (
     <GlassScene appearance="auto" style={{ minHeight: "100dvh", fontFamily: "-apple-system, system-ui, sans-serif" }}>
-      <img src="/background.jpg" alt="" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+      {/* The background: a photo in an <img> works the same way. */}
+      <div style={{ position: "fixed", inset: 0, background: "linear-gradient(120deg, #ff7ab8, #7a5cff, #20b8ff)" }} />
       <main style={{ position: "relative", display: "grid", gap: 16, justifyItems: "start", padding: 24 }}>
         <GlassSegmented kind="radio" aria-label="View" value={view} onValueChange={setView}>
           <GlassSegmentedItem value="day">Day</GlassSegmentedItem>
@@ -179,8 +180,8 @@ Put these inside the scene.
 - **How see-through:** `tintAmount` on the scene, `0` (clear) to `1` (tinted), Apple's own slider.
 - **Theme color:** `<GlassScene style={{ "--lg-accent": "#ff5a36" } as React.CSSProperties}>`. It colors
   main buttons, selections, sliders and switches. `tint` colors one piece of glass.
-- **Size:** defaults are Mac sizes. Sliders, search fields and selects take the width you give them. For touch, make buttons bigger with `--lg-button-height: 44px` and
-  `--lg-button-padding: 18px`. All sizes: [docs/components.md](docs/components.md).
+- **Size:** defaults are Mac sizes. Sliders, search fields and selects take the width you give them. For
+  touch, make buttons bigger with `--lg-button-height: 44px` and `--lg-button-padding: 18px`. All sizes: [docs/components.md](docs/components.md).
 
 ## Keep it fast
 
@@ -207,9 +208,9 @@ something that changes.
 ## Working on this repository
 
 - `src/react` components, `src/scene` page side, `src/render` the WebGL2 worker and its shaders,
-  `src/capture` reads the page, `src/motion` springs, `showcase` the demo, `site` the docs site,
-  `test` the tests. A new component gets a page in `site/pages.ts` and a demo in `site/demos`.
+  `src/capture` reads the page, `src/motion` springs, `site` the docs site, `examples` the demos,
+  `android` the Kotlin version, `test` the tests. A new component gets a page in `site/pages.ts` and a demo in `site/demos`.
 - Run `npm run typecheck`, `npm test` and `npm run build`. `dist` is committed because installs come
   straight from GitHub, so commit it with every change to `src`.
-- Tests can't compile shaders. After a shader change run `npm run dev` and look.
+- Tests can't compile shaders. After a shader change run `npm run dev` and look at every kind of glass.
 - Numbers come from captures of Apple's controls. Don't tune them by eye.

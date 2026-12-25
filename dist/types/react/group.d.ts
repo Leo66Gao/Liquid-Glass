@@ -1,8 +1,11 @@
 import type { ComponentPropsWithRef } from "react";
 import type { Appearance, MaterialKind, Rect } from "../protocol";
 export interface GlassGroupProps extends ComponentPropsWithRef<"div"> {
+    /** Default: the scene's material. */
     material?: MaterialKind;
+    /** A CSS color laid over the glass. Its alpha is the strength. */
     tint?: string | null;
+    /** Light or dark whatever the scene is. Default: the scene's. */
     appearance?: Appearance;
     /** The glass floats above content (a tab bar over a scrolling page). */
     floating?: boolean;

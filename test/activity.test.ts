@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "vite-plus/test";
+import { afterEach, expect, test } from "vitest";
 import { createActivity, IDLE_SCAN_MS, SCAN_EVERY_MS } from "../src/scene/activity";
 
 const saved = {

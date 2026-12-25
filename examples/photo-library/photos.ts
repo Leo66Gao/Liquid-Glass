@@ -1,4 +1,4 @@
-import { PHOTOS } from "../showcase/photos";
+import { PHOTOS } from "../shared/photos";
 
 const SIZE = 480;
 

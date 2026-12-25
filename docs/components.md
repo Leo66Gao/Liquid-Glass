@@ -1,45 +1,151 @@
 # Components
 
 Everything here comes from `liquidui/react` and goes inside a `<GlassScene>`. For a first use, start
-with [AGENTS.md](../AGENTS.md): it has a short example of each. Every prop, with its default, is in
-the types under `dist/types/react`.
+with the [README](../README.md) or [AGENTS.md](../AGENTS.md), which has short examples.
 
 ## Overview
 
-| Component | What |
+| Component | What it is |
 | --- | --- |
-| `GlassScene` | The root. Props: `material` (`"regular"`, `"clear"`), `appearance` (`"light"`, `"dark"`, `"auto"`), `tintAmount` (`"clear"`, `"default"`, `"tinted"` or 0..1, see Materials), `backdrop` (CSS color shown where the page is transparent), `platform` (`"auto"`, `"mac"` or `"ios"`: whose version of the glass, see [glass.md](glass.md)), `adaptive` (default true, see Readability), `specular` (default false), `telemetry`. |
-| `GlassSurface` | Glass behind its children. `as` or `render` makes any element glass. Props: `material`, `appearance`, `tint`, `radius` (`"capsule"`, a number or four), `smoothing` (see Corners), `floating` (menus, popovers, dialogs: panel look, deeper shadow), `labelsInGlass`, `bleed`, `adaptive`, `specular`. |
-| `GlassButton` | A real `<button>` that is glass: a mouse press grows it 3 px and lights it around the pointer, whatever its material or tint, as on macOS. Touch presses stretch and rebound. Set `pressScale` for custom growth. |
-| `GlassHighlight` | Inside a surface: a pill that follows a target element (the hovered row), concentric with the surface's corners near them. |
-| `GlassToolbar`, `GlassToolbarButton`, `GlassToolbarSeparator`, `GlassToolbarSpacer` | A row of tools on one piece of glass, with a pill under the tool being pointed at. A spacer (`sizing="fixed"` or `"flexible"`) splits the bar into separate pieces of glass. Arrow keys, Home and End move between tools. |
-| `GlassTabBar`, `GlassTab` | A floating tab bar of tabs (`icon` over `label`), whose selection lifts into a lens that follows a drag and stretches the bar at its ends. |
-| `GlassSegmented`, `GlassSegmentedItem` | Tabs or a choice: the selected segment sits on a pill concentric with the bar; pressing lifts a lens a third of its height past each end, which follows the pointer and glides to a tapped segment; a hovering mouse shows a faint pill. Keyboard: arrows, Home, End. |
-| `GlassText` | Text made of glass, in the element's own font, like the clock on a Lock Screen. Takes one string. `as` picks the element. Props: `material` (`"clear"` by default), `tint`, `appearance`, `adaptive`. Best large and heavy. |
-| `GlassMenu`, `GlassMenuTrigger`, `GlassMenuPopup`, `GlassMenuItem`, `GlassMenuSeparator`, `GlassMenuHeading`, `GlassMenuSubmenu`, `GlassMenuSubmenuTrigger`, `GlassMenuSubmenuPopup` | With a mouse, the menu drops below its button at once and fades away, placed as on a Mac. On touch the trigger morphs into it, centred on a button in the middle of the screen, else lined up with the button's outer edge, 27 px from the sides. Opening upwards there, the order turns round as on an iPhone, so the first item stays by the finger. Set `width`, `maxHeight`, `radius`, `material` and `tint` on `GlassMenuPopup`. A submenu flies out beside its row with a mouse and expands over it on touch; `presentation` (`"side"` or `"stack"`) picks one. Items support `subtitle`, `destructive`, `checked` with `role="menuitemradio"` or `role="menuitemcheckbox"`, links via `render`, and `closeOnSelect={false}`. On touch, press the button, slide to a row and let go to choose it. Navigate with arrows, Home, End or typeahead. Escape closes one level. |
-| `GlassMenuActions` | Groups related menu items into a row of icons and labels. Left and Right cycle through the actions. |
-| `GlassContextMenu`, `GlassContextMenuTrigger` | The same menu for a region: right-clicking, long-pressing or the menu key opens it at the pointer, growing out of that point (under a mouse it is there at once and fades away, as on a Mac). On an iPhone a copy of the region lifts off the darkened page with the menu below it; live glass, canvases and video inside the region are not drawn in that copy. `ignore` leaves matching descendants to handle right-clicks and long presses. |
-| `GlassSelect`, `GlassSelectTrigger`, `GlassSelectPopup`, `GlassSelectOption`, `GlassSelectGroup`, `GlassSelectLabel`, `GlassSelectSeparator` | A select on the menu's glass: the trigger shows the chosen option (with its `icon`, or `placeholder`) and chevron, supports `size="sm"`, `invalid` (`aria-invalid`), `disabled`, `required` and `name` for forms. `GlassSelectPopup` supports `alignItemWithTrigger` (default true; false opens beside the trigger), scrollable long lists with edge cues, option `description`s, disabled options, groups, labels and separators. Arrows, Home, End, typeahead, Enter or Space to choose, Escape or a click outside to close. |
-| `GlassDialog`, `GlassDialogTrigger`, `GlassDialogPopup`, `GlassDialogTitle`, `GlassDialogDescription`, `GlassDialogActions`, `GlassDialogAction`, `GlassDialogClose` | A floating Liquid Glass dialog/alert with continuous corners concentric with its bottom capsule action buttons (`variant="secondary"`, `"primary"`, or `"destructive"`, in a row or stacked). Spring entrance and exit locked to the WebGL scene clock, modal focus trap, automatic `aria-labelledby`/`aria-describedby`, Escape and backdrop dismissal (`dismissible`). |
-| `GlassSwitch` | A switch whose thumb lifts into a lens while held. `tint` colors the track while on. |
-| `GlassSlider` | A slider whose thumb lifts into a lens while dragged, continuous or in `step`s with `ticks`. It glides between fine steps while only the value is rounded, and snaps to coarse steps and ticks. `tint` colors the fill. `weight` sets drag feel from 0 (direct) to 2 (heaviest). The default is 0 for direct touch and pointer tracking. |
-| `GlassColorPicker` | A hue and saturation wheel whose knob lifts into a clear lens while dragged. |
-| `GlassCallout` | A floating panel of glass with a tip that points at `pointAt` (a popover's trigger), from whichever edge faces it, kept clear of the corners. The tip is the same glass as the panel, so the rim runs on around it and it follows the panel as it moves and scales in. Put a scroller inside it rather than scrolling the callout itself. Props: `radius` (default 22), `material`, `appearance`. |
-| `GlassGroup` | Draws the glass inside it as one piece, with container `spacing` (default 7.33 px). Round neighbours join at about half that gap, as on macOS and iOS. |
-| `GlassMorph` | Toggle `expanded` to spread glass children out or merge them into the first child. The expanded layout stays reserved. Use `orientation="vertical"` for a column. Set `gap` above `spacing` to keep pieces separate at rest. |
-| `GlassPageControl` | Pass `count` and a zero-based `value` or `defaultValue`. `onValueChange` follows taps, dragging and keyboard navigation. `maxVisible` defaults to ten dots. Scrubbing starts immediately and samples the release point. On an iPhone it is plain, as Apple's, unless given a `material` or `tint`. |
-| `GlassPopover`, `GlassPopoverTrigger`, `GlassPopoverPopup`, `GlassPopoverTitle`, `GlassPopoverClose` | A nonmodal panel for arbitrary controls. Set `side`, `align`, `offset` and `arrow` on the popup. `replaceTrigger` grows over the button. Give the panel a title or an accessible label. |
-| `GlassActionSheet`, `GlassActionSheetTrigger`, `GlassActionSheetPopup`, `GlassActionSheetTitle`, `GlassActionSheetDescription`, `GlassActionSheetAction` | Stacked actions. On an iPhone they open in a popover from the trigger, where `variant="cancel"` is left out because a tap outside cancels; elsewhere, or without a trigger, in a modal along the bottom. Use `variant="destructive"` for removal and put `variant="cancel"` last. Actions close the sheet unless prevented. |
-| `GlassDatePicker` | A date, a time or both (`mode`: `"date"`, `"time"`, `"date-time"`): a field for each opens a calendar, with month and year wheels behind its title, or a time wheel. `value` or `defaultValue` is a `Date`; `min`, `max`, `locale` (names, order, first weekday, 12 or 24 hours), `disabled`, `name` for forms. Arrow keys move between days and turn the wheels. It has the iPhone's look on a Mac too. |
-| `GlassEditMenu`, `GlassEditMenuItem` | An iPhone's bar of text actions. Controlled: pass `open`, `onOpenChange` and `at`, a point or a selection's `getBoundingClientRect()`. It opens above, or below where there is no room. Items take `onSelect` and close it. |
+| `GlassScene` | The root. Everything goes inside it |
+| `GlassSurface` | Any panel, card or bar of glass |
+| `GlassText` | Letters and numbers made of glass |
+| `GlassGroup`, `GlassMorph` | Pieces of glass that melt together, or split apart |
+| `GlassButton`, `GlassToggleButton`, `GlassSplitButton` | A button, one that stays on, one with a menu |
+| `GlassSwitch`, `GlassSlider`, `GlassStepper` | On or off, a value on a line, plus and minus |
+| `GlassSegmented`, `GlassSelect` | Pick one of a few, or of many |
+| `GlassDatePicker`, `GlassColorPicker` | Pick a date, a time or a color |
+| `GlassSearchField`, `GlassComposer` | A search field and a message box |
+| `GlassTabBar`, `GlassToolbar`, `GlassNavigationBar` | The bars of an app |
+| `GlassSidebar`, `GlassInspector`, `GlassPageControl` | Navigation, details, page dots |
+| `GlassMenu`, `GlassContextMenu`, `GlassEditMenu` | Actions on a press, a right-click or selected text |
+| `GlassPopover`, `GlassActionSheet`, `GlassDialog`, `GlassSheet` | A small panel, a few choices, a question, a large panel |
+| `GlassNotificationStack`, `GlassNotification`, `GlassNotice` | Messages in the app |
+| `GlassHighlight`, `GlassCallout` | Parts for building your own: a moving pill, a panel with a tip |
+
+[The docs site](https://liquidui.pages.dev) shows them live, with their code and every prop. The
+rest of this guide is what the props alone don't say.
+
+## The scene, panels and text
+
+**`GlassScene`**
+
+The root. Props: `material` (`"regular"`, `"clear"`), `appearance` (`"light"`, `"dark"`, `"auto"`),
+`tintAmount` (`"clear"`, `"default"`, `"tinted"` or 0..1, see [Materials](glass.md)), `backdrop` (CSS color shown
+where the page is transparent), `platform` (`"auto"`, `"mac"` or `"ios"`: whose version of the glass, see
+[glass.md](glass.md)), `adaptive` (default true, see [Readability](glass.md)), `specular` (default false),
+`telemetry`.
+
+**`GlassSurface`**
+
+Glass behind its children. `as` or `render` makes any element glass. Props: `material`, `appearance`,
+`tint`, `radius` (`"capsule"`, a number or four), `smoothing` (see [Corners](glass.md#corners)), `floating` (menus, popovers,
+dialogs: panel look, deeper shadow), `labelsInGlass`, `bleed`, `adaptive`, `specular`.
+
+**`GlassText`**
+
+Text made of glass, in the element's own font, like the clock on a Lock Screen. Takes one string. `as`
+picks the element. Props: `material` (`"clear"` by default), `tint`, `appearance`, `adaptive`. Best large
+and heavy.
+
+## Buttons, switches and sliders
+
+**`GlassButton`**
+
+A real `<button>` that is glass: a mouse press grows it 3 px and lights it around the pointer, whatever
+its material or tint, as on macOS. Touch presses stretch and rebound. Set `pressScale` for custom growth.
+
+**`GlassSwitch`**
+
+A switch whose thumb lifts into a lens while held. `tint` colors the track while on.
+
+**`GlassSlider`**
+
+A slider whose thumb lifts into a lens while dragged, continuous or in `step`s with `ticks`. It glides
+between fine steps while only the value is rounded, and snaps to coarse steps and ticks. `tint` colors the
+fill. `weight` sets drag feel from 0 (direct) to 2 (heaviest). The default is 0 for direct touch and
+pointer tracking.
+
+**`GlassColorPicker`**
+
+A hue and saturation wheel whose knob lifts into a clear lens while dragged.
+
+**`GlassDatePicker`**
+
+A date, a time or both (`mode`: `"date"`, `"time"`, `"date-time"`): a field for each opens a calendar,
+with month and year wheels behind its title, or a time wheel. `value` or `defaultValue` is a `Date`;
+`min`, `max`, `locale` (names, order, first weekday, 12 or 24 hours), `disabled`, `name` for forms. Arrow
+keys move between days and turn the wheels. It has the iPhone's look on a Mac too.
+
+## Segments, tabs, tools and page dots
+
+**`GlassSegmented`, `GlassSegmentedItem`**
+
+Tabs or a choice: the selected segment sits on a pill concentric with the bar; pressing lifts a lens a
+third of its height past each end, which follows the pointer and glides to a tapped segment; a hovering
+mouse shows a faint pill. Keyboard: arrows, Home, End.
+
+**`GlassTabBar`, `GlassTab`**
+
+A floating tab bar of tabs (`icon` over `label`), whose selection lifts into a lens that follows a drag
+and stretches the bar at its ends.
+
+**`GlassToolbar`, `GlassToolbarButton`, `GlassToolbarSeparator`, `GlassToolbarSpacer`**
+
+A row of tools on one piece of glass, with a pill under the tool being pointed at. A spacer
+(`sizing="fixed"` or `"flexible"`) splits the bar into separate pieces of glass. Arrow keys, Home and End
+move between tools.
+
+**`GlassPageControl`**
+
+Pass `count` and a zero-based `value` or `defaultValue`. `onValueChange` follows taps, dragging and
+keyboard navigation. `maxVisible` defaults to ten dots. Scrubbing starts immediately and samples the
+release point. On an iPhone it is plain, as Apple's, unless given a `material` or `tint`.
 
 Pass `minimizeOnScroll` to `GlassTabBar` to minimize on downward scroll and expand on upward scroll.
 By default it watches the window. Set `scrollTarget` to a scrollable element to watch it instead.
 Use `defaultMinimized` for the initial state or `minimized` and `onMinimizedChange` to control it.
 Activating the compact bar requests expansion and preserves the selected tab.
 
-Hooks: `useGlassScene`, `useGlassSurface` (make your own element glass), `useGlassSurfaceContext`,
-`useGlassTone` (the resolved tone of the enclosing surface), `useGlassTelemetry`.
+## Menus and selects
+
+**`GlassMenu`, `GlassMenuTrigger`, `GlassMenuPopup`, `GlassMenuItem`, `GlassMenuSeparator`, `GlassMenuHeading`, `GlassMenuSubmenu`, `GlassMenuSubmenuTrigger`, `GlassMenuSubmenuPopup`**
+
+With a mouse, the menu drops below its button at once and fades away, placed as on a Mac. On touch the
+trigger morphs into it, centred on a button in the middle of the screen, else lined up with the button's
+outer edge, 27 px from the sides. Opening upwards there, the order turns round as on an iPhone, so the
+first item stays by the finger. Set `width`, `maxHeight`, `radius`, `material` and `tint` on
+`GlassMenuPopup`. A submenu flies out beside its row with a mouse and expands over it on touch;
+`presentation` (`"side"` or `"stack"`) picks one. Items support `subtitle`, `destructive`, `checked` with
+`role="menuitemradio"` or `role="menuitemcheckbox"`, links via `render`, and `closeOnSelect={false}`. On
+touch, press the button, slide to a row and let go to choose it. Navigate with arrows, Home, End or
+typeahead. Escape closes one level.
+
+**`GlassMenuActions`**
+
+Groups related menu items into a row of icons and labels. Left and Right cycle through the actions.
+
+**`GlassContextMenu`, `GlassContextMenuTrigger`**
+
+The same menu for a region: right-clicking, long-pressing or the menu key opens it at the pointer, growing
+out of that point (under a mouse it is there at once and fades away, as on a Mac). On an iPhone a copy of
+the region lifts off the darkened page with the menu below it; live glass, canvases and video inside the
+region are not drawn in that copy. `ignore` leaves matching descendants to handle right-clicks and long
+presses.
+
+**`GlassEditMenu`, `GlassEditMenuItem`**
+
+An iPhone's bar of text actions. Controlled: pass `open`, `onOpenChange` and `at`, a point or a
+selection's `getBoundingClientRect()`. It opens above, or below where there is no room. Items take
+`onSelect` and close it.
+
+**`GlassSelect`, `GlassSelectTrigger`, `GlassSelectPopup`, `GlassSelectOption`, `GlassSelectGroup`, `GlassSelectLabel`, `GlassSelectSeparator`**
+
+A select on the menu's glass: the trigger shows the chosen option (with its `icon`, or `placeholder`) and
+chevron, supports `size="sm"`, `invalid` (`aria-invalid`), `disabled`, `required` and `name` for forms.
+`GlassSelectPopup` supports `alignItemWithTrigger` (default true; false opens beside the trigger),
+scrollable long lists with edge cues, option `description`s, disabled options, groups, labels and
+separators. Arrows, Home, End, typeahead, Enter or Space to choose, Escape or a click outside to close.
 
 A select lists its options once; the trigger finds the chosen option's label among them even
 before the options first open:
@@ -57,9 +163,60 @@ before the options first open:
 </GlassSelect>
 ```
 
+## Popovers, action sheets and dialogs
+
+**`GlassPopover`, `GlassPopoverTrigger`, `GlassPopoverPopup`, `GlassPopoverTitle`, `GlassPopoverClose`**
+
+A nonmodal panel for arbitrary controls. Set `side`, `align`, `offset` and `arrow` on the popup.
+`replaceTrigger` grows over the button. Give the panel a title or an accessible label.
+
+**`GlassActionSheet`, `GlassActionSheetTrigger`, `GlassActionSheetPopup`, `GlassActionSheetTitle`, `GlassActionSheetDescription`, `GlassActionSheetAction`**
+
+Stacked actions. On an iPhone they open in a popover from the trigger, where `variant="cancel"` is left
+out because a tap outside cancels; elsewhere, or without a trigger, in a modal along the bottom. Use
+`variant="destructive"` for removal and put `variant="cancel"` last. Actions close the sheet unless
+prevented.
+
+**`GlassDialog`, `GlassDialogTrigger`, `GlassDialogPopup`, `GlassDialogTitle`, `GlassDialogDescription`, `GlassDialogActions`, `GlassDialogAction`, `GlassDialogClose`**
+
+A floating Liquid Glass dialog/alert with continuous corners concentric with its bottom capsule action
+buttons (`variant="secondary"`, `"primary"`, or `"destructive"`, in a row or stacked). Spring entrance and
+exit locked to the WebGL scene clock, modal focus trap, automatic `aria-labelledby`/`aria-describedby`,
+Escape and backdrop dismissal (`dismissible`).
+
+## Groups and your own parts
+
+**`GlassGroup`**
+
+Draws the glass inside it as one piece, with container `spacing` (default 7.33 px). Round neighbours join
+at about half that gap, as on macOS and iOS.
+
+**`GlassMorph`**
+
+Toggle `expanded` to spread glass children out or merge them into the first child. The expanded layout
+stays reserved. Use `orientation="vertical"` for a column. Set `gap` above `spacing` to keep pieces
+separate at rest.
+
+**`GlassHighlight`**
+
+Inside a surface: a pill that follows a target element (the hovered row), concentric with the surface's
+corners near them.
+
+**`GlassCallout`**
+
+A floating panel of glass with a tip that points at `pointAt` (a popover's trigger), from whichever edge
+faces it, kept clear of the corners. The tip is the same glass as the panel, so the rim runs on around it
+and it follows the panel as it moves and scales in. Put a scroller inside it rather than scrolling the
+callout itself. Props: `radius` (default 22), `material`, `appearance`.
+
+## For every component
+
 Glass components take `material`, `tint`, `appearance` and `specular`. A `tint` is any CSS color,
 including `var(--accent)`: variables are resolved on the surface element every frame, so tints
 follow theme changes.
+
+Hooks: `useGlassScene`, `useGlassSurface` (make your own element glass), `useGlassSurfaceContext`,
+`useGlassTone` (the resolved tone of the enclosing surface), `useGlassTelemetry`.
 
 ## Resizable sheets
 
@@ -214,13 +371,13 @@ button runs `onAction`. The adjacent button opens the menu with a click or Down 
 Use `<GlassButton variant="prominent">` for the primary action, or `variant="plain"`
 for standard glass. A custom `tint` overrides the prominent blue. Check label contrast
 against your content.
+
 ## Styling
 
 The library injects one small stylesheet. Its component defaults live in
 `@layer liquid-glass`, declared first, so any app style wins, layered or not. Sizes and colors
 are custom properties:
 
-| Property | Default |
 | Property | Default |
 | --- | --- |
 | `--lg-button-height`, `--lg-button-padding`, `--lg-button-gap`, `--lg-button-radius` | 28px, 10px, 4px, 999px |

@@ -13,6 +13,7 @@ export interface GlassPageControlProps extends Omit<ComponentPropsWithRef<"div">
     maxVisible?: number;
     /** Hide the control when there is only one page. Default: false. */
     hidesForSinglePage?: boolean;
+    /** Dims it and ignores input. Default: false. */
     disabled?: boolean;
 }
 export declare function GlassPageControl({ count, value, defaultValue, onValueChange, maxVisible, hidesForSinglePage, disabled, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, onKeyDown, ref, ...props }: GlassPageControlProps): import("react").JSX.Element | null;

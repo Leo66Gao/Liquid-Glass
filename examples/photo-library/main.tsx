@@ -31,6 +31,7 @@ function Rate() {
 function Library() {
   const [photos, setPhotos] = useState<string[]>([]);
   const [glass, setGlass] = useState("every");
+  const [tab, setTab] = useState("library");
   const [liked, setLiked] = useState<ReadonlySet<number>>(new Set());
   useEffect(() => {
     let stopped = false;
@@ -52,12 +53,18 @@ function Library() {
     if (!next.delete(index)) next.add(index);
     return next;
   });
+  const shown = Array.from({ length: COUNT }, (_, index) => index).filter((index) => tab === "library" || liked.has(index));
+  const open = (next: string) => {
+    setTab(next);
+    scrollTo(0, 0);
+  };
   return (
     <GlassScene className="library" material="regular" tintAmount={0}>
       <main>
-        <h1>Library</h1>
+        <h1>{tab === "library" ? "Library" : "Liked"}</h1>
+        {!shown.length && <p>Press a heart in the library and the photo shows up here.</p>}
         <div className="grid">
-          {Array.from({ length: COUNT }, (_, index) => (
+          {shown.map((index) => (
             <figure key={index}>
               {photos[index] && <img src={photos[index]} alt="" decoding="async" />}
               {glass === "every" && (
@@ -69,17 +76,16 @@ function Library() {
       </main>
       <header>
         <GlassSurface className="title" radius="capsule">December 2026</GlassSurface>
-        <GlassButton>Select</GlassButton>
+        <GlassButton onClick={() => { location.href = "../"; }}>Docs</GlassButton>
       </header>
       <footer>
         <GlassSurface className="choice" radius="capsule"><GlassSegmented kind="radio" aria-label="Glass" value={glass} onValueChange={setGlass}>
           <GlassSegmentedItem value="bars">Glass bars</GlassSegmentedItem>
           <GlassSegmentedItem value="every">Every photo</GlassSegmentedItem>
         </GlassSegmented></GlassSurface>
-        <GlassTabBar aria-label="Main" defaultValue="library">
+        <GlassTabBar aria-label="Main" value={tab} onValueChange={open}>
           <GlassTab value="library" label="Library" icon={icon("M4 5h16v14H4zm2 11h12l-4-6-3 4-2-2z")} />
           <GlassTab value="liked" label="Liked" icon={icon(HEART)} />
-          <GlassTab value="you" label="You" icon={icon("M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm-8 9a8 8 0 0 1 16 0z")} />
         </GlassTabBar>
       </footer>
       <Rate />

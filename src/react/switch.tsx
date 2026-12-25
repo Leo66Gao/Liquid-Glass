@@ -33,8 +33,11 @@ export interface GlassSwitchProps extends Omit<
   ComponentPropsWithRef<"button">,
   "onChange" | "value" | "defaultChecked" | "role"
 > {
+  /** Whether it is on, if you keep the state yourself. */
   checked?: boolean;
+  /** Whether it starts on. Default: false. */
   defaultChecked?: boolean;
+  /** Called when it is turned on or off. */
   onCheckedChange?: (checked: boolean) => void;
   /** The thumb's lens material. Default: "clear". */
   material?: MaterialKind;

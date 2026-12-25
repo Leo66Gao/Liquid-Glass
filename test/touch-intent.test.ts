@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from "vite-plus/test";
+import { afterEach, expect, test, vi } from "vitest";
 import { Frames, VIEWPORT } from "../src/capture/frames";
 import { touchIntent } from "../src/scene/touch-intent";
 

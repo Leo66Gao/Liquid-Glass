@@ -29,7 +29,9 @@ export interface GlassSliderProps extends Omit<
   ComponentPropsWithRef<"div">,
   "onChange" | "defaultValue" | "role" | "children"
 > {
+  /** The value, if you keep it yourself. */
   value?: number;
+  /** The value it starts at. */
   defaultValue?: number;
   /** Every change, while dragging too. */
   onValueChange?: (value: number) => void;
@@ -45,6 +47,7 @@ export interface GlassSliderProps extends Omit<
   weight?: number;
   /** Show a dot at every step (with a `step` above 0 and at most 40 of them). Default: false. */
   ticks?: boolean;
+  /** Dims it and ignores input. Default: false. */
   disabled?: boolean;
   /** Submit in forms under this name. */
   name?: string;

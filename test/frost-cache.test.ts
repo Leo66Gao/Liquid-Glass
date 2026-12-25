@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { FrostCache, frostCell, frostReach, gaussianWeights, uncovered } from "../src/render/frost";
 import { joinExact, withPainted, type Box } from "../src/render/rect";
 import { recordingGl } from "./gl-stub";

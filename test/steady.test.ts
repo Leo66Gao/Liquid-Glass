@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createSteady } from "../src/motion/steady";
 
 /** The steps a thumb takes at 120 frames a second, with a sample every `every` frames. */

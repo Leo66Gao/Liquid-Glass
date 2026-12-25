@@ -1,4 +1,4 @@
-import { expect, test, vi } from "vite-plus/test";
+import { expect, test, vi } from "vitest";
 import { fillWheel } from "../src/react/color-picker";
 
 test("the wheel yields to input without restarting the dither pattern", async () => {

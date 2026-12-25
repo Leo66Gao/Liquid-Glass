@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import type {
   DisplayListPatch,
   Item,
@@ -12,7 +12,6 @@ import { DisplayList } from "../src/render/display-list";
 import { arrangeShapes, MAX_SHAPES } from "../src/render/glass";
 
 // The atlas needs WebGL; these patches upload and release no bitmaps, so it is never called.
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 const atlas = {} as Atlas;
 
 function patch(upsert: Item[], backdrop: [number, number, number, number] = [0, 0, 0, 0]) {

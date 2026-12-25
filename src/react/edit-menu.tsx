@@ -12,14 +12,18 @@ const GAP = 15;
 const EDGE = 16;
 
 export interface GlassEditMenuProps extends Omit<ComponentPropsWithRef<"div">, "role"> {
+  /** Whether it shows. */
   open: boolean;
+  /** Called when it asks to close. */
   onOpenChange?: (open: boolean) => void;
   /**
    * What it is about, in viewport px: a selection's `getBoundingClientRect()`, or a point. The bar
    * opens above it, or below where there is no room.
    */
   at: { readonly x: number; readonly y: number; readonly width?: number; readonly height?: number };
+  /** Default: the scene's material. */
   material?: MaterialKind;
+  /** Light or dark whatever the scene is. Default: the scene's. */
   appearance?: Appearance;
 }
 

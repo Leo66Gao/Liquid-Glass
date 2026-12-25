@@ -78,9 +78,6 @@ pre:focus-visible,
   font-size: 15px;
   font-weight: 600;
 }
-.site > nav section + ul {
-  margin-top: 22px;
-}
 .site > nav li a {
   display: block;
   padding: 3px 0;
@@ -496,6 +493,8 @@ pre {
     right: max(20px, env(safe-area-inset-right));
   }
   main {
+    /* Pages change behind the veil here, and the name would keep notifications below the header. */
+    view-transition-name: none;
     padding-top: 36px;
   }
   .stage,
@@ -505,6 +504,10 @@ pre {
   }
   .grounds {
     grid-template-columns: repeat(5, 1fr);
+  }
+  /* The Copy button gets a line of its own, so it covers no code. */
+  .code pre {
+    padding: 52px 20px 18px;
   }
   .props dl > div,
   .index a {

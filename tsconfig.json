@@ -9,5 +9,5 @@
       "liquidui/react": ["./src/react/index.ts"]
     }
   },
-  "include": ["src", "showcase", "site", "library"]
+  "include": ["src", "site", "examples"]
 }

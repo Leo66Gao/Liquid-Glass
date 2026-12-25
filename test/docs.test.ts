@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import * as react from "../src/react/index";
 
 test("every component the guides name exists", () => {

@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import type { Material, Shape, SurfaceFrame } from "../src/protocol";
 import {
   arrangeShapes,

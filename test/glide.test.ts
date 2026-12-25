@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createSpring, springTo } from "../src/core/spring";
 import { forecastSprings } from "../src/scene/ios/forecast";
 import {

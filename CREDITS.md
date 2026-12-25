@@ -19,7 +19,7 @@ LiquidUI is a fork of `packages/liquid-glass` in
 
 ## Photos
 
-The showcase uses photos from Unsplash, under the [Unsplash license](https://unsplash.com/license):
+The docs and examples use photos from Unsplash, under the [Unsplash license](https://unsplash.com/license):
 
 - [Pier](https://unsplash.com/photos/GKR1tBkmW3M) by Stefanus Martanto Setyo Husodo
 - [Summit](https://unsplash.com/photos/9RqA6tnT0gA) by Samuel Zeller

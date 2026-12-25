@@ -29,8 +29,8 @@ import {
   GlassTab,
   GlassTabBar,
 } from "liquidui/react";
-import * as Icon from "./icons";
-import { PHOTOS } from "./photos";
+import * as Icon from "../shared/icons";
+import { PHOTOS } from "../shared/photos";
 import "./style.css";
 
 type Appearance = "light" | "dark";

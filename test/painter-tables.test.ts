@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import type { BoxItem } from "../src/protocol";
 import { Atlas } from "../src/render/atlas";
 import { DisplayList, INSTANCE_FLOATS } from "../src/render/display-list";
@@ -210,7 +210,6 @@ test("bitmaps on up to four atlas pages share one draw call", () => {
   const list = new DisplayList();
   const pages = [0, 1, 0, 1, 2, 3, 0, 4, 0];
   const place = (id: number) => ({ page: pages[id - 1]!, x: 0, y: 0, width: 8, height: 8, pageWidth: 64, pageHeight: 64 });
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const atlas = { generation: 1, get: place, add() {}, release() {} } as unknown as Atlas;
   void gl;
   list.apply(

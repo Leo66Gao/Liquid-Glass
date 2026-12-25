@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createSwitchMachine } from "../src/motion/switch";
 import { thumbLensRect, thumbShapes } from "../src/motion/thumb";
 

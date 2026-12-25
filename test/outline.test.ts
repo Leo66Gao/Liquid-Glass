@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { outlineField } from "../src/render/outline";
 
 test("an outline's field measures from its edge, in px, and points outward", () => {

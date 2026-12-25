@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { beforeAll, afterEach, test, expect, vi } from "vite-plus/test";
+import { beforeAll, afterEach, test, expect, vi } from "vitest";
 import {
   GlassActionSheet,
   GlassActionSheetTrigger,

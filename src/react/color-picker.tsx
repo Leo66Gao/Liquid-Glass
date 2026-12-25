@@ -172,6 +172,7 @@ export interface GlassColorPickerProps extends Omit<
 > {
   /** A six-digit hex color, such as "#34c759". */
   value?: string;
+  /** The color it starts at. Default: "#007aff". */
   defaultValue?: string;
   /** Called as the color changes, with a lowercase six-digit hex color. */
   onValueChange?: (value: string) => void;
@@ -181,6 +182,7 @@ export interface GlassColorPickerProps extends Omit<
   size?: number;
   /** Submit the hex value with a form under this name. */
   name?: string;
+  /** Dims it and ignores input. Default: false. */
   disabled?: boolean;
   /** Light or dark glass whatever the scene's appearance. Default: the scene's. */
   appearance?: Appearance;

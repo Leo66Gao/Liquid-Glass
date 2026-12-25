@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createSpring, springTo, stepSpring } from "../src/core/spring";
 import { createPressMachine } from "../src/motion/press";
 import { createSliderMachine } from "../src/motion/slider";

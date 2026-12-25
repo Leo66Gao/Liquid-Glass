@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createPressMachine, pressShapes } from "../src/motion/press";
 
 /** Runs a held press for a while and reads it `after` seconds past letting go. */

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeAll, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { scaleAround } from "../src/capture/walk";
 import { fixedContainer, frameOf, intoFrame } from "../src/react/fixed-frame";
 import { GlassMenu, GlassMenuItem, GlassMenuPopup, GlassMenuTrigger } from "../src/react/menu";

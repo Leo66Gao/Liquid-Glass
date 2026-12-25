@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createPressMachine, pressShapes } from "../src/motion/press";
 import { createLensMachine, lensRoom, lensShapes } from "../src/motion/lens";
 import { createMorph, morphFrame } from "../src/motion/menu";

@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { PAGES } from "../site/pages";
 import { componentStyles, page, pages, photos } from "../site/prerender";
 import { readProps, type Prop } from "../site/props";

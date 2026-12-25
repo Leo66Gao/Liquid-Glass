@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { presentedRing } from "../src/react/search-ring";
 
 test("the focus ring waits for the glass through expansion and reversal", () => {

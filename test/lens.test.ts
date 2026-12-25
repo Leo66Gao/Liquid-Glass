@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createLensMachine, lensShapes } from "../src/motion/lens";
 import type { LensFrame, LensLayout } from "../src/motion/lens";
 import type { Rect } from "../src/protocol";

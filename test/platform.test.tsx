@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, expect, test, vi } from "vite-plus/test";
+import { afterEach, expect, test, vi } from "vitest";
 import { GlassNotificationStack } from "../src/react";
 import { macLike } from "../src/react/hooks";
 import type { GlassScene } from "../src/scene/scene";

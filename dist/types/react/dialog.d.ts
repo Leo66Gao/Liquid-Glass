@@ -42,6 +42,7 @@ export interface GlassDialogProps {
     role?: DialogRole;
     /** Close on Escape or a click on the backdrop. Default: true. */
     dismissible?: boolean;
+    /** A `GlassDialogTrigger` and a `GlassDialogPopup`. */
     children?: ReactNode;
 }
 /**

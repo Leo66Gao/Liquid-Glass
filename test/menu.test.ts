@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { contentBlur, createMorph, morphFrame, retarget, stepMorph } from "../src/motion/menu";
 
 const geometry = {

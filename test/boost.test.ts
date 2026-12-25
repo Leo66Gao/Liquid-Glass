@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import { createBoost } from "../src/scene/ios/boost";
 import { boostClass, boostMarkClass } from "../src/scene/styles";
 

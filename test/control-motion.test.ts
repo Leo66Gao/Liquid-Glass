@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { expect, test } from "vitest";
 import type { Radii, Shape } from "../src/protocol";
 import type { GlassSurfaceHandle } from "../src/scene/scene";
 import { createThumbMachine } from "../src/motion/thumb";
