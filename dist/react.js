@@ -311,9 +311,9 @@ function gt(e) {
 }
 // src/react/scene.tsx
 var _t = null, en = null, tn = () => _t ??= Promise.all([
-	import("./engine-CvPGqw96.js"),
+	import("./engine-DP16LhyU.js"),
 	import("./client-Clqh10lt.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-rKabrmQ5.js")
+	import("./capture-BNgjoWHL.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), en = e), (e) => {
 	throw _t = null, e;
 }), nn = () => {

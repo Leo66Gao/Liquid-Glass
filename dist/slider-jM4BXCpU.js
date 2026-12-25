@@ -1084,9 +1084,9 @@ function ds(a = {}) {
 		dims: _ === !0,
 		tintTone: ce(e).tone
 	}), ue = null, et = (e = !1) => {
-		if (B || z || !J || !io) return;
+		if (B || z || !J) return;
 		let t = it();
-		ue && t.every((e, t) => e === ue?.[t]) && !e || (ue = t, J.destroy(), J = io(s, ic, { backdrop: t }));
+		ue && t.every((e, t) => e === ue?.[t]) && !e || (ue = t, J.setBackdrop(t));
 	}, tt = [], nt = null, it = () => {
 		let e = null;
 		if (j && nt?.option === j ? e = nt.color : j && (e = o(j, s), ns.test(j) || (nt = {
@@ -2103,7 +2103,7 @@ function ds(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), ls ? ac(ls.createRenderClient, ls.createCapture) : Promise.all([import("./client-Clqh10lt.js"), import("./capture-rKabrmQ5.js")]).then(([e, t]) => {
+	return Q.wake(), ls ? ac(ls.createRenderClient, ls.createCapture) : Promise.all([import("./client-Clqh10lt.js"), import("./capture-BNgjoWHL.js")]).then(([e, t]) => {
 		us(e.createRenderClient, t.createCapture), ac(e.createRenderClient, t.createCapture);
 	}, (e) => tf(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }

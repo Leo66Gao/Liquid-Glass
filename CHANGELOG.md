@@ -15,6 +15,8 @@
   fixed to the window keep every touch.
 - A slider pulled past its end keeps its line almost as it was, as Apple's does: 5.6 px thick instead of 2.9. It also
   no longer jumps by whole pixels or breaks at the edge of the lens. On the web and Android.
+- Changing the scene's `backdrop`, as between light and dark, keeps the images behind glass. In Safari glass over a photo
+  went blank for two frames.
 - Without a graphics chip (a virtual machine, or a browser with hardware acceleration off) components take their CSS
   look. Glass drawn by the processor made the docs scroll at 17 frames a second, now 60.
 - A slider dragged with a mouse from beside its knob keeps up with the pointer. It trailed by about 0.1 s.

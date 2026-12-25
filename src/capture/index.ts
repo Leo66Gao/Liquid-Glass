@@ -114,6 +114,8 @@ export interface Capture {
   scrolledFrom(previous: Float32Array): boolean;
   /** Recapture an element's subtree (or everything) before the next frame. */
   invalidate(element?: Element): void;
+  /** The page's own color changed, as between light and dark. Everything is read again, images kept. */
+  setBackdrop(backdrop: Rgba): void;
   /** Send pending patches now (the scene calls it before posting a frame). */
   flush(): void;
   /** Feed a canvas or video element's frames live. Returns a stop function. */
@@ -184,7 +186,8 @@ export function createCapture(
   options: { backdrop: Rgba },
 ): Capture {
   const telemetry = host.telemetry;
-  const backdrop = options.backdrop;
+  let { backdrop } = options;
+  let backdropChanged = false;
   let destroyed = false;
   let reset = true;
 
@@ -813,12 +816,13 @@ export function createCapture(
   function send(): boolean {
     if (!walker.records.has(root)) return false;
     // Fast path: skip allocating empty arrays/maps every animation frame when nothing changed.
-    if (!reset && !ledger.pending && !store.hasPending() && !frames.hasChanges()) return false;
+    if (!reset && !backdropChanged && !ledger.pending && !store.hasPending() && !frames.hasChanges()) return false;
     const { upsert, remove } = ledger.take();
     const { bitmaps, transfer, releases } = store.take();
     const { scrollers, clips } = frames.take(reset);
     if (
       !reset &&
+      !backdropChanged &&
       !upsert.length &&
       !remove.length &&
       !bitmaps.length &&
@@ -839,6 +843,7 @@ export function createCapture(
       backdrop,
     };
     reset = false;
+    backdropChanged = false;
     telemetry.tick("page.capture.items", upsert.length);
     host.send(patch, transfer);
     return true;
@@ -968,6 +973,11 @@ export function createCapture(
   return {
     scrollDeltas: () => frames.deltas(),
     scrolledFrom: (previous) => frames.movedFrom(previous),
+    setBackdrop(next) {
+      backdrop = next;
+      backdropChanged = true;
+      invalidate();
+    },
     invalidate,
     flush,
     addSource: (element) => sources.add(element),

@@ -101,6 +101,8 @@ export interface Capture {
     scrolledFrom(previous: Float32Array): boolean;
     /** Recapture an element's subtree (or everything) before the next frame. */
     invalidate(element?: Element): void;
+    /** The page's own color changed, as between light and dark. Everything is read again, images kept. */
+    setBackdrop(backdrop: Rgba): void;
     /** Send pending patches now (the scene calls it before posting a frame). */
     flush(): void;
     /** Feed a canvas or video element's frames live. Returns a stop function. */

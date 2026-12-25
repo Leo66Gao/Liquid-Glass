@@ -116,6 +116,21 @@ main {
 :root[data-turn="all"] main {
   view-transition-name: none;
 }
+/* But not the switch itself: its bubble is on the move, and would show twice. */
+:root[data-turn="all"] .looks > :last-child {
+  view-transition-name: switch;
+}
+::view-transition-group(switch),
+::view-transition-new(switch) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-group(switch) {
+  z-index: 2;
+}
+::view-transition-old(switch) {
+  display: none;
+}
 ::view-transition {
   pointer-events: none;
 }
@@ -189,7 +204,7 @@ main > section > h2 {
   content: none;
 }
 .grid {
-  background: repeating-linear-gradient(0deg, #0003 0 1px, #0000 1px 24px), repeating-linear-gradient(90deg, #0003 0 1px, #0000 1px 24px), #f4f4f2;
+  background: repeating-linear-gradient(0deg, #1c1c1e 0 2px, #0000 2px 24px), repeating-linear-gradient(90deg, #1c1c1e 0 2px, #0000 2px 24px), #f4f4f2;
 }
 .stripes {
   background: repeating-linear-gradient(90deg, #ff453a 0 32px, #ffd60a 32px 64px, #30d158 64px 96px, #0a84ff 96px 128px, #bf5af2 128px 160px);

@@ -664,15 +664,15 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
    * checked every frame because it can come from a theme variable or the root's background,
    * which change without the scene being told (a theme switch).
    */
-  const restartCaptureIfBackdropChanged = (force = false) => {
-    if (error || destroyed || !capture || !createCapture) return;
+  const followBackdrop = (force = false) => {
+    if (error || destroyed || !capture) return;
     const next = backdrop();
     const same =
       capturedBackdrop && next.every((value, index) => value === capturedBackdrop?.[index]);
     if (same && !force) return;
     capturedBackdrop = next;
-    capture.destroy();
-    capture = createCapture(root, host, { backdrop: next });
+    // Not a new capture: its images would have to be decoded again, and glass over them went blank.
+    capture.setBackdrop(next);
   };
 
   /**
@@ -1898,7 +1898,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     };
     for (const record of surfaces.values()) if (record.visible) adapt(record);
 
-    restartCaptureIfBackdropChanged();
+    followBackdrop();
     // Nothing is written between the read pass and the flush: the capture may take the rects
     // measured above rather than read them again.
     rectsLive = true;
@@ -2603,8 +2603,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       groupsDirty = true;
       if (next.backdrop !== backdropOption && "backdrop" in next) {
         backdropOption = next.backdrop;
-        // The backdrop travels with every patch, so the capture starts over with the new one.
-        restartCaptureIfBackdropChanged(true);
+        // The backdrop travels with every patch, so everything is read and sent again.
+        followBackdrop(true);
       }
       scene.requestFrame();
     },
