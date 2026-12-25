@@ -61,6 +61,7 @@ import { isScripted } from "../scene/activity";
 import { isRevealStyle } from "../scene/ios/panel";
 import { transformOnlyChange } from "../scene/stacking";
 import type { Telemetry } from "../scene/telemetry";
+import { Previews } from "./previews";
 import { BitmapStore } from "./bitmaps";
 import { contains, expand, intersects, rectEqual, shift } from "./css";
 import { Frames, type ScrollerState, VIEWPORT } from "./frames";
@@ -223,6 +224,7 @@ export function createCapture(
   const abort = new AbortController();
   const signal = abort.signal;
 
+  const previews = new Previews(store, root);
   const walker = new Walker(root, frames, store, ledger, {
     surfaceOf: (element) => host.surfaceOf(element),
     sourceOf: (element, size) => sources.resourceOf(element, size),
@@ -242,7 +244,7 @@ export function createCapture(
       resizes?.observe(element);
     },
     tainted: () => telemetry.tick("page.capture.tainted"),
-  });
+  }, previews);
 
   // -------------------------------------------------------------------------------------------
   // Marking dirty
@@ -832,6 +834,7 @@ export function createCapture(
         ledger.commit(walker.records.get(root) ?? null);
       } finally {
         walker.end();
+        previews.soon();
         generation += 1;
       }
     });
@@ -1032,6 +1035,7 @@ export function createCapture(
       documentObserver.disconnect();
       resizes?.disconnect();
       sources.dispose();
+      previews.stop();
       store.dispose();
       dirty.clear();
       forced.clear();

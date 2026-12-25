@@ -38,6 +38,7 @@ import {
   naturalSize,
   videoReadable,
 } from "./media";
+import { distanceTo, type Previews } from "./previews";
 import { rasteriseSvg, svgMarkup } from "./svg";
 import {
   drawRun,
@@ -265,6 +266,7 @@ export class Walker {
     private readonly store: BitmapStore,
     private readonly ledger: Ledger,
     private readonly host: WalkHost,
+    private readonly previews: Previews,
   ) {}
 
   // -------------------------------------------------------------------------------------------
@@ -1359,7 +1361,15 @@ export class Walker {
     const key = `img|${size.width}x${size.height}|${src}`;
     const resource =
       this.store.get(key) ??
-      this.store.putAsync(key, () => bitmapOf(readable, size.width, size.height));
+      this.store.putDecoded(
+        key,
+        () => distanceTo(img),
+        async () => {
+          const bitmap = await bitmapOf(readable, size.width, size.height);
+          if (bitmap) await this.previews.from(src, bitmap);
+          return bitmap;
+        },
+      );
     const k = size.width / natural.width;
     const source = {
       x: place.source.x * k,
@@ -1367,10 +1377,12 @@ export class Walker {
       width: place.source.width * k,
       height: place.source.height * k,
     };
-    this.adopt(
-      this.bitmap(this.key(img, partContent(0)), base, place.dest, radii, resource, source),
-      record,
-    );
+    const draft = this.bitmap(this.key(img, partContent(0)), base, place.dest, radii, resource, source);
+    if (resource.state === "pending") {
+      draft.small = this.previews.get(src);
+      draft.expects = size;
+    }
+    this.adopt(draft, record);
   }
 
   private svg(

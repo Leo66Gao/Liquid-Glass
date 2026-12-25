@@ -161,6 +161,9 @@ interface Slot {
   nearHi: number;
   cutX: number;
   cutY: number;
+  /** Whether all of its glass was on screen, across and down. */
+  wholeX: boolean;
+  wholeY: boolean;
   signatureHi: number;
   /** The same without the glass below it, and when it was drawn (see `UNDER_GLASS_MS`). */
   stillLo: number;
@@ -325,6 +328,11 @@ interface Plan {
   /** Where it is if the window cuts what it reads, across and down; NaN if it does not. */
   cutX: number;
   cutY: number;
+  /** Whether all of its glass was on screen, across and down. */
+  wholeX: boolean;
+  wholeY: boolean;
+  /** Where its glass is, screen CSS px. */
+  readonly body: Box;
   /**
    * What it shows, but for what the window cuts and what glass under it shows in turn: that lies
    * on the same page, and where only the window's edge changes it, it is too little to see.
@@ -505,6 +513,8 @@ export class Renderer {
       nearHi: NaN,
       cutX: NaN,
       cutY: NaN,
+      wholeX: false,
+      wholeY: false,
       signatureHi: NaN,
       stillLo: NaN,
       stillHi: NaN,
@@ -764,7 +774,15 @@ export class Renderer {
     // Display list and per-frame tables. The display list rewrites its offsets every frame, so
     // they are kept in `lastOffsets`, which only changes when they do.
     const scrolled = this.list.scrollOffsets(frame.scroll);
+    let pace = 0;
     if (!sameFloats(scrolled, this.lastOffsets)) {
+      if (this.lastOffsets.length === scrolled.length)
+        for (let at = 0; at < scrolled.length; at += 4)
+          pace = Math.max(
+            pace,
+            Math.abs(scrolled[at]! - this.lastOffsets[at]!),
+            Math.abs(scrolled[at + 1]! - this.lastOffsets[at + 1]!),
+          );
       this.scrollVersion += 1;
       if (this.lastOffsets.length === scrolled.length) this.scrolledAt = now;
       else this.lastOffsets = new Float32Array(scrolled.length);
@@ -931,9 +949,6 @@ export class Renderer {
       hash.begin();
       hash.exact(stamp);
       this.list.scrollStamp(0, this.lastOffsets, plan.paint, exact, screen.x, screen.y);
-      // Where it falls between device pixels.
-      hash.exact(sixtyFourths((screen.x * dpr) % 1));
-      hash.exact(sixtyFourths((screen.y * dpr) % 1));
       for (const lower of plans) {
         if (lower === plan) break;
         if (!isUnder(lower, plan)) continue;
@@ -953,9 +968,13 @@ export class Renderer {
       hash.finish();
       plan.nearLo = hash.lo;
       plan.nearHi = hash.hi;
-      // To the last bit it also depends on what the window cuts from the glass under it.
+      // To the last bit it also depends on what the window cuts from the glass under it, and on
+      // where it falls between device pixels. On a phone with a density of 2.625 that is another
+      // place in every frame of a scroll.
       hash.begin();
       hash.pair(relLo, relHi);
+      hash.exact(sixtyFourths((screen.x * dpr) % 1));
+      hash.exact(sixtyFourths((screen.y * dpr) % 1));
       hash.exact(cutX);
       hash.exact(cutY);
       for (const lower of plans) {
@@ -994,16 +1013,28 @@ export class Renderer {
         return false;
       }
       if (slot.signatureLo === plan.lo && slot.signatureHi === plan.hi) return false;
-      // Only the window's edge cuts differently into glass under it, or now cuts what was drawn
-      // whole: too little to see while the page scrolls, so it is drawn once that stops.
+      // Small glass crossing the window's edge in a fast scroll is all in view a frame or two later.
+      const { body } = plan;
+      if (
+        pace > 0 &&
+        !(plan.wholeX && plan.wholeY) &&
+        Math.max(body[2] - body[0], body[3] - body[1]) < pace * 2
+      ) {
+        timings.held = timings.held ? Math.min(timings.held, 16) : 16;
+        return false;
+      }
+      const lately = now - slot.drawnAt < EDGE_MS;
+      // Only the window's edge cuts differently into what it reads, or it falls elsewhere between
+      // device pixels: too little to see while the page scrolls, so it is drawn once that stops.
+      // Glass that was itself cut is drawn as more of it shows, and once more when all it reads does.
       if (
         scrolling &&
         slot.nearLo === plan.nearLo &&
         slot.nearHi === plan.nearHi &&
-        (slot.cutX !== slot.cutX || slot.cutX === plan.cutX) &&
-        (slot.cutY !== slot.cutY || slot.cutY === plan.cutY)
+        (slot.cutX !== slot.cutX || slot.cutX === plan.cutX || (slot.wholeX && (lately || plan.cutX === plan.cutX))) &&
+        (slot.cutY !== slot.cutY || slot.cutY === plan.cutY || (slot.wholeY && (lately || plan.cutY === plan.cutY)))
       ) {
-        timings.held = EDGE_MS;
+        timings.held = timings.held ? Math.min(timings.held, EDGE_MS) : EDGE_MS;
         return false;
       }
       if (
@@ -1050,6 +1081,8 @@ export class Renderer {
         slot.nearHi = plan.nearHi;
         slot.cutX = plan.cutX;
         slot.cutY = plan.cutY;
+        slot.wholeX = plan.wholeX;
+        slot.wholeY = plan.wholeY;
         slot.signatureHi = plan.hi;
         continue;
       }
@@ -1187,6 +1220,8 @@ export class Renderer {
         slot.nearHi = plan.nearHi;
         slot.cutX = plan.cutX;
         slot.cutY = plan.cutY;
+        slot.wholeX = plan.wholeX;
+        slot.wholeY = plan.wholeY;
         slot.signatureHi = plan.hi;
         slot.stillLo = plan.stillLo;
         slot.stillHi = plan.stillHi;
@@ -2157,7 +2192,8 @@ function planSurface(
   const { width, height } = surface.size;
   const shows = union(expand(facts.draw, 1), [0, 0, width, height]);
   const footprint = intersect(toScreen(surface, scale, shows), canvas);
-  const glass = intersect(toScreen(surface, scale, facts.shapes.inside), view);
+  const body = toScreen(surface, scale, facts.shapes.inside);
+  const glass = intersect(body, view);
   const limit = 8192;
   return {
     surface,
@@ -2186,6 +2222,9 @@ function planSurface(
     partHi: 0,
     cutX: area[0] >= view[0] && area[2] <= view[2] ? NaN : surface.screen.x,
     cutY: area[1] >= view[1] && area[3] <= view[3] ? NaN : surface.screen.y,
+    body,
+    wholeX: body[0] >= view[0] && body[2] <= view[2],
+    wholeY: body[1] >= view[1] && body[3] <= view[3],
     nearLo: 0,
     nearHi: 0,
     lo: 0,

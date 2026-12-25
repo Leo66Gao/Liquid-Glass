@@ -311,13 +311,13 @@ function gt(e) {
 }
 // src/react/scene.tsx
 var _t = null, en = null, tn = () => _t ??= Promise.all([
-	import("./engine-pRW2rOkb.js"),
-	import("./client-DMOk33Te.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-CIJupR-f.js")
+	import("./engine-DkvCG6s2.js"),
+	import("./client-GQKhFIG4.js").then((e) => (e.warmRenderWorker(), e)),
+	import("./capture-B5t1D9Ks.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), en = e), (e) => {
 	throw _t = null, e;
 }), nn = () => {
-	typeof window < "u" && (en ? import("./client-DMOk33Te.js").then((e) => e.warmRenderWorker()) : tn()).catch(() => {});
+	typeof window < "u" && (en ? import("./client-GQKhFIG4.js").then((e) => e.warmRenderWorker()) : tn()).catch(() => {});
 };
 function rn(e, t) {
 	return Object.is(e.material, t.material) && Object.is(e.appearance, t.appearance) && Object.is(e.tintAmount, t.tintAmount) && Object.is(e.backdrop, t.backdrop) && Object.is(e.telemetry, t.telemetry) && Object.is(e.adaptive, t.adaptive) && Object.is(e.toneFlips, t.toneFlips) && Object.is(e.platform, t.platform) && Object.is(e.specular, t.specular);

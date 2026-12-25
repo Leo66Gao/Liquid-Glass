@@ -2118,7 +2118,7 @@ function rc(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), tc ? dc(tc.createRenderClient, tc.createCapture) : Promise.all([import("./client-DMOk33Te.js"), import("./capture-CIJupR-f.js")]).then(([e, t]) => {
+	return Q.wake(), tc ? dc(tc.createRenderClient, tc.createCapture) : Promise.all([import("./client-GQKhFIG4.js"), import("./capture-B5t1D9Ks.js")]).then(([e, t]) => {
 		nc(e.createRenderClient, t.createCapture), dc(e.createRenderClient, t.createCapture);
 	}, (e) => uf(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }

@@ -74,7 +74,7 @@ function Library() {
       <footer>
         <GlassSurface className="choice" radius="capsule"><GlassSegmented kind="radio" aria-label="Glass" value={glass} onValueChange={setGlass}>
           <GlassSegmentedItem value="bars">Glass bars</GlassSegmentedItem>
-          <GlassSegmentedItem value="every">On every photo</GlassSegmentedItem>
+          <GlassSegmentedItem value="every">Every photo</GlassSegmentedItem>
         </GlassSegmented></GlassSurface>
         <GlassTabBar aria-label="Main" defaultValue="library">
           <GlassTab value="library" label="Library" icon={icon("M4 5h16v14H4zm2 11h12l-4-6-3 4-2-2z")} />

@@ -18,6 +18,10 @@
 - Fast scrolling through many images under glass: they are all decoded off the page's thread and further ahead, the
   faster it goes, and glass far off screen is no longer measured on every frame. A library of 240 photos with glass on
   each one went from 40 to 53 frames a second on a phone slowed four times.
+- Glass over photos shows the right ones in a fast scroll even where decoding is slow: a tiny version of every picture
+  is made early and drawn until the whole one is ready, the nearest are decoded first, and those gone by are skipped.
+- Glass that scrolls along with what is behind it is no longer drawn again in every frame on screens with a density like
+  2.625, as many Android phones have: 7 drawings a frame instead of 25 in a library with glass on every photo.
 - Glass that scrolls into view is made ready on the way, so its plain CSS look no longer flashes up.
 - Changing the scene's `backdrop`, as between light and dark, keeps the images behind glass. In Safari glass over a photo
   went blank for two frames.

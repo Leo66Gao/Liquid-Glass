@@ -102,6 +102,13 @@ export interface BitmapDraft extends DraftBase {
     readonly kind: "bitmap";
     res: Resource;
     source: Rect;
+    /** A tiny version of `res`, drawn until that is ready. */
+    small?: Resource;
+    /** The size `res` will have, which `source` counts in. */
+    expects?: {
+        readonly width: number;
+        readonly height: number;
+    };
 }
 export type Draft = BoxDraft | BitmapDraft;
 export interface TextRecord {
