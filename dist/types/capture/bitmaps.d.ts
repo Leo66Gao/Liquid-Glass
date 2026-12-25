@@ -29,6 +29,9 @@ export declare class BitmapStore {
     private disposed;
     /** Bitmaps being produced (an image decoding, an icon rasterising). */
     private producing;
+    /** Pictures waiting for their turn to be decoded, and how many are being decoded. */
+    private readonly queue;
+    private decoding;
     constructor(onReady: (resource: Resource) => void);
     get(key: string): Resource | undefined;
     /** Take a resource out of the idle lists, if it is in one. */
@@ -38,6 +41,13 @@ export declare class BitmapStore {
     putSync(key: string, image: ImageBitmap): Resource;
     /** A resource produced later; items drawing it wait until it is ready. */
     putAsync(key: string, produce: () => Promise<ImageBitmap | null>): Resource;
+    /**
+     * A picture to decode when its turn comes: the nearest to what is on screen first, and not at all
+     * if it has gone by. In their own order, the ones on screen after a fast scroll would wait for all
+     * that went past.
+     */
+    putDecoded(key: string, distance: () => number, produce: () => Promise<ImageBitmap | null>): Resource;
+    private readonly next;
     /** Whether any bitmap is still being produced, so what's captured isn't all drawn yet. */
     get busy(): boolean;
     /** A resource owned by its creator (a live source): never shared, never freed by refs. */

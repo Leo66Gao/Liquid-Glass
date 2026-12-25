@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Scrolling a page full of photos and glass is much faster. On an Android phone with a glass button on every photo it
+  went from 19 to 55 frames a second. A canvas keeps room to stretch only while its glass is pressed or dragged,
+  glass far off screen is left alone, and photos nearest the window load first.
+- Glass no longer freezes for over 100 ms during a scroll. The pictures behind it take the places of those that left,
+  and are packed again only while the page rests.
+- Glass that changes size never shows an older picture squeezed into its new box, and `GlassMorph` in Safari no longer
+  waits up to 41 frames for its new size.
 - Pieces of a `GlassGroup` that overlap join in a straight line instead of bulging at the joints.
 - A `GlassGroup`'s labels stay exactly on their glass while the pieces move: the page now shows the group's picture and moves its labels in the same step.
 - Controls that draw their labels in the glass no longer vanish for a frame as they appear.

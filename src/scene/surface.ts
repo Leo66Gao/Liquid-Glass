@@ -141,6 +141,8 @@ export function reachesViewport(
   shapes: readonly Shape[],
   frost: number,
   viewport: { readonly width: number; readonly height: number },
+  /** Count what is this close to the viewport as well, px. */
+  around = 0,
 ): boolean {
   const kx = (size.width > 0 ? screen.width / size.width : 1) || 1;
   const ky = (size.height > 0 ? screen.height / size.height : 1) || 1;
@@ -161,10 +163,10 @@ export function reachesViewport(
     y1 = Math.max(y1, rect.y + rect.height + margin);
   }
   return (
-    screen.x + x0 * kx - 1 < viewport.width &&
-    screen.x + x1 * kx + 1 > 0 &&
-    screen.y + y0 * ky - 1 < viewport.height &&
-    screen.y + y1 * ky + 1 > 0
+    screen.x + x0 * kx - 1 < viewport.width + around &&
+    screen.x + x1 * kx + 1 > -around &&
+    screen.y + y0 * ky - 1 < viewport.height + around &&
+    screen.y + y1 * ky + 1 > -around
   );
 }
 
@@ -267,6 +269,9 @@ export function keepRoom(
   return room <= most ? { axis, length: room } : null;
 }
 
+/** The least a picture is scaled down while it moves: 2x on a display of 4x, and some to spare. */
+const COARSEST = 0.45;
+
 /**
  * Which of the `boxes` a resized canvas is waiting to take (oldest first) belongs to the picture
  * it shows now, or -1 while that is still the picture of the box it has.
@@ -285,6 +290,8 @@ export function deliveredBox(
   dpr: number,
   /** The size of the picture its box was made for, where that isn't the box's own. */
   has: { readonly width: number; readonly height: number } | null = null,
+  /** The sizes of the pictures it was to show lately. */
+  asked: readonly { readonly width: number; readonly height: number }[] = [],
 ): number {
   const shows = (width: number, height: number) =>
     Math.abs(canvas.width - width) <= 1 && Math.abs(canvas.height - height) <= 1;
@@ -297,6 +304,14 @@ export function deliveredBox(
       : shows(parseFloat(width) * dpr, parseFloat(height) * dpr))
   )
     return index;
+  // Going by frames alone, the picture itself may still be on its way: one made for an earlier size
+  // isn't it, and would be squeezed into this box. Large ones are drawn coarser while they move.
+  const madeFor = (size: { readonly width: number; readonly height: number }) => {
+    const scale = canvas.width / size.width;
+    return scale > COARSEST && scale < 1.02 && Math.abs(canvas.height - size.height * scale) <= 2;
+  };
+  const made = boxes.findLastIndex(({ frame, pixels }) => frame <= presented && madeFor(pixels));
+  if (made >= 0 || asked.some(madeFor)) return made;
   return boxes.findLastIndex(({ frame }) => frame <= presented);
 }
 

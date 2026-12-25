@@ -90,11 +90,14 @@ export class Ledger {
 
   private emit(draft: Draft): void {
     if (!Number.isFinite(draft.order)) return;
+    let item: Item;
     if (draft.kind === "bitmap" && draft.res.state !== "ready") {
-      if (draft.res.state === "pending") draft.res.waiting.add(draft.key);
-      return;
-    }
-    const item = toItem(draft);
+      if (draft.res.state !== "pending") return;
+      draft.res.waiting.add(draft.key);
+      const { small } = draft;
+      if (small?.state !== "ready") return;
+      item = toItem(draft, small);
+    } else item = toItem(draft);
     const previous = this.sent.get(draft.key);
     if (previous && itemEqual(previous, item)) return;
     this.sent.set(draft.key, item);
@@ -118,7 +121,7 @@ export class Ledger {
   }
 }
 
-function toItem(draft: Draft): Item {
+function toItem(draft: Draft, small?: Resource): Item {
   const base = {
     key: draft.key,
     owner: draft.owner,
@@ -139,7 +142,13 @@ function toItem(draft: Draft): Item {
       shadows: draft.shadows,
     };
   }
-  return { kind: "bitmap", ...base, bitmap: draft.res.bitmap, source: draft.source };
+  if (!small) return { kind: "bitmap", ...base, bitmap: draft.res.bitmap, source: draft.source };
+  // `source` counts in the pixels the whole bitmap will have.
+  const kx = small.width / (draft.expects?.width || 1);
+  const ky = small.height / (draft.expects?.height || 1);
+  const { x, y, width, height } = draft.source;
+  const source = { x: x * kx, y: y * ky, width: width * kx, height: height * ky };
+  return { kind: "bitmap", ...base, bitmap: small.bitmap, source };
 }
 
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-3;

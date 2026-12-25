@@ -365,6 +365,10 @@ interface SurfaceRecord {
   visible: boolean;
   /** Visible but off screen in the last frame: the worker wasn't told about it. */
   culled: boolean;
+  /** Off screen for as long as the page has scrolled less than this in all, px. */
+  farUntil: number;
+  /** What the worker is told of it until then. */
+  place: SurfacePlace | null;
   measured: boolean;
   material: Material | null;
   materialKey: string;
@@ -380,6 +384,13 @@ interface SurfaceRecord {
   };
   /** How far the surface draws past its border box: shadow, overhanging shapes. */
   reach: number;
+  /** The same with room for whatever its shapes may do, and for its shadow alone. */
+  wideReach: number;
+  restReach: number;
+  /** When its shapes last reached past it or a lens was up; -Infinity once that is over. */
+  stretchedAt: number;
+  /** The sizes, in device px, of the last pictures it was to show (see `deliveredBox`). */
+  readonly asked: { readonly width: number; readonly height: number }[];
   /** The reach per side, trimmed where it would make the page scroll further. */
   bleed: Bleed;
   /** The bleed the canvas was last placed with: its box may reach the viewport with it. */
@@ -508,6 +519,17 @@ const OWN_STYLE_ONLY = {};
 
 /** Opacity is read before the capture's flush unless the surface is this far off screen (px). */
 const OPACITY_DEFER_PX = 300;
+
+/** How many picture sizes are remembered: more than can be on their way at once. */
+const ASKED = 24;
+/** How long glass keeps its room to stretch once it rests, ms. */
+const STRETCH_REST_MS = 700;
+/** During a scroll, and this long after it (ms), new glass is made ready this far off screen (px). */
+const ENTER_SCROLL_MS = 200;
+const ENTER_AHEAD_PX = 600;
+
+/** While only the page scrolls, glass farther off screen than this isn't measured again (px). */
+const FAR_PX = 800;
 
 /**
  * Animation frames a bar keeps its own labels on a phone after the worker says the glass shows
@@ -799,6 +821,21 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
   // What the next frame must do.
   let dirty = true;
   let measureAll = true;
+  /** Only the page scrolled: glass that was far off screen may still be (see `farUntil`). */
+  let measureScrolled = false;
+  /** How far the page has scrolled in all, px, and where it was then. */
+  let travelled = 0;
+  let travelledX = window.scrollX;
+  let travelledY = window.scrollY;
+  const travel = (): boolean => {
+    const x = window.scrollX;
+    const y = window.scrollY;
+    if (x === travelledX && y === travelledY) return false;
+    travelled += Math.abs(x - travelledX) + Math.abs(y - travelledY);
+    travelledX = x;
+    travelledY = y;
+    return true;
+  };
   let ranksDirty = true;
   /** Something adaptive grouping reads changed other than a measurement (options, appearance). */
   let groupsDirty = true;
@@ -885,9 +922,10 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       return record.measured ? record.screen : null;
     },
     scriptedAnimations: () => (root.getRootNode() === doc ? activity.scriptedAnimations() : null),
-    onScrolled() {
+    onScrolled(page) {
       lastScrollAt = performance.now();
-      measureAll = true;
+      if (page) measureScrolled = true;
+      else measureAll = true;
       scene.requestFrame();
     },
     send(patch, transfer) {
@@ -1051,14 +1089,15 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       // while touching, and periodically while idle as a fallback. A frame that is coming
       // anyway and measures everything learns nothing from them here; `draw` notes the scroll itself.
       const knownActive = activity.peek();
-      if ((dirty || moving || knownActive) && (measureAll || layoutMoving || knownActive)) {
+      if ((dirty || moving || knownActive) && (measureAll || measureScrolled || layoutMoving || knownActive)) {
         scrollUnchecked = true;
       } else if (gesture || touching || now - lastScrollPollAt >= 80) {
         lastScrollPollAt = now;
         scrollUnchecked = false;
         if (capture?.scrolledFrom(lastScroll)) {
           dirty = true;
-          measureAll = true;
+          if (travel()) measureScrolled = true;
+          else measureAll = true;
           lastScrollAt = now;
         }
       } else {
@@ -1122,6 +1161,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
               presentedFrame,
               window.devicePixelRatio || 1,
               record.cropped,
+              record.asked,
             );
       if (index >= 0) {
         const box = boxes[index]!;
@@ -1333,7 +1373,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     if (internalScroll(event)) return;
     visibilityEpoch += 1;
     lastScrollAt = performance.now();
-    measureAll = true;
+    if (event.target === doc) measureScrolled = true;
+    else measureAll = true;
     scene.requestFrame();
   };
   window.addEventListener("scroll", onScroll, passive);
@@ -1477,6 +1518,12 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     // Read now, with the rest of the read pass; glass far off screen is culled and doesn't need
     // it (read after the flush, if it turns out it does).
     const s = record.screen;
+    record.place = null;
+    record.farUntil =
+      travelled +
+      Math.max(-s.x - s.width, -s.y - s.height, s.x - lastViewportWidth, s.y - lastViewportHeight) -
+      FAR_PX -
+      record.reach;
     const far = OPACITY_DEFER_PX + record.reach;
     record.opacity =
       s.x + s.width < -far ||
@@ -1641,11 +1688,35 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       const deepest = adapts
         ? adaptMaterial(roomy, { luma: 0, contrast: 1, bright: 0, detail: 1 }, tone)
         : roomy;
-      record.reach =
+      record.wideReach =
         record.options.bleed ?? materialReach(deepest, lensHeight) + Math.ceil(overhang);
+      record.restReach = record.options.bleed ?? materialReach(deepest);
+      record.reach = record.stretchedAt === -Infinity ? record.restReach : record.wideReach;
     }
     return record.material;
   };
+
+  /** Whether a surface's shapes reach past it now, or it shows what may any moment. */
+  function stretches(record: SurfaceRecord): boolean {
+    const { width, height } = record.size;
+    if (record.options.roomy || record.room || (record.options.shadowLift ?? 0) > 0) return true;
+    return shapesOf(record).some(
+      ({ role, rect }) =>
+        (role !== "body" && role !== "pill") ||
+        rect.x < -0.5 ||
+        rect.y < -0.5 ||
+        rect.x + rect.width > width + 0.5 ||
+        rect.y + rect.height > height + 0.5,
+    );
+  }
+
+  let trimTimer: ReturnType<typeof setTimeout> | undefined;
+  function trimLater(): void {
+    trimTimer ??= setTimeout(() => {
+      trimTimer = undefined;
+      if (!destroyed) scene.requestFrame();
+    }, STRETCH_REST_MS + 50);
+  }
 
   /** The surface's material, or part way to another's (see `become`). */
   const shownMaterialOf = (record: SurfaceRecord): Material => {
@@ -1801,17 +1872,22 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     // skip re-measuring every unrelated surface on screen.
     const animating =
       activity.peek() ||
-      (!(measureAll || wasLayoutMoving || stepped.layoutMoving) && activity.active);
+      (!(measureAll || measureScrolled || wasLayoutMoving || stepped.layoutMoving) &&
+        activity.active);
     // A running animation may also flip what hides glass (`content-visibility` is discrete).
     if (animating) visibilityEpoch += 1;
-    const all = measureAll || wasLayoutMoving || stepped.layoutMoving || animating;
-    measureAll = false;
+    const every = measureAll || wasLayoutMoving || stepped.layoutMoving || animating;
+    const all = every || measureScrolled;
+    measureAll = measureScrolled = false;
+    travel();
+    const stillFar = (record: SurfaceRecord) =>
+      !every && record.measured && !record.styleDirty && travelled < record.farUntil;
     const opacities = frameOpacities;
     opacities.clear();
     let measuredAny = false;
     telemetry.time(TelemetryCounter.measure, () => {
       for (const record of surfaces.values()) {
-        if (!all && record.measured) continue;
+        if ((!all && record.measured) || stillFar(record)) continue;
         measure(record, opacities);
         measuredAny = true;
       }
@@ -1920,7 +1996,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     if (scrollUnchecked && !sameFloats(scroll, lastScroll)) {
       lastScrollAt = now;
       if (!all) {
-        measureAll = true;
+        if (travel()) measureScrolled = true;
+        else measureAll = true;
         scene.requestFrame();
       }
     }
@@ -1983,6 +2060,10 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         offscreen.push({ id: record.id, screen: record.screen, size: record.size });
         continue;
       }
+      if (record.culled && stillFar(record)) {
+        offscreen.push((record.place ??= { id: record.id, screen: record.screen, size: record.size }));
+        continue;
+      }
       let surfaceMaterial = shownMaterialOf(record);
       if (specularOf(record)) {
         const s = record.screen;
@@ -2006,6 +2087,13 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
           };
         surfaceMaterial = specular.material;
       }
+      // Room for a press or a lens is there only while one needs it. Most glass rests, and around a
+      // small button that room was 30 times its size, which a phone has to put together all the same.
+      if (stretches(record)) record.stretchedAt = now;
+      else if (now - record.stretchedAt > STRETCH_REST_MS && now - lastScrollAt > STRETCH_REST_MS)
+        record.stretchedAt = -Infinity;
+      else if (record.stretchedAt !== -Infinity) trimLater();
+      record.reach = record.stretchedAt === -Infinity ? record.restReach : record.wideReach;
       const reach = record.reach;
       const scaleX = record.size.width > 0 ? record.screen.width / record.size.width : 1;
       const scaleY = record.size.height > 0 ? record.screen.height / record.size.height : 1;
@@ -2063,6 +2151,9 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
           shapesOf(record),
           surfaceMaterial.frost,
           viewport,
+          // Its first picture takes a few frames, in which its CSS look would be seen: glass that a
+          // scroll is about to bring in gets its canvas on the way.
+          record.enterFrom !== -1 && now - lastScrollAt < ENTER_SCROLL_MS ? ENTER_AHEAD_PX : 0,
         );
       if (record.culled) {
         // A sibling canvas copies its surface's transform explicitly; hiding it while culled
@@ -2070,6 +2161,13 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         if (record.host === "sibling" && record.canvas.style.display !== "none") {
           writes.push(() => (record.canvas.style.display = "none"));
           record.placed = null;
+        } else if (record.host === "child") {
+          const { style } = record.canvas;
+          const distant = travelled < record.farUntil;
+          if (distant !== (style.display === "none")) {
+            if (distant) record.placed = null;
+            writes.push(() => (style.display = distant ? "none" : ""));
+          }
         }
         offscreen.push({ id: record.id, screen: record.screen, size: record.size });
         continue;
@@ -2155,11 +2253,24 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
             width: Math.min(8192, Math.max(1, Math.ceil(picture.width * dpr))),
             height: Math.min(8192, Math.max(1, Math.ceil(picture.height * dpr))),
           };
+          // Shown again, as a menu's button is once the menu closes: a picture of another size keeps the
+          // box it was made for until the one for this box is there.
+          const unfit =
+            !misplaced &&
+            host === "child" &&
+            last === null &&
+            !crop &&
+            canvas.width > 2 &&
+            canvas.style.width !== "" &&
+            record.asked.length > 0 &&
+            (Math.abs(canvas.width - pixels.width) > 2 || Math.abs(canvas.height - pixels.height) > 2);
+          record.asked.push(pixels);
+          if (record.asked.length > ASKED) record.asked.shift();
           const waiting = record.pendingGeometry?.boxes;
           if (placed && recropped && waiting?.length) {
             const { frame } = waiting.pop()!;
             waiting.push({ ...geometry, crop, frame, pixels });
-          } else if (placed && sized && !recropped) {
+          } else if ((placed || unfit) && sized && !recropped) {
             const pending = (record.pendingGeometry ??= { boxes: [], polls: 0 });
             if (pending.boxes.length >= 12) pending.boxes.shift();
             pending.boxes.push({ ...geometry, crop, frame: sequence, pixels });
@@ -2430,6 +2541,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       opacity: 1,
       visible: false,
       culled: false,
+      farUntil: -Infinity,
+      place: null,
       measured: false,
       material: null,
       materialKey: "",
@@ -2454,6 +2567,10 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       },
       tintCache: { raw: null, dynamic: false, rgba: null, tone: null, frame: -1 },
       reach: 0,
+      wideReach: 0,
+      restReach: 0,
+      stretchedAt: -Infinity,
+      asked: [],
       bleed: [0, 0, 0, 0],
       placedBleed: [0, 0, 0, 0],
       room: null,
@@ -2554,7 +2671,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       pacer.wake();
     },
     get layoutChanged() {
-      return measureAll || layoutMoving || activity.peek();
+      return measureAll || measureScrolled || layoutMoving || activity.peek();
     },
     frameOf(element) {
       const waiting = surfaces.get(element)?.pendingGeometry;

@@ -32,7 +32,9 @@ export declare function reachesViewport(screen: Rect, size: {
 }, bleed: Bleed, shapes: readonly Shape[], frost: number, viewport: {
     readonly width: number;
     readonly height: number;
-}): boolean;
+}, 
+/** Count what is this close to the viewport as well, px. */
+around?: number): boolean;
 /**
  * Where a surface's canvas lives.
  *
@@ -115,7 +117,12 @@ export declare function deliveredBox(canvas: HTMLCanvasElement, boxes: readonly 
 has?: {
     readonly width: number;
     readonly height: number;
-} | null): number;
+} | null, 
+/** The sizes of the pictures it was to show lately. */
+asked?: readonly {
+    readonly width: number;
+    readonly height: number;
+}[]): number;
 /**
  * The CSS a sibling canvas needs to sit and move exactly like its surface: the same stacking
  * level, the surface's own opacity (its ancestors' applies to both), and every transform

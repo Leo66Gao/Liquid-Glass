@@ -17,3 +17,6 @@ footer { position: fixed; z-index: 1; bottom: calc(env(safe-area-inset-bottom) +
 .rate { position: fixed; z-index: 2; top: calc(env(safe-area-inset-top) + 60px); right: 16px; padding: 3px 8px; border-radius: 8px; background: #000a; color: #fff; font: 600 12px/1.4 ui-monospace, Menlo, monospace; }
 .choice { padding: 4px; }
 .choice > * { width: 100%; }
+.like{z-index:1}
+/* Chrome on a Mac bounces past the ends without telling the page, so glass could not follow. */
+@media (hover: hover) { html { overscroll-behavior-y: none; } }

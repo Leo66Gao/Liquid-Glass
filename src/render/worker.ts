@@ -70,6 +70,9 @@ let lastDraw = -Infinity;
 /** Shows the frame that is drawn and waits for its moment (see `FrameMessage.due`). */
 let show: (() => void) | null = null;
 let showTimer: ReturnType<typeof setTimeout> | undefined;
+/** How often to ask whether the pictures can be packed again, ms (see `Renderer.tidy`). */
+const TIDY_MS = 700;
+let tidyTimer: ReturnType<typeof setTimeout> | undefined;
 let startTimer: ReturnType<typeof setTimeout> | undefined;
 let warmTimer: ReturnType<typeof setTimeout> | undefined;
 /** Whether this scene has presented a frame (warming starts after it). */
@@ -241,6 +244,12 @@ function pollStart(): void {
   post({ type: "ready", epoch });
 }
 
+/** Pack the pictures again once the page rests, away from any frame. */
+function tidy(): void {
+  tidyTimer = undefined;
+  if (latest || timer !== undefined || show || renderer?.tidy()) tidyTimer = setTimeout(tidy, TIDY_MS);
+}
+
 /** Link what the scene may draw next, after its first frame, without holding back any frame. */
 function scheduleWarm(delay: number): void {
   if (warmTimer !== undefined || !presentedOnce || !renderer || renderer.lost) return;
@@ -274,6 +283,8 @@ function reset(nextEpoch: number): void {
   if (timer) clearTimeout(timer);
   timer = undefined;
   clearTimeout(heldTimer);
+  clearTimeout(tidyTimer);
+  tidyTimer = undefined;
   if (readbackTimer) clearTimeout(readbackTimer);
   readbackTimer = undefined;
   latest = null;
@@ -443,8 +454,10 @@ function handle(message: PageMessage): void {
       lastReadings.delete(message.surface);
       return;
     case "display":
-      if (renderer) renderer.display(message.patch);
-      else for (const upload of message.patch.bitmaps) upload.image.close();
+      if (renderer) {
+        renderer.display(message.patch);
+        tidyTimer ??= setTimeout(tidy, TIDY_MS);
+      } else for (const upload of message.patch.bitmaps) upload.image.close();
       return;
     case "frame":
       // Filled in as frames arrive, not as they are drawn: a frame replaced before it is drawn

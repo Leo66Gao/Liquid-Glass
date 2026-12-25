@@ -16,6 +16,12 @@ export declare class Atlas {
     private pages;
     private pageSize;
     private maxSize;
+    /**
+     * Places released bitmaps left, by size, for the next ones of that size: photos scroll under glass
+     * by the hundred, mostly in a few sizes. Another size won't do: what is left beside it would
+     * show at its edges.
+     */
+    private readonly holes;
     /** Area of released bitmaps still occupying shelves; a repack reclaims it. */
     private dead;
     /** Bumped whenever a placement is made or moves, so instance data that baked texel coordinates is rebuilt. */
@@ -39,6 +45,8 @@ export declare class Atlas {
      * holes, everything is packed again into as few pages as it needs. Returns whether it was.
      */
     compact(): boolean;
+    /** At rest, have a page ready for the pictures a scroll brings in, once the first ones are full. */
+    reserve(): void;
     /** After a context restore: new pages, every retained bitmap uploaded again. */
     restore(gl: GL): void;
     /** Drop every scene bitmap and page while keeping the GL context's probe and premultiplier. */

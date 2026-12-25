@@ -22,3 +22,19 @@ test("a picture larger than any box is told by its frame, not left in the old bo
   expect(deliveredBox(showing(1863, 420), boxes, 12, 3)).toBe(1);
   expect(deliveredBox(showing(1863, 420), boxes, 40, 3)).toBe(2);
 });
+
+test("a picture asked for earlier never goes into a newer box, even of the same shape", () => {
+  const small = [{ pixels: { width: 201, height: 201 }, frame: 20 }];
+  const wide = { width: 650, height: 650 };
+  // A round button, just let go: its picture still has room to stretch, though the frame is out.
+  expect(deliveredBox(showing(650, 650), small, 25, 3, null, [wide, small[0]!.pixels])).toBe(-1);
+  expect(deliveredBox(showing(201, 201), small, 25, 3, null, [wide, small[0]!.pixels])).toBe(0);
+});
+
+test("a picture drawn coarser as it moves is told from one for another size", () => {
+  const wide = { width: 1121, height: 557 };
+  const small = { width: 791, height: 184 };
+  const boxOf = (pixels: typeof wide) => [{ pixels, frame: 57 }];
+  expect(deliveredBox(showing(854, 424), boxOf(small), 57, 2.625, null, [wide, small])).toBe(-1);
+  expect(deliveredBox(showing(854, 424), boxOf(wide), 57, 2.625, null, [small, wide])).toBe(0);
+});

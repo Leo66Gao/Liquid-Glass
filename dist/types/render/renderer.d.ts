@@ -42,7 +42,6 @@ export declare class Renderer {
     private scrolledAt;
     private lastOffsets;
     private frameIndex;
-    private compactedAt;
     /** The GL canvas size each of the last frames needed, a ring of SHRINK_AFTER_FRAMES. */
     private readonly recentWidths;
     private readonly recentHeights;
@@ -102,6 +101,11 @@ export declare class Renderer {
      * resolves it once per surface. On iOS large ones are worth the resize (see `DIRECT_AREA`).
      */
     private open;
+    /**
+     * Give glass that a scroll is about to bring in an empty placeholder of its size. The page drops
+     * a surface's CSS look once that is there, which takes a few frames: too late on screen.
+     */
+    private ready;
     detach(id: number): void;
     /**
      * The frame `update` describes, with every surface's material and shapes filled in from the
@@ -109,6 +113,11 @@ export declare class Renderer {
      */
     complete(update: FrameUpdate): FrameMessage;
     display(patch: DisplayListPatch): void;
+    /**
+     * Pack the atlas again if it is mostly holes. That uploads every bitmap, for which glass on a
+     * phone stood still for over 100 ms, so only at rest. Returns whether to ask again later.
+     */
+    tidy(): boolean;
     /** The context is gone: forget every GPU object (they are invalid) until it is restored. */
     lose(): void;
     /** Recreate GPU state and upload everything again from what the worker kept. */

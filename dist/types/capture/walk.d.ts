@@ -11,6 +11,7 @@
 import type { BitmapStore } from "./bitmaps";
 import { type Frames } from "./frames";
 import type { Ledger } from "./ledger";
+import { type Previews } from "./previews";
 import type { ElementRecord, Resource, TextRecord, Walk } from "./types";
 export interface WalkHost {
     surfaceOf(element: Element): {
@@ -40,6 +41,7 @@ export declare class Walker {
     private readonly store;
     private readonly ledger;
     private readonly host;
+    private readonly previews;
     readonly records: Map<Element, ElementRecord>;
     /** Surfaces whose labels the worker draws (their DOM text is transparent). */
     readonly labelHosts: Set<Element>;
@@ -56,7 +58,7 @@ export declare class Walker {
     dpr: number;
     /** Prefix of text-run cache keys; bumped when fonts load so stale runs are not reused. */
     epoch: number;
-    constructor(root: Element, frames: Frames, store: BitmapStore, ledger: Ledger, host: WalkHost);
+    constructor(root: Element, frames: Frames, store: BitmapStore, ledger: Ledger, host: WalkHost, previews: Previews);
     /** Prepare for a pass that walks below `targets`: read scroll positions, lift label colors. */
     begin(targets: readonly Element[], fresh: boolean): void;
     /** Put back what `begin` and the walk lifted. Always called, in the same task. */

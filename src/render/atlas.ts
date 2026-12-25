@@ -27,12 +27,12 @@ void main() {
 }`;
 
 /**
- * Shared pages are made as they fill, each larger than the last up to the largest: a scene with
- * little under its glass holds a 4 MB page, not a 64 MB one. The limit keeps the room there was
- * with four of the largest.
+ * Shared pages are made as they fill: a scene with little under its glass holds a 4 MB page. The
+ * rest are 16 MB each. The first picture on a new page waits for all of it to be cleared, which with
+ * pages of 64 MB held up the glass as a scroll began. The limit keeps the room of four such.
  */
-const PAGE_SIZES = [1024, 2048, 4096] as const;
-const PAGE_LIMIT = 6;
+const PAGE_SIZES = [1024, 2048] as const;
+const PAGE_LIMIT = 18;
 /** Empty space between bitmaps, so linear filtering at an edge never reads a neighbour. */
 const GAP = 1;
 
@@ -76,6 +76,12 @@ export class Atlas {
   private pages: (Page | null)[] = [];
   private pageSize: number;
   private maxSize: number;
+  /**
+   * Places released bitmaps left, by size, for the next ones of that size: photos scroll under glass
+   * by the hundred, mostly in a few sizes. Another size won't do: what is left beside it would
+   * show at its edges.
+   */
+  private readonly holes = new Map<string, Placement[]>();
   /** Area of released bitmaps still occupying shelves; a repack reclaims it. */
   private dead = 0;
   /** Bumped whenever a placement is made or moves, so instance data that baked texel coordinates is rebuilt. */
@@ -95,7 +101,7 @@ export class Atlas {
 
   constructor(private gl: GL) {
     this.maxSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
-    this.pageSize = Math.min(4096, this.maxSize);
+    this.pageSize = Math.min(PAGE_SIZES[1], this.maxSize);
     this.startStraightProbe();
   }
 
@@ -154,13 +160,32 @@ export class Atlas {
     return true;
   }
 
+  /** At rest, have a page ready for the pictures a scroll brings in, once the first ones are full. */
+  reserve(): void {
+    const shared = this.pages.filter((page) => page && !page.dedicated) as Page[];
+    if (shared.length < 2 || shared.length >= PAGE_LIMIT) return;
+    let holes = 0;
+    for (const [size, places] of this.holes) {
+      const [width, height] = size.split("x").map(Number) as [number, number];
+      holes += places.length * width * height;
+    }
+    const free = shared.reduce((sum, page) => sum + (page.height - page.top) * page.width, holes);
+    const size = Math.min(PAGE_SIZES[1], this.pageSize);
+    if (free >= (size * size) / 2) return;
+    const { gl } = this;
+    this.addPage(size, size, false);
+    // Written to, it is cleared now and not as the first picture arrives.
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, size - 1, size - 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  }
+
   /** After a context restore: new pages, every retained bitmap uploaded again. */
   restore(gl: GL): void {
     this.straightProbe = null;
     this.gl = gl;
     this.maxSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
-    this.pageSize = Math.min(4096, this.maxSize);
+    this.pageSize = Math.min(PAGE_SIZES[1], this.maxSize);
     this.pages = [];
+    this.holes.clear();
     this.premultiplier = null;
     if (this.straightSnapshots === null) this.startStraightProbe();
     this.repack();
@@ -171,6 +196,7 @@ export class Atlas {
     for (const page of this.pages) if (page) this.gl.deleteTexture(page.texture);
     for (const entry of this.entries.values()) entry.image.close();
     this.pages = [];
+    this.holes.clear();
     this.entries.clear();
     this.dropped.clear();
     this.dead = 0;
@@ -214,6 +240,11 @@ export class Atlas {
     if (width > this.maxSize || height > this.maxSize) return null;
     if (width + GAP > this.pageSize || height + GAP > this.pageSize)
       return this.dedicate(width, height);
+    const hole = this.holes.get(`${width}x${height}`)?.pop();
+    if (hole) {
+      this.dead -= (width + GAP) * (height + GAP);
+      return hole;
+    }
     for (let index = 0; index < this.pages.length; index += 1) {
       const page = this.pages[index];
       if (!page || page.dedicated) continue;
@@ -285,6 +316,10 @@ export class Atlas {
       return;
     }
     this.dead += (place.width + GAP) * (place.height + GAP);
+    const size = `${place.width}x${place.height}`;
+    const holes = this.holes.get(size);
+    if (holes) holes.push(place);
+    else this.holes.set(size, [place]);
   }
 
   /** Re-place every bitmap, tallest first, into fresh pages. `skip` is placed by the caller. */
@@ -292,6 +327,7 @@ export class Atlas {
     const gl = this.gl;
     for (const page of this.pages) if (page) gl.deleteTexture(page.texture);
     this.pages = [];
+    this.holes.clear();
     this.dead = 0;
     this.generation += 1;
     const order = [...this.entries]
