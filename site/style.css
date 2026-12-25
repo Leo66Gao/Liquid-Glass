@@ -357,18 +357,27 @@ pre {
   color: var(--soft);
 }
 
-/* The overview's drops */
-.drops {
-  --drop: clamp(110px, 24vw, 168px);
-  position: absolute;
-  inset: 24px;
+/* The overview's controls */
+.hero {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
 }
-.drop {
-  position: absolute;
-  width: var(--drop);
-  height: var(--drop);
-  cursor: grab;
-  touch-action: none;
+.hero .bright {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  box-sizing: border-box;
+  width: min(320px, 100%);
+  height: 56px;
+  padding: 0 20px;
+}
+.hero .bright [data-lg-slider] {
+  flex: 1;
+}
+.hero .bright svg {
+  flex: none;
+  width: 20px;
 }
 
 @media (max-width: 860px) {

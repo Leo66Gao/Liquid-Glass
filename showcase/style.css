@@ -5,7 +5,6 @@ body {
 }
 .scene {
   --edge: max(20px, env(safe-area-inset-left));
-  --drop: clamp(104px, 21vmin, 168px);
   position: relative;
   height: 100svh;
   min-height: 560px;
@@ -30,7 +29,7 @@ body {
   outline-offset: -4px;
 }
 
-/* The clock, and the drops that lie over it. */
+/* The clock */
 h1 {
   position: absolute;
   inset: 15% 0 auto;
@@ -41,27 +40,6 @@ h1 {
   letter-spacing: -0.045em;
   text-align: center;
   pointer-events: none;
-}
-.drops {
-  position: absolute;
-  top: calc(15% + clamp(36px, 7.5vmin, 72px));
-  left: 50%;
-  width: min(720px, 100% - 32px);
-  height: calc(var(--drop) * 2);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.drop {
-  position: absolute;
-  width: var(--drop);
-  height: var(--drop);
-  border-radius: 50%;
-  cursor: grab;
-  pointer-events: auto;
-  touch-action: none;
-}
-.drop:active {
-  cursor: grabbing;
 }
 
 .tools {
@@ -146,8 +124,7 @@ h1 {
   opacity: 0.7;
 }
 @media (max-height: 640px) {
-  h1,
-  .drops {
+  h1 {
     margin-top: -40px;
   }
 }

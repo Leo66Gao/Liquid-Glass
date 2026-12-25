@@ -28,7 +28,6 @@ import {
   GlassTab,
   GlassTabBar,
 } from "liquidui/react";
-import { Drops } from "./Drops";
 import * as Icon from "./icons";
 import { PHOTOS } from "./photos";
 import "./style.css";
@@ -49,7 +48,6 @@ function Showcase() {
   const [shown, show] = useState<string>("pier");
   const [light, setLight] = useState(100);
   const [clock, setClock] = useState(true);
-  const [drops, setDrops] = useState(true);
   const [appearance, setAppearance] = useState<Appearance>("dark");
   const [tint, setTint] = useState(0);
   const [notes, setNotes] = useState<{ id: string; title: string; children: string }[]>([]);
@@ -102,7 +100,6 @@ function Showcase() {
           <time>{time}</time>
         </h1>
       )}
-      {drops && <Drops />}
 
       <div className="tools">
         <GlassMenu>
@@ -150,10 +147,6 @@ function Showcase() {
               <label>
                 Clock
                 <GlassSwitch aria-label="Clock" checked={clock} onCheckedChange={setClock} />
-              </label>
-              <label>
-                Glass drops
-                <GlassSwitch aria-label="Glass drops" checked={drops} onCheckedChange={setDrops} />
               </label>
               <GlassSheetClose>Done</GlassSheetClose>
             </div>

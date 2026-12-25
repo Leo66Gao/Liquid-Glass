@@ -12,10 +12,10 @@ import {
   GlassSlider,
 } from "liquidui/react";
 import props from "virtual:props";
-import { Drops } from "../showcase/Drops";
 import { PHOTOS } from "../showcase/photos";
 import { Code, Text } from "./code";
 import { Backdrop, Grounds, type Ground } from "./grounds";
+import { Hero } from "./hero";
 import { PAGES, SECTIONS, type Page } from "./pages";
 import "./style.css";
 
@@ -171,7 +171,7 @@ function App() {
         {page ? <Component key={page.id} page={page} stage={stage} /> : route === "start" ? <Start /> : route === "android" ? <Android /> : (
           <>
             <p className="about">Matched to macOS and iOS, piece by piece. Every page here is live: press, drag and hold anything.</p>
-            {stage("pier", <Drops />, true)}
+            {stage("pier", <Hero />, true)}
             <Code label="Install">{INSTALL}</Code>
             {SECTIONS.map((section) => (
               <section key={section.title}>
