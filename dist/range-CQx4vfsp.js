@@ -624,7 +624,7 @@ var H = "lg-tripwire", U = "lg-fresh", W = `
 }
 :where([data-lg-slider-rail]){position:absolute;top:0;bottom:0;inset-inline:var(--_lg-half);pointer-events:none}
 :where([data-lg-slider-thumb]){
-  position:absolute;top:0;bottom:0;inset-inline-start:calc(100% * var(--_lg-progress) + 1.135 * var(--_lg-pull));
+  position:absolute;top:0;bottom:0;inset-inline-start:calc(100% * var(--_lg-progress) + .06 * var(--_lg-pull));
   width:var(--lg-slider-thumb-width,37px);height:var(--lg-slider-thumb-height,24px);margin-block:auto;
   margin-inline-start:calc(-1 * var(--_lg-half));border-radius:999px;pointer-events:auto
 }

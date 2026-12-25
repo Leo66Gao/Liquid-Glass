@@ -1,5 +1,5 @@
-import { a as e, i as t, l as n, n as r, r as i, t as a, u as o } from "./backdrop-CmDHLdsj.js";
-import { $ as s, C as c, D as l, E as u, F as d, G as f, I as p, J as m, K as h, L as g, N as _, Q as v, R as y, S as b, U as x, V as S, W as C, Z as w, _ as T, b as E, d as D, f as O, g as k, h as A, j, m as ee, nt as te, o as ne, q as M, s as N, v as re, w as ie, x as ae, y as oe } from "./range-DVfezOyx.js";
+import { a as e, i as t, l as n, n as r, r as i, t as a, u as o } from "./backdrop-CfRWsP10.js";
+import { $ as s, C as c, D as l, E as u, F as d, G as f, I as p, J as m, K as h, L as g, N as _, Q as v, R as y, S as b, U as x, V as S, W as C, Z as w, _ as T, b as E, d as D, f as O, g as k, h as A, j, m as ee, nt as te, o as ne, q as M, s as N, v as re, w as ie, x as ae, y as oe } from "./range-CQx4vfsp.js";
 import { n as se, t as ce } from "./detect-BHTmOupb.js";
 // src/core/material.ts
 var P = (e) => Math.min(1, Math.max(0, e)), F = (e, t, n) => e + (t - e) * n;
@@ -2006,7 +2006,7 @@ function ss(a = {}) {
 			}
 		}
 	};
-	return Q.wake(), as ? tc(as.createRenderClient, as.createCapture) : Promise.all([import("./client-KDtCcpX8.js"), import("./capture-BkLNRghB.js")]).then(([e, t]) => {
+	return Q.wake(), as ? tc(as.createRenderClient, as.createCapture) : Promise.all([import("./client-KDtCcpX8.js"), import("./capture-BzZtJuiC.js")]).then(([e, t]) => {
 		os(e.createRenderClient, t.createCapture), tc(e.createRenderClient, t.createCapture);
 	}, (e) => cd(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }
@@ -2079,9 +2079,9 @@ var ds = {
 		response: .3
 	},
 	pullLimit: 12,
-	trackSqueeze: 4 / 6,
-	stretch: .73,
-	drift: .77,
+	trackSqueeze: .068,
+	stretch: .03,
+	drift: .045,
 	projection: .099,
 	minimumProjection: 10
 }, nc = {
@@ -2303,50 +2303,58 @@ function cc() {
 }
 // src/motion/deform.ts
 function lc(e, t, n) {
-	let r = C(e, t, n), i = (n - t) / 3;
+	let r = C(e, t, n), i = (n - t) / 10;
 	return i > 0 ? r + i * Math.tanh(.55 * (e - r) / i) : r;
 }
-function uc() {
+var uc = 1 / 120;
+function dc() {
 	let e = j(1), t = j(1), n = j(), r = [
 		e,
 		t,
 		n
-	], i = null, a = 0, o = 0, s = !1, c = 0;
-	function l() {
-		i = null, s = !1, a = o = c = 0, d(e, 1), d(t, 1), d(n, 0);
+	], i = null, a = 0, o = 0, s = !1, c = 0, l = null;
+	function u() {
+		i = l = null, s = !1, a = o = c = 0, d(e, 1), d(t, 1), d(n, 0);
+	}
+	function f(l, d, f, m) {
+		if (f <= 0 || m <= 0) return u();
+		c += l;
+		let h = d + n.value * e.value;
+		if (i === null || c > .05 + 1e-9) s = !1, i = h, a = o = c = 0;
+		else if (c >= .4 / 120) {
+			let e = i + .3 * (h - i), t = s ? .3 : 1, n = a + t * ((e - i) / c - a), r = (Math.abs(n) - Math.abs(a)) / c;
+			o += t * (r - o), a = n, i = e, s = !0, c = 0;
+		}
+		for (let e of r) g(e, l);
+		let _ = C((Math.min(f, m) - 37) / 33, 0, 1), v = 10 + 90 * _, y = .9 - .15 * _, b = 1.1 + .05 * _, x = Math.abs(o) < .001 ? 0 : o / (2e3 + 500 * _), S = Math.min(b, 1 + v / f), w = Math.max(y, 1 - v / m), T = lc(1 + x * (S - 1), Math.max(y, 1 - v / f), S), E = lc(1 + x * (w - 1), w, Math.min(b, 1 + v / m)), D = (1 - T) * f / 2 * (a < -.001 ? -1 : 1), O = {
+			response: .444 + .056 * _,
+			dampingRatio: .56 + .34 * _
+		};
+		for (let [r, i] of [
+			[e, T],
+			[t, E],
+			[n, D]
+		]) (r.target !== i || r.active) && p(r, i, O);
 	}
 	return {
-		advance: function(u, d, f, m) {
-			if (f <= 0 || m <= 0) return l();
-			c += u;
-			let h = d + n.value * e.value;
-			if (i === null || c > .05 + 1e-9) s = !1, i = h, a = o = c = 0;
-			else if (c >= .4 / 120) {
-				let e = i + .3 * (h - i), t = s ? .3 : 1, n = a + t * ((e - i) / c - a), r = (Math.abs(n) - Math.abs(a)) / c;
-				o += t * (r - o), a = n, i = e, s = !0, c = 0;
-			}
-			for (let e of r) g(e, u);
-			let _ = C((Math.min(f, m) - 37) / 33, 0, 1), v = 10 + 90 * _, y = .9 - .15 * _, b = 1.1 + .05 * _, x = Math.abs(o) < .001 ? 0 : o / (2e3 + 500 * _), S = Math.min(b, 1 + v / f), w = Math.max(y, 1 - v / m), T = lc(1 + x * (S - 1), Math.max(y, 1 - v / f), S), E = lc(1 + x * (w - 1), w, Math.min(b, 1 + v / m)), D = (1 - T) * f / 2 * (a < -.001 ? -1 : 1), O = {
-				response: .444 + .056 * _,
-				dampingRatio: .56 + .34 * _
-			};
-			for (let [r, i] of [
-				[e, T],
-				[t, E],
-				[n, D]
-			]) (r.target !== i || r.active) && p(r, i, O);
+		advance: function(e, t, n, r) {
+			let i = l ?? t;
+			l = t;
+			let a = Math.max(1, Math.round(e / uc));
+			for (let o = 1; o <= a; o += 1) f(e / a, i + (t - i) * o / a, n, r);
 		},
-		reset: l,
+		reset: u,
 		save() {
 			let e = _(r), t = {
 				position: i,
 				velocity: a,
 				acceleration: o,
 				sampled: s,
-				elapsed: c
+				elapsed: c,
+				last: l
 			};
 			return () => {
-				e(), {position: i, velocity: a, acceleration: o, sampled: s, elapsed: c} = t;
+				e(), {position: i, velocity: a, acceleration: o, sampled: s, elapsed: c, last: l} = t;
 			};
 		},
 		get sx() {
@@ -2364,23 +2372,23 @@ function uc() {
 	};
 }
 // src/motion/lift.ts
-var dc = {
+var el = {
 	response: .25,
 	dampingRatio: 1,
 	impulse: 0
-}, el = {
+}, tl = {
 	response: .27,
 	dampingRatio: .625,
 	impulse: .032
-}, tl = {
+}, nl = {
 	response: .5,
 	dampingRatio: .7,
 	impulse: .016
-}, nl = {
+}, rl = {
 	response: .4,
 	dampingRatio: 1,
 	impulse: 0
-}, rl = {
+}, il = {
 	slider: {
 		duration: 150,
 		ease: (e) => e * (2 - e)
@@ -2390,14 +2398,14 @@ var dc = {
 		ease: (e) => e * e * (3 - 2 * e)
 	}
 };
-function il(e, t, n) {
+function al(e, t, n) {
 	let r = (t - e.target) * (2 * Math.PI / n.response) ** 2 * n.impulse;
 	p(e, t, n, e.velocity + r);
 }
-function al(e) {
+function ol(e) {
 	let t = j(), n = j(), r = 0, i = 0, a = null, o = null, s = (e) => {
 		if (!o) return 0;
-		let { duration: t, ease: n } = rl[o.curve];
+		let { duration: t, ease: n } = il[o.curve];
 		return o.from + (o.to - o.from) * n(C((e - o.start) / t, 0, 1));
 	};
 	function c(e, i, c) {
@@ -2408,18 +2416,18 @@ function al(e) {
 			start: c
 		}, a = null, r = Math.max(r, c), d(n, i), d(t, i);
 	}
-	let l = () => !!o && r < o.start + rl[o.curve].duration;
+	let l = () => !!o && r < o.start + il[o.curve].duration;
 	function u(e) {
 		let i = Math.max(0, e - r) / 1e3;
 		g(t, i), g(n, i), r = Math.max(r, e);
 	}
 	function f(i) {
-		o ? r = Math.max(r, i) : (a !== null && i >= a && (u(a), a = null, il(t, 0, e ? tl : dc), il(n, 0, nl)), u(i));
+		o ? r = Math.max(r, i) : (a !== null && i >= a && (u(a), a = null, al(t, 0, e ? nl : el), al(n, 0, rl)), u(i));
 	}
 	return {
 		press(r, l) {
 			if (f(r), i = r, l) return c(l, 1, r);
-			o &&= (d(n, s(r)), d(t, s(r)), null), a = null, i = r, t.target !== 1 && (il(t, 1, e ? el : dc), il(n, 1, e ? el : dc));
+			o &&= (d(n, s(r)), d(t, s(r)), null), a = null, i = r, t.target !== 1 && (al(t, 1, e ? tl : el), al(n, 1, e ? tl : el));
 		},
 		release(e, n = !1) {
 			if (o) return c(o.curve, 0, e);
@@ -2458,8 +2466,8 @@ function al(e) {
 	};
 }
 // src/motion/lens.ts
-function ol(e, t, n = {}) {
-	let r = e, i = () => n.reducedMotion?.() ?? !1, a = n.profile === "segmented", o = al(!1), s = uc(), c = Z(n);
+function sl(e, t, n = {}) {
+	let r = e, i = () => n.reducedMotion?.() ?? !1, a = n.profile === "segmented", o = ol(!1), s = dc(), c = Z(n);
 	c.size(r.bar.width, r.bar.height);
 	let l = a ? 24 : 16, u = (e) => {
 		let t = r.segments[C(e, 0, Math.max(0, r.segments.length - 1))];
@@ -2637,12 +2645,12 @@ function ol(e, t, n = {}) {
 		}
 	};
 }
-function sl(e, t) {
+function cl(e, t) {
 	let n = t.bar === "capsule" ? w("capsule", e.bar) : h(v(w(t.bar, t.restBar), Math.min(e.bar.width, e.bar.height) / Math.max(1, Math.min(t.restBar.width, t.restBar.height))), e.bar), r = [D("body", e.bar, n, {
 		light: t.tabBar ? 0 : e.barLight,
 		selectionColor: t.selectionColor
 	})];
-	return e.hoverPill && e.hoverAlpha > .001 && r.push(D("pill", e.hoverPill, ll(e.bar, e.hoverPill, n, t.segment), { alpha: e.hoverAlpha * ec.ink })), e.pillAlpha > .001 && r.push(D("pill", e.pill, ll(e.bar, e.pill, n, t.segment), { alpha: e.pillAlpha })), e.lensAlpha > .001 && r.push(D("lens", e.lens, w("capsule", e.lens), {
+	return e.hoverPill && e.hoverAlpha > .001 && r.push(D("pill", e.hoverPill, ul(e.bar, e.hoverPill, n, t.segment), { alpha: e.hoverAlpha * ec.ink })), e.pillAlpha > .001 && r.push(D("pill", e.pill, ul(e.bar, e.pill, n, t.segment), { alpha: e.pillAlpha })), e.lensAlpha > .001 && r.push(D("lens", e.lens, w("capsule", e.lens), {
 		alpha: e.lensAlpha,
 		lift: e.lift,
 		expansion: e.expansion,
@@ -2650,14 +2658,14 @@ function sl(e, t) {
 		selectionLens: t.tabBar ? "tab" : "segment"
 	})), r;
 }
-function cl(e) {
+function ll(e) {
 	return e.lensAlpha <= .001 ? [] : [D("slider", e.lens, w("capsule", e.lens), {
 		alpha: e.lensAlpha,
 		lift: e.lift,
 		selectionLens: "segment"
 	})];
 }
-function ll(e, t, n, r) {
+function ul(e, t, n, r) {
 	if (r !== null) return w(r, t);
 	let i = Math.max(0, Math.min(t.y - e.y, e.y + e.height - t.y - t.height)), a = Math.min(t.width, t.height) / 2;
 	return [
@@ -2667,7 +2675,7 @@ function ll(e, t, n, r) {
 		Math.min(a, Math.max(0, n[3] - i))
 	];
 }
-function ul(e, t) {
+function dl(e, t) {
 	let n = Math.max(0, ...e.segments.map((e) => e.height)), r = e.bar, i = t === "tabBar", a = n + 16, o = Math.max(0, ...e.segments.map((e) => e.width)) + (i ? 16 : 24), s = Math.max((a * 1.4 - r.height) / 2, o * .26 + 12);
 	return {
 		lensHeight: Math.ceil(a),
@@ -2675,7 +2683,7 @@ function ul(e, t) {
 	};
 }
 // src/motion/highlight.ts
-function dl(e = {}) {
+function eu(e = {}) {
 	let t = j(), n = j(), r = j(), i = j(), a = j(0), o = [
 		t,
 		n,
@@ -2728,19 +2736,19 @@ function dl(e = {}) {
 		}
 	};
 }
-var eu = (e, t, n = null, r = null) => {
+var tu = (e, t, n = null, r = null) => {
 	if (e.alpha <= .001) return [];
 	let i = w(t, e.rect), a = r ? f(e.rect, r.size, r.radii, i) : i;
 	return [D("pill", e.rect, a, {
 		alpha: e.alpha,
 		tint: n
 	})];
-}, tu = {
+}, nu = {
 	width: 37,
 	height: 24
 };
-function nu(e = {}) {
-	let t = al(!0), n = uc(), r = !1;
+function ru(e = {}) {
+	let t = ol(!0), n = dc(), r = !1;
 	return {
 		get pressed() {
 			return r;
@@ -2757,7 +2765,7 @@ function nu(e = {}) {
 		release(e) {
 			r && (r = !1, t.release(e));
 		},
-		advance(i, a, o, s = tu) {
+		advance(i, a, o, s = nu) {
 			let c = e.reducedMotion?.() ?? !1;
 			if (c ? t.reset(r) : t.advance(a), c || !t.raised && !t.moving) n.reset();
 			else {
@@ -2776,7 +2784,7 @@ function nu(e = {}) {
 		}
 	};
 }
-function ru(e, t, n = !1, r = "switch") {
+function iu(e, t, n = !1, r = "switch") {
 	let i = n ? e.height : e.width, a = n ? e.width : e.height, o = t.lensOffset ?? 0, c = t.expansion ?? t.progress, l = (r === "slider" ? .275 : 10.5 / 37) * i * c, u = (r === "slider" ? .275 : 43 / 144) * a * c, d = n ? {
 		x: -u,
 		y: o - l,
@@ -2790,9 +2798,9 @@ function ru(e, t, n = !1, r = "switch") {
 	}, f = 1 + t.stretch, p = t.crossScale ?? 1 / f;
 	return n ? s(d, p, f) : s(d, f, p);
 }
-function iu(e, t, n = !1, r = "switch") {
+function au(e, t, n = !1, r = "switch") {
 	if (t.progress <= .001) return [];
-	let i = ru(e, t, n, r);
+	let i = iu(e, t, n, r);
 	return [D(r === "slider" ? "slider" : "thumb", i, w("capsule", i), {
 		alpha: Math.min(1, t.clarity ?? t.progress),
 		lift: t.clarity ?? t.progress,
@@ -2800,12 +2808,12 @@ function iu(e, t, n = !1, r = "switch") {
 	})];
 }
 // src/motion/switch.ts
-function au(e, t = {}) {
+function ou(e, t = {}) {
 	let n = {
 		width: 0,
 		travel: 0,
 		rtl: !1
-	}, r = e, i = j(+!!e), a = nu(t), o = j(Number(e)), s = null, c = () => t.reducedMotion?.() ?? !1, l = 0;
+	}, r = e, i = j(+!!e), a = ru(t), o = j(Number(e)), s = null, c = () => t.reducedMotion?.() ?? !1, l = 0;
 	function u(e, t = !1) {
 		if (i.target !== e && (l += 1), c()) d(i, e);
 		else if (i.target !== e) {
@@ -2878,8 +2886,8 @@ function au(e, t = {}) {
 	};
 }
 // src/motion/slider.ts
-function ou(e = {}) {
-	let t = nu({
+function su(e = {}) {
+	let t = ru({
 		...e,
 		kind: "slider"
 	}), n = j(), r = 1, i = !1, a = X.follow, o = !1, s = 1e400, c = !1, l = !1, u = null, f = 0, m = !1, h = !1, v = !1, y = cc();
@@ -2940,4 +2948,4 @@ function ou(e = {}) {
 		}
 	};
 }
-export { nc as _, iu as a, si as b, ol as c, cl as d, Z as f, X as g, ds as h, ru as i, ul as l, Q as m, au as n, dl as o, ic as p, nu as r, eu as s, ou as t, sl as u, ss as v, ir as x, os as y };
+export { nc as _, au as a, si as b, sl as c, ll as d, Z as f, X as g, ds as h, iu as i, dl as l, Q as m, ou as n, eu as o, ic as p, ru as r, tu as s, su as t, cl as u, ss as v, ir as x, os as y };

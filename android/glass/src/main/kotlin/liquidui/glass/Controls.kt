@@ -183,11 +183,12 @@ fun GlassSlider(
                 runner.frame
                 val w = size.width / density
                 m.width = w - 37.0
-                val pull = m.pull.value
+                // As far as Apple's line was filmed to give: 0.7 pt at the pulled end, 0.4 at the other.
+                val pull = m.pull.value * 0.06
                 // Past an end the whole line leans that way and thins a little.
-                val left = if (pull < 0) pull else pull * 0.27
-                val right = w + if (pull > 0) pull else pull * 0.27
-                val thick = 6 * (1 - 0.02 * abs(pull))
+                val left = if (pull < 0) pull else pull / 2
+                val right = w + if (pull > 0) pull else pull / 2
+                val thick = 6 * (1 - 0.095 * abs(pull))
                 val x = m.x.value * m.width + pull
                 val line: DrawScope.() -> Unit = {
                     val y = size.height / 2

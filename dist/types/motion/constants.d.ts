@@ -60,9 +60,9 @@ export declare const slider: {
         readonly response: 0.3;
     };
     readonly pullLimit: 12;
-    readonly trackSqueeze: number;
-    readonly stretch: 0.73;
-    readonly drift: 0.77;
+    readonly trackSqueeze: 0.068;
+    readonly stretch: 0.03;
+    readonly drift: 0.045;
     readonly projection: 0.099;
     readonly minimumProjection: 10;
 };

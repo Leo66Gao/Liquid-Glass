@@ -9,8 +9,10 @@
 - A vertical swipe that starts on a tab bar, segmented control, switch, slider or page control scrolls the page and
   changes nothing. It did nothing, or moved the control. Slanted and held drags are still the control's, and bars
   fixed to the window keep every touch.
-- Outside Safari on iPhone, a slider pulled past its end stretches smoothly. The line jumped by whole pixels and broke at
-  the edge of the lens.
+- A slider pulled past its end keeps its line almost as it was, as Apple's does: 5.6 px thick instead of 2.9. It also
+  no longer jumps by whole pixels or breaks at the edge of the lens. On the web and Android.
+- A tab bar's bubble dragged fast, far or on a phone that drops frames no longer turns long and flat. It stretches
+  much the same at every frame rate, and less at most. On the web and Android.
 - A sticky sidebar or header no longer makes all glass on the page redraw while it scrolls. On the docs' front page
   that is about 60% less work for the glass and the graphics process.
 

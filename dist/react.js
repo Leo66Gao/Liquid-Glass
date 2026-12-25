@@ -1,6 +1,6 @@
 "use client";
 import { Children as e, cloneElement as t, createContext as n, createElement as r, isValidElement as i, useCallback as a, useContext as o, useEffect as s, useId as c, useInsertionEffect as l, useLayoutEffect as u, useMemo as d, useRef as f, useState as p, useSyncExternalStore as m } from "react";
-import { F as h, H as g, I as _, L as v, M as y, N as b, O as x, _ as S, a as C, b as w, d as T, i as E, j as D, k as O, n as k, o as A, p as j, r as M, s as N, t as P, y as F, z as I } from "./range-DVfezOyx.js";
+import { F as h, H as g, I as _, L as v, M as y, N as b, O as x, _ as S, a as C, b as w, d as T, i as E, j as D, k as O, n as k, o as A, p as j, r as M, s as N, t as P, y as F, z as I } from "./range-CQx4vfsp.js";
 import { Fragment as L, jsx as R, jsxs as z } from "react/jsx-runtime";
 import { createPortal as B } from "react-dom";
 // src/react/haptics.ts
@@ -311,9 +311,9 @@ function gt(e) {
 }
 // src/react/scene.tsx
 var _t = null, en = null, tn = () => _t ??= Promise.all([
-	import("./engine-CDB3yXmI.js"),
+	import("./engine-DorBrKeK.js"),
 	import("./client-KDtCcpX8.js").then((e) => (e.warmRenderWorker(), e)),
-	import("./capture-BkLNRghB.js")
+	import("./capture-BzZtJuiC.js")
 ]).then(([e, t, n]) => (e.primeEngineModules(t.createRenderClient, n.createCapture), en = e), (e) => {
 	throw _t = null, e;
 }), nn = () => {

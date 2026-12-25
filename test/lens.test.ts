@@ -466,3 +466,30 @@ for (const profile of ["tabBar", "segmented"] as const) {
     }
   });
 }
+
+test("a fast drag from the middle to the edge stretches alike at every frame rate, dropped frames too", () => {
+  const at: LensLayout = {
+    bar: { x: 0, y: 0, width: 348, height: 62 },
+    segments: [0, 1, 2, 3].map((i) => ({ x: 8 + i * 83, y: 4, width: 83, height: 54 })),
+    dpr: 3,
+  };
+  const widest = (gap: (frame: number) => number) => {
+    const machine = createLensMachine(at, 1, { profile: "tabBar" });
+    machine.press(1, { x: 132, y: 30 }, 0);
+    let now = 0;
+    let most = 0;
+    for (let i = 0; now < 900; i += 1) {
+      now += gap(i);
+      machine.move({ x: 132 + 260 * Math.min(1, Math.max(0, (now - 260) / 200)), y: 30 }, now);
+      const { lens, lift } = machine.advance(gap(i) / 1000, now);
+      if (lift > 0.9) most = Math.max(most, lens.width / lens.height);
+    }
+    return most;
+  };
+  const smooth = widest(() => 1000 / 120);
+  expect(smooth).toBeGreaterThan(1.5);
+  for (const gap of [() => 1000 / 60, () => 1000 / 30, (i: number) => (i % 4 === 3 ? 45 : 1000 / 60)]) {
+    expect(widest(gap)).toBeLessThan(2);
+    expect(Math.abs(widest(gap) - smooth)).toBeLessThan(0.2);
+  }
+});

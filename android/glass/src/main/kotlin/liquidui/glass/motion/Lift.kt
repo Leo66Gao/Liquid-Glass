@@ -4,6 +4,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.tanh
 
 private class Push(response: Double, damping: Double, val impulse: Double) { val spec = SpringSpec(response, damping) }
@@ -71,6 +72,7 @@ internal class Deform {
     private var acceleration = 0.0
     private var sampled = false
     private var elapsed = 0.0
+    private var last = Double.NaN
 
     val sx get() = width.value
     val sy get() = height.value
@@ -78,17 +80,30 @@ internal class Deform {
     val moving get() = width.active || height.active || drift.active
 
     fun reset() {
-        position = Double.NaN; sampled = false; velocity = 0.0; acceleration = 0.0; elapsed = 0.0
+        position = Double.NaN; last = Double.NaN; sampled = false; velocity = 0.0; acceleration = 0.0; elapsed = 0.0
         width.snap(1.0); height.snap(1.0); drift.snap(0.0)
     }
 
+    /** Past its limits it gives only a little more. */
     private fun soft(x: Double, low: Double, high: Double): Double {
         val edge = x.coerceIn(low, max(low, high))
-        val tail = (high - low) / 3
+        val tail = (high - low) / 10
         return if (tail > 0) edge + tail * tanh(0.55 * (x - edge) / tail) else edge
     }
 
+    /**
+     * A phone that drops frames reports the same drag in fewer, longer steps. Taken as they come they
+     * read as jolts, and the lens stretched far more than the finger's speed called for. So the filter
+     * always runs at its own pace, 120 times a second.
+     */
     fun advance(dt: Double, x: Double, w: Double, h: Double) {
+        val from = if (last.isNaN()) x else last
+        last = x
+        val steps = max(1, (dt * 120).roundToInt())
+        for (i in 1..steps) advanceOne(dt / steps, from + (x - from) * i / steps, w, h)
+    }
+
+    private fun advanceOne(dt: Double, x: Double, w: Double, h: Double) {
         if (w <= 0 || h <= 0) return reset()
         elapsed += dt
         val drawn = x + drift.value * width.value

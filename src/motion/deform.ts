@@ -3,11 +3,15 @@ import { createSpring, saveSprings, springSet, springTo, stepSpring } from "../c
 
 // UiUi FlexInteraction (LiquidLens variant). The velocity filter differentiates
 // successive samples of the drawn centre, including the previous frame's drift.
+/** Past its limits it gives only a little more. */
 function softLimit(x: number, low: number, high: number) {
   const edge = clamp(x, low, high);
-  const tail = (high - low) / 3;
+  const tail = (high - low) / 10;
   return tail > 0 ? edge + tail * Math.tanh((0.55 * (x - edge)) / tail) : edge;
 }
+
+/** The filter's own pace, s. Frames that come later are gone through in steps of this. */
+const STEP = 1 / 120;
 
 export function createDeform() {
   const width = createSpring(1);
@@ -19,9 +23,10 @@ export function createDeform() {
   let acceleration = 0;
   let sampled = false;
   let elapsed = 0;
+  let last: number | null = null;
 
   function reset() {
-    position = null;
+    position = last = null;
     sampled = false;
     velocity = acceleration = elapsed = 0;
     springSet(width, 1);
@@ -29,7 +34,18 @@ export function createDeform() {
     springSet(drift, 0);
   }
 
+  /**
+   * A phone that drops frames reports the same drag in fewer, longer steps. Taken as they come they
+   * read as jolts, and the lens stretched far more than the finger's speed called for.
+   */
   function advance(dt: number, x: number, w: number, h: number) {
+    const from = last ?? x;
+    last = x;
+    const steps = Math.max(1, Math.round(dt / STEP));
+    for (let i = 1; i <= steps; i += 1) advanceOne(dt / steps, from + ((x - from) * i) / steps, w, h);
+  }
+
+  function advanceOne(dt: number, x: number, w: number, h: number) {
     if (w <= 0 || h <= 0) return reset();
     elapsed += dt;
     const drawn = x + drift.value * width.value;
@@ -74,10 +90,10 @@ export function createDeform() {
     reset,
     save() {
       const springs = saveSprings(channels);
-      const before = { position, velocity, acceleration, sampled, elapsed };
+      const before = { position, velocity, acceleration, sampled, elapsed, last };
       return () => {
         springs();
-        ({ position, velocity, acceleration, sampled, elapsed } = before);
+        ({ position, velocity, acceleration, sampled, elapsed, last } = before);
       };
     },
     get sx() {
