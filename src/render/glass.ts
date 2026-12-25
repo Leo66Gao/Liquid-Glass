@@ -118,17 +118,35 @@ export function arrangeShapes(surface: SurfaceFrame): ShapeSet {
   const merge = shapes.map((shape, index) => {
     const first = index < bodyEnd ? 0 : index < lensEnd ? bodyEnd : lensEnd;
     let radius = 0;
+    // What it overlaps in a container says how much it melts: one further off, reached across
+    // that, would make the joint stand out.
+    let overlapping = -1;
     for (let other = first; other < index; other += 1) {
       const before = shapes[other];
-      if (before) radius = Math.max(radius, mergeRadius(before, shape));
+      if (!before) continue;
+      const melt = mergeRadius(before, shape);
+      radius = Math.max(radius, melt);
+      if (shape.containerSpacing !== undefined && before.containerSpacing !== undefined && gapOf(before, shape) < 0)
+        overlapping = Math.max(overlapping, melt);
     }
-    return radius;
+    return overlapping < 0 ? radius : overlapping;
   });
   return { shapes, bodyEnd, lensEnd, merge };
 }
 
 function visible(shape: Shape): boolean {
   return shape.alpha > 0 && shape.rect.width > 0 && shape.rect.height > 0;
+}
+
+/** The room between two shapes, CSS px; less than 0 where they overlap. */
+function gapOf(a: Shape, b: Shape): number {
+  const dx =
+    Math.abs(a.rect.x + a.rect.width / 2 - (b.rect.x + b.rect.width / 2)) -
+    (a.rect.width + b.rect.width) / 2;
+  const dy =
+    Math.abs(a.rect.y + a.rect.height / 2 - (b.rect.y + b.rect.height / 2)) -
+    (a.rect.height + b.rect.height) / 2;
+  return Math.max(dx, dy);
 }
 
 /**
@@ -140,13 +158,7 @@ function mergeRadius(a: Shape, b: Shape): number {
   const largest = Math.min(a.merge, b.merge, MERGE_MAX_RADIUS * 4);
   if (largest <= 0) return 0;
   const start = (MERGE_START_GAP * largest) / MERGE_MAX_RADIUS;
-  const dx =
-    Math.abs(a.rect.x + a.rect.width / 2 - (b.rect.x + b.rect.width / 2)) -
-    (a.rect.width + b.rect.width) / 2;
-  const dy =
-    Math.abs(a.rect.y + a.rect.height / 2 - (b.rect.y + b.rect.height / 2)) -
-    (a.rect.height + b.rect.height) / 2;
-  const gap = Math.max(dx, dy);
+  const gap = gapOf(a, b);
   if (a.containerSpacing !== undefined && b.containerSpacing !== undefined) {
     // AppKit 64pt discs separate at half the container spacing. At contact
     // the neck grows more slowly than a constant-radius smooth minimum.
@@ -159,7 +171,14 @@ function mergeRadius(a: Shape, b: Shape): number {
     }
     const diameter = Math.min(a.rect.width, a.rect.height, b.rect.width, b.rect.height);
     const threshold = Math.min(spacing, 2 * Math.max(0, gap));
-    return threshold + (spacing - threshold) * diameter / (diameter + 0.8 * spacing);
+    const radius = threshold + (spacing - threshold) * diameter / (diameter + 0.8 * spacing);
+    if (gap >= 0) return radius;
+    // Overlapping, they fill the dent between their round ends and no more, or the neck would
+    // stand out past both: at the dent's middle the smooth minimum adds a quarter of the radius.
+    const corner = Math.min(...a.radii, ...b.radii);
+    const dent = (by: number) => Math.hypot(Math.max(0, corner - by / 2), corner) - corner;
+    if (corner <= 0) return radius;
+    return Math.min(radius, Math.max(4, radius / dent(0)) * dent(-gap));
   }
   if (a.taperMerge && b.taperMerge && gap > 0) {
     // At the midpoint the smooth minimum is gap/2 - radius/4. The bridge

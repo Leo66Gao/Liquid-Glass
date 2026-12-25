@@ -5,12 +5,12 @@ export default function Group() {
   const [gap, setGap] = useState(6);
   return (
     <div style={{ display: "grid", gap: 40, justifyItems: "center" }}>
-      <GlassGroup spacing={40} style={{ display: "flex", gap }}>
+      <GlassGroup spacing={40} style={{ display: "flex" }}>
         <GlassButton>Cut</GlassButton>
-        <GlassButton>Copy</GlassButton>
-        <GlassButton>Paste</GlassButton>
+        <GlassButton style={{ marginLeft: gap }}>Copy</GlassButton>
+        <GlassButton style={{ marginLeft: gap }}>Paste</GlassButton>
       </GlassGroup>
-      <GlassSlider aria-label="Distance" min={0} max={60} value={gap} onValueChange={setGap} style={{ width: 240 }} />
+      <GlassSlider aria-label="Distance" min={-10} max={60} value={gap} onValueChange={setGap} style={{ width: 240 }} />
     </div>
   );
 }

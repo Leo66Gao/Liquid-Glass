@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pieces of a `GlassGroup` that overlap join in a straight line instead of bulging at the joints.
 - A `GlassGroup`'s labels stay exactly on their glass while the pieces move: the page now shows the group's picture and moves its labels in the same step.
 - Controls that draw their labels in the glass no longer vanish for a frame as they appear.
 - Opening a menu on a phone draws about a quarter of the pixels: large frosted panels are drawn at 2x while they move, and a panel that has arrived is no longer drawn again.

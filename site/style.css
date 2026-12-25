@@ -399,14 +399,16 @@ pre {
 .hero {
   display: grid;
   gap: 20px;
-  justify-items: center;
+  width: min(400px, 100%);
+}
+.hero [data-lg-tabbar] {
+  width: 100%;
 }
 .hero .bright {
   display: flex;
   gap: 14px;
   align-items: center;
   box-sizing: border-box;
-  width: min(320px, 100%);
   height: 56px;
   padding: 0 20px;
 }

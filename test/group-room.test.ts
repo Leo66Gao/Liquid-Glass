@@ -1,4 +1,6 @@
 import { expect, test } from "vite-plus/test";
+import type { Shape, SurfaceFrame } from "../src/protocol";
+import { arrangeShapes } from "../src/render/glass";
 import { samePlaces } from "../src/react/group";
 import { deliveredBox, keepRoom, type KeptRoom } from "../src/scene/surface";
 
@@ -39,4 +41,20 @@ test("a group is at rest once the picture shows its members where they are", () 
   expect(samePlaces(at(20, 90), at(20, 90))).toBe(true);
   expect(samePlaces(at(10, 100), at(20, 90))).toBe(false);
   expect(samePlaces(at(20, 90), at(20))).toBe(false);
+});
+
+test("overlapping capsules join straight, without standing out at the joint", () => {
+  for (const height of [28, 44])
+    for (const overlap of [0, 4, 10, 16, 24]) {
+      const r = height / 2;
+      const piece = (x: number) =>
+        ({ role: "body", rect: { x, y: 0, width: 60, height }, radii: [r, r, r, r], alpha: 1, merge: 96, containerSpacing: 40, lift: 0, magnify: 1, tint: null, light: 0 }) as Shape;
+      const set = arrangeShapes({ shapes: [piece(0), piece(60 - overlap), piece(120 - 2 * overlap)] } as unknown as SurfaceFrame);
+      const dent = Math.hypot(r - overlap / 2, r) - r;
+      for (const merge of set.merge.slice(1)) {
+        const past = merge / 4 - dent;
+        expect(past).toBeLessThan(1e-6);
+        if (overlap >= 10) expect(past).toBeGreaterThan(-0.05);
+      }
+    }
 });

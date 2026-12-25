@@ -21,7 +21,7 @@ export const SECTIONS: readonly { readonly title: string; readonly pages: readon
         notes: ["It uses the element's own font. Large and heavy works best.", "It is clear glass unless you set `material`. Over a busy photo, a white `tint` makes it easier to read.", "It is still real text: screen readers, copying and page search all work."],
         props: ["GlassTextOwnProps"] },
       { id: "group", title: "Group", photo: "cove", about: "Pieces of glass that melt together when they come close.",
-        notes: ["Round pieces join at about half the `spacing`, as on macOS and iOS.", "The whole group is drawn at once, so it also costs less than separate pieces."],
+        notes: ["Round pieces join at about half the `spacing`, as on macOS and iOS.", "Capsules that only touch keep a small dent between them. Overlap them for one straight shape: 10 px is enough for buttons.", "The whole group is drawn at once, so it also costs less than separate pieces."],
         props: ["GlassGroupProps"] },
       { id: "morph", title: "Morph", photo: "summit", about: "One piece of glass that splits into several, and back.",
         notes: ["The room for the open layout is kept, so nothing around it moves.", "Set `gap` above `spacing` to keep the pieces apart once they are out."],
