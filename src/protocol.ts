@@ -346,7 +346,8 @@ export type PageMessage =
       readonly telemetry: boolean;
       readonly epoch?: number;
     }
-  | { readonly type: "attach"; readonly surface: number; readonly canvas: OffscreenCanvas }
+  /** Without a `canvas` its pictures are sent back, and the page shows them (see `Picture`). */
+  | { readonly type: "attach"; readonly surface: number; readonly canvas?: OffscreenCanvas }
   | { readonly type: "detach"; readonly surface: number }
   | { readonly type: "display"; readonly patch: DisplayListPatch }
   | FrameUpdate
@@ -378,6 +379,16 @@ export interface BackdropReading {
   readonly detail: number;
 }
 
+/**
+ * What a surface shows from this frame on. A canvas the worker draws into reaches the screen on
+ * its own time, a frame before or after what the page moved for it. A group's labels move apart,
+ * each on its own glass, so the page shows its picture itself, together with them.
+ */
+export interface Picture {
+  readonly surface: number;
+  readonly image: ImageBitmap;
+}
+
 export type WorkerMessage =
   | { readonly type: "lost"; readonly epoch?: number }
   | { readonly type: "ready"; readonly epoch?: number }
@@ -391,6 +402,7 @@ export type WorkerMessage =
       readonly sequence: number;
       readonly at: number;
       readonly redrawn?: readonly number[];
+      readonly pictures?: readonly Picture[];
       readonly epoch?: number;
     }
   | { readonly type: "telemetry"; readonly counters: TelemetryCounters; readonly epoch?: number }

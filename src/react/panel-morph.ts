@@ -85,6 +85,14 @@ const isOpen = (state: Morph) =>
   Math.abs(state.kick.value) < 0.0003 &&
   Math.abs(state.round.value) < 0.001;
 
+const sixteenth = (value: number) => Math.round(value * 16) / 16;
+/** To the 16th of a px. */
+const settled = ({ x, y, width, height }: Rect): Rect => {
+  const left = sixteenth(x);
+  const top = sixteenth(y);
+  return { x: left, y: top, width: sixteenth(x + width) - left, height: sixteenth(y + height) - top };
+};
+
 /** Whether the content is where it rests, near enough to take its transform off. */
 const isStill = (view: MorphView) =>
   Math.abs(view.contentScale - 1) < 0.0005 &&
@@ -259,10 +267,16 @@ export function animatePanelMorph({
     const view = viewOf(at, glass ? pressBodies.get(trigger) : undefined);
     const buttonTint =
       !popupTint?.current && trigger.hasAttribute("data-invalid") ? INVALID_SELECT_TINT : null;
+    const both = glass && view.buttonScale > 0.01;
+    // Alone the panel has nothing to melt into, and settles in steps too small to see. Every change
+    // draws all of it again, so what can't be seen isn't one.
+    const alone = opening && !both;
+    const panel = alone ? settled(view.panel) : view.panel;
+    const corner = alone ? sixteenth(view.corner) : view.corner;
     const shapes = [
-      menuBody(view.panel, view.corner, view.merge, glass ? 1 : Math.min(1, view.grown / 0.35)),
+      menuBody(panel, corner, both ? view.merge : 0, glass ? 1 : Math.min(1, view.grown / 0.35)),
     ];
-    if (glass && view.buttonScale > 0.01)
+    if (both)
       shapes.push(menuBody(view.button, Infinity, view.merge, 1, buttonTint));
     surface?.setShapes(shapes, "morph");
     const playing = ios && scene && surface && !instant && !final;

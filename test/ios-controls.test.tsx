@@ -84,6 +84,7 @@ function controls(children: ReactNode, controllers = true, reducedMotion = true)
       }
     },
     frameOf: () => frames,
+    onShown: () => () => {},
     addSurface(element) {
       return {
         id: 1,

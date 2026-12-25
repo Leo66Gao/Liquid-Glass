@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { pictureShift, samePlaces } from "../src/react/group";
+import { samePlaces } from "../src/react/group";
 import { deliveredBox, keepRoom, type KeptRoom } from "../src/scene/surface";
 
 const view = { width: 1280, height: 800 };
@@ -34,19 +34,9 @@ test("a cropped canvas isn't taken for one that waits for its first picture", ()
   expect(deliveredBox(canvas, boxes, 9, 2, { width: 1408, height: 392 })).toBe(-1);
 });
 
-test("the picture goes along with the middle of what its members moved", () => {
-  const at = (...xs: number[]) => new Map(xs.map((x, id) => [id, { x, y: 10 }]));
-  expect(pictureShift(at(20, 90, 160), at(20, 84, 148))).toEqual({ x: 6, y: 0 });
-  expect(pictureShift(at(20, 90), at(20, 90))).toEqual({ x: 0, y: 0 });
-  // A member that just came has nowhere it was.
-  expect(pictureShift(at(20), new Map())).toEqual({ x: 0, y: 0 });
-});
-
 test("a group is at rest once the picture shows its members where they are", () => {
   const at = (...xs: number[]) => new Map(xs.map((x, id) => [id, { x, y: 10 }]));
   expect(samePlaces(at(20, 90), at(20, 90))).toBe(true);
-  // Members that moved apart evenly need no shift, but the picture is still an old one.
-  expect(pictureShift(at(10, 100), at(20, 90))).toEqual({ x: 0, y: 0 });
   expect(samePlaces(at(10, 100), at(20, 90))).toBe(false);
   expect(samePlaces(at(20, 90), at(20))).toBe(false);
 });

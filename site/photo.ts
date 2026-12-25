@@ -26,11 +26,11 @@ export const photoSources = (id: PhotoId) => [
   { media: "(max-resolution: 2dppx)", srcSet: files[id].wide, type: "image/avif" },
 ];
 
-const fetched = new Set<PhotoId>();
-/** Load the photo as a page would show it. */
-export function fetchPhoto(id: PhotoId): void {
-  if (fetched.has(id)) return;
-  fetched.add(id);
+const fetched = new Map<PhotoId, Promise<void>>();
+/** Load the photo as a page would show it. Resolves once it can be shown, or can't be loaded. */
+export function fetchPhoto(id: PhotoId): Promise<void> {
+  const before = fetched.get(id);
+  if (before) return before;
   const picture = document.createElement("picture");
   for (const { media, srcSet, type } of photoSources(id)) {
     const source = document.createElement("source");
@@ -42,4 +42,7 @@ export function fetchPhoto(id: PhotoId): void {
   const image = new Image();
   picture.append(image);
   image.src = photoSrc(id);
+  const ready = image.decode().catch(() => {});
+  fetched.set(id, ready);
+  return ready;
 }

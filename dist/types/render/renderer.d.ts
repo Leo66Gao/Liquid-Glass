@@ -1,4 +1,4 @@
-import type { BackdropReading, PreparedMotion, DisplayListPatch, FrameMessage, FrameUpdate, SurfaceFrame } from "../protocol";
+import type { Picture, BackdropReading, PreparedMotion, DisplayListPatch, FrameMessage, FrameUpdate, SurfaceFrame } from "../protocol";
 import { Atlas } from "./atlas";
 import { DisplayList } from "./display-list";
 import { type GL } from "./gl";
@@ -91,7 +91,7 @@ export declare class Renderer {
     get startPending(): boolean;
     /** Whether background links can be watched (see `warm`), so warming never holds the worker. */
     get linksInBackground(): boolean;
-    attach(id: number, canvas: OffscreenCanvas): void;
+    attach(id: number, canvas?: OffscreenCanvas): void;
     /**
      * Give a placeholder of `area` device px its context, if it has none yet.
      *
@@ -129,6 +129,8 @@ export declare class Renderer {
     private hashItems;
     /** Show what the last frame drew, all of it at once. Returns ms spent. */
     present(): number;
+    /** Pictures for the page that changed since the last call. */
+    outgoing(): Picture[];
     /** Never show what the last frame drew. */
     private discard;
     private draw;

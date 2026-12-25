@@ -9,6 +9,7 @@ import {
   SurfaceContext,
   rectIn,
   useGlassSurface,
+  useIsomorphicLayoutEffect,
   useMergedRef,
   useSurfaceMotion,
 } from "./hooks";
@@ -75,6 +76,10 @@ interface Member {
   style: CSSStyleDeclaration | null;
   radiiKey: string;
   radii: Radii | null;
+  /** How far it is held from its own place, to stay on its glass (see `follow`), px. */
+  held: Point;
+  /** The `translate` that holds it. */
+  heldAs: string;
 }
 
 /** A member's size now: the same object while it doesn't change. */
@@ -88,31 +93,20 @@ function sizeOf(member: Member): Member["size"] {
   return member.size;
 }
 
-/** Where each member's middle was in a frame, in the group's px. */
+type Point = { readonly x: number; readonly y: number };
+
+/** Where the group was in its page in a frame, and each member's middle in the group, px. */
 interface Places {
   readonly frame: number;
+  readonly host: Point;
   readonly at: ReadonlyMap<number, { readonly x: number; readonly y: number }>;
 }
 
-/**
- * How far to move the group's picture so it lies closest to its members. A picture shows them as
- * they were a frame ago, and while they move apart each is off by its own distance: moving the
- * picture by the middle of those leaves the farthest one half as far off.
- */
-export function pictureShift(
-  now: Places["at"],
-  then: Places["at"],
-): { readonly x: number; readonly y: number } {
-  let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
-  for (const [id, { x, y }] of now) {
-    const was = then.get(id);
-    if (!was) continue;
-    x0 = Math.min(x0, x - was.x);
-    x1 = Math.max(x1, x - was.x);
-    y0 = Math.min(y0, y - was.y);
-    y1 = Math.max(y1, y - was.y);
-  }
-  return x0 > x1 ? { x: 0, y: 0 } : { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+/** A member's box in the group where the page puts it, without what holds it to its glass. */
+function ownRect(member: Member, host: HTMLElement): Rect {
+  const rect = rectIn(member.element, host);
+  const { x, y } = member.held;
+  return x || y ? { ...rect, x: rect.x - x, y: rect.y - y } : rect;
 }
 
 /** Whether two frames have the same members in the same places. */
@@ -157,6 +151,7 @@ export function GlassGroup({
   /** Where the members are, and were in the frames since the one on screen. */
   const places = useRef(new Map<number, { x: number; y: number }>());
   const trail = useRef<Places[]>([]);
+  const container = !("data-lg-morph" in props);
   const reach = () => {
     let overhang = 0;
     let lensHeight = 0;
@@ -195,7 +190,7 @@ export function GlassGroup({
     liftable,
     adaptive,
     labelsInGlass,
-    roomy: !("data-lg-morph" in props),
+    roomy: container,
     ...reach(),
     radius: undefined,
     smoothing: undefined,
@@ -237,7 +232,7 @@ export function GlassGroup({
     for (const member of members.current.values()) {
       // A member another part draws for a while (a menu's button while it morphs) is skipped.
       if (!member.element.isConnected || member.element.hasAttribute("data-lg-hidden")) continue;
-      const at = morph ? morphRect(member.element, host) : rectIn(member.element, host);
+      const at = morph ? morphRect(member.element, host) : ownRect(member, host);
       // Morph pieces scale around their centers. Their local press shapes and radii
       // need the same transform as the DOM labels, in the group's coordinate space.
       const scale = morph ? at.width / (member.element.offsetWidth || 1) : 1;
@@ -289,7 +284,7 @@ export function GlassGroup({
     const h = host.offsetHeight;
     for (const member of members.current.values()) {
       if (!member.element.hasAttribute("data-lg-group-shaped")) continue;
-      const r = rectIn(member.element, host);
+      const r = ownRect(member, host);
       const grow = Math.max(r.width, r.height) / 3;
       past = Math.max(
         past,
@@ -326,20 +321,40 @@ export function GlassGroup({
     if (!scene || scene.controllers || !(canvas instanceof HTMLCanvasElement)) return false;
     if (host!.hasAttribute("data-lg-morph")) return false;
     const { next, shown } = scene.frameOf(host!);
+    const here = { x: host!.offsetLeft, y: host!.offsetTop };
     const frames = trail.current;
     if (frames.at(-1)?.frame === next) frames.pop();
-    frames.push({ frame: next, at: places.current });
+    frames.push({ frame: next, host: here, at: places.current });
     while (frames[1] && frames[1].frame <= shown) frames.shift();
     // Only while the picture keeps its size (see `keepRoom`): a canvas that waits for another size
     // is held in place by the scene.
     const seen = shown < 0 || canvas.style.objectFit !== "cover" ? null : frames[0]!;
-    const { x, y } = seen ? pictureShift(places.current, seen.at) : { x: 0, y: 0 };
+    // The picture shows the group as it was a frame or two ago. Hold the group and every label to
+    // that moment too, so each label stays on its own glass however far apart they move.
     const dpr = devicePixelRatio || 1;
     const whole = (value: number) => Math.round(value * dpr) / dpr;
-    const translate = whole(x) || whole(y) ? `${whole(x)}px ${whole(y)}px` : "";
-    if (canvas.style.translate !== translate) canvas.style.translate = translate;
+    const back = seen ? { x: seen.host.x - here.x, y: seen.host.y - here.y } : { x: 0, y: 0 };
+    const shift = whole(back.x) || whole(back.y) ? `${whole(back.x)}px ${whole(back.y)}px` : "";
+    if (canvas.style.translate !== shift) canvas.style.translate = shift;
+    for (const [id, now] of places.current) {
+      const was = seen?.at.get(id);
+      const x = was ? back.x + was.x - now.x : 0;
+      const y = was ? back.y + was.y - now.y : 0;
+      const member = members.current.get(id);
+      if (!member) continue;
+      const placed = `${whole(x)}px ${whole(y)}px`;
+      const translate = whole(x) || whole(y) ? placed : "";
+      // A `translate` of the app's own is left alone.
+      if (member.element.style.translate !== member.heldAs) continue;
+      if (translate !== member.heldAs) {
+        member.element.style.translate = translate;
+        // As the browser writes it, to know it again.
+        member.heldAs = member.element.style.translate;
+      }
+      member.held = { x: whole(x), y: whole(y) };
+    }
     // At rest once the picture on screen has the members where they are: then no more frames.
-    return shown >= 0 && !samePlaces(places.current, frames[0]!.at);
+    return shown >= 0 && !(samePlaces(places.current, frames[0]!.at) && !back.x && !back.y);
   }, [scene]);
 
   // Re-measure members when layout moves or a member updates its own shapes, sleeping when only
@@ -349,6 +364,11 @@ export function GlassGroup({
     "members",
     () => ({ shapes: compose(), moving: follow() }),
     "layout",
+  );
+
+  useIsomorphicLayoutEffect(
+    () => (container ? scene?.onShown(() => void (trail.current.length && follow())) : undefined),
+    [scene, container, follow],
   );
 
   const push = useCallback(() => {
@@ -368,6 +388,8 @@ export function GlassGroup({
           style: null,
           radiiKey: "",
           radii: null,
+          held: { x: 0, y: 0 },
+          heldAs: "",
         };
         members.current.set(member.id, member);
         const handle: GlassSurfaceHandle = {
@@ -400,6 +422,8 @@ export function GlassGroup({
           },
           remove() {
             members.current.delete(member.id);
+            if (member.heldAs && member.element.style.translate === member.heldAs)
+              member.element.style.translate = "";
             push();
           },
         };

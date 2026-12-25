@@ -16,6 +16,8 @@ import { contentOf, load, warm } from "./content";
 import { Backdrop, Grounds, type Ground } from "./grounds";
 import { Hero } from "./hero";
 import { PAGES, SECTIONS, type Page } from "./pages";
+import { fetchPhoto } from "./photo";
+import { relight, turn } from "./turn";
 
 const REPO = "https://github.com/Leo66Gao/Liquid-Glass";
 const INSTALL = "npm install github:Leo66Gao/Liquid-Glass";
@@ -59,35 +61,45 @@ export interface Look {
 /** The page the address asks for: "" is the overview. */
 export const readRoute = () => location.hash.replace(/^#\/?/, "");
 
-/** The page to show. Its code is loaded first: until then the last page stays. */
+/** How long the last page stays for a photo that is still on its way, ms. */
+const PHOTO_PATIENCE = 1200;
+
+/**
+ * The page to show, and the one asked for. Its code and photo are loaded first: until then the last
+ * page stays.
+ */
 function useRoute(first: string) {
   const [route, setRoute] = useState(first);
+  const [asked, setAsked] = useState(first);
   useEffect(() => {
     const show = (next: string) => {
-      setRoute(next);
-      scrollTo(0, 0);
+      void turn(() => {
+        setRoute(next);
+        scrollTo(0, 0);
+      });
     };
     const change = () => {
       const next = readRoute();
-      const wait = load(next);
-      if (!wait) show(next);
-      else
-        wait.then(
-          () => readRoute() === next && show(next),
-          // The site was published again and the old files are gone.
-          () => location.reload(),
-        );
+      setAsked(next);
+      const photo = PAGES.find(({ id }) => id === next)?.photo;
+      const late = new Promise((resolve) => setTimeout(resolve, PHOTO_PATIENCE));
+      const seen = photo && Promise.race([fetchPhoto(photo), late]);
+      Promise.all([load(next), seen]).then(
+        () => readRoute() === next && show(next),
+        // The site was published again and the old files are gone.
+        () => location.reload(),
+      );
     };
     // The address may have changed while the first page loaded.
     if (readRoute() !== first) change();
     addEventListener("hashchange", change);
     return () => removeEventListener("hashchange", change);
   }, [first]);
-  return route;
+  return { route, asked };
 }
 
 export function App({ route: firstRoute, look: firstLook }: { route: string; look: Look }) {
-  const route = useRoute(firstRoute);
+  const { route, asked } = useRoute(firstRoute);
   const [look, setLook] = useState(firstLook);
   // Each page has a photo that suits it, until the reader picks a background for all of them.
   const [ground, setGround] = useState<Ground | null>(null);
@@ -110,6 +122,12 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
     if (link) warm(link.hash.replace(/^#\/?/, ""));
   };
 
+  const change = (key: keyof Look, value: string) => {
+    const apply = () => setLook((look) => ({ ...look, [key]: value }));
+    if (key === "appearance") relight(apply);
+    else apply();
+  };
+
   const stage = (photo: Page["photo"], children: ReactNode, big = false) => (
     <>
       <div className="stage" data-big={big || undefined}>
@@ -121,7 +139,7 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
         {(Object.keys(looks) as (keyof Look)[]).map((key) => {
           const { label, ...choices } = looks[key];
           return (
-            <GlassSegmented key={key} kind="radio" aria-label={label} value={look[key]} material="regular" onValueChange={(value) => setLook({ ...look, [key]: value })}>
+            <GlassSegmented key={key} kind="radio" aria-label={label} value={look[key]} material="regular" onValueChange={(value) => change(key, value)}>
               {Object.entries(choices).map(([value, name]) => <GlassSegmentedItem key={value} value={value}>{name}</GlassSegmentedItem>)}
             </GlassSegmented>
           );
@@ -163,14 +181,14 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
       <nav aria-label="Pages">
         <a className="name" href="#/">LiquidUI</a>
         <ul>
-          <Link id="" route={route}>Overview</Link>
-          <Link id="start" route={route}>Getting started</Link>
-          <Link id="android" route={route}>Android</Link>
+          <Link id="" route={asked}>Overview</Link>
+          <Link id="start" route={asked}>Getting started</Link>
+          <Link id="android" route={asked}>Android</Link>
         </ul>
         {SECTIONS.map((section) => (
           <section key={section.title}>
             <h2>{section.title}</h2>
-            <ul>{section.pages.map(({ id, title }) => <Link key={id} id={id} route={route}>{title}</Link>)}</ul>
+            <ul>{section.pages.map(({ id, title }) => <Link key={id} id={id} route={asked}>{title}</Link>)}</ul>
           </section>
         ))}
         <ul>

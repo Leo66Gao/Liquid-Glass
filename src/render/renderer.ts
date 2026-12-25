@@ -1,4 +1,5 @@
 import type {
+  Picture,
   BackdropReading,
   BoxShadow,
   PreparedMotion,
@@ -107,6 +108,13 @@ const SETTLE_MS = 300;
  * iOS, where a handover sends the whole GL canvas, however little of it was needed.
  */
 const EASED_DPR = 2;
+/**
+ * On a phone a frosted panel of at least this many device px is drawn at `EASED_DPR` for as long
+ * as it moves, however well the GPU keeps up: a menu is open before that is known, and at full
+ * density it takes as many pixels a frame as the whole screen. What is behind it is blurred, and
+ * its labels are the page's own.
+ */
+const EASED_AREA = 600_000;
 /** The GPU is behind when a frame's work isn't done this long after it was sent, ms. */
 const LATE_MS = 24;
 /** As many more late frames than ones in time make a slow GPU, ... */
@@ -142,6 +150,8 @@ interface Slot {
   context: OffscreenCanvasRenderingContext2D | null;
   /** ... handed over whole to `direct` (see `DIRECT_AREA`). */
   direct: ImageBitmapRenderingContext | null;
+  /** Its picture is sent to the page, which shows it (see `Picture` in the protocol). */
+  readonly sent: boolean;
   /** Whether it shows a picture larger than itself (see `handOver`). */
   stretched: boolean;
   /** Hash of the inputs of what the placeholder shows (NaN: nothing); equal inputs skip drawing. */
@@ -168,6 +178,8 @@ interface Slot {
   shown: Shown | null;
   /** Last `globalCompositeOperation` written to `context`, reset when the canvas resizes. */
   compositeOp: "copy" | "source-over";
+  /** Whether a `sent` one has a picture the page hasn't been given. */
+  unsent: boolean;
 }
 
 /**
@@ -205,7 +217,7 @@ interface Copy {
 }
 
 /** What the GL canvas held at some point of a frame, and where that goes. */
-interface Picture {
+interface Snapshot {
   readonly bitmap: ImageBitmap;
   readonly copies: readonly Copy[];
 }
@@ -403,7 +415,7 @@ export class Renderer {
   private readonly frostNeed = new Map<string, Box[]>();
   private readonly frosts = new Map<string, Frost>();
   /** What the last frame drew and `present` has yet to show. */
-  private readonly pictures: Picture[] = [];
+  private readonly pictures: Snapshot[] = [];
   private readonly jobs: Job[] = [];
   private readonly sortedJobs: Job[] = [];
   private readonly textureOrder = new Map<WebGLTexture, number>();
@@ -480,10 +492,11 @@ export class Renderer {
     return this.gpu?.glass.parallel ?? false;
   }
 
-  attach(id: number, canvas: OffscreenCanvas): void {
+  attach(id: number, canvas?: OffscreenCanvas): void {
     this.detach(id);
     const slot: Slot = {
-      canvas,
+      canvas: canvas ?? new OffscreenCanvas(1, 1),
+      sent: !canvas,
       context: null,
       direct: null,
       stretched: false,
@@ -503,6 +516,7 @@ export class Renderer {
       labelSignature: "",
       shown: null,
       compositeOp: "source-over",
+      unsent: false,
     };
     // A canvas keeps the kind of context it first gets: on iOS that waits for its size.
     if (!this.desynchronized) this.open(slot, 0);
@@ -662,11 +676,27 @@ export class Renderer {
         }
         if (slot.direct) slot.direct.transferFromImageBitmap(bitmap);
         else this.copy(bitmap, copy);
+        slot.unsent = slot.sent;
       }
       bitmap.close();
     }
     this.pictures.length = 0;
     return performance.now() - started;
+  }
+
+  /** Pictures for the page that changed since the last call. */
+  outgoing(): Picture[] {
+    const pictures: Picture[] = [];
+    for (const [surface, slot] of this.slots) {
+      if (!slot.unsent || !slot.context) continue;
+      slot.unsent = false;
+      const image = slot.canvas.transferToImageBitmap();
+      // Taking the picture empties the canvas, and the next frame may draw only a part of it.
+      slot.context.globalCompositeOperation = slot.compositeOp = "copy";
+      slot.context.drawImage(image, 0, 0);
+      pictures.push({ surface, image });
+    }
+    return pictures;
   }
 
   /** Never show what the last frame drew. */
@@ -730,7 +760,7 @@ export class Renderer {
     for (const surface of frame.surfaces) {
       const slot = this.slots.get(surface.id);
       if (!slot) continue;
-      const plan = planSurface(surface, this.factsFor(surface), view, this.dprFor(slot, dpr, now), this.mobile);
+      const plan = planSurface(surface, this.factsFor(surface), view, this.dprFor(slot, surface, dpr, now), this.mobile);
       if (isEmpty(plan.canvas) && isEmpty(plan.paint)) continue;
       plans.push(plan);
       planned.add(surface.id);
@@ -1197,11 +1227,18 @@ export class Renderer {
   }
 
   /** The device px per CSS px to draw a placeholder at (see `EASED_DPR`). */
-  private dprFor(slot: Slot, dpr: number, now: number): number {
+  private dprFor(slot: Slot, surface: SurfaceFrame, dpr: number, now: number): number {
+    const moving = now - slot.drawnAt < MOVING_MS;
+    const { size, bleed, shapes, material, labelsInGlass } = surface;
+    const area = (size.width + bleed[1] + bleed[3]) * (size.height + bleed[0] + bleed[2]) * dpr * dpr;
+    const large = this.mobile && !this.desynchronized && area >= EASED_AREA && material.frost > 0 && !labelsInGlass;
+    // Two bodies: a menu growing out of its button, whose first frame counts as well.
+    const splits = shapes.filter(({ role }) => role === "body").length > 1;
     slot.eased =
       dpr > EASED_DPR &&
-      now - slot.drawnAt < MOVING_MS &&
-      (slot.eased || (now < this.easedUntil && slot.streak >= 3));
+      (moving
+        ? slot.eased || (large && slot.streak >= 2) || (now < this.easedUntil && slot.streak >= 3)
+        : large && splits);
     return slot.eased ? EASED_DPR : dpr;
   }
 

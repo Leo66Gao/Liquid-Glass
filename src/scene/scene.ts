@@ -252,6 +252,11 @@ export interface GlassScene {
    */
   frameOf(element: HTMLElement): { readonly next: number; readonly shown: number };
   /**
+   * Called each time a frame shows. What `listener` moves reaches the screen together with the
+   * pictures of `roomy` surfaces.
+   */
+  onShown(listener: () => void): () => void;
+  /**
    * Write motion styles from an `animate` callback. Styles are set inline immediately.
    * With `plan`, the rest of the motion if nothing else happens, iOS plays it in the
    * compositor at the display's rate instead of the page's. Layout reads during playback
@@ -816,6 +821,9 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
   const drawnWaiters: (() => void)[] = [];
   let drawnFrame = 0;
   let presentedFrame = 0;
+  const shownListeners = new Set<() => void>();
+  /** Whether the page shows a surface's pictures itself. iOS times its frames in the worker. */
+  const showsHere = (roomy = false): boolean => roomy && !gesture;
   /** The last frame that brought a control of an opening panel (see `ENTER_EVERY`). */
   let enteredAt = -Infinity;
   const releaseDrawn = () => {
@@ -967,7 +975,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       }
       if (changed) scene.requestFrame();
     });
-    for (const record of surfaces.values()) client.attach(record.id, record.canvas);
+    for (const record of surfaces.values()) client.attach(record.id, record.canvas, showsHere(record.options.roomy));
     // The first capture walks the whole root, so invalidations made before it need no replay.
     capturedBackdrop = backdrop();
     capture = createCapture(root, host, { backdrop: capturedBackdrop });
@@ -1152,6 +1160,9 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
   function reveal(record: SurfaceRecord): boolean {
     if (record.enterFrom > 0 && presentedFrame >= record.enterFrom) {
       if (record.canvas.width === 1 && record.canvas.height === 1) return false;
+      // The canvas has its size a frame before its picture. The page's own labels stay until then:
+      // without them a control is gone for that frame, words and all.
+      if (record.options.labelsInGlass && record.enterPolls === 0) return false;
       record.enterFrom = -1;
       record.element.removeAttribute("data-lg-fallback");
       record.element.setAttribute("data-lg-entered", "");
@@ -1175,6 +1186,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
   function onPresented(presented: number) {
     telemetry.mark("liquid-glass:first-present");
     presentedFrame = presented;
+    for (const listener of shownListeners) listener();
     for (const record of surfaces.values()) {
       if (!reveal(record) && (record.enterPolls < 12 || overlapping(record)) && !geometryPoll)
         geometryPoll = requestAnimationFrame(pollGeometry);
@@ -2452,7 +2464,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       if (previewsFallback(element, record.options.body))
         element.setAttribute("data-lg-fallback", "");
       // Before the engine has loaded, `startEngine` attaches every surface there is.
-      client?.attach(id, canvas);
+      client?.attach(id, canvas, showsHere(surfaceOptions.roomy));
       // Its content now belongs to the surface.
       capture?.invalidate(element);
     }
@@ -2523,6 +2535,10 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     frameOf(element) {
       const waiting = surfaces.get(element)?.pendingGeometry;
       return { next: sequence + 1, shown: waiting ? -1 : presentedFrame };
+    },
+    onShown(listener) {
+      shownListeners.add(listener);
+      return () => shownListeners.delete(listener);
     },
     glide(element, style, plan) {
       if (motionQuery.matches && glide !== inlineGlide) {

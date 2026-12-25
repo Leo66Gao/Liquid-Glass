@@ -109,7 +109,8 @@ export function warmRenderWorker(): void {
 }
 
 export interface RenderClient {
-  attach(surface: number, canvas: HTMLCanvasElement): void;
+  /** With `here`, the page shows its pictures, as `onPresented` is called (see `Picture`). */
+  attach(surface: number, canvas: HTMLCanvasElement, here?: boolean): void;
   detach(surface: number): void;
   display(patch: DisplayListPatch, transfer: Transferable[]): void;
   frame(frame: Omit<FrameUpdate, "type">): void;
@@ -146,6 +147,8 @@ export function createRenderClient(options: {
   const backdropListeners = new Set<(readings: readonly BackdropReading[]) => void>();
   /** Sequences posted and not yet presented, oldest first. The worker may skip some. */
   const pending: number[] = [];
+  /** The canvases the page puts pictures into itself. */
+  const shownHere = new Map<number, ImageBitmapRenderingContext>();
   let worker: Worker | null = null;
   let failed = false;
   let ready = false;
@@ -218,6 +221,16 @@ export function createRenderClient(options: {
             else clearTimeout(watchdog);
             // The worker stamps time on its own clock; bring it onto the page's.
             const at = message.at - performance.timeOrigin;
+            for (const { surface, image } of message.pictures ?? []) {
+              const context = shownHere.get(surface);
+              if (context) {
+                const { canvas } = context;
+                if (canvas.width !== image.width) canvas.width = image.width;
+                if (canvas.height !== image.height) canvas.height = image.height;
+                context.transferFromImageBitmap(image);
+              }
+              image.close();
+            }
             for (const listener of listeners) listener(message.sequence, at);
             if (message.redrawn) options.telemetry.frame(at, message.redrawn);
             return;
@@ -274,8 +287,14 @@ export function createRenderClient(options: {
   }
 
   return {
-    attach(surface, canvas) {
+    attach(surface, canvas, here) {
       if (!worker || failed) return;
+      const context = here && canvas.getContext("bitmaprenderer", { alpha: true });
+      if (context) {
+        shownHere.set(surface, context);
+        post({ type: "attach", surface });
+        return;
+      }
       let offscreen: OffscreenCanvas;
       try {
         offscreen = canvas.transferControlToOffscreen();
@@ -286,6 +305,7 @@ export function createRenderClient(options: {
       post({ type: "attach", surface, canvas: offscreen }, [offscreen]);
     },
     detach(surface) {
+      shownHere.delete(surface);
       post({ type: "detach", surface });
     },
     display(patch, transfer) {

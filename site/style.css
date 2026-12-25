@@ -99,6 +99,44 @@ main {
   min-width: 0;
   padding: 40px 0 96px;
 }
+/* A page changes into the next one (see turn.ts): the old one's picture lies in front, and fades. */
+:root {
+  view-transition-name: none;
+}
+main {
+  view-transition-name: page;
+  background: var(--page);
+  /* As wide as the demos, which reach past the page on a phone. */
+  box-shadow: 20px 0 var(--page), -20px 0 var(--page);
+}
+/* Between light and dark everything does. */
+:root[data-turn="all"] {
+  view-transition-name: page;
+}
+:root[data-turn="all"] main {
+  view-transition-name: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(page),
+::view-transition-new(page) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(page) {
+  z-index: 1;
+  animation: turn-wait 5s;
+  mix-blend-mode: normal;
+  transform: translateY(var(--turn-from, 0));
+}
+/* The change lasts while something is animated. */
+@keyframes turn-wait {
+  from,
+  to {
+    opacity: 1;
+  }
+}
 main > h1 {
   margin: 0;
   outline: none;

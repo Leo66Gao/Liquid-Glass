@@ -191,6 +191,7 @@ test("native labels survive slow startup, context loss and renderer failure whil
     expect(button.hasAttribute("data-lg-fallback")).toBe(true);
     callbacks.onReady();
     present(sequence, performance.now());
+    tick();
     expect(button.hasAttribute("data-lg-labels")).toBe(true);
     vi.spyOn(console, "warn").mockImplementation(() => {});
     callbacks.onError("WebGL unavailable");
@@ -427,6 +428,9 @@ test("folding bars hand off the selected icon only when its new frame is ready",
     expect(draw()).toBe(true);
     bar.querySelector("canvas")!.width = 400;
     present(frame.sequence, now);
+    // Its picture shows a frame after its size: the page's own label stays that long.
+    expect(bar.hasAttribute("data-lg-labels")).toBe(false);
+    draw();
     surface.update({ labelsInGlass: false });
     expect(draw()).toBe(false);
     expect(bar.hasAttribute("data-lg-labels")).toBe(true);

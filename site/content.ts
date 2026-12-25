@@ -39,7 +39,7 @@ export const contentOf = (id: string): Content => ready.get(id)!;
 export function warm(id: string): void {
   void load(id)?.catch(() => {});
   const page = PAGES.find((page) => page.id === id);
-  if (page) fetchPhoto(page.photo);
+  if (page) void fetchPhoto(page.photo);
 }
 
 /** Load the code of every page once this one has settled, so the next page opens at once. */

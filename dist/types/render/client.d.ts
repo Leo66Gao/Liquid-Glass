@@ -6,7 +6,8 @@ import type { Telemetry } from "../scene/telemetry";
  */
 export declare function warmRenderWorker(): void;
 export interface RenderClient {
-    attach(surface: number, canvas: HTMLCanvasElement): void;
+    /** With `here`, the page shows its pictures, as `onPresented` is called (see `Picture`). */
+    attach(surface: number, canvas: HTMLCanvasElement, here?: boolean): void;
     detach(surface: number): void;
     display(patch: DisplayListPatch, transfer: Transferable[]): void;
     frame(frame: Omit<FrameUpdate, "type">): void;

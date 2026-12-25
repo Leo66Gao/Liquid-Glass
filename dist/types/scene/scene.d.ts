@@ -195,6 +195,11 @@ export interface GlassScene {
         readonly shown: number;
     };
     /**
+     * Called each time a frame shows. What `listener` moves reaches the screen together with the
+     * pictures of `roomy` surfaces.
+     */
+    onShown(listener: () => void): () => void;
+    /**
      * Write motion styles from an `animate` callback. Styles are set inline immediately.
      * With `plan`, the rest of the motion if nothing else happens, iOS plays it in the
      * compositor at the display's rate instead of the page's. Layout reads during playback

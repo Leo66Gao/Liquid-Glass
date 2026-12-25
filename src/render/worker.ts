@@ -143,8 +143,8 @@ function pollReadings(): void {
   scheduleReadback();
 }
 
-function post(message: WorkerMessage): void {
-  scope.postMessage(message);
+function post(message: WorkerMessage, transfer: Transferable[] = []): void {
+  scope.postMessage(message, transfer);
 }
 
 function fail(message: string): void {
@@ -342,13 +342,18 @@ function finish(frame: FrameMessage, timings: Timings, spent: number): void {
       schedule();
     }, timings.held);
   }
-  post({
-    type: "presented",
-    sequence: frame.sequence,
-    at: performance.timeOrigin + performance.now(),
-    ...(timings.redrawn && { redrawn: timings.redrawn }),
-    epoch,
-  });
+  const pictures = renderer?.outgoing() ?? [];
+  post(
+    {
+      type: "presented",
+      sequence: frame.sequence,
+      at: performance.timeOrigin + performance.now(),
+      ...(timings.redrawn && { redrawn: timings.redrawn }),
+      ...(pictures.length && { pictures }),
+      epoch,
+    },
+    pictures.map(({ image }) => image),
+  );
   if (!presentedOnce) {
     presentedOnce = true;
     scheduleWarm(WARM_AFTER_MS);
