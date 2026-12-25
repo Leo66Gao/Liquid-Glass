@@ -285,11 +285,6 @@ export interface SurfaceFrame {
   readonly bleed: readonly [top: number, right: number, bottom: number, left: number];
   /** Whether items owned by this surface are drawn by the worker on top of the glass. */
   readonly labelsInGlass: boolean;
-  /**
-   * How much its picture leaves out what is behind it, 0 to 1: the browser shows that through it, while
-   * the page scrolls under it (see `ride` in scene.ts).
-   */
-  readonly through?: number;
 }
 
 // ---------------------------------------------------------------------------------------------

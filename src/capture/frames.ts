@@ -30,8 +30,6 @@ export interface ScrollerState {
   cull: Rect | null;
   /** The scroller's own clip (its padding box), or 0 for the viewport. */
   clip: number;
-  /** Where it was when `cull` was chosen, when, and how far ahead of it that reaches (see `recull`). */
-  pace?: { readonly x: number; readonly y: number; readonly at: number; readonly aheadX: number; readonly aheadY: number };
   readonly sticky: Set<ElementRecord>;
   /** `el` is a sticky box that moves as a whole, not something that scrolls. */
   readonly pinned: boolean;

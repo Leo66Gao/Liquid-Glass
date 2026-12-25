@@ -8,7 +8,6 @@
  * after posting.
  */
 
-import { liveBackdrop } from "./live-backdrop";
 import type {
   Platform,
   Appearance,
@@ -366,22 +365,6 @@ interface SurfaceRecord {
   visible: boolean;
   /** Visible but off screen in the last frame: the worker wasn't told about it. */
   culled: boolean;
-  /** Off screen for as long as the page has scrolled less than this in all, px. */
-  farUntil: number;
-  /** Riding: `false`, or the frame from which its picture leaves out the page (see `ride`). */
-  riding: number | false;
-  /** The frame in which its picture has the page in it again, before its CSS goes (0: none). */
-  landing: number;
-  /** When it began to turn back (0: not yet). */
-  slowedAt: number;
-  /** Where it was in the last frame: glass the page scrolls under stays in place. */
-  restX: number;
-  restY: number;
-  /** When it last moved, and last stayed in place while something scrolled. */
-  carriedAt: number;
-  stayed: number;
-  /** What the worker is told of it until then. */
-  place: SurfacePlace | null;
   measured: boolean;
   material: Material | null;
   materialKey: string;
@@ -525,19 +508,6 @@ const OWN_STYLE_ONLY = {};
 
 /** Opacity is read before the capture's flush unless the surface is this far off screen (px). */
 const OPACITY_DEFER_PX = 300;
-
-/** How fast a page scrolls, CSS px a ms, when the browser starts to show it through glass itself. */
-const RIDE_SPEED = 0.6;
-/** ... and how long it must have been slower than a fifth of that for it to stop, ms: the pause between two swipes. */
-const RIDE_REST_MS = 320;
-/** How long glass takes to turn from one look back into the other, ms. */
-const RIDE_FADE_MS = 220;
-/** During a scroll, and this long after it (ms), new glass is made ready this far off screen (px). */
-const ENTER_SCROLL_MS = 200;
-const ENTER_AHEAD_PX = 600;
-
-/** While only the page scrolls, glass farther off screen than this isn't measured again (px). */
-const FAR_PX = 800;
 
 /**
  * Animation frames a bar keeps its own labels on a phone after the worker says the glass shows
@@ -829,21 +799,6 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
   // What the next frame must do.
   let dirty = true;
   let measureAll = true;
-  /** Only the page scrolled: glass that was far off screen may still be (see `farUntil`). */
-  let measureScrolled = false;
-  /** How far the page has scrolled in all, px, and where it was then. */
-  let travelled = 0;
-  let travelledX = window.scrollX;
-  let travelledY = window.scrollY;
-  const travel = (): boolean => {
-    const x = window.scrollX;
-    const y = window.scrollY;
-    if (x === travelledX && y === travelledY) return false;
-    travelled += Math.abs(x - travelledX) + Math.abs(y - travelledY);
-    travelledX = x;
-    travelledY = y;
-    return true;
-  };
   let ranksDirty = true;
   /** Something adaptive grouping reads changed other than a measurement (options, appearance). */
   let groupsDirty = true;
@@ -865,13 +820,6 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
   let lastViewportWidth = window.innerWidth;
   let lastViewportHeight = window.innerHeight;
   let touching = false;
-  /** When frames last told how fast the page scrolls, and until when glass rides on it. */
-  let paceAt = -Infinity;
-  let rideUntil = -Infinity;
-  const canRide =
-    typeof CSS !== "undefined" &&
-    !!CSS.supports &&
-    (CSS.supports("backdrop-filter", "blur(1px)") || CSS.supports("-webkit-backdrop-filter", "blur(1px)"));
   let lastScrollAt = -Infinity;
   let lastScrollPollAt = -Infinity;
   let lastScroll: Float32Array = new Float32Array(0);
@@ -937,10 +885,9 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       return record.measured ? record.screen : null;
     },
     scriptedAnimations: () => (root.getRootNode() === doc ? activity.scriptedAnimations() : null),
-    onScrolled(page) {
+    onScrolled() {
       lastScrollAt = performance.now();
-      if (page) measureScrolled = true;
-      else measureAll = true;
+      measureAll = true;
       scene.requestFrame();
     },
     send(patch, transfer) {
@@ -1104,15 +1051,14 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       // while touching, and periodically while idle as a fallback. A frame that is coming
       // anyway and measures everything learns nothing from them here; `draw` notes the scroll itself.
       const knownActive = activity.peek();
-      if ((dirty || moving || knownActive) && (measureAll || measureScrolled || layoutMoving || knownActive)) {
+      if ((dirty || moving || knownActive) && (measureAll || layoutMoving || knownActive)) {
         scrollUnchecked = true;
       } else if (gesture || touching || now - lastScrollPollAt >= 80) {
         lastScrollPollAt = now;
         scrollUnchecked = false;
         if (capture?.scrolledFrom(lastScroll)) {
           dirty = true;
-          if (travel()) measureScrolled = true;
-          else measureAll = true;
+          measureAll = true;
           lastScrollAt = now;
         }
       } else {
@@ -1246,92 +1192,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     return true;
   }
 
-  /**
-   * Browsers scroll a page by themselves and tell it afterwards, so glass drawn from where the page
-   * was is always late, and on a busy phone it moves in steps. While the page scrolls fast under
-   * glass that stays in place, the browser therefore shows the page through it, blurred, and the
-   * picture on top holds only what the glass adds: its tone, light, edges and labels. That picture
-   * stays the same however far the page goes, so there is nothing to draw either.
-   * Returns how much this frame's picture is to leave out the page.
-   */
-  function ride(
-    record: SurfaceRecord,
-    wanted: boolean,
-    late: boolean,
-    material: Material,
-    shapes: readonly Shape[],
-    now: number,
-  ): number {
-    const bodies = shapes.filter(({ role }) => role === "body").length;
-    const fits =
-      wanted &&
-      canRide &&
-      record.host === "child" &&
-      record.enterFrom === -1 &&
-      record.pendingGeometry === null &&
-      (!record.surfaceParent || record.surfaceParent.riding !== false) &&
-      record.options.body &&
-      bodies === 1 &&
-      shapes.every(({ role }) => role === "body" || role === "pill");
-    if (fits) {
-      record.landing = 0;
-      record.slowedAt = 0;
-      if (record.riding === false) {
-        // The CSS first, under a picture that still covers it. A page whose frames come late has none to spare.
-        record.riding = sequence + (late ? 1 : 2);
-        const { style } = record.element;
-        const radius = record.radii.map((r) => `${r}px`).join(" ");
-        writes.push(() => {
-          // Glass on glass shows what the glass under it already has blurred and colored.
-          const filter = record.surfaceParent ? "none" : liveBackdrop(doc, material);
-          style.setProperty("--_lg-ride-filter", filter);
-          style.setProperty("--_lg-ride-radius", radius);
-          record.element.setAttribute("data-lg-riding", "");
-        });
-      }
-      return sequence + 1 >= record.riding ? 1 : 0;
-    }
-    if (record.riding === false) return 0;
-    // The page comes back into its picture little by little: at once, one would see the rim bend it.
-    record.slowedAt ||= now;
-    const share = shapes.length && record.host === "child" ? (now - record.slowedAt) / RIDE_FADE_MS : 1;
-    if (share < 1) {
-      moving = true;
-      return 1 - share * share * (3 - 2 * share) || 1;
-    }
-    record.riding = false;
-    record.slowedAt = 0;
-    record.landing = sequence + 1;
-    return 0;
-  }
-
-  /** Out of sight there is nothing to ride on. It is drawn afresh when it is back. */
-  function alight(record: SurfaceRecord): void {
-    if (record.riding === false && !record.landing) return;
-    record.riding = false;
-    record.slowedAt = 0;
-    record.landing = 0;
-    writes.push(() => record.element.removeAttribute("data-lg-riding"));
-  }
-
-  /** The page is in its picture again: the browser need not show it. */
-  function land(presented: number): void {
-    for (const record of surfaces.values()) {
-      const { landing } = record;
-      if (!landing || presented < landing) continue;
-      // The worker may say so a frame or two before the picture is on screen.
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          if (record.landing !== landing) return;
-          record.landing = 0;
-          record.element.removeAttribute("data-lg-riding");
-        }),
-      );
-    }
-  }
-
   function onPresented(presented: number) {
-    land(presented);
     telemetry.mark("liquid-glass:first-present");
     presentedFrame = presented;
     for (const listener of shownListeners) listener();
@@ -1472,8 +1333,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     if (internalScroll(event)) return;
     visibilityEpoch += 1;
     lastScrollAt = performance.now();
-    if (event.target === doc) measureScrolled = true;
-    else measureAll = true;
+    measureAll = true;
     scene.requestFrame();
   };
   window.addEventListener("scroll", onScroll, passive);
@@ -1617,12 +1477,6 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     // Read now, with the rest of the read pass; glass far off screen is culled and doesn't need
     // it (read after the flush, if it turns out it does).
     const s = record.screen;
-    record.place = null;
-    record.farUntil =
-      travelled +
-      Math.max(-s.x - s.width, -s.y - s.height, s.x - lastViewportWidth, s.y - lastViewportHeight) -
-      FAR_PX -
-      record.reach;
     const far = OPACITY_DEFER_PX + record.reach;
     record.opacity =
       s.x + s.width < -far ||
@@ -1947,22 +1801,17 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     // skip re-measuring every unrelated surface on screen.
     const animating =
       activity.peek() ||
-      (!(measureAll || measureScrolled || wasLayoutMoving || stepped.layoutMoving) &&
-        activity.active);
+      (!(measureAll || wasLayoutMoving || stepped.layoutMoving) && activity.active);
     // A running animation may also flip what hides glass (`content-visibility` is discrete).
     if (animating) visibilityEpoch += 1;
-    const every = measureAll || wasLayoutMoving || stepped.layoutMoving || animating;
-    const all = every || measureScrolled;
-    measureAll = measureScrolled = false;
-    travel();
-    const stillFar = (record: SurfaceRecord) =>
-      !every && record.measured && !record.styleDirty && travelled < record.farUntil;
+    const all = measureAll || wasLayoutMoving || stepped.layoutMoving || animating;
+    measureAll = false;
     const opacities = frameOpacities;
     opacities.clear();
     let measuredAny = false;
     telemetry.time(TelemetryCounter.measure, () => {
       for (const record of surfaces.values()) {
-        if ((!all && record.measured) || stillFar(record)) continue;
+        if (!all && record.measured) continue;
         measure(record, opacities);
         measuredAny = true;
       }
@@ -2071,29 +1920,11 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     if (scrollUnchecked && !sameFloats(scroll, lastScroll)) {
       lastScrollAt = now;
       if (!all) {
-        if (travel()) measureScrolled = true;
-        else measureAll = true;
+        measureAll = true;
         scene.requestFrame();
       }
     }
     scrollUnchecked = false;
-    // How fast what scrolls does, CSS px a ms.
-    let moved = 0;
-    if (scroll.length === lastScroll.length)
-      for (let at = 0; at < scroll.length; at += 3)
-        if (scroll[at] === lastScroll[at])
-          moved = Math.max(
-            moved,
-            Math.abs(scroll[at + 1]! - lastScroll[at + 1]!),
-            Math.abs(scroll[at + 2]! - lastScroll[at + 2]!),
-          );
-    const speed = moved / Math.max(4, now - paceAt);
-    const late = now - paceAt > 30;
-    paceAt = now;
-    // Where frames come late, even a slow scroll leaves the glass behind.
-    if (speed > (late || now < rideUntil ? RIDE_SPEED / 5 : RIDE_SPEED)) rideUntil = now + RIDE_REST_MS;
-    const riding = now < rideUntil;
-    if (riding) moving = true;
     lastScroll = scroll;
 
     const frames: SurfaceUpdate[] = [];
@@ -2120,7 +1951,6 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       // Glass another part draws for a while (a menu's button while it morphs) is hidden.
       const hidden = record.element.hasAttribute("data-lg-hidden");
       if (!record.visible || hidden) {
-        alight(record);
         if ((hidden || record.host === "sibling") && record.canvas.style.display !== "none") {
           writes.push(() => (record.canvas.style.display = "none"));
           // Shown again, the canvas is placed and shown afresh.
@@ -2151,10 +1981,6 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         (record.enterFrom === -1 || (record.enterFrom > 0 && record.enterPolls < 2))
       ) {
         offscreen.push({ id: record.id, screen: record.screen, size: record.size });
-        continue;
-      }
-      if (record.culled && stillFar(record)) {
-        offscreen.push((record.place ??= { id: record.id, screen: record.screen, size: record.size }));
         continue;
       }
       let surfaceMaterial = shownMaterialOf(record);
@@ -2237,27 +2063,13 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
           shapesOf(record),
           surfaceMaterial.frost,
           viewport,
-          // Its first picture takes a few frames, in which its CSS look would be seen: glass that a
-          // scroll is about to bring in gets its canvas on the way.
-          record.enterFrom !== -1 && now - lastScrollAt < ENTER_SCROLL_MS ? ENTER_AHEAD_PX : 0,
         );
       if (record.culled) {
-        alight(record);
         // A sibling canvas copies its surface's transform explicitly; hiding it while culled
         // prevents a jumped off-screen surface from leaving stale glass behind at its old box.
         if (record.host === "sibling" && record.canvas.style.display !== "none") {
           writes.push(() => (record.canvas.style.display = "none"));
           record.placed = null;
-        } else if (record.host === "child") {
-          // Every canvas is a layer of its own to the browser, and so is what lies over it: with glass
-          // on each of hundreds of photos, most of its time went into putting those together. Far off
-          // screen they are hidden, and back, with the picture they had, well before they are seen.
-          const { style } = record.canvas;
-          const distant = travelled < record.farUntil;
-          if (distant !== (style.display === "none")) {
-            if (distant) record.placed = null;
-            writes.push(() => (style.display = distant ? "none" : ""));
-          }
         }
         offscreen.push({ id: record.id, screen: record.screen, size: record.size });
         continue;
@@ -2274,17 +2086,6 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       }
       if (Number.isNaN(record.opacity)) record.opacity = opacityProduct(record.element, opacities);
       record.placedBleed = record.bleed;
-      const fresh = Number.isNaN(record.restX);
-      const still =
-        !(Math.abs(record.screen.x - record.restX) >= 0.5) && !(Math.abs(record.screen.y - record.restY) >= 0.5);
-      record.restX = record.screen.x;
-      record.restY = record.screen.y;
-      // Glass that goes along with the page never rides. In some frames nothing has moved yet, which
-      // says nothing about it.
-      if (!still || fresh) record.carriedAt = now;
-      else if (moved > 2) record.stayed = now;
-      const stays = record.stayed > record.carriedAt && now - record.carriedAt > 1000;
-      const through = ride(record, riding && stays, late, surfaceMaterial, shapesOf(record), now);
       const update: Mutable<SurfaceUpdate> = {
         id: record.id,
         rank: record.rank,
@@ -2293,7 +2094,6 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         opacity: record.opacity,
         bleed: record.bleed,
         labelsInGlass,
-        through,
       };
       // Only what changed crosses to the worker, which keeps the rest.
       const shapes = shapesOf(record);
@@ -2630,15 +2430,6 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       opacity: 1,
       visible: false,
       culled: false,
-    farUntil: -Infinity,
-    riding: false,
-    landing: 0,
-    slowedAt: 0,
-    restX: NaN,
-    restY: NaN,
-    carriedAt: -Infinity,
-    stayed: -Infinity,
-    place: null,
       measured: false,
       material: null,
       materialKey: "",
@@ -2763,7 +2554,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       pacer.wake();
     },
     get layoutChanged() {
-      return measureAll || measureScrolled || layoutMoving || activity.peek();
+      return measureAll || layoutMoving || activity.peek();
     },
     frameOf(element) {
       const waiting = surfaces.get(element)?.pendingGeometry;

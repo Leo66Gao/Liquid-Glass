@@ -229,14 +229,11 @@ function handedOver(bitmap: ImageBitmap): ImageBitmap | null {
   }
 }
 
-/**
- * Images with fewer pixels than this decode faster than they can be fetched again. A gallery's
- * thumbnails are above it: a row of them coming into view held the page for several frames.
- */
-const ASIDE_FROM = 96 * 96;
+/** Images with fewer pixels than this decode faster than they can be fetched again. */
+const ASIDE_FROM = 512 * 512;
 
 /**
- * An image decoded away from the page's thread. From an `<img>`, `createImageBitmap` decodes
+ * A large image decoded away from the page's thread. From an `<img>`, `createImageBitmap` decodes
  * the file again in line (over 200 ms for a 4 megapixel photo); from its bytes, which the browser
  * has cached, it doesn't. Null when the bytes can't be read or drawn this way.
  */
@@ -246,12 +243,9 @@ async function decodedAside(
 ): Promise<ImageBitmap | null> {
   const url = image.currentSrc || image.src;
   if (image.naturalWidth * image.naturalHeight < ASIDE_FROM || isVectorSrc(url)) return null;
-  // Another origin's image can be read only if the page asked for it with CORS, and so can its bytes.
-  const shared = image.crossOrigin !== null;
-  if (!url.startsWith("blob:") && !(/^https?:/.test(url) && (shared || sameOrigin(url)))) return null;
+  if (!url.startsWith("blob:") && !(/^https?:/.test(url) && sameOrigin(url))) return null;
   try {
-    const credentials = image.crossOrigin === "use-credentials" ? "include" : "same-origin";
-    const response = await fetch(url, { cache: "force-cache", credentials });
+    const response = await fetch(url, { cache: "force-cache" });
     if (!response.ok) return null;
     return await createImageBitmap(await response.blob(), options);
   } catch {

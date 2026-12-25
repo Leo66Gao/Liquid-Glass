@@ -56,12 +56,10 @@
 
 import type { DisplayListPatch, Rect, Rgba } from "../protocol";
 import { REFLECTION_REACH } from "../core/backdrop";
-import { clamp } from "../core/geometry";
 import { isScripted } from "../scene/activity";
 import { isRevealStyle } from "../scene/ios/panel";
 import { transformOnlyChange } from "../scene/stacking";
 import type { Telemetry } from "../scene/telemetry";
-import { Previews } from "./previews";
 import { BitmapStore } from "./bitmaps";
 import { contains, expand, intersects, rectEqual, shift } from "./css";
 import { Frames, type ScrollerState, VIEWPORT } from "./frames";
@@ -95,8 +93,8 @@ export interface CaptureHost {
    * scan `root` directly (for shadow-root or standalone captures).
    */
   scriptedAnimations?(): readonly Animation[] | null;
-  /** The page (`page`) or a scroller in it moved (including inside an open shadow root where window capture doesn't reach). */
-  onScrolled?(page: boolean): void;
+  /** A scroller moved (including inside an open shadow root where window capture doesn't reach). */
+  onScrolled?(): void;
   /** A patch to post to the worker, with its ImageBitmaps in `transfer`. */
   send(patch: DisplayListPatch, transfer: Transferable[]): void;
   /** Something changed under glass: the scene should draw a frame. */
@@ -154,10 +152,6 @@ const GLASS_MARGIN = REFLECTION_REACH + 40;
  * walk and rasterise it again many times a second for nothing anyone sees.
  */
 const IDLE_DEFER_MS = 1000;
-/** How far ahead of a scroll content is captured, ms at its present speed. */
-const AHEAD_MS = 300;
-/** Movement over a longer time than this says nothing of the speed now, ms. */
-const PACE_MS = 250;
 /** How many ancestors above the hovered element are recaptured when the pointer moves. */
 const HOVER_LEVELS = 3;
 /** Attributes on <html>/<body> that restyle the whole app (themes, direction, scroll locks). */
@@ -224,7 +218,6 @@ export function createCapture(
   const abort = new AbortController();
   const signal = abort.signal;
 
-  const previews = new Previews(store, root);
   const walker = new Walker(root, frames, store, ledger, {
     surfaceOf: (element) => host.surfaceOf(element),
     sourceOf: (element, size) => sources.resourceOf(element, size),
@@ -244,7 +237,7 @@ export function createCapture(
       resizes?.observe(element);
     },
     tainted: () => telemetry.tick("page.capture.tainted"),
-  }, previews);
+  });
 
   // -------------------------------------------------------------------------------------------
   // Marking dirty
@@ -560,7 +553,7 @@ export function createCapture(
   const scrolled = (state: ScrollerState) => {
     state.moved = true;
     for (const record of state.sticky) stickies.add(record);
-    if (host.onScrolled) host.onScrolled(state.id === VIEWPORT);
+    if (host.onScrolled) host.onScrolled();
     else host.requestFrame();
   };
   const onElementScroll = (event: Event) => {
@@ -573,7 +566,7 @@ export function createCapture(
     else if (walker.records.has(target) && mark(target, "deep")) {
       // Something that was not known to scroll did: capture it again as a scroller.
       forced.add(target);
-      if (host.onScrolled) host.onScrolled(false);
+      if (host.onScrolled) host.onScrolled();
       else host.requestFrame();
     }
   };
@@ -732,10 +725,7 @@ export function createCapture(
     if (!visible || !state.cull) return 0;
     const marginX = Math.max(visible.width, 256);
     const marginY = Math.max(visible.height, 256);
-    const near = expand(state.cull, -marginX * 0.85, -marginY * 0.85);
-    if (!contains(near, visible)) return 2;
-    if (state.pace && !contains(near, shift(visible, state.pace.aheadX * 0.85, state.pace.aheadY * 0.85)))
-      return 2;
+    if (!contains(expand(state.cull, -marginX * 0.85, -marginY * 0.85), visible)) return 2;
     if (!contains(expand(state.cull, -marginX * 0.5, -marginY * 0.5), visible)) return 1;
     return 0;
   }
@@ -749,23 +739,7 @@ export function createCapture(
           ? walker.records.get(state.el)
           : undefined;
     if (!visible || !record) return;
-    const box = expand(visible, Math.max(visible.width, 256), Math.max(visible.height, 256));
-    // An image takes a while to decode. In a fast scroll it would come into view first, and glass
-    // over it would show nothing behind: look further ahead, the faster it goes.
-    const now = performance.now();
-    const before = state.pace;
-    const since = before ? now - before.at : Infinity;
-    const ahead = (moved: number, size: number) =>
-      since < PACE_MS ? clamp((moved / Math.max(since, 8)) * AHEAD_MS, -size * 2, size * 2) : 0;
-    const aheadX = before ? ahead(visible.x - before.x, visible.width) : 0;
-    const aheadY = before ? ahead(visible.y - before.y, visible.height) : 0;
-    state.pace = { x: visible.x, y: visible.y, at: now, aheadX, aheadY };
-    state.cull = {
-      x: box.x + Math.min(0, aheadX),
-      y: box.y + Math.min(0, aheadY),
-      width: box.width + Math.abs(aheadX),
-      height: box.height + Math.abs(aheadY),
-    };
+    state.cull = expand(visible, Math.max(visible.width, 256), Math.max(visible.height, 256));
     walker.recull(record, state.id);
   }
 
@@ -834,7 +808,6 @@ export function createCapture(
         ledger.commit(walker.records.get(root) ?? null);
       } finally {
         walker.end();
-        previews.soon();
         generation += 1;
       }
     });
@@ -1035,7 +1008,6 @@ export function createCapture(
       documentObserver.disconnect();
       resizes?.disconnect();
       sources.dispose();
-      previews.stop();
       store.dispose();
       dirty.clear();
       forced.clear();

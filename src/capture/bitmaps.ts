@@ -17,8 +17,6 @@ import type { Resource } from "./types";
 /** Pixels of unused bitmaps kept for reuse before the oldest is released. */
 const IDLE_PIXELS = 8 * 1024 * 1024;
 const IDLE_COUNT = 512;
-/** Pictures decoded at once. */
-const DECODES = 3;
 
 export class BitmapStore {
   private readonly byKey = new Map<string, Resource>();
@@ -37,12 +35,6 @@ export class BitmapStore {
   private disposed = false;
   /** Bitmaps being produced (an image decoding, an icon rasterising). */
   private producing = 0;
-  /** Pictures waiting for their turn to be decoded, and how many are being decoded. */
-  private readonly queue = new Map<
-    Resource,
-    { readonly distance: () => number; readonly produce: () => Promise<ImageBitmap | null> }
-  >();
-  private decoding = 0;
 
   constructor(private readonly onReady: (resource: Resource) => void) {}
 
@@ -107,52 +99,6 @@ export class BitmapStore {
     return resource;
   }
 
-  /**
-   * A picture to decode when its turn comes: the nearest to what is on screen first, and not at all
-   * if it has gone by. In their own order, the ones on screen after a fast scroll would wait for all
-   * that went past.
-   */
-  putDecoded(
-    key: string,
-    distance: () => number,
-    produce: () => Promise<ImageBitmap | null>,
-  ): Resource {
-    const resource = this.create(key, false, true);
-    this.queue.set(resource, { distance, produce });
-    this.producing += 1;
-    if (this.queue.size === 1) queueMicrotask(this.next);
-    return resource;
-  }
-
-  private readonly next = (): void => {
-    while (!this.disposed && this.decoding < DECODES && this.queue.size) {
-      let best: Resource | null = null;
-      let least = Infinity;
-      for (const [resource, { distance }] of this.queue) {
-        const far = distance();
-        if (best && far >= least) continue;
-        best = resource;
-        least = far;
-      }
-      const resource = best!;
-      const { produce } = this.queue.get(resource)!;
-      this.queue.delete(resource);
-      this.decoding += 1;
-      const done = (image: ImageBitmap | null) => {
-        this.decoding -= 1;
-        this.producing -= 1;
-        if (!image) this.fail(resource);
-        else if (this.disposed || this.byKey.get(resource.key) !== resource) image.close();
-        else {
-          this.ready(resource, image);
-          this.onReady(resource);
-        }
-        this.next();
-      };
-      produce().then(done, () => done(null));
-    }
-  };
-
   /** Whether any bitmap is still being produced, so what's captured isn't all drawn yet. */
   get busy(): boolean {
     return this.producing > 0;
@@ -201,12 +147,6 @@ export class BitmapStore {
     resource.refs -= 1;
     if (resource.refs > 0 || resource.owned) return;
     resource.refs = 0;
-    if (this.queue.delete(resource)) {
-      // Gone by before its turn came.
-      this.producing -= 1;
-      this.free(resource);
-      return;
-    }
     if (resource.state === "failed") {
       this.byKey.delete(resource.key);
       return;
@@ -270,7 +210,6 @@ export class BitmapStore {
 
   dispose(): void {
     this.disposed = true;
-    this.queue.clear();
     for (const image of this.uploads.values()) image.close();
     this.uploads.clear();
     this.byKey.clear();

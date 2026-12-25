@@ -32,9 +32,7 @@ export declare function reachesViewport(screen: Rect, size: {
 }, bleed: Bleed, shapes: readonly Shape[], frost: number, viewport: {
     readonly width: number;
     readonly height: number;
-}, 
-/** Count what is this close to the viewport as well, px. */
-around?: number): boolean;
+}): boolean;
 /**
  * Where a surface's canvas lives.
  *
