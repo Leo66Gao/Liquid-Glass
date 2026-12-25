@@ -7,6 +7,8 @@ export const lens = {
   catchUp: 0.03,
   /** The fastest a release may throw the lens, px/s. */
   maxSpeed: 1800,
+  /** The furthest it is thrown past where a drag can take it, px. */
+  overshoot: 2,
   size: { dampingRatio: 1, response: 0.25 },
   releaseDistance: 8,
   /** How far a pull must go to count as one, px. */

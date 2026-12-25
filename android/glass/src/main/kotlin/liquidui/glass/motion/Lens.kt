@@ -5,6 +5,7 @@ import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sign
+import kotlin.math.tanh
 
 /**
  * The bubble of a tab bar or a segmented control. It travels to what is tapped and follows a finger,
@@ -48,6 +49,14 @@ class LensMachine(selected: Int, private val quiet: Boolean) : Machine {
     var body = Box(0.0, 0.0, 0.0, 0.0); private set
 
     private fun centre(i: Int) = slots.getOrNull(i.coerceIn(0, max(0, slots.size - 1)))?.cx ?: bar.cx
+
+    /** Where the lens is drawn: thrown at the end of a tab bar it goes hardly further than a drag can take it. */
+    private fun kept(at: Double): Double {
+        if (quiet || slots.isEmpty()) return at
+        val half = width.target / 2
+        val edge = at.coerceIn(bar.x + half, max(bar.x + half, bar.x + bar.width - half))
+        return edge + 2 * tanh((at - edge) / 2)
+    }
     private fun usable(i: Int) = i in slots.indices && enabled.getOrElse(i) { true }
 
     fun layout(bar: Box, slots: List<Box>, enabled: List<Boolean> = emptyList()) {
@@ -180,7 +189,7 @@ class LensMachine(selected: Int, private val quiet: Boolean) : Machine {
         val slot = slots.getOrNull(hit(x.value))
         if (slot != null && (lift.raised || lift.moving)) {
             val model = if (lift.raised) 1 else 0
-            flex.advance(dt, x.value, width.target + outset * model, slot.height + 16 * model)
+            flex.advance(dt, kept(x.value), width.target + outset * model, slot.height + 16 * model)
         } else flex.reset()
         place()
         return pressing || x.active || width.active || lift.moving || flex.moving || waiting || releaseNext
@@ -193,7 +202,7 @@ class LensMachine(selected: Int, private val quiet: Boolean) : Machine {
         val sy = if (bar.height > 0) body.height / bar.height else 1.0
         val slot = slots.getOrNull(selected) ?: return
         lens = Box.centered(
-            body.x + (x.value - bar.x + if (contact?.dragged == true) 0.0 else flex.offset) * sx,
+            body.x + (kept(x.value + if (contact?.dragged == true) 0.0 else flex.offset) - bar.x) * sx,
             body.y + (slot.cy - bar.y) * sy,
             (width.value + outset * lift.expansion) * flex.sx * sx,
             (slot.height + 16 * lift.expansion) * flex.sy * sy,

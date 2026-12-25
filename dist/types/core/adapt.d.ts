@@ -120,6 +120,8 @@ export declare function stepAdapt(state: AdaptState, input: AdaptInput, dt: numb
 };
 /** Cross-fade two materials resolved for light and dark glass: `mix` 0 is `light`. */
 export declare function mixMaterials(light: Material, dark: Material, mix: number): Material;
+/** One surface's glass part way to another's: a material's mix, with the tint fading in or out. */
+export declare function becomeMaterial(from: Material, to: Material, amount: number): Material;
 /**
  * Clear glass dims bright content. Regular glass preserves local color over photos and
  * quiets the backdrop behind labels over text.

@@ -211,12 +211,15 @@ Field shapeField(int i, vec2 p) {
     vec2 at = vec2(abs(along), (upright ? q.y : q.x) * way);
     float rim = upright ? uBox[0].w - abs(rel.y) : uBox[0].z - abs(rel.x);
     vec2 corner = at - vec2(max(uBox[i].z - abs(rim), 0.0), rim);
+    float middle = upright ? uBox[0].w : uBox[0].z;
     f.d = tipDistance(i, p, f.n);
     vec2 n = upright ? f.n : f.n.yx;
-    if (corner.y < 0.0 && corner.x > 0.0) {
+    if (at.y < rim - middle) {
+      // Past the panel's middle its other edge is nearer, and past that nothing is glass.
+    } else if (corner.y < 0.0 && corner.x > 0.0) {
       f.d = max(f.d, corner.x);
     } else if (corner.x <= 0.0 && corner.y < corner.x) {
-      f.d = -length(corner);
+      f.d = -min(length(corner), middle);
       n = f.d < -1e-3 ? corner / f.d * vec2(side, way) : vec2(0.0, way);
     } else if (at.y < 0.0) {
       // Its square's other half lies inside the panel: only the two outer sides are edges.

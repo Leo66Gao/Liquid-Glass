@@ -390,6 +390,23 @@ export function mixMaterials(light: Material, dark: Material, mix: number): Mate
   };
 }
 
+/** One surface's glass part way to another's: a material's mix, with the tint fading in or out. */
+export function becomeMaterial(from: Material, to: Material, amount: number): Material {
+  const mixed = mixMaterials(from, to, amount);
+  if (amount <= 0) return mixed;
+  const t = amount * amount * (3 - 2 * amount);
+  const lerp = (a: number, b: number) => a + (b - a) * t;
+  const a = from.tint ?? to.tint;
+  const b = to.tint ?? from.tint;
+  return {
+    ...mixed,
+    // A closing menu casts none, and a button's hardly shows.
+    shadow: from.shadow,
+    crisp: lerp(from.crisp ?? 1, to.crisp ?? 1),
+    tint: a && b && [lerp(a[0], b[0]), lerp(a[1], b[1]), lerp(a[2], b[2]), lerp(from.tint?.[3] ?? 0, to.tint?.[3] ?? 0)],
+  };
+}
+
 /**
  * Clear glass dims bright content. Regular glass preserves local color over photos and
  * quiets the backdrop behind labels over text.

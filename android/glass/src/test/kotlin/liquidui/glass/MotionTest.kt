@@ -35,6 +35,17 @@ class MotionTest {
         for (i in 1..3) { m.move(40.0 + 5 * i, 30.0, 8.0 * i); m.advance(1.0 / 120, 8.0 * i) }
         assertEquals(1, m.release(true, 25.0))
     }
+    @Test fun fastSwipeStaysInTheBar() {
+        val m = tabs()
+        m.press(0, 40.0, 30.0, 0.0)
+        var now = 0.0
+        var past = 0.0
+        fun step() { now += 1000.0 / 120; m.advance(1.0 / 120, now); past = maxOf(past, m.lens.x + m.lens.width - m.body.x - m.body.width) }
+        for (i in 1..8) { m.move(40.0 + 34 * i, 30.0, now); step() }
+        m.release(true, now)
+        repeat(120) { step() }
+        assertTrue("$past", past < 15)
+    }
     @Test fun flickReleasedBetweenFramesStillLands() {
         val m = tabs()
         m.press(0, 40.0, 30.0, 0.0); m.move(290.0, 30.0, 4.0)

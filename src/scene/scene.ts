@@ -25,6 +25,7 @@ import type { Capture, CaptureHost } from "../capture";
 import { parseColor, resolveColor } from "../core/color";
 import {
   adaptMaterial,
+  becomeMaterial,
   combineLevels,
   hear,
   settle,
@@ -166,6 +167,11 @@ export interface SurfaceOptions {
    * reports it. Apple's glass doesn't do this on the Mac. Default: false.
    */
   readonly specular?: boolean;
+  /**
+   * Part way to the glass of another surface, by `amount` (0..1): a menu's glass turns into its
+   * button's as it shrinks back into it, or the button would change in one frame at the end.
+   */
+  readonly become?: { readonly element: HTMLElement; readonly amount: number } | null;
   /** The shadow will lift (a menu's button): keep room for a floating shadow from the start. */
   readonly liftable?: boolean;
   /**
@@ -309,6 +315,7 @@ interface SurfaceRecord {
     body: boolean;
     adaptive: boolean | null;
     shadowLift: number;
+    become: SurfaceOptions["become"];
     specular: boolean | null;
     steady: boolean;
     roomy: boolean;
@@ -317,6 +324,8 @@ interface SurfaceRecord {
   lightAngle: number;
   /** The material with the highlights' axis, kept while neither it nor the axis changes. */
   specular: { readonly base: Material; readonly material: Material } | null;
+  /** The same for a material part way to another one (see `become`). */
+  becoming?: { readonly base: Material; readonly other: Material; readonly amount: number; readonly material: Material };
   /**
    * The material and shapes the worker holds for this surface (posted last). Both are replaced,
    * never changed, so a frame leaves out the ones that are still the same objects.
@@ -1638,6 +1647,19 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     return record.material;
   };
 
+  /** The surface's material, or part way to another's (see `become`). */
+  const shownMaterialOf = (record: SurfaceRecord): Material => {
+    const base = materialOf(record);
+    const { become } = record.options;
+    const target = become && become.amount > 0 ? surfaces.get(become.element) : undefined;
+    if (!become || !target) return base;
+    const other = materialOf(target);
+    const last = record.becoming;
+    if (last?.base !== base || last.other !== other || last.amount !== become.amount)
+      record.becoming = { base, other, amount: become.amount, material: becomeMaterial(base, other, become.amount) };
+    return record.becoming!.material;
+  };
+
   const shapesOf = (record: SurfaceRecord): readonly Shape[] => {
     if (record.shapes) return record.shapes;
     const extra: Shape[] = [];
@@ -1961,7 +1983,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         offscreen.push({ id: record.id, screen: record.screen, size: record.size });
         continue;
       }
-      let surfaceMaterial = materialOf(record);
+      let surfaceMaterial = shownMaterialOf(record);
       if (specularOf(record)) {
         const s = record.screen;
         const turn = approachAngle(
@@ -2299,6 +2321,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         }
         if ("adaptive" in next) o.adaptive = next.adaptive ?? null;
         if ("shadowLift" in next) o.shadowLift = next.shadowLift ?? 0;
+        if ("become" in next) o.become = next.become ?? null;
         if ("steady" in next) o.steady = next.steady ?? false;
         if ("specular" in next) {
           o.specular = next.specular ?? null;
@@ -2376,6 +2399,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         body: surfaceOptions.body ?? true,
         adaptive: surfaceOptions.adaptive ?? null,
         shadowLift: surfaceOptions.shadowLift ?? 0,
+        become: surfaceOptions.become ?? null,
         steady: surfaceOptions.steady ?? false,
         roomy: surfaceOptions.roomy ?? false,
         specular: surfaceOptions.specular ?? null,

@@ -493,3 +493,29 @@ test("a fast drag from the middle to the edge stretches alike at every frame rat
     expect(Math.abs(widest(gap) - smooth)).toBeLessThan(0.2);
   }
 });
+
+test("a bubble let go in a fast swipe doesn't fly out of the tab bar", () => {
+  for (const fps of [60, 120]) {
+    for (const steps of [4, 8, 14]) {
+      const machine = createLensMachine(
+        { bar: { x: 0, y: 0, width: 340, height: 62 }, segments: [0, 1, 2, 3].map((i) => ({ x: 4 + 83 * i, y: 4, width: 83, height: 54 })), dpr: 3 },
+        0,
+        { profile: "tabBar" },
+      );
+      let now = 0;
+      let past = 0;
+      const step = () => {
+        const { lens, bar } = machine.advance(1 / fps, (now += 1000 / fps));
+        past = Math.max(past, lens.x + lens.width - bar.x - bar.width);
+      };
+      machine.press(0, { x: 45, y: 30 }, now);
+      for (let i = 1; i <= steps; i += 1) {
+        machine.move({ x: 45 + (252 * i) / steps, y: 30 }, now);
+        step();
+      }
+      expect(machine.release(true, now)).toBe(3);
+      for (let i = 0; i < fps; i += 1) step();
+      expect(past, `${fps} fps, ${steps} steps`).toBeLessThan(15);
+    }
+  }
+});

@@ -61,6 +61,8 @@ export function syncFaceProxy(host: HTMLElement | null, button: Rect, trigger: H
   host.style.color = cs.color;
   host.style.font = cs.font;
   host.style.letterSpacing = cs.letterSpacing;
+  // As heavy as on the button, or the label changes as the button takes over again.
+  host.style.setProperty("-webkit-font-smoothing", cs.getPropertyValue("-webkit-font-smoothing"));
   host.style.justifyContent = cs.justifyContent;
   host.style.gap = cs.gap;
   host.style.textAlign = cs.textAlign;
@@ -84,6 +86,9 @@ const isOpen = (state: Morph) =>
   Math.abs(state.scale.velocity) < 0.01 &&
   Math.abs(state.kick.value) < 0.0003 &&
   Math.abs(state.round.value) < 0.001;
+
+/** How far a panel's glass is its button's instead: all of it once the panel is back inside. */
+const buttonShare = (grown: number) => Math.min(1, Math.max(0, (0.28 - grown) / 0.25));
 
 const sixteenth = (value: number) => Math.round(value * 16) / 16;
 /** To the 16th of a px. */
@@ -219,6 +224,7 @@ export function animatePanelMorph({
   const popover = mask.hasAttribute("data-lg-popover-clip");
   const release = popover && surface && !instant ? holdControls(scene, surface.element) : () => {};
   let faceGone = false;
+  let shared = -1;
   const begun = performance.now();
   // On iOS the page paints at half the glass's rate, so there only the glass moves: the content
   // stays where it is laid out, clipped to the glass and fading in, which needs no more than that.
@@ -279,6 +285,8 @@ export function animatePanelMorph({
     if (both)
       shapes.push(menuBody(view.button, Infinity, view.merge, 1, buttonTint));
     surface?.setShapes(shapes, "morph");
+    const share = glass ? Math.round(buttonShare(view.grown) * 64) / 64 : 0;
+    if (share !== shared) surface?.update({ become: { element: trigger, amount: (shared = share) } });
     const playing = ios && scene && surface && !instant && !final;
     let clip: MorphView | undefined = view;
     if (playing) {

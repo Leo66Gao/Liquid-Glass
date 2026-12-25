@@ -12,6 +12,8 @@ export declare const lens: {
     readonly catchUp: 0.03;
     /** The fastest a release may throw the lens, px/s. */
     readonly maxSpeed: 1800;
+    /** The furthest it is thrown past where a drag can take it, px. */
+    readonly overshoot: 2;
     readonly size: {
         readonly dampingRatio: 1;
         readonly response: 0.25;

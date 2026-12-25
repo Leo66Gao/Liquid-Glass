@@ -15,6 +15,11 @@
   fixed to the window keep every touch.
 - A slider pulled past its end keeps its line almost as it was, as Apple's does: 5.6 px thick instead of 2.9. It also
   no longer jumps by whole pixels or breaks at the edge of the lens. On the web and Android.
+- An iPhone popover or action sheet that opens upwards no longer shows a colored block across from its tip.
+- A tab bar's bubble no longer flies out of the bar after a fast swipe. It went up to 39 px past the end, now about as
+  far as in a held pull. On the web and Android.
+- A menu's or select's glass turns into its button's as it closes into it. The button jumped from frosted to clear at the
+  end, and on a Mac its label from thin to bold.
 - New: `GlassText`, text made of glass, such as a Lock Screen clock. On the web.
 - Menus and selects on a Mac are the size of macOS's own: 13 px text without tightened spacing, 24 px rows, 13 px corners
   and the check before the label. `--lg-menu-font`, `--lg-menu-row`, `--lg-select-row` and `radius` still change them.

@@ -136,6 +136,18 @@ export function createLensMachine(
     return lower;
   };
 
+  /**
+   * Where the lens is drawn. Thrown at the end of a tab bar it would fly out of it, by up to 39 px:
+   * it goes hardly further than a drag can take it.
+   */
+  const kept = (x: number): number => {
+    if (quiet) return x;
+    const { bar } = layout;
+    const half = width.target / 2;
+    const edge = clamp(x, bar.x + half, Math.max(bar.x + half, bar.x + bar.width - half));
+    return edge + config.overshoot * Math.tanh((x - edge) / config.overshoot);
+  };
+
   const x = createSpring(centre(selected));
   const width = createSpring(faceAt(x.value).width);
   const hover = { index: null as number | null, alpha: createSpring(), x: createSpring(x.value) };
@@ -377,13 +389,13 @@ export function createLensMachine(
       if (lift.raised || lift.moving)
         flex.advance(
           dt,
-          body.x + (x.value - bar.x) * sx,
+          body.x + (kept(x.value) - bar.x) * sx,
           width.target + outset * model,
           face.height + 16 * model,
         );
       else flex.reset();
       const selection = fromBox({
-        x: body.x + (x.value - bar.x + (contact?.dragged ? 0 : flex.offset)) * sx,
+        x: body.x + (kept(x.value + (contact?.dragged ? 0 : flex.offset)) - bar.x) * sx,
         y: body.y + (face.y - bar.y) * sy,
         width: (width.value + outset * lift.expansion) * flex.sx * sx,
         height: (face.height + 16 * lift.expansion) * flex.sy * sy,

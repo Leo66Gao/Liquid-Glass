@@ -107,6 +107,14 @@ export interface SurfaceOptions {
      * reports it. Apple's glass doesn't do this on the Mac. Default: false.
      */
     readonly specular?: boolean;
+    /**
+     * Part way to the glass of another surface, by `amount` (0..1): a menu's glass turns into its
+     * button's as it shrinks back into it, or the button would change in one frame at the end.
+     */
+    readonly become?: {
+        readonly element: HTMLElement;
+        readonly amount: number;
+    } | null;
     /** The shadow will lift (a menu's button): keep room for a floating shadow from the start. */
     readonly liftable?: boolean;
     /**

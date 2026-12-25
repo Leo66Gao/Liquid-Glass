@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import {
   adaptMaterial,
+  becomeMaterial,
   initialAdapt,
   meaningfulChange,
   resolveTone,
@@ -9,6 +10,7 @@ import {
 } from "../src/core/adapt";
 import { parseColor } from "../src/core/color";
 import { resolveMaterial } from "../src/core/material";
+import type { Rgba } from "../src/protocol";
 import { createTelemetry } from "../src/scene/telemetry";
 
 const control = { kind: "regular", appearance: "light", flips: true } as const;
@@ -109,4 +111,16 @@ test("fixed regular glass changes its labels on the same frame as the appearance
   expect(dark).toMatchObject({ tone: "dark", mix: 1, labels: 1, pending: null });
   const light = stepAdapt(dark, { ...input, appearance: "light" }, 1 / 120, false).state;
   expect(light).toMatchObject({ tone: "light", mix: 0, labels: 0, pending: null });
+});
+
+test("a menu's glass turns all the way into its button's, tint included", () => {
+  const glass = (width: number, height: number, floating: boolean, tint: Rgba | null) =>
+    resolveMaterial({ kind: "regular", appearance: "dark", width, height, floating, tint, touch: true });
+  const menu = glass(250, 300, true, null);
+  const button = glass(100, 44, false, [1, 0, 0, 0.8]);
+  expect(becomeMaterial(menu, button, 0)).toBe(menu);
+  expect(becomeMaterial(menu, button, 1)).toEqual({ ...button, shadow: menu.shadow });
+  const half = becomeMaterial(menu, button, 0.5);
+  expect(half.sharp).toBeCloseTo((menu.sharp + button.sharp) / 2);
+  expect(half.tint).toEqual([1, 0, 0, 0.4]);
 });
