@@ -65,6 +65,7 @@ const UNIFORMS = [
   "uSolid",
   "uShadow",
   "uOpacity",
+  "uThrough",
   "uBar",
   "uOrigin",
   "uSegment",
@@ -335,6 +336,8 @@ export interface GlassDraw {
    * surface. Drawn into a higher surface's backdrop, it carries the surface's opacity.
    */
   readonly opacity: number;
+  /** Leave out what is behind it (see `SurfaceFrame.through`). */
+  readonly through?: boolean;
   /**
    * A hash of `surface.material` (see renderer.ts), so a draw can tell an equal material in
    * another object apart from a different one without comparing every field.
@@ -1063,6 +1066,13 @@ export class GlassPass {
       gl.uniform1f(u.uOpacity, opacity);
       held.opacity = opacity;
     }
+    // What is left of a change behind it, on the straight part of the face's tone.
+    gl.uniform1f(
+      u.uThrough,
+      d.through
+        ? Math.min(1, Math.max(0.02, material.gain * (1 - material.curve) * (1 - Math.min(1, Math.max(0, material.dim))) * (1 - (material.tint?.[3] ?? 0)) * (1 - (material.solid ?? 0))))
+        : 0,
+    );
     // Surfaces arrive as copies, so equal materials are usually different objects.
     const last = held.material;
     const holds =

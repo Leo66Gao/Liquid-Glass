@@ -6,7 +6,8 @@ h1 { margin: 0 0 14px; padding: 0 16px; font-size: 34px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(31%, 190px), 1fr)); gap: 2px; }
 figure { position: relative; margin: 0; aspect-ratio: 1; background: light-dark(#eee, #1c1c1e); }
 img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.like { position: absolute; right: 8px; bottom: 8px; width: 36px; height: 36px; padding: 0; }
+/* Above every photo, not only its own: glass between photos would put each photo in a layer of its own. */
+.like { position: absolute; z-index: 1; right: 8px; bottom: 8px; width: 36px; height: 36px; padding: 0; }
 .like svg { width: 18px; height: 18px; }
 .like[aria-pressed="true"] { color: #ff375f; }
 header { position: fixed; z-index: 1; top: calc(env(safe-area-inset-top) + 14px); left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }

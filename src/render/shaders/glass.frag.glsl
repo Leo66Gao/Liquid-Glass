@@ -31,6 +31,12 @@
 precision highp float;
 precision highp int;
 
+// Glass the browser shows the page through (see `SurfaceFrame.through`): drawn over an even gray,
+// which is then taken out again together with the share of what is behind that the glass lets by.
+#define GLASS_THROUGH
+const float GROUND = 0.5;
+float letsBy = 0.0;
+
 #ifdef GLASS_OUTLINE
 #define GLASS_SINGLE
 #endif
@@ -104,6 +110,8 @@ uniform float uSolid;
 // x, y, sigma, spread
 uniform vec4 uShadow;
 uniform float uOpacity;
+// How much light the glass lets by, when it is drawn without what is behind it (0: with it).
+uniform float uThrough;
 
 struct Field {
   float d;
@@ -355,6 +363,7 @@ vec3 fromP3(vec3 v) {
 // The frost is kept in P3: colors have to be mixed there too, or orange blurred into teal loses
 // its red. (Measured over stripes at five positions of the system's slider.)
 vec3 frostAt(vec2 local) {
+  if (uThrough > 0.0) return vec3(GROUND);
   return textureLod(uFrost, local * uLocalToFrost.xy + uLocalToFrost.zw, 0.0).rgb;
 }
 
@@ -833,8 +842,10 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
       dark *= 1.0 - tint;
     }
   }
+  letsBy = cover;
   if (cover > 0.0) {
 #if defined(GLASS_PILLS) || defined(GLASS_BAR) || defined(GLASS_EXTENDED)
+    letsBy *= 1.0 - ink.a;
     if (settled > 0.0) body = mix(body, settledTab(body), settled);
     body = ink.rgb + body * (1.0 - ink.a);
 #ifdef GLASS_COMPACT_BAR
@@ -849,6 +860,7 @@ vec4 groundAt(vec2 p, bool includeLabels, float spread, float tabLift) {
 #endif
       vec4 label = textureLod(uLabels, labelAt * uLabelMap.xy + uLabelMap.zw, 0.0);
       body = labelOver(body, label, selected);
+      letsBy *= 1.0 - label.a;
     }
   }
   return vec4(body * cover, cover + dark);
@@ -1212,5 +1224,9 @@ void main() {
 #else
   vec4 color = groundAt(p, true, 0.0, 0.0);
 #endif
+  if (uThrough > 0.0) {
+    float by = uThrough * letsBy;
+    color = vec4(max(color.rgb - GROUND * by, 0.0), max(color.a - by, 0.0));
+  }
   outColor = color * uOpacity;
 }

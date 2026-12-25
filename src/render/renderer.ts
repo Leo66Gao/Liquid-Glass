@@ -948,10 +948,11 @@ export class Renderer {
       const { cutX, cutY } = plan;
       hash.begin();
       hash.exact(stamp);
-      this.list.scrollStamp(0, this.lastOffsets, plan.paint, exact, screen.x, screen.y);
+      const through = plan.surface.through === true;
+      if (!through) this.list.scrollStamp(0, this.lastOffsets, plan.paint, exact, screen.x, screen.y);
       for (const lower of plans) {
         if (lower === plan) break;
-        if (!isUnder(lower, plan)) continue;
+        if (through || !isUnder(lower, plan)) continue;
         hash.pair(lower.partLo, lower.partHi);
         hash.exact(sixtyFourths(lower.surface.screen.x - screen.x));
         hash.exact(sixtyFourths(lower.surface.screen.y - screen.y));
@@ -979,7 +980,7 @@ export class Renderer {
       hash.exact(cutY);
       for (const lower of plans) {
         if (lower === plan) break;
-        if (isUnder(lower, plan)) hash.pair(lower.lo, lower.hi);
+        if (!through && isUnder(lower, plan)) hash.pair(lower.lo, lower.hi);
       }
       hash.finish();
       const readLo = hash.lo;
@@ -1858,7 +1859,7 @@ export class Renderer {
     sorted.length = 0;
     for (const { plan, backdrop } of jobs) {
       const body = bodyScreenBox(plan);
-      if (!isEmpty(body)) gpu.meter.measure(plan.surface.id, backdrop.texture, body, viewport);
+      if (!isEmpty(body) && !plan.surface.through) gpu.meter.measure(plan.surface.id, backdrop.texture, body, viewport);
     }
   }
 
@@ -1927,6 +1928,7 @@ export class Renderer {
       // the same pixels and shares the Metal pipeline with nested glass.
       blend: true,
       opacity: 1,
+      through: surface.through === true,
       materialLo: plan.facts.material.lo,
       materialHi: plan.facts.material.hi,
     });
@@ -2170,13 +2172,16 @@ function planSurface(
 ): Plan {
   const scale = surfaceScale(surface);
   const reads = toScreen(surface, scale, facts.shapes.read);
-  const read = intersect(reads, view);
-  const { sigma, gamma, frostReach } = facts.material;
+  // Glass the page shows through reads nothing.
+  const through = surface.through === true;
+  const read = through ? EMPTY : intersect(reads, view);
+  const { gamma, frostReach } = facts.material;
+  const sigma = through ? 0 : facts.material.sigma;
   // Frost reaches 2.5 sigma and a cell past what glass reads (see frost.ts).
-  const paint = sigma > 0 ? intersect(expand(read, frostReach), view) : read;
+  const paint = through ? EMPTY : sigma > 0 ? intersect(expand(read, frostReach), view) : read;
   // Two sigma away the frost takes in too little of a change to see.
   const near = expand(toScreen(surface, scale, facts.shapes.near), 2 * sigma);
-  const clear = intersect(near, view);
+  const clear = through ? EMPTY : intersect(near, view);
   // The margin is the painter's (see `DisplayList.scrollStamp`).
   const area = expand(reads, sigma > 0 ? frostReach : 0);
   const [top, right, bottom, left] = surface.bleed;
@@ -2220,8 +2225,8 @@ function planSurface(
     fullHi: 0,
     partLo: 0,
     partHi: 0,
-    cutX: area[0] >= view[0] && area[2] <= view[2] ? NaN : surface.screen.x,
-    cutY: area[1] >= view[1] && area[3] <= view[3] ? NaN : surface.screen.y,
+    cutX: through || (area[0] >= view[0] && area[2] <= view[2]) ? NaN : surface.screen.x,
+    cutY: through || (area[1] >= view[1] && area[3] <= view[3]) ? NaN : surface.screen.y,
     body,
     wholeX: body[0] >= view[0] && body[2] <= view[2],
     wholeY: body[1] >= view[1] && body[3] <= view[3],
@@ -2611,6 +2616,7 @@ function hashSurfaceWith(
   h.json(surface.opacity);
   h.numbers(surface.bleed);
   h.flag(surface.labelsInGlass);
+  h.flag(surface.through === true);
 }
 
 function hashShapes(h: Hash, shapes: readonly Shape[]): void {

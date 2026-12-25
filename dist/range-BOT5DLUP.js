@@ -1205,6 +1205,11 @@ var H = "lg-tripwire", U = "lg-fresh", W = `
   background-color:var(--_lg-fallback-tint,var(--lg-fallback-dark,rgb(38 38 38 / .82)));
   box-shadow:inset 0 .5px .5px rgb(255 255 255 / .2),inset 0 -.5px .5px rgb(255 255 255 / .2),0 0 0 .5px rgb(0 0 0 / .25),0 7px 5px rgb(0 0 0 / .012)
 }
+/* While the page scrolls under it the browser shows the page through it (see "ride" in scene.ts). */
+[data-lg-riding]{
+  border-radius:var(--_lg-ride-radius)!important;
+  -webkit-backdrop-filter:blur(var(--_lg-ride-blur)) saturate(var(--_lg-ride-color))!important;backdrop-filter:blur(var(--_lg-ride-blur)) saturate(var(--_lg-ride-color))!important
+}
 [data-lg-surface][data-lg-appearance=dark][data-lg-tone=light]:not([data-lg-labels]){color:var(--lg-label-light,#000)!important}
 [data-lg-surface][data-lg-appearance=light][data-lg-tone=dark]:not([data-lg-labels]){color:var(--lg-label-dark,#fff)!important}
 [data-lg-surface][data-lg-fading]:not([data-lg-labels],[data-lg-lifted]){transition:color ${e}s cubic-bezier(.45,0,.55,1)!important}

@@ -1,6 +1,9 @@
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 vec3 sharpAt(vec2 local) {
+#ifdef GLASS_THROUGH
+  if (uThrough > 0.0) return vec3(GROUND);
+#endif
   return textureLod(uBackdrop, local * uLocalToBackdrop.xy + uLocalToBackdrop.zw, 0.0).rgb;
 }
 
