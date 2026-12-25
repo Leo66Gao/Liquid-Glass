@@ -2092,6 +2092,7 @@ var id = class {
 		return !0;
 	}
 	walk(e, t, n, r) {
+		if (t.owner) for (let t of this.labelHosts) t !== e && !t.hasAttribute(ul) && t.contains(e) && this.lift(t);
 		let i = this.records.get(e), a = !i, o = i ? i.children : [], s = i?.state, c = i?.layered, l = i?.context, u = i?.z, d = i?.top, f = i ? i.drafts.map((e) => e.key) : null, p = i ? i.children.map((e) => e.kind === "text" ? e.drafts.map((e) => e.key) : null) : null;
 		if (i ? (this.retireOwn(i), i.parent = n, i.input = t) : (i = {
 			kind: "element",
@@ -3208,7 +3209,6 @@ function lf(e, n, i) {
 	function en(t, n, r) {
 		s.time("page.capture", () => {
 			let i = dt() || !M.records.has(e), a = i || t.some(([t, n]) => t === e && n === "deep"), o = t.map(([e]) => e);
-			for (let t of n) o.push(t.el ?? e);
 			for (let e of r) o.push(e.el);
 			M.begin(o, a);
 			try {

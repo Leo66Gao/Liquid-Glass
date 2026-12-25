@@ -786,7 +786,8 @@ export function createCapture(
       const first = rescaled() || !walker.records.has(root);
       const full = first || entries.some(([element, mode]) => element === root && mode === "deep");
       const targets = entries.map(([element]) => element);
-      for (const state of reculls) targets.push(state.el ?? root);
+      // Scrollers aren't named here: a scroll only reads what comes into view, and `walk` lifts the
+      // labels of glass it does read. Lifting them all restyles every bar, which costs a frame.
       for (const record of moved) targets.push(record.el);
       walker.begin(targets, full);
       try {

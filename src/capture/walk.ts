@@ -467,6 +467,10 @@ export class Walker {
 
   /** Capture an element in place (creating its record on first sight). */
   walk(el: Element, input: Walk, parent: ElementRecord | null, deep: boolean): ElementRecord {
+    // Inside glass whose own element isn't read in this pass (that would have lifted it).
+    if (input.owner)
+      for (const host of this.labelHosts)
+        if (host !== el && !host.hasAttribute(LIFTED) && host.contains(el)) this.lift(host);
     let record = this.records.get(el);
     const isNew = !record;
     const previous = record ? record.children : [];
