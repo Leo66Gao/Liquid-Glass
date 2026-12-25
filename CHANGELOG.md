@@ -15,6 +15,10 @@
   fixed to the window keep every touch.
 - A slider pulled past its end keeps its line almost as it was, as Apple's does: 5.6 px thick instead of 2.9. It also
   no longer jumps by whole pixels or breaks at the edge of the lens. On the web and Android.
+- Fast scrolling through many images under glass: they are all decoded off the page's thread and further ahead, the
+  faster it goes, and glass far off screen is no longer measured on every frame. A library of 240 photos with glass on
+  each one went from 40 to 53 frames a second on a phone slowed four times.
+- Glass that scrolls into view is made ready on the way, so its plain CSS look no longer flashes up.
 - Changing the scene's `backdrop`, as between light and dark, keeps the images behind glass. In Safari glass over a photo
   went blank for two frames.
 - Without a graphics chip (a virtual machine, or a browser with hardware acceleration off) components take their CSS

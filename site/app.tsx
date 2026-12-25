@@ -78,8 +78,11 @@ type Stage = (photo: Page["photo"], children: ReactNode, big?: boolean) => React
 /** The page the address asks for: "" is the overview. */
 export const readRoute = () => location.hash.replace(/^#\/?/, "");
 
+/** Too long to fade into with a picture (see turn.ts). */
+const LONG_PAGES = new Set(["", "all"]);
+
 /** How long the last page stays for a photo that is still on its way, ms. */
-const PHOTO_PATIENCE = 1200;
+const PHOTO_PATIENCE = 600;
 
 /**
  * The page to show, and the one asked for. Its code and photo are loaded first: until then the last
@@ -93,7 +96,7 @@ function useRoute(first: string) {
       void turn(() => {
         setRoute(next);
         scrollTo(0, 0);
-      });
+      }, LONG_PAGES.has(next));
     };
     const change = () => {
       const next = readRoute();
@@ -249,6 +252,7 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
           </>
         )}
       </main>
+      <div className="veil" data-lg-ignore="" aria-hidden="true" />
     </GlassScene>
   );
 }

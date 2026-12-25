@@ -141,6 +141,8 @@ export function reachesViewport(
   shapes: readonly Shape[],
   frost: number,
   viewport: { readonly width: number; readonly height: number },
+  /** Count what is this close to the viewport as well, px. */
+  around = 0,
 ): boolean {
   const kx = (size.width > 0 ? screen.width / size.width : 1) || 1;
   const ky = (size.height > 0 ? screen.height / size.height : 1) || 1;
@@ -161,10 +163,10 @@ export function reachesViewport(
     y1 = Math.max(y1, rect.y + rect.height + margin);
   }
   return (
-    screen.x + x0 * kx - 1 < viewport.width &&
-    screen.x + x1 * kx + 1 > 0 &&
-    screen.y + y0 * ky - 1 < viewport.height &&
-    screen.y + y1 * ky + 1 > 0
+    screen.x + x0 * kx - 1 < viewport.width + around &&
+    screen.x + x1 * kx + 1 > -around &&
+    screen.y + y0 * ky - 1 < viewport.height + around &&
+    screen.y + y1 * ky + 1 > -around
   );
 }
 

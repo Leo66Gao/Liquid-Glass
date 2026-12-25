@@ -543,6 +543,30 @@ export class Renderer {
     throw new Error("Cannot present glass without a worker 2D canvas");
   }
 
+  /**
+   * Give glass that a scroll is about to bring in an empty placeholder of its size. The page drops
+   * a surface's CSS look once that is there, which takes a few frames: too late on screen.
+   */
+  private ready(slot: Slot, plan: Plan): void {
+    if (slot.context || slot.direct || slot.sent) return;
+    this.open(slot, plan.width * plan.height);
+    const direct = slot.direct as ImageBitmapRenderingContext | null;
+    if (direct) {
+      // One handed over whole shows a picture of any size: the smallest that isn't the untouched 1 x 1.
+      const blank = new OffscreenCanvas(2, 2);
+      blank.getContext("2d");
+      direct.transferFromImageBitmap(blank.transferToImageBitmap());
+      return;
+    }
+    const context = slot.context as OffscreenCanvasRenderingContext2D | null;
+    if (!context) return;
+    slot.canvas.width = plan.width;
+    slot.canvas.height = plan.height;
+    // Something has to be drawn, or the page never hears of the size.
+    context.fillStyle = "rgb(0 0 0 / .004)";
+    context.fillRect(0, 0, 1, 1);
+  }
+
   detach(id: number): void {
     this.kept.delete(id);
     this.facts.delete(id);
@@ -761,7 +785,10 @@ export class Renderer {
       const slot = this.slots.get(surface.id);
       if (!slot) continue;
       const plan = planSurface(surface, this.factsFor(surface), view, this.dprFor(slot, surface, dpr, now), this.mobile);
-      if (isEmpty(plan.canvas) && isEmpty(plan.paint)) continue;
+      if (isEmpty(plan.canvas) && isEmpty(plan.paint)) {
+        this.ready(slot, plan);
+        continue;
+      }
       plans.push(plan);
       planned.add(surface.id);
     }

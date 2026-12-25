@@ -2,7 +2,7 @@ import { flushSync } from "react-dom";
 
 /** Ms the pages take to fade into each other, and how long the new one may take to get ready. */
 const FADE = 220;
-const PATIENCE = 900;
+const PATIENCE = 500;
 /** The same between light and dark, which starts at once: a wait after the click feels stuck. */
 const LIGHT_FADE = 240;
 
@@ -40,11 +40,47 @@ let latest = 0;
  * Change the page. A picture of the old one stays in front until the new one's glass and photo are
  * drawn, then fades away. Only `main` takes part: the list of pages beside it is there throughout.
  */
-export async function turn(change: () => void): Promise<void> {
+export async function turn(change: () => void, long: boolean): Promise<void> {
   const mine = (latest += 1);
+  const page = document.querySelector<HTMLElement>("main");
+  if (page && (long || covered || page.offsetHeight > LONG * innerHeight || matchMedia("(max-width: 860px)").matches)) {
+    await cover();
+    if (mine !== latest) return;
+    flushSync(change);
+    await pageReady(page);
+    if (mine === latest) uncover();
+    return;
+  }
   await menuClosed();
   // Another page was asked for meanwhile.
   if (mine === latest) fadeOver("page", change, FADE);
+}
+
+/** Windows of height from which a page is too long for a picture of it. */
+const LONG = 4;
+const COVER = 120;
+let covered: Animation | null = null;
+
+/**
+ * On a phone, or for a long page, no picture is taken: Safari held the page for a quarter of a
+ * second for one, or gave up. A plain cover in the page's color comes up at once, below the header.
+ */
+async function cover(): Promise<void> {
+  const veil = document.querySelector<HTMLElement>(".veil");
+  if (!veil) return;
+  if (!covered) {
+    covered = veil.animate({ opacity: [0, 1] }, { duration: COVER, easing: "ease-out", fill: "forwards" });
+  }
+  await covered.finished.catch(() => {});
+}
+
+function uncover(): void {
+  const veil = document.querySelector<HTMLElement>(".veil");
+  const up = covered;
+  if (!veil || !up) return;
+  covered = null;
+  veil.animate({ opacity: [1, 0] }, { duration: FADE, easing: "ease-in-out" });
+  up.cancel();
 }
 
 /** A change between light and dark that waits for the old page's picture to be up. */

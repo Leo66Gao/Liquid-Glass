@@ -81,8 +81,8 @@ export interface CaptureHost {
      * scan `root` directly (for shadow-root or standalone captures).
      */
     scriptedAnimations?(): readonly Animation[] | null;
-    /** A scroller moved (including inside an open shadow root where window capture doesn't reach). */
-    onScrolled?(): void;
+    /** The page (`page`) or a scroller in it moved (including inside an open shadow root where window capture doesn't reach). */
+    onScrolled?(page: boolean): void;
     /** A patch to post to the worker, with its ImageBitmaps in `transfer`. */
     send(patch: DisplayListPatch, transfer: Transferable[]): void;
     /** Something changed under glass: the scene should draw a frame. */

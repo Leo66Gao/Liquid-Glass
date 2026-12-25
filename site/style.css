@@ -54,6 +54,7 @@ pre:focus-visible,
 }
 .site > nav {
   position: sticky;
+  z-index: 11;
   top: 0;
   box-sizing: border-box;
   height: 100dvh;
@@ -108,6 +109,15 @@ main {
   background: var(--page);
   /* As wide as the demos, which reach past the page on a phone. */
   box-shadow: 20px 0 var(--page), -20px 0 var(--page);
+}
+/* On a phone, and for long pages, this comes up between the two instead. */
+.veil {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  background: var(--page);
+  opacity: 0;
+  pointer-events: none;
 }
 /* Between light and dark everything does. */
 :root[data-turn="all"] {

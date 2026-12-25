@@ -102,6 +102,11 @@ export declare class Renderer {
      * resolves it once per surface. On iOS large ones are worth the resize (see `DIRECT_AREA`).
      */
     private open;
+    /**
+     * Give glass that a scroll is about to bring in an empty placeholder of its size. The page drops
+     * a surface's CSS look once that is there, which takes a few frames: too late on screen.
+     */
+    private ready;
     detach(id: number): void;
     /**
      * The frame `update` describes, with every surface's material and shapes filled in from the

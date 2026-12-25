@@ -365,6 +365,10 @@ interface SurfaceRecord {
   visible: boolean;
   /** Visible but off screen in the last frame: the worker wasn't told about it. */
   culled: boolean;
+  /** Off screen for as long as the page has scrolled less than this in all, px. */
+  farUntil: number;
+  /** What the worker is told of it until then. */
+  place: SurfacePlace | null;
   measured: boolean;
   material: Material | null;
   materialKey: string;
@@ -508,6 +512,13 @@ const OWN_STYLE_ONLY = {};
 
 /** Opacity is read before the capture's flush unless the surface is this far off screen (px). */
 const OPACITY_DEFER_PX = 300;
+
+/** During a scroll, and this long after it (ms), new glass is made ready this far off screen (px). */
+const ENTER_SCROLL_MS = 200;
+const ENTER_AHEAD_PX = 600;
+
+/** While only the page scrolls, glass farther off screen than this isn't measured again (px). */
+const FAR_PX = 800;
 
 /**
  * Animation frames a bar keeps its own labels on a phone after the worker says the glass shows
@@ -799,6 +810,21 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
   // What the next frame must do.
   let dirty = true;
   let measureAll = true;
+  /** Only the page scrolled: glass that was far off screen may still be (see `farUntil`). */
+  let measureScrolled = false;
+  /** How far the page has scrolled in all, px, and where it was then. */
+  let travelled = 0;
+  let travelledX = window.scrollX;
+  let travelledY = window.scrollY;
+  const travel = (): boolean => {
+    const x = window.scrollX;
+    const y = window.scrollY;
+    if (x === travelledX && y === travelledY) return false;
+    travelled += Math.abs(x - travelledX) + Math.abs(y - travelledY);
+    travelledX = x;
+    travelledY = y;
+    return true;
+  };
   let ranksDirty = true;
   /** Something adaptive grouping reads changed other than a measurement (options, appearance). */
   let groupsDirty = true;
@@ -885,9 +911,10 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       return record.measured ? record.screen : null;
     },
     scriptedAnimations: () => (root.getRootNode() === doc ? activity.scriptedAnimations() : null),
-    onScrolled() {
+    onScrolled(page) {
       lastScrollAt = performance.now();
-      measureAll = true;
+      if (page) measureScrolled = true;
+      else measureAll = true;
       scene.requestFrame();
     },
     send(patch, transfer) {
@@ -1051,14 +1078,15 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       // while touching, and periodically while idle as a fallback. A frame that is coming
       // anyway and measures everything learns nothing from them here; `draw` notes the scroll itself.
       const knownActive = activity.peek();
-      if ((dirty || moving || knownActive) && (measureAll || layoutMoving || knownActive)) {
+      if ((dirty || moving || knownActive) && (measureAll || measureScrolled || layoutMoving || knownActive)) {
         scrollUnchecked = true;
       } else if (gesture || touching || now - lastScrollPollAt >= 80) {
         lastScrollPollAt = now;
         scrollUnchecked = false;
         if (capture?.scrolledFrom(lastScroll)) {
           dirty = true;
-          measureAll = true;
+          if (travel()) measureScrolled = true;
+          else measureAll = true;
           lastScrollAt = now;
         }
       } else {
@@ -1333,7 +1361,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     if (internalScroll(event)) return;
     visibilityEpoch += 1;
     lastScrollAt = performance.now();
-    measureAll = true;
+    if (event.target === doc) measureScrolled = true;
+    else measureAll = true;
     scene.requestFrame();
   };
   window.addEventListener("scroll", onScroll, passive);
@@ -1477,6 +1506,12 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     // Read now, with the rest of the read pass; glass far off screen is culled and doesn't need
     // it (read after the flush, if it turns out it does).
     const s = record.screen;
+    record.place = null;
+    record.farUntil =
+      travelled +
+      Math.max(-s.x - s.width, -s.y - s.height, s.x - lastViewportWidth, s.y - lastViewportHeight) -
+      FAR_PX -
+      record.reach;
     const far = OPACITY_DEFER_PX + record.reach;
     record.opacity =
       s.x + s.width < -far ||
@@ -1801,17 +1836,22 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     // skip re-measuring every unrelated surface on screen.
     const animating =
       activity.peek() ||
-      (!(measureAll || wasLayoutMoving || stepped.layoutMoving) && activity.active);
+      (!(measureAll || measureScrolled || wasLayoutMoving || stepped.layoutMoving) &&
+        activity.active);
     // A running animation may also flip what hides glass (`content-visibility` is discrete).
     if (animating) visibilityEpoch += 1;
-    const all = measureAll || wasLayoutMoving || stepped.layoutMoving || animating;
-    measureAll = false;
+    const every = measureAll || wasLayoutMoving || stepped.layoutMoving || animating;
+    const all = every || measureScrolled;
+    measureAll = measureScrolled = false;
+    travel();
+    const stillFar = (record: SurfaceRecord) =>
+      !every && record.measured && !record.styleDirty && travelled < record.farUntil;
     const opacities = frameOpacities;
     opacities.clear();
     let measuredAny = false;
     telemetry.time(TelemetryCounter.measure, () => {
       for (const record of surfaces.values()) {
-        if (!all && record.measured) continue;
+        if ((!all && record.measured) || stillFar(record)) continue;
         measure(record, opacities);
         measuredAny = true;
       }
@@ -1920,7 +1960,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     if (scrollUnchecked && !sameFloats(scroll, lastScroll)) {
       lastScrollAt = now;
       if (!all) {
-        measureAll = true;
+        if (travel()) measureScrolled = true;
+        else measureAll = true;
         scene.requestFrame();
       }
     }
@@ -1981,6 +2022,10 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         (record.enterFrom === -1 || (record.enterFrom > 0 && record.enterPolls < 2))
       ) {
         offscreen.push({ id: record.id, screen: record.screen, size: record.size });
+        continue;
+      }
+      if (record.culled && stillFar(record)) {
+        offscreen.push((record.place ??= { id: record.id, screen: record.screen, size: record.size }));
         continue;
       }
       let surfaceMaterial = shownMaterialOf(record);
@@ -2063,6 +2108,9 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
           shapesOf(record),
           surfaceMaterial.frost,
           viewport,
+          // Its first picture takes a few frames, in which its CSS look would be seen: glass that a
+          // scroll is about to bring in gets its canvas on the way.
+          record.enterFrom !== -1 && now - lastScrollAt < ENTER_SCROLL_MS ? ENTER_AHEAD_PX : 0,
         );
       if (record.culled) {
         // A sibling canvas copies its surface's transform explicitly; hiding it while culled
@@ -2430,6 +2478,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       opacity: 1,
       visible: false,
       culled: false,
+    farUntil: -Infinity,
+    place: null,
       measured: false,
       material: null,
       materialKey: "",
@@ -2554,7 +2604,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       pacer.wake();
     },
     get layoutChanged() {
-      return measureAll || layoutMoving || activity.peek();
+      return measureAll || measureScrolled || layoutMoving || activity.peek();
     },
     frameOf(element) {
       const waiting = surfaces.get(element)?.pendingGeometry;
