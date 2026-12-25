@@ -2,17 +2,43 @@
   "name": "liquidui",
   "version": "0.4.0",
   "description": "Liquid Glass for the web: refraction, frost, rim light and springy motion, matched to macOS and iOS.",
-  "keywords": ["liquid-glass", "glass", "react", "webgl", "ui", "components", "macos", "ios"],
+  "keywords": [
+    "liquid-glass",
+    "glass",
+    "react",
+    "webgl",
+    "ui",
+    "components",
+    "macos",
+    "ios"
+  ],
   "homepage": "https://liquidui.pages.dev",
   "bugs": "https://github.com/Leo66Gao/Liquid-Glass/issues",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/Leo66Gao/Liquid-Glass.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Leo66Gao/Liquid-Glass.git"
+  },
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "docs", "AGENTS.md", "LICENSE", "README.md", "CHANGELOG.md", "CREDITS.md"],
+  "files": [
+    "dist",
+    "docs",
+    "AGENTS.md",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+    "CREDITS.md"
+  ],
   "exports": {
-    ".": { "types": "./dist/types/index.d.ts", "default": "./dist/index.js" },
-    "./react": { "types": "./dist/types/react/index.d.ts", "default": "./dist/react.js" }
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/types/react/index.d.ts",
+      "default": "./dist/react.js"
+    }
   },
   "scripts": {
     "dev": "vite site",
@@ -23,9 +49,20 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
-  "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" },
-  "peerDependenciesMeta": { "react": { "optional": true }, "react-dom": { "optional": true } },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
