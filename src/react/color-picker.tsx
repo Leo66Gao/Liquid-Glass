@@ -406,6 +406,7 @@ export function GlassColorPicker({
       },
     },
     !disabled,
+    false,
   );
   const release = (event: PointerEvent<HTMLElement>) => {
     if (pointer.current !== event.pointerId) return;

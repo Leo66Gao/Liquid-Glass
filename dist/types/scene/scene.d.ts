@@ -214,7 +214,7 @@ export interface GlassScene {
      * Lay an invisible endless scroller over `host` that reports touch drags at the display's
      * rate. Null where controllers aren't used (anything but iOS): use pointer events there.
      */
-    createDragPad(host: HTMLElement, handlers: DragPadHandlers): DragPad | null;
+    createDragPad(host: HTMLElement, handlers: DragPadHandlers, sideways?: boolean): DragPad | null;
     destroy(): void;
 }
 /** Whether a surface shows the CSS fallback body while waiting for its first glass frame. */

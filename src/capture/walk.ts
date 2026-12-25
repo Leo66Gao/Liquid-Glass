@@ -573,7 +573,7 @@ export class Walker {
         for (const draft of child.drafts) this.move(draft, dx, dy);
         if (child.covered)
           child.covered = { top: child.covered.top + dy, bottom: child.covered.bottom + dy };
-      } else if (!child.fixed && !child.top) {
+      } else if (!child.fixed && !child.top && !this.frames.isPinned(child.boxScroller)) {
         this.translate(child, dx, dy);
       }
     }
@@ -610,6 +610,7 @@ export class Walker {
       return;
     }
     if (this.records.get(node.el) === node) this.records.delete(node.el);
+    this.frames.unpin(node.el);
     this.retireOwn(node);
     for (const child of node.children) {
       if (child.kind === "element" && child.parent !== node) continue;
@@ -648,7 +649,7 @@ export class Walker {
     record.top =
       (tag === "DIALOG" && matches(el, ":modal")) ||
       (el.hasAttribute("popover") && matches(el, ":popover-open"));
-    const frame: Frame = record.top
+    let frame: Frame = record.top
       ? { scroller: FIXED, clip: 0 }
       : position === "absolute"
         ? input.abs
@@ -658,7 +659,7 @@ export class Walker {
     record.boxScroller = frame.scroller;
     record.fixed = position === "fixed" || record.top;
     const bounds = el.getBoundingClientRect();
-    const rect = this.frames.normalise(bounds, frame.scroller);
+    let rect = this.frames.normalise(bounds, frame.scroller);
     record.rect = rect;
     if (bounds.width > 0 && bounds.height > 0 && !this.visible(rect, frame)) {
       record.state = "culled";
@@ -671,6 +672,17 @@ export class Walker {
       return;
     }
     record.state = "drawn";
+    // A box much taller than the window is still captured in parts, as it comes into view.
+    const pinned =
+      position === "sticky" &&
+      !record.top &&
+      (bounds.height <= innerHeight * 2 || style.overflowY !== "visible");
+    if (pinned) {
+      frame = { scroller: this.frames.pin(el, frame.scroller), clip: frame.clip };
+      rect = this.frames.normalise(bounds, frame.scroller);
+      record.rect = rect;
+      record.boxScroller = frame.scroller;
+    }
 
     const transform = style.transform;
     const scale = style.scale;
@@ -699,7 +711,7 @@ export class Walker {
       paintContained;
     record.layered = el !== this.root && (positioned || record.context);
     record.z = zIndex ?? 0;
-    if (position === "sticky") this.frames.scrollers.get(frame.scroller)?.sticky.add(record);
+    if (position === "sticky" && !pinned) this.frames.scrollers.get(frame.scroller)?.sticky.add(record);
 
     const alpha = input.opacity * opacity;
     const base = { owner: input.owner, scroller: frame.scroller, clip: frame.clip, opacity: alpha };
@@ -1596,6 +1608,20 @@ export class Walker {
           if (child.state === "drawn" && this.partial(child, cull)) {
             this.walk(child.el, child.input, child.parent, false);
             continue;
+          }
+        }
+        const pin = child.state === "drawn" ? this.frames.scrollers.get(child.boxScroller) : null;
+        if (pin?.pinned && pin.el === child.el && pin.parent === scroller) {
+          const slid = this.frames.own(pin.id);
+          if (child.rect.width > 0 && child.rect.height > 0) {
+            const rect = shift(child.rect, -slid.x, -slid.y);
+            if (!intersects(rect, keep)) {
+              this.release(child);
+              this.frames.unpin(child.el);
+              child.boxScroller = scroller;
+              child.rect = rect;
+              continue;
+            }
           }
         }
         if (child.state === "drawn") visit(child);

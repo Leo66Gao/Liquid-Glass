@@ -63,6 +63,7 @@ const css = `
 .${tripwireClass}{position:absolute;left:0;width:1px;pointer-events:none;opacity:0;contain:strict}
 .${padClass}{position:absolute;inset:0;z-index:1;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .${padScrollerClass}{position:absolute;top:0;left:0;transform-origin:0 0;overflow:scroll;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.${padScrollerClass}[data-lg-pans]{overflow-y:hidden;overscroll-behavior:contain auto}
 .${padScrollerClass}::-webkit-scrollbar{display:none}
 .${padScrollerClass}>*{visibility:hidden}
 @layer liquid-glass{
@@ -191,6 +192,8 @@ const css = `
 /* Over a page's own rule for every button: without it the browser takes the drag to scroll, even
    one that only starts a little up or down, and the thumb springs back. */
 [data-lg-switch]{touch-action:none!important}
+/* Those the page scrolls take only the drags that are theirs (see shareTouches). */
+[data-lg-pans],[data-lg-pans] [data-lg-slider-thumb]{touch-action:pan-y!important}
 :where([data-lg-switch]:has(>[data-lg-appearance=dark])){color-scheme:dark}
 :where([data-lg-switch]:has(>[data-lg-appearance=light])){color-scheme:light}
 :where([data-lg-switch-track]){
@@ -255,8 +258,8 @@ const css = `
 :where([data-lg-slider]:has([data-lg-slider-rail]>[data-lg-appearance=light])){color-scheme:light}
 :where([data-lg-slider][data-disabled]){opacity:var(--lg-disabled-opacity,.5)}
 :where([data-lg-slider-track]){
-  position:absolute;inset-inline:calc(.77 * var(--_lg-pull) - .365 * max(var(--_lg-pull),-1 * var(--_lg-pull))) calc(-.77 * var(--_lg-pull) - .365 * max(var(--_lg-pull),-1 * var(--_lg-pull)));top:0;bottom:0;
-  height:calc(var(--lg-slider-track-height,6px) * var(--_lg-thickness,1));margin-block:auto;border-radius:999px;
+  position:absolute;inset:0;
+  height:var(--lg-slider-track-height,6px);margin-block:auto;border-radius:999px;
   background:var(--lg-slider-track,light-dark(#00000019,#ffffff19));overflow:hidden;pointer-events:none
 }
 :where([data-lg-slider-fill]){

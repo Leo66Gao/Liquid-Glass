@@ -6,6 +6,13 @@
   package is `liquidui.glass`. Component names are the same.
 - The edge light fades around corners more gradually, fitted to a circle of Apple's glass on black.
 - The bend of clear glass and the tone of dark glass use values measured at 12 sizes.
+- A vertical swipe that starts on a tab bar, segmented control, switch, slider or page control scrolls the page and
+  changes nothing. It did nothing, or moved the control. Slanted and held drags are still the control's, and bars
+  fixed to the window keep every touch.
+- Outside Safari on iPhone, a slider pulled past its end stretches smoothly. The line jumped by whole pixels and broke at
+  the edge of the lens.
+- A sticky sidebar or header no longer makes all glass on the page redraw while it scrolls. On the docs' front page
+  that is about 60% less work for the glass and the graphics process.
 
 - Tab bars, segmented controls and, on Android, switches and sliders go back when the app doesn't take a change.
 - Android fixes. A slider whose range has no length no longer breaks the page. Menus open at their button when the

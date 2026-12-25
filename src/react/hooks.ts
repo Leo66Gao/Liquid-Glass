@@ -17,6 +17,7 @@ import type { Ahead } from "../scene/ios/forecast";
 import { writeInline, type GlidePlan, type GlideStyle } from "../scene/ios/glide";
 import { panelAnimationId } from "../scene/ios/panel";
 import { dressFallback } from "../scene/styles";
+import { shareTouches } from "../scene/touch-intent";
 import type { TelemetryReport } from "../scene/telemetry";
 // Types only: the engine is loaded on demand by `<GlassScene>`, never with the React entry.
 import type * as EngineModule from "./engine";
@@ -593,6 +594,8 @@ export function useDragPad(
   element: HTMLElement | null,
   handlers: DragPadHandlers,
   enabled = true,
+  /** Drags sideways only, so vertical swipes on it scroll the page. */
+  sideways = true,
 ): boolean {
   const latest = useRef(handlers);
   useIsomorphicLayoutEffect(() => {
@@ -601,12 +604,13 @@ export function useDragPad(
   const [active, setActive] = useState(false);
   useIsomorphicLayoutEffect(() => {
     if (!scene || !element || !enabled) return;
+    const share = () => (sideways ? shareTouches(element) : undefined);
     const pad = scene.createDragPad(element, {
       down: (point) => latest.current.down(point),
       move: (point) => latest.current.move(point),
       up: (commit, point) => latest.current.up(commit, point),
-    });
-    if (!pad) return;
+    }, sideways);
+    if (!pad) return share();
     element.setAttribute("data-lg-padded", "");
     setActive(true);
     return () => {
@@ -614,7 +618,7 @@ export function useDragPad(
       element.removeAttribute("data-lg-padded");
       setActive(false);
     };
-  }, [scene, element, enabled]);
+  }, [scene, element, enabled, sideways]);
   return active;
 }
 

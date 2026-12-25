@@ -139,7 +139,7 @@ function ne(e, t) {
 		shape: i
 	};
 }
-function S(e, t) {
+function re(e, t) {
 	let n = e.map((e) => ne(e.style, t)), r = (t, r) => {
 		let i = n[t], a = n[r];
 		if (i.shape !== a.shape) return !1;
@@ -162,19 +162,19 @@ function S(e, t) {
 	}
 	return i;
 }
-function C(e) {
+function ie(e) {
 	let t = e[0], n = e.at(-1);
 	if (!t || !n || !(n.at > t.at)) return null;
 	let r = ee.filter((n) => t.style[n] !== void 0 && e.some((e) => e.style[n] !== t.style[n]));
 	if (!r.length) return null;
 	let i = n.at - t.at;
-	return S(e, r).map((e) => {
+	return re(e, r).map((e) => {
 		let n = { offset: (e.at - t.at) / i };
 		for (let t of r) n[t] = e.style[t] || (t === "opacity" ? "1" : "none");
 		return n;
 	});
 }
-function w(e, t) {
+function S(e, t) {
 	let n = e.document;
 	if (typeof e.requestAnimationFrame != "function" || !n.timeline) return v;
 	let r = /* @__PURE__ */ new Map(), i = 0, a = !1, o = !1, s = -1e400, c = [], l = 0, u = (e, t) => {
@@ -190,7 +190,7 @@ function w(e, t) {
 			style: i
 		});
 		t.until = r, t.course = n;
-		let a = C(n);
+		let a = ie(n);
 		if (!a || typeof e.animate != "function") {
 			u(e, t);
 			return;
@@ -273,32 +273,32 @@ function w(e, t) {
 	};
 }
 // src/core/spring.ts
-var T = {
+var C = {
 	displacement: 1e-4,
 	speed: .001
-}, E = (e = 0) => ({
+}, w = (e = 0) => ({
 	value: e,
 	velocity: 0,
 	target: e,
 	params: null,
 	active: !1
-}), D = (e) => ({
+}), T = (e) => ({
 	...e,
 	clamp: !0
 });
-function O(e, t, n, r) {
+function E(e, t, n, r) {
 	e.target = t, e.params = n, e.active = !0, r !== void 0 && (e.velocity = r);
 }
-function k(e, t) {
+function D(e, t) {
 	e.value = t, e.target = t, e.velocity = 0, e.active = !1;
 }
-function A(e) {
+function O(e) {
 	let t = e.map((e) => ({ ...e }));
 	return () => {
 		for (let [n, r] of e.entries()) Object.assign(r, t[n]);
 	};
 }
-function j(e, t, n, r) {
+function k(e, t, n, r) {
 	let i = 2 * Math.PI / e.response, a = e.dampingRatio;
 	if (a < 1) {
 		let e = i * Math.sqrt(1 - a * a), o = Math.exp(-a * i * r), s = (n + a * i * t) / e, c = Math.cos(e * r), l = Math.sin(e * r);
@@ -320,12 +320,12 @@ function j(e, t, n, r) {
 		velocity: u * s * d + l * c * f
 	};
 }
-function M(e, t) {
+function A(e, t) {
 	if (!e.active || !e.params || !(t > 0)) return e.active;
-	let n = e.value - e.target, { offset: r, velocity: i } = j(e.params, n, e.velocity, t), a = e.params.clamp === !0 && (r === 0 || n !== 0 && Math.sign(r) !== Math.sign(n)), o = Math.abs(r) < T.displacement && Math.abs(i) < T.speed;
+	let n = e.value - e.target, { offset: r, velocity: i } = k(e.params, n, e.velocity, t), a = e.params.clamp === !0 && (r === 0 || n !== 0 && Math.sign(r) !== Math.sign(n)), o = Math.abs(r) < C.displacement && Math.abs(i) < C.speed;
 	return a || o ? (e.value = e.target, e.velocity = 0, e.active = !1) : (e.value = e.target + r, e.velocity = i), e.active;
 }
-function re([e, t, n, r], i, a = 24) {
+function ae([e, t, n, r], i, a = 24) {
 	if (i <= 0) return 0;
 	if (i >= 1) return 1;
 	let o = (e, t, n) => {
@@ -336,39 +336,39 @@ function re([e, t, n, r], i, a = 24) {
 	return o(l, t, r);
 }
 // src/scene/ios/panel.ts
-var N = "lg-panel", P = /* @__PURE__ */ new WeakMap();
-function F({ attributeName: e, target: t }) {
+var j = "lg-panel", M = /* @__PURE__ */ new WeakMap();
+function oe({ attributeName: e, target: t }) {
 	return e === "style" && t instanceof HTMLElement && (t.hasAttribute("data-lg-receding") || t.matches("[data-lg-popover-clip],[data-lg-dialog-content]") && t.parentElement?.hasAttribute("data-lg-revealing") === !0);
 }
-var I = (e) => Math.round(e * 64) / 64;
-function L(e, t, n) {
+var N = (e) => Math.round(e * 64) / 64;
+function P(e, t, n) {
 	if (!t.width || !t.height) return c(e);
 	let r = n.width / t.width, i = n.height / t.height;
 	return {
-		x: I(n.x + (e.left - t.left) * r),
-		y: I(n.y + (e.top - t.top) * i),
-		width: I(e.width * r),
-		height: I(e.height * i)
+		x: N(n.x + (e.left - t.left) * r),
+		y: N(n.y + (e.top - t.top) * i),
+		width: N(e.width * r),
+		height: N(e.height * i)
 	};
 }
-function R(e) {
+function F(e) {
 	let t = { ...e }, n = [t.value];
-	for (let e = 0; e < 60 && (M(t, 1 / 60), n.push(t.value), !(Math.abs(t.target - t.value) < .001 && Math.abs(t.velocity) < .04)); e++);
+	for (let e = 0; e < 60 && (A(t, 1 / 60), n.push(t.value), !(Math.abs(t.target - t.value) < .001 && Math.abs(t.velocity) < .04)); e++);
 	return n[n.length - 1] = e.target, n;
 }
-function z(e, t, n, { releaseOnFinish: r, interrupt: i, done: a } = {}) {
+function I(e, t, n, { releaseOnFinish: r, interrupt: i, done: a } = {}) {
 	if (!t.length || t.some(({ element: e }) => typeof e.animate != "function")) return null;
 	let o = [], s = t.filter(({ element: e }) => e.matches("[data-lg-dialog-popup]")).map(({ element: e }) => ({
 		element: e,
-		box: { ...P.get(e) ?? c(e.getBoundingClientRect()) }
+		box: { ...M.get(e) ?? c(e.getBoundingClientRect()) }
 	})), l = () => {
 		for (let e of o) e.onfinish = null, e.cancel();
-		for (let { element: t, box: n } of s) P.get(t) === n && (P.delete(t), e.invalidate(t));
+		for (let { element: t, box: n } of s) M.get(t) === n && (M.delete(t), e.invalidate(t));
 	};
-	for (let { element: e, box: t } of s) P.set(e, t);
+	for (let { element: e, box: t } of s) M.set(e, t);
 	try {
 		for (let { element: e, frame: r } of t) o.push(e.animate(n.map(r), {
-			id: N,
+			id: j,
 			duration: (n.length - 1) * 1e3 / 60,
 			fill: "both"
 		}));
@@ -388,12 +388,12 @@ function z(e, t, n, { releaseOnFinish: r, interrupt: i, done: a } = {}) {
 	};
 }
 // src/scene/styles.ts
-var B = "lg-boost", V = "lg-boost-mark", H = "lg-pad", U = "lg-pad-scroller";
-function W(e) {
+var L = "lg-boost", R = "lg-boost-mark", z = "lg-pad", B = "lg-pad-scroller";
+function V(e) {
 	let t = e.target;
 	return t instanceof Element && t.classList.contains("lg-pad-scroller");
 }
-var G = "lg-tripwire", K = "lg-fresh", q = `
+var H = "lg-tripwire", U = "lg-fresh", W = `
 [data-lg-canvas]{position:absolute;display:block;z-index:-1;pointer-events:none;margin:0;padding:0;border:0;max-width:none;max-height:none;background:none}
 [data-lg-surface]{isolation:isolate}
 /* Keep layout and focus intact while the worker draws. Visibility:hidden
@@ -401,16 +401,17 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 [data-lg-surface]:is([data-lg-menu-popup],[data-lg-popover],[data-lg-dialog-popup],[data-lg-callout]):not([data-lg-entered],[data-lg-fallback]){
   opacity:0!important;pointer-events:none!important
 }
-.${B}{position:fixed;top:0;left:0;width:1px;height:1px;pointer-events:none}
-.${V}{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;background:color-mix(in srgb,currentColor 1%,transparent);animation:lg-rate 1s linear infinite}
+.${L}{position:fixed;top:0;left:0;width:1px;height:1px;pointer-events:none}
+.${R}{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;background:color-mix(in srgb,currentColor 1%,transparent);animation:lg-rate 1s linear infinite}
 @keyframes lg-rate{to{transform:translateX(1px)}}
-.${K}{position:fixed;top:0;left:0;width:1px;height:1px;pointer-events:none;animation:lg-scroll-fresh linear both;animation-timeline:scroll(root)}
+.${U}{position:fixed;top:0;left:0;width:1px;height:1px;pointer-events:none;animation:lg-scroll-fresh linear both;animation-timeline:scroll(root)}
 @keyframes lg-scroll-fresh{from,to{outline-color:transparent}}
-.${G}{position:absolute;left:0;width:1px;pointer-events:none;opacity:0;contain:strict}
-.${H}{position:absolute;inset:0;z-index:1;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.${U}{position:absolute;top:0;left:0;transform-origin:0 0;overflow:scroll;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.${U}::-webkit-scrollbar{display:none}
-.${U}>*{visibility:hidden}
+.${H}{position:absolute;left:0;width:1px;pointer-events:none;opacity:0;contain:strict}
+.${z}{position:absolute;inset:0;z-index:1;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.${B}{position:absolute;top:0;left:0;transform-origin:0 0;overflow:scroll;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.${B}[data-lg-pans]{overflow-y:hidden;overscroll-behavior:contain auto}
+.${B}::-webkit-scrollbar{display:none}
+.${B}>*{visibility:hidden}
 @layer liquid-glass{
 /* Before the components' own corners, which win. */
 :where([data-lg-fallback]){border-radius:var(--_lg-fallback-radius,0)}
@@ -537,6 +538,8 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 /* Over a page's own rule for every button: without it the browser takes the drag to scroll, even
    one that only starts a little up or down, and the thumb springs back. */
 [data-lg-switch]{touch-action:none!important}
+/* Those the page scrolls take only the drags that are theirs (see shareTouches). */
+[data-lg-pans],[data-lg-pans] [data-lg-slider-thumb]{touch-action:pan-y!important}
 :where([data-lg-switch]:has(>[data-lg-appearance=dark])){color-scheme:dark}
 :where([data-lg-switch]:has(>[data-lg-appearance=light])){color-scheme:light}
 :where([data-lg-switch-track]){
@@ -601,8 +604,8 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 :where([data-lg-slider]:has([data-lg-slider-rail]>[data-lg-appearance=light])){color-scheme:light}
 :where([data-lg-slider][data-disabled]){opacity:var(--lg-disabled-opacity,.5)}
 :where([data-lg-slider-track]){
-  position:absolute;inset-inline:calc(.77 * var(--_lg-pull) - .365 * max(var(--_lg-pull),-1 * var(--_lg-pull))) calc(-.77 * var(--_lg-pull) - .365 * max(var(--_lg-pull),-1 * var(--_lg-pull)));top:0;bottom:0;
-  height:calc(var(--lg-slider-track-height,6px) * var(--_lg-thickness,1));margin-block:auto;border-radius:999px;
+  position:absolute;inset:0;
+  height:var(--lg-slider-track-height,6px);margin-block:auto;border-radius:999px;
   background:var(--lg-slider-track,light-dark(#00000019,#ffffff19));overflow:hidden;pointer-events:none
 }
 :where([data-lg-slider-fill]){
@@ -1183,20 +1186,20 @@ var G = "lg-tripwire", K = "lg-fresh", q = `
 [data-lg-surface][data-lg-fading]:not([data-lg-labels],[data-lg-lifted]){transition:color ${e}s cubic-bezier(.45,0,.55,1)!important}
 }
 `;
-function J(e, t) {
+function G(e, t) {
 	let { radius: n, tint: r } = t, i = n === "capsule" ? "999px" : typeof n == "number" ? `${n}px` : n ? n.map((e) => `${e}px`).join(" ") : "initial";
 	e.style.setProperty("--_lg-fallback-radius", i), e.style.setProperty("--_lg-fallback-tint", r || "initial");
 }
-var Y = /* @__PURE__ */ new WeakSet();
-function ie(e = typeof document > "u" ? void 0 : document) {
-	if (!e || Y.has(e)) return;
+var K = /* @__PURE__ */ new WeakSet();
+function q(e = typeof document > "u" ? void 0 : document) {
+	if (!e || K.has(e)) return;
 	let t = e.head ?? e.documentElement;
 	if (!t) return;
-	Y.add(e);
+	K.add(e);
 	let n = e.createElement("style");
-	n.setAttribute("data-lg-styles", ""), n.textContent = q, ae(e, "liquid-glass") ? t.append(n) : t.prepend(n);
+	n.setAttribute("data-lg-styles", ""), n.textContent = W, se(e, "liquid-glass") ? t.append(n) : t.prepend(n);
 }
-function ae(e, t) {
+function se(e, t) {
 	let n = typeof CSSLayerStatementRule < "u", r = typeof CSSLayerBlockRule < "u";
 	if (!n && !r) return !1;
 	let i = (e) => {
@@ -1208,8 +1211,53 @@ function ae(e, t) {
 	} catch {}
 	return !1;
 }
+// src/scene/touch-intent.ts
+var ce = 4, le = 1.6, ue = 250;
+function J(e, t, n) {
+	return n > ue ? "drag" : Math.hypot(e, t) < ce ? null : Math.abs(t) > Math.abs(e) * le ? "scroll" : "drag";
+}
+function Y(e) {
+	for (let t = e; t; t = t.parentElement ?? t.getRootNode().host ?? null) if (getComputedStyle(t).position === "fixed") return !1;
+	return !0;
+}
+function de(e) {
+	if (!Y(e)) return () => {};
+	let t = null, n = null, r = null, i = new AbortController(), { signal: a } = i;
+	return e.setAttribute("data-lg-pans", ""), e.addEventListener("pointerdown", (e) => {
+		e.pointerType === "touch" && e.isPrimary && (r = e.pointerId);
+	}, {
+		capture: !0,
+		signal: a
+	}), e.addEventListener("touchstart", (e) => {
+		let r = e.touches.length === 1 ? e.touches[0] : void 0;
+		n = r ? null : "drag", t = r ? {
+			id: r.identifier,
+			x: r.clientX,
+			y: r.clientY,
+			at: e.timeStamp
+		} : null;
+	}, {
+		passive: !0,
+		signal: a
+	}), e.addEventListener("touchmove", (i) => {
+		if (!n && t) {
+			let { id: a, x: o, y: s, at: c } = t, l = Array.from(i.touches).find(({ identifier: e }) => e === a);
+			l && (n = J(l.clientX - o, l.clientY - s, i.timeStamp - c)), n === "scroll" && r !== null && e.dispatchEvent(new PointerEvent("pointercancel", {
+				pointerId: r,
+				pointerType: "touch",
+				bubbles: !0
+			}));
+		}
+		n === "drag" && i.cancelable && i.preventDefault();
+	}, {
+		passive: !1,
+		signal: a
+	}), () => {
+		i.abort(), e.removeAttribute("data-lg-pans");
+	};
+}
 // src/motion/shape.ts
-var oe = (e, t, n, r = {}) => ({
+var et = (e, t, n, r = {}) => ({
 	role: e,
 	rect: t,
 	radii: n,
@@ -1226,7 +1274,7 @@ var oe = (e, t, n, r = {}) => ({
 	...r.selectionLens && { selectionLens: r.selectionLens },
 	...r.smoothing === void 0 ? {} : { smoothing: r.smoothing }
 });
-function se(e, t, n = .001) {
+function tt(e, t, n = .001) {
 	if (e.length !== t.length) return !1;
 	for (let r = 0; r < e.length; r += 1) {
 		let i = e[r], a = t[r];
@@ -1238,12 +1286,12 @@ function se(e, t, n = .001) {
 function X(e, t, n = .55) {
 	return !(t > 0) || e === 0 ? 0 : Math.sign(e) * (1 - 1 / (Math.abs(e) * n / t + 1)) * t;
 }
-function ce(e, t, n = .55) {
+function nt(e, t, n = .55) {
 	if (!(t > 0) || e === 0) return 0;
 	let r = Math.abs(e);
 	return r >= t ? Math.sign(e) * 1e400 : Math.sign(e) * r / (n * (1 - r / t));
 }
-function Z(e, t, n, r, i = n) {
+function rt(e, t, n, r, i = n) {
 	let a = e.x < t.x ? e.x - t.x : e.x > t.x + t.width ? e.x - t.x - t.width : 0, o = e.y < t.y ? e.y - t.y : e.y > t.y + t.height ? e.y - t.y - t.height : 0;
 	return {
 		x: X(a, n, r),
@@ -1251,7 +1299,7 @@ function Z(e, t, n, r, i = n) {
 	};
 }
 // src/motion/selection.ts
-function le(e, t) {
+function Z(e, t) {
 	let n = -1, r = 1e400;
 	for (let [i, a] of e.entries()) {
 		let o = Math.max(a.x - t, t - a.x - a.width);
@@ -1271,10 +1319,10 @@ function $(e, { min: t, max: n, step: r }) {
 	}
 	return i;
 }
-function ue({ min: e, max: t, step: n }) {
+function it({ min: e, max: t, step: n }) {
 	if (!(t > e) || !(n > 0) || n > t - e) return t;
 	let r = Math.max(...[e, n].map((e) => (String(e).split(".")[1] ?? "").length));
 	return Math.min(t, Number((e + Math.floor((t - e) / n + 1e-6) * n).toFixed(r)));
 }
-var de = (e, t) => +(t - e > 1 || !(t > e)), et = (e, { min: t, max: n }) => n > t ? Q((e - t) / (n - t), 0, 1) : 0, tt = (e, t, n) => $(n.min + (t > 0 ? Q(e / t, 0, 1) : 0) * (n.max - n.min), n);
-export { e as $, A, u as B, P as C, D, R as E, w as F, c as G, m as H, h as I, p as J, s as K, g as L, k as M, O as N, E as O, M as P, l as Q, v as R, N as S, z as T, d as U, t as V, i as W, o as X, f as Y, r as Z, W as _, et as a, G as b, ce as c, oe as d, B as f, ie as g, K as h, tt as i, j, re as k, Z as l, J as m, ue as n, le as o, V as p, a as q, $ as r, X as s, de as t, se as u, H as v, L as w, F as x, U as y, _ as z };
+var at = (e, t) => +(t - e > 1 || !(t > e)), ot = (e, { min: t, max: n }) => n > t ? Q((e - t) / (n - t), 0, 1) : 0, st = (e, t, n) => $(n.min + (t > 0 ? Q(e / t, 0, 1) : 0) * (n.max - n.min), n);
+export { o as $, T as A, g as B, H as C, P as D, M as E, D as F, m as G, _ as H, E as I, c as J, d as K, A as L, ae as M, O as N, I as O, k as P, f as Q, S as R, B as S, j as T, u as U, v as V, t as W, a as X, s as Y, p as Z, G as _, ot as a, V as b, nt as c, et as d, r as et, Y as f, R as g, L as h, st as i, w as j, F as k, rt as l, J as m, it as n, e as nt, Z as o, de as p, i as q, $ as r, X as s, at as t, l as tt, tt as u, U as v, oe as w, z as x, q as y, h as z };

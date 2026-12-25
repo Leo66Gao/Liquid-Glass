@@ -62,6 +62,8 @@ export function GlassPageControl({
   // On an iPhone, as Apple's there, plain unless a material or a tint asks for glass.
   const flat = !macLike(scene) && props.material === undefined && props.tint === undefined;
   const drag = useRef<{
+    /** The page to go back to when the page behind scrolls instead. */
+    from: number;
     origin: number;
     id: number | null;
     start: number;
@@ -92,7 +94,7 @@ export function GlassPageControl({
     const rtl = getComputedStyle(host).direction === "rtl";
     const pitch = row.width / visible || 15.5;
     const firstCenter = row.x + (rtl ? row.width - pitch / 2 : pitch / 2);
-    drag.current = { id, origin: x, start: firstCenter, first, pitch, rtl };
+    drag.current = { id, from: page, origin: x, start: firstCenter, first, pitch, rtl };
     host.setAttribute("data-lg-scrubbing", "");
     scrub(x, id, true);
     return true;
@@ -109,6 +111,7 @@ export function GlassPageControl({
       move: ({ x }) => scrub(x, null),
       up: (commit, point) => {
         if (commit && point) scrub(point.x, null);
+        else if (!commit && drag.current) setPage(drag.current.from);
         end();
       },
     },
@@ -124,6 +127,7 @@ export function GlassPageControl({
   const finish = (e: PointerEvent<HTMLDivElement>, commit = false) => {
     if (drag.current?.id !== e.pointerId) return;
     if (commit) scrub(e.clientX, e.pointerId);
+    else if (!e.isTrusted) setPage(drag.current.from);
     end();
   };
   const dots = (

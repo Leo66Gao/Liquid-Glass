@@ -5,6 +5,10 @@
  *
  * Every scroller remembers its scroll position when first seen (its base); geometry is stored
  * relative to that ("normalised"), and each frame sends how far each scroller has moved since.
+ *
+ * A drawn `position: sticky` box is a scroller too (`pinned`): it slides over what it is in as that
+ * scrolls. Sending how far it slid moves its items; reading them again on every frame would also
+ * count as new content behind any glass near it.
  */
 
 import type { Clip, Radii, Rect, Scroller } from "../protocol";
@@ -27,6 +31,8 @@ export interface ScrollerState {
   /** The scroller's own clip (its padding box), or 0 for the viewport. */
   clip: number;
   readonly sticky: Set<ElementRecord>;
+  /** `el` is a sticky box that moves as a whole, not something that scrolls. */
+  readonly pinned: boolean;
   /** Scrolled since the window was last checked. */
   moved: boolean;
 }
@@ -49,6 +55,7 @@ const radiiEqual = (a: Radii, b: Radii) =>
 export class Frames {
   readonly scrollers = new Map<number, ScrollerState>();
   private readonly scrollerOf = new WeakMap<Element, number>();
+  private readonly pinOf = new Map<Element, number>();
   private readonly clips = new Map<number, ClipState>();
   private readonly clipOf = new WeakMap<Element, number>();
   private nextScroller = 2;
@@ -63,8 +70,10 @@ export class Frames {
     this.changedScrollers.add(FIXED);
   }
 
-  private state(id: number, el: Element | null, parent: number, zoom: number): ScrollerState {
-    const position = el
+  private state(id: number, el: Element | null, parent: number, zoom: number, pinned = false): ScrollerState {
+    const position = pinned && el
+      ? this.place(el, parent)
+      : el
       ? { x: el.scrollLeft, y: el.scrollTop }
       : id === VIEWPORT
         ? { x: scrollX, y: scrollY }
@@ -79,6 +88,7 @@ export class Frames {
       cull: null,
       clip: 0,
       sticky: new Set(),
+      pinned,
       moved: false,
     };
   }
@@ -99,10 +109,57 @@ export class Frames {
     }
     const el = state.el;
     if (!el) return { x: 0, y: 0 };
+    if (state.pinned) {
+      const now = this.place(el, state.parent);
+      return { x: state.baseX - now.x, y: state.baseY - now.y };
+    }
     return {
       x: (el.scrollLeft - state.baseX) * state.zoom,
       y: (el.scrollTop - state.baseY) * state.zoom,
     };
+  }
+
+  /** Where a sticky box is now, counted from its parent scroller's base. Reads live positions. */
+  private place(el: Element, parent: number): { x: number; y: number } {
+    let { left: x, top: y } = el.getBoundingClientRect();
+    for (let at = parent, guard = 0; at >= 0 && guard < 64; guard += 1) {
+      const own = this.own(at);
+      x += own.x;
+      y += own.y;
+      at = this.scrollers.get(at)?.parent ?? -1;
+    }
+    return { x, y };
+  }
+
+  /** The scroller that carries a sticky box and what is in it. */
+  pin(el: Element, parent: number): number {
+    const id = this.pinOf.get(el);
+    let state = id === undefined ? undefined : this.scrollers.get(id);
+    if (state && state.parent !== parent) {
+      this.unpin(el);
+      state = undefined;
+    }
+    if (!state) {
+      state = this.state(this.nextScroller++, el, parent, 1, true);
+      this.scrollers.set(state.id, state);
+      this.pinOf.set(el, state.id);
+      this.changedScrollers.add(state.id);
+    }
+    return state.id;
+  }
+
+  /** Stop following a sticky box: it is no longer drawn. */
+  unpin(el: Element): void {
+    const id = this.pinOf.get(el);
+    if (id === undefined) return;
+    this.pinOf.delete(el);
+    this.scrollers.delete(id);
+    this.changedScrollers.delete(id);
+    this.chains.clear();
+  }
+
+  isPinned(id: number): boolean {
+    return this.scrollers.get(id)?.pinned ?? false;
   }
 
   /** Total movement of a scroller and all its ancestors since their bases. */
@@ -238,6 +295,8 @@ export class Frames {
       } else if (state.id === FIXED) {
         x = viewport ? viewport.baseX - sx : 0;
         y = viewport ? viewport.baseY - sy : 0;
+      } else if (state.pinned) {
+        ({ x, y } = this.own(state.id));
       } else if (state.el) {
         x = (state.el.scrollLeft - state.baseX) * state.zoom;
         y = (state.el.scrollTop - state.baseY) * state.zoom;
@@ -257,7 +316,8 @@ export class Frames {
     for (const [id, state] of this.scrollers) {
       if (state.el && !state.el.isConnected) {
         this.scrollers.delete(id);
-        this.scrollerOf.delete(state.el);
+        if (state.pinned) this.pinOf.delete(state.el);
+        else this.scrollerOf.delete(state.el);
       }
     }
     for (const [id, state] of this.clips) {

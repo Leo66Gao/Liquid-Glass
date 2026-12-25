@@ -5,6 +5,10 @@
  *
  * Every scroller remembers its scroll position when first seen (its base); geometry is stored
  * relative to that ("normalised"), and each frame sends how far each scroller has moved since.
+ *
+ * A drawn `position: sticky` box is a scroller too (`pinned`): it slides over what it is in as that
+ * scrolls. Sending how far it slid moves its items; reading them again on every frame would also
+ * count as new content behind any glass near it.
  */
 import type { Clip, Radii, Rect, Scroller } from "../protocol";
 import type { ElementRecord } from "./types";
@@ -23,12 +27,15 @@ export interface ScrollerState {
     /** The scroller's own clip (its padding box), or 0 for the viewport. */
     clip: number;
     readonly sticky: Set<ElementRecord>;
+    /** `el` is a sticky box that moves as a whole, not something that scrolls. */
+    readonly pinned: boolean;
     /** Scrolled since the window was last checked. */
     moved: boolean;
 }
 export declare class Frames {
     readonly scrollers: Map<number, ScrollerState>;
     private readonly scrollerOf;
+    private readonly pinOf;
     private readonly clips;
     private readonly clipOf;
     private nextScroller;
@@ -45,6 +52,13 @@ export declare class Frames {
         x: number;
         y: number;
     };
+    /** Where a sticky box is now, counted from its parent scroller's base. Reads live positions. */
+    private place;
+    /** The scroller that carries a sticky box and what is in it. */
+    pin(el: Element, parent: number): number;
+    /** Stop following a sticky box: it is no longer drawn. */
+    unpin(el: Element): void;
+    isPinned(id: number): boolean;
     /** Total movement of a scroller and all its ancestors since their bases. */
     chain(id: number): {
         x: number;

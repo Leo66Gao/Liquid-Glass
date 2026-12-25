@@ -55,4 +55,6 @@ export interface DragPadEnvironment {
 }
 /** Hide overflow for a few frames: the one way to stop native momentum where it is. */
 export declare function haltScroll(scroller: HTMLElement, frames: number): void;
-export declare function createDragPad(host: HTMLElement, handlers: DragPadHandlers, env: DragPadEnvironment): DragPad;
+export declare function createDragPad(host: HTMLElement, handlers: DragPadHandlers, env: DragPadEnvironment, 
+/** Drags sideways only: it doesn't scroll up and down itself, so such a swipe scrolls the page. */
+sideways?: boolean): DragPad;

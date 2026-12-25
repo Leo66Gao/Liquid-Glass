@@ -20,6 +20,7 @@
 import { TelemetryCounter } from "../telemetry";
 import type { Telemetry } from "../telemetry";
 import { padClass, padScrollerClass } from "../styles";
+import { scrollsWithPage, touchIntent } from "../touch-intent";
 
 export interface Point {
   readonly x: number;
@@ -79,7 +80,10 @@ export function createDragPad(
   host: HTMLElement,
   handlers: DragPadHandlers,
   env: DragPadEnvironment,
+  /** Drags sideways only: it doesn't scroll up and down itself, so such a swipe scrolls the page. */
+  sideways = false,
 ): DragPad {
+  const shares = sideways && scrollsWithPage(host);
   const container = document.createElement("div");
   container.className = padClass;
   container.setAttribute("aria-hidden", "true");
@@ -91,7 +95,8 @@ export function createDragPad(
   scroller.dir = "ltr";
   const content = document.createElement("div");
   content.style.width = `${pad.extent}px`;
-  content.style.height = `${pad.extent}px`;
+  content.style.height = shares ? "100%" : `${pad.extent}px`;
+  if (shares) scroller.setAttribute("data-lg-pans", "");
   scroller.append(content);
   container.append(scroller);
   host.append(container);
@@ -111,12 +116,16 @@ export function createDragPad(
   let sampled = { left: 0, top: 0 };
   let stopSampling: (() => void) | null = null;
   let on = false;
+  /** Where the finger went down, and its height now: a pad that shares doesn't scroll by it. */
+  let first: { x: number; y: number; at: number } | null = null;
+  let height = 0;
+  let undecided = false;
 
   const left = () => scroller.scrollLeft + offsetX;
   const top = () => scroller.scrollTop + offsetY;
   const position = (): Point | null =>
     origin
-      ? { x: origin.x - (left() - origin.left) / unit, y: origin.y - (top() - origin.top) / unit }
+      ? { x: origin.x - (left() - origin.left) / unit, y: shares ? height : origin.y - (top() - origin.top) / unit }
       : null;
 
   // Size the scroller in device pixels and scale it back down to the host's size.
@@ -174,6 +183,7 @@ export function createDragPad(
     window.clearTimeout(timer);
     coasting = false;
     if (!origin) recentre(true);
+    height = point.y;
     origin = { x: point.x, y: point.y, left: left(), top: top() };
     sampled = { left: origin.left, top: origin.top };
     stopSampling ??= env.addSampler(read);
@@ -248,15 +258,29 @@ export function createDragPad(
   scroller.addEventListener(
     "touchmove",
     (event) => {
-      const touch = followed && on ? event.targetTouches[0] : undefined;
-      if (touch) handlers.move(localPoint(touch));
+      const touch = on ? event.targetTouches[0] : undefined;
+      if (!touch) return;
+      if (shares) {
+        height = localPoint(touch).y;
+        if (undecided && first) {
+          const intent = touchIntent(touch.clientX - first.x, touch.clientY - first.y, event.timeStamp - first.at);
+          if (intent) undecided = false;
+          if (intent === "scroll" && !followed) return end(false);
+        }
+      }
+      if (followed) handlers.move(localPoint(touch));
     },
     listen,
   );
   scroller.addEventListener(
     "touchstart",
     (event) => {
-      if (!touches) primary = event.targetTouches[0]?.identifier;
+      const touch = event.targetTouches[0];
+      if (!touches) {
+        primary = touch?.identifier;
+        undecided = true;
+        first = touch ? { x: touch.clientX, y: touch.clientY, at: event.timeStamp } : null;
+      }
       touches = event.targetTouches.length;
       env.wake();
     },

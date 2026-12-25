@@ -153,6 +153,8 @@ export function GlassSlider({
   );
   const pointer = useRef<number | null>(null);
   const grab = useRef<{
+    /** The value to go back to when the page takes the touch. */
+    from: number;
     x: number;
     fraction: number;
     width: number;
@@ -197,19 +199,21 @@ export function GlassSlider({
         width > 0 && (machine.pressed || frame.moving)
           ? Math.max(0, Math.min(1, frame.position / width))
           : null;
+      const dir = direction.current;
+      const length = width + thumbSize.width;
+      // A transform, not a new box: a box snaps to whole pixels, and the line would jump beside
+      // the lens, which shows it unsnapped.
+      const trackTransform = (pull: number) => {
+        const overflow = Math.abs(pull);
+        const thickness = 1 - (overflow / engine.slider.pullLimit) * engine.slider.trackSqueeze;
+        return pull
+          ? `translate3d(${dir * pull * engine.slider.drift}px,0,0) scale(${1 + (overflow * engine.slider.stretch) / length},${thickness})`
+          : "";
+      };
       if (fixed && scene && thumb) {
         const progress = position ?? fraction;
-        const dir = direction.current;
         const half = thumbSize.width / 2;
-        const length = width + thumbSize.width;
         const stretch = Math.abs(frame.pull) * engine.slider.stretch;
-        const trackTransform = (pull: number) => {
-          const overflow = Math.abs(pull);
-          const thickness = 1 - (overflow / engine.slider.pullLimit) * engine.slider.trackSqueeze;
-          return pull
-            ? `translate3d(${dir * pull * engine.slider.drift}px,0,0) scale(${1 + (overflow * engine.slider.stretch) / length},${thickness})`
-            : "";
-        };
         const travelAt = (at: number, pull: number) =>
           dir * (at * width + pull * (engine.slider.drift + engine.slider.stretch / 2));
         // Under the finger the lens has replaced the face, so there is nothing to look ahead for.
@@ -273,8 +277,7 @@ export function GlassSlider({
       if (root && applied.current.pull !== frame.pull) {
         applied.current.pull = frame.pull;
         root.style.setProperty("--_lg-pull", `${frame.pull}px`);
-        const strain = Math.abs(frame.pull) / engine.slider.pullLimit;
-        root.style.setProperty("--_lg-thickness", String(1 - strain * engine.slider.trackSqueeze));
+        if (track.current) track.current.style.transform = trackTransform(frame.pull);
       }
       const opacity = 1 - frame.progress;
       if (face.current && opacity !== applied.current.face) {
@@ -330,6 +333,7 @@ export function GlassSlider({
     const width =
       weight !== undefined && Number.isFinite(weight) && weight <= 0 ? rect.width : trackLength;
     grab.current = {
+      from: latest.current,
       x,
       fraction: start,
       width: rtl ? -width : width,
@@ -365,7 +369,7 @@ export function GlassSlider({
     if (value !== latest.current) change(value);
     wake();
   };
-  const release = (commit: boolean) => {
+  const release = (commit: boolean, undo = false) => {
     if (!grab.current) return;
     const end = grab.current;
     const now = performance.now();
@@ -380,6 +384,8 @@ export function GlassSlider({
     between.current = null;
     machine?.release(now, settle);
     if (commit) onValueCommit?.(latest.current);
+    // The page scrolls instead, or the drag was given up.
+    else if (undo && latest.current !== end.from) change(end.from);
     wake();
   };
   // Disabling also removes the iOS drag pad, so no final pointer event is guaranteed.
@@ -394,7 +400,7 @@ export function GlassSlider({
     { down: (point) => press(point.x), move: (point) => drag(point.x),
       up(commit, point) {
         if (commit && point && weight <= 0) drag(point.x);
-        release(commit);
+        release(commit, true);
       },
     },
     !disabled,
@@ -478,7 +484,7 @@ export function GlassSlider({
       }}
       onPointerCancel={(event) => {
         onPointerCancel?.(event);
-        if (event.pointerId === pointer.current) release(false);
+        if (event.pointerId === pointer.current) release(false, !event.isTrusted);
       }}
       onLostPointerCapture={(event) => {
         onLostPointerCapture?.(event);

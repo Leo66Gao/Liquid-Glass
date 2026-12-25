@@ -153,7 +153,9 @@ export declare function chain<E>(own: (event: E) => void, theirs: ((event: E) =>
  * Mouse and pen input still reaches the element's own pointer handlers. Returns whether a pad
  * is in place, so touch pointer events can be left to it.
  */
-export declare function useDragPad(scene: GlassScene | null, element: HTMLElement | null, handlers: DragPadHandlers, enabled?: boolean): boolean;
+export declare function useDragPad(scene: GlassScene | null, element: HTMLElement | null, handlers: DragPadHandlers, enabled?: boolean, 
+/** Drags sideways only, so vertical swipes on it scroll the page. */
+sideways?: boolean): boolean;
 /**
  * `GlassScene.glide` for components that also run without a scene: there, the styles written
  * inline.

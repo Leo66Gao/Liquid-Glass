@@ -270,7 +270,7 @@ export interface GlassScene {
    * Lay an invisible endless scroller over `host` that reports touch drags at the display's
    * rate. Null where controllers aren't used (anything but iOS): use pointer events there.
    */
-  createDragPad(host: HTMLElement, handlers: DragPadHandlers): DragPad | null;
+  createDragPad(host: HTMLElement, handlers: DragPadHandlers, sideways?: boolean): DragPad | null;
   destroy(): void;
 }
 
@@ -2497,7 +2497,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       }
       scene.requestFrame();
     },
-    createDragPad(element, handlers) {
+    createDragPad(element, handlers, sideways) {
       if (!gesture) return null;
       return createDragPad(element, handlers, {
         addSampler(read) {
@@ -2506,7 +2506,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         },
         wake: () => pacer.wake(),
         telemetry,
-      });
+      }, sideways);
     },
     destroy() {
       if (destroyed) return;
