@@ -36,6 +36,8 @@ export const slider = {
   seek: { dampingRatio: 0.8, response: 0.4 },
   // NSSlider, macOS 27.3: a click on the track glides the solid knob there.
   mouseSeek: { dampingRatio: 1, response: 0.3 },
+  /** Seconds in which a drag out of that glide closes most of the distance to the pointer. */
+  catchUp: 0.03,
   pullLimit: 12,
   // UISlider, iOS 27.3, filmed just past its end: the line went from 6 to 5.59 pt thick, its near
   // end moved 0.72 pt and its far one 0.36. However hard the pull, it goes no further than that.

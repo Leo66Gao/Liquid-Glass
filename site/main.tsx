@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { preloadGlassEngine } from "liquidui/react";
 import { App, readRoute } from "./app";
 import { load, warmAll } from "./content";
+import { takeOver } from "./early";
 import "./style.css";
 
 // The glass can get ready while the page is put together.
@@ -24,5 +25,5 @@ const start = () => {
   warmAll();
 };
 const wait = load(first);
-if (wait) void wait.then(start);
-else start();
+if (wait) void wait.then(() => takeOver(start));
+else void takeOver(start);

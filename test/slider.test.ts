@@ -248,3 +248,18 @@ test("a slider ends at its last whole step, and a short range is continuous", ()
   expect(defaultStep(0, 1)).toBe(0);
   expect(defaultStep(0, 5)).toBe(1);
 });
+
+test("a mouse drag that begins beside the knob catches up with the pointer at once", () => {
+  const machine = createSliderMachine();
+  let now = 0;
+  const step = (target: number) => machine.advance(1 / 60, (now += 1000 / 60), target, 0, { width: 20, height: 20 }, 300).position;
+  step(100);
+  machine.press(now, false, true, 0, true, true);
+  // A click alone still glides there.
+  expect(step(160)).toBeLessThan(150);
+  let at = 0;
+  for (let x = 162; x <= 200; x += 4) at = step(x);
+  expect(at).toBeGreaterThan(194);
+  for (let i = 0; i < 6; i += 1) at = step(200);
+  expect(at).toBeCloseTo(200, 0);
+});

@@ -63,6 +63,8 @@ export function createSliderMachine(
   let settling = false;
   // The glide outlives the press until the knob arrives.
   let glide = false;
+  // How far a knob taken out of its glide by a drag still is from the pointer, px.
+  let lag = 0;
   const steady = createSteady();
   return {
     get pressed() {
@@ -73,10 +75,10 @@ export function createSliderMachine(
     },
     save() {
       const parts = [saveSprings([travel]), thumb.save()];
-      const before = { initialized, upperLimit, returning, seeking, seekTarget, glide, settling };
+      const before = { initialized, upperLimit, returning, seeking, seekTarget, glide, settling, lag };
       return () => {
         for (const restore of parts) restore();
-        ({ initialized, upperLimit, returning, seeking, seekTarget, glide, settling } = before);
+        ({ initialized, upperLimit, returning, seeking, seekTarget, glide, settling, lag } = before);
       };
     },
     press(now, rtl = false, followTouch = false, weight, seek = false, mouse = false) {
@@ -90,6 +92,7 @@ export function createSliderMachine(
       returning = settling = false;
       seeking = seek;
       seekTarget = null;
+      lag = 0;
       steady.reset();
       gliding = glide = mouse && seek;
       if (!gliding) thumb.press(now, mouse);
@@ -125,15 +128,23 @@ export function createSliderMachine(
       if (glide && !held && !travel.active && target === travel.target) glide = false;
       if (seeking) {
         seekTarget ??= target;
-        if (target !== seekTarget) seeking = false;
+        if (target !== seekTarget) {
+          seeking = false;
+          // The glide is for a click. A drag from there would trail the pointer by a tenth of a second.
+          if (glide && held && direct && !reduced) {
+            glide = false;
+            lag = travel.value - target;
+          }
+        }
       }
+      if (lag) lag = held && Math.abs(lag) > 0.25 ? lag * Math.exp(-dt / slider.catchUp) : 0;
       if (
         !initialized ||
         reduced ||
         (direct && !glide && !settling) ||
         (!held && !travel.active && !returning && !seeking)
       ) {
-        springSet(travel, direct && held && !reduced ? steady.advance(target, dt) : target);
+        springSet(travel, direct && held && !reduced ? steady.advance(target, dt) + lag : target);
       } else if (target !== travel.target) {
         const spring = settling ? slider.follow : glide ? slider.mouseSeek : seeking ? slider.seek : follow;
         springTo(travel, target, spring);
@@ -165,7 +176,7 @@ export function createSliderMachine(
         position: at,
         pull,
         lensOffset: frame.lensOffset ?? 0,
-        moving: travel.active || (held && steady.moving) || frame.moving,
+        moving: travel.active || (held && (steady.moving || lag !== 0)) || frame.moving,
       };
     },
   };

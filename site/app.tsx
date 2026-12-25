@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   GlassMenu,
   GlassMenuHeading,
@@ -17,6 +17,7 @@ import { Backdrop, Grounds, type Ground } from "./grounds";
 import { Hero } from "./hero";
 import { PAGES, SECTIONS, type Page } from "./pages";
 import { fetchPhoto } from "./photo";
+import { early } from "./early";
 import { relight, turn } from "./turn";
 
 const REPO = "https://github.com/Leo66Gao/Liquid-Glass";
@@ -56,6 +57,16 @@ export interface Look {
   platform: "mac" | "ios";
   material: "regular" | "clear";
   appearance: "light" | "dark";
+}
+
+/** How tinted all glass is. The thumb goes first: the page's glass follows as fast as it can. */
+function Amount({ value, onChange }: { value: number; onChange: (value: number) => void }) {
+  const [shown, setShown] = useState(value);
+  const change = (next: number) => {
+    setShown(next);
+    startTransition(() => onChange(next));
+  };
+  return <GlassSlider aria-labelledby="amount" min={0} max={1} step={0.01} value={shown} onValueChange={change} />;
 }
 
 /** The pages that aren't about one component. */
@@ -110,7 +121,7 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
   // Each page has a photo that suits it, until the reader picks a background for all of them.
   const [ground, setGround] = useState<Ground | null>(null);
   // Apple's own setting: 0 is clear, 1 is tinted, and a Mac starts halfway.
-  const [tintAmount, setTintAmount] = useState(0.5);
+  const [tintAmount, setTintAmount] = useState(() => early("amount", 0.5));
   const page = PAGES.find(({ id }) => id === route);
   const title = page?.title ?? TITLES[route] ?? "Overview";
   const heading = useRef<HTMLHeadingElement>(null);
@@ -157,7 +168,7 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
       <div className="amount">
         <span id="amount">Liquid Glass</span>
         <div>
-          <GlassSlider aria-labelledby="amount" min={0} max={1} step={0.01} value={tintAmount} onValueChange={setTintAmount} />
+          <Amount value={tintAmount} onChange={setTintAmount} />
           <span aria-hidden="true">Clear</span>
           <span aria-hidden="true">Tinted</span>
         </div>

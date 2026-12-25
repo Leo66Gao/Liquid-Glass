@@ -61,6 +61,8 @@ export declare const slider: {
         readonly dampingRatio: 1;
         readonly response: 0.3;
     };
+    /** Seconds in which a drag out of that glide closes most of the distance to the pointer. */
+    readonly catchUp: 0.03;
     readonly pullLimit: 12;
     readonly trackSqueeze: 0.068;
     readonly stretch: 0.03;

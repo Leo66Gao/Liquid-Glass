@@ -15,6 +15,10 @@
   fixed to the window keep every touch.
 - A slider pulled past its end keeps its line almost as it was, as Apple's does: 5.6 px thick instead of 2.9. It also
   no longer jumps by whole pixels or breaks at the edge of the lens. On the web and Android.
+- Without a graphics chip (a virtual machine, or a browser with hardware acceleration off) components take their CSS
+  look. Glass drawn by the processor made the docs scroll at 17 frames a second, now 60.
+- A slider dragged with a mouse from beside its knob keeps up with the pointer. It trailed by about 0.1 s.
+- On an iPhone, sliders and other dragged controls follow the touch itself where the browser doesn't scroll their pad.
 - An iPhone popover or action sheet that opens upwards no longer shows a colored block across from its tip.
 - A tab bar's bubble no longer flies out of the bar after a fast swipe. It went up to 39 px past the end, now about as
   far as in a held pull. On the web and Android.

@@ -50,6 +50,9 @@ export interface DragPad {
 /** How soon after a touch iOS takes the next one for a double tap, ms. */
 const SECOND_TAP_MS = 500;
 
+/** A finger this far from where it went down has scrolled the pad, if the pad scrolls at all, px. */
+const STUCK_PX = 12;
+
 /** Scroll content extent, re-centre period and idle time. */
 export const pad = { extent: 4e5, period: 120, idleMs: 150, haltFrames: 1 } as const;
 
@@ -120,6 +123,8 @@ export function createDragPad(
   let first: { x: number; y: number; at: number } | null = null;
   let height = 0;
   let undecided = false;
+  /** Moves of a finger that the pad didn't scroll by. */
+  let stuck = 0;
 
   const left = () => scroller.scrollLeft + offsetX;
   const top = () => scroller.scrollTop + offsetY;
@@ -268,6 +273,18 @@ export function createDragPad(
           if (intent === "scroll" && !followed) return end(false);
         }
       }
+      // The finger is well on its way and the pad hasn't scrolled: this browser won't, or not from
+      // here. The touch's own positions do instead.
+      if (
+        !followed &&
+        !undecided &&
+        first &&
+        left() === sampled.left &&
+        top() === sampled.top &&
+        Math.hypot(touch.clientX - first.x, touch.clientY - first.y) > STUCK_PX &&
+        (stuck += 1) > 2
+      )
+        followed = true;
       if (followed) handlers.move(localPoint(touch));
     },
     listen,
@@ -278,7 +295,8 @@ export function createDragPad(
       const touch = event.targetTouches[0];
       if (!touches) {
         primary = touch?.identifier;
-        undecided = true;
+        undecided = shares;
+        stuck = 0;
         first = touch ? { x: touch.clientX, y: touch.clientY, at: event.timeStamp } : null;
       }
       touches = event.targetTouches.length;

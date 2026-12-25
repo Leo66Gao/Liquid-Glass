@@ -153,6 +153,15 @@ function fail(message: string): void {
   post({ type: "error", message, epoch });
 }
 
+const NO_GPU = "WebGL2 has no GPU here, so glass would be too slow";
+
+/** Browsers that ignore `failIfMajorPerformanceCaveat` still name what draws. */
+function drawnBySoftware(gl: WebGL2RenderingContext): boolean {
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  return /swiftshader|llvmpipe|softpipe|basic render/i.test(name);
+}
+
 function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: number }): void {
   desynchronized = options.desynchronized;
   telemetry = options.telemetry;
@@ -169,9 +178,11 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
     }
   }
   canvas = new OffscreenCanvas(256, 256);
-  const gl = canvas.getContext("webgl2", { ...CONTEXT, desynchronized });
-  if (!gl) {
-    fail("WebGL2 is not available in workers here, so glass cannot be drawn");
+  // Without a graphics chip the browser draws WebGL on the processor. Glass drawn that way holds the
+  // whole page up: it scrolled at 17 frames a second, against 60 with the CSS look.
+  const gl = canvas.getContext("webgl2", { ...CONTEXT, desynchronized, failIfMajorPerformanceCaveat: true });
+  if (!gl || drawnBySoftware(gl)) {
+    fail(gl ? NO_GPU : "WebGL2 is not available in workers here or has no GPU, so glass cannot be drawn");
     return;
   }
   canvas.addEventListener("webglcontextlost", (event) => {
