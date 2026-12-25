@@ -1208,7 +1208,7 @@ var H = "lg-tripwire", U = "lg-fresh", W = `
 /* While the page scrolls under it the browser shows the page through it (see "ride" in scene.ts). */
 [data-lg-riding]{
   border-radius:var(--_lg-ride-radius)!important;
-  -webkit-backdrop-filter:blur(var(--_lg-ride-blur)) saturate(var(--_lg-ride-color))!important;backdrop-filter:blur(var(--_lg-ride-blur)) saturate(var(--_lg-ride-color))!important
+  -webkit-backdrop-filter:var(--_lg-ride-filter)!important;backdrop-filter:var(--_lg-ride-filter)!important
 }
 [data-lg-surface][data-lg-appearance=dark][data-lg-tone=light]:not([data-lg-labels]){color:var(--lg-label-light,#000)!important}
 [data-lg-surface][data-lg-appearance=light][data-lg-tone=dark]:not([data-lg-labels]){color:var(--lg-label-dark,#fff)!important}

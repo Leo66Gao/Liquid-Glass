@@ -19,7 +19,8 @@
   faster it goes, and glass far off screen is no longer measured on every frame. A library of 240 photos with glass on
   each one went from 40 to 53 frames a second on a phone slowed four times.
 - Glass that stays in place while the page scrolls fast under it no longer trails behind or moves in steps: the browser
-  shows the page through it, blurred, and the picture on top holds only the glass's tone, light, edges and labels.
+  shows the page through it, lit as the glass has it, and the picture on top holds only the glass's tone, light, edges and labels.
+  Once the page rests, the refraction fades back in.
 - Glass far off screen no longer takes a layer of its own in the browser: 800 layers became 300 in a library with glass
   on every photo.
 - Glass over photos shows the right ones in a fast scroll even where decoding is slow: a tiny version of every picture

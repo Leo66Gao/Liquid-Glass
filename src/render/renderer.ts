@@ -948,7 +948,7 @@ export class Renderer {
       const { cutX, cutY } = plan;
       hash.begin();
       hash.exact(stamp);
-      const through = plan.surface.through === true;
+      const through = plan.surface.through === 1;
       if (!through) this.list.scrollStamp(0, this.lastOffsets, plan.paint, exact, screen.x, screen.y);
       for (const lower of plans) {
         if (lower === plan) break;
@@ -1495,6 +1495,7 @@ export class Renderer {
     hash.begin();
     hash.pair(plan.backdropLo, plan.backdropHi);
     hash.pair(material.lo, material.hi);
+    hash.exact(surface.through ?? 0);
     hash.finish();
     const insideLo = hash.lo;
     const insideHi = hash.hi;
@@ -1901,7 +1902,7 @@ export class Renderer {
     // Canvas px per device px of the placeholder. The shader works in CSS px, whatever the scale.
     const sx = fill ? this.canvas.width / width : 1;
     const sy = fill ? canvasHeight / height : 1;
-    gpu.glass.draw({
+    const draw = (share: number, through: boolean, add: boolean) => gpu.glass.draw({
       surface,
       set: plan.set,
       framebuffer: null,
@@ -1927,11 +1928,16 @@ export class Renderer {
       // Each job owns a disjoint, transparent rectangle. Source-over gives
       // the same pixels and shares the Metal pipeline with nested glass.
       blend: true,
-      opacity: 1,
-      through: surface.through === true,
+      opacity: share,
+      through,
+      add,
       materialLo: plan.facts.material.lo,
       materialHi: plan.facts.material.hi,
     });
+    // Part way from one to the other both are drawn, each at its share.
+    const without = surface.through ?? 0;
+    if (without < 1) draw(1 - without, false, false);
+    if (without > 0) draw(without, true, without < 1);
   }
 
   /**
@@ -2173,7 +2179,7 @@ function planSurface(
   const scale = surfaceScale(surface);
   const reads = toScreen(surface, scale, facts.shapes.read);
   // Glass the page shows through reads nothing.
-  const through = surface.through === true;
+  const through = surface.through === 1;
   const read = through ? EMPTY : intersect(reads, view);
   const { gamma, frostReach } = facts.material;
   const sigma = through ? 0 : facts.material.sigma;
@@ -2616,7 +2622,7 @@ function hashSurfaceWith(
   h.json(surface.opacity);
   h.numbers(surface.bleed);
   h.flag(surface.labelsInGlass);
-  h.flag(surface.through === true);
+  h.exact(surface.through ?? 0);
 }
 
 function hashShapes(h: Hash, shapes: readonly Shape[]): void {

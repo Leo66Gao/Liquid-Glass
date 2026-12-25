@@ -1,4 +1,4 @@
-import "./range-BOT5DLUP.js";
+import "./range-8cs6tVQf.js";
 // src/core/color.ts
 var e = [
 	0,

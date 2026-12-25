@@ -338,6 +338,8 @@ export interface GlassDraw {
   readonly opacity: number;
   /** Leave out what is behind it (see `SurfaceFrame.through`). */
   readonly through?: boolean;
+  /** Add to what is there: the second of two pictures, each drawn at its share. */
+  readonly add?: boolean;
   /**
    * A hash of `surface.material` (see renderer.ts), so a draw can tell an equal material in
    * another object apart from a different one without comparing every field.
@@ -1109,7 +1111,9 @@ export class GlassPass {
         shadow?.spread ?? 0,
       );
     }
+    if (d.add) gl.blendFunc(gl.ONE, gl.ONE);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (d.add) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
 
   dispose(): void {

@@ -8,6 +8,7 @@
  * after posting.
  */
 
+import { liveBackdrop } from "./live-backdrop";
 import type {
   Platform,
   Appearance,
@@ -371,6 +372,8 @@ interface SurfaceRecord {
   riding: number | false;
   /** The frame in which its picture has the page in it again, before its CSS goes (0: none). */
   landing: number;
+  /** When it began to turn back (0: not yet). */
+  slowedAt: number;
   /** Where it was in the last frame: glass the page scrolls under stays in place. */
   restX: number;
   restY: number;
@@ -527,6 +530,8 @@ const OPACITY_DEFER_PX = 300;
 const RIDE_SPEED = 0.6;
 /** ... and how long it must have been slower than a fifth of that for it to stop, ms: the pause between two swipes. */
 const RIDE_REST_MS = 320;
+/** How long glass takes to turn from one look back into the other, ms. */
+const RIDE_FADE_MS = 220;
 /** During a scroll, and this long after it (ms), new glass is made ready this far off screen (px). */
 const ENTER_SCROLL_MS = 200;
 const ENTER_AHEAD_PX = 600;
@@ -1247,7 +1252,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
    * glass that stays in place, the browser therefore shows the page through it, blurred, and the
    * picture on top holds only what the glass adds: its tone, light, edges and labels. That picture
    * stays the same however far the page goes, so there is nothing to draw either.
-   * Returns whether this frame's picture is to leave out the page.
+   * Returns how much this frame's picture is to leave out the page.
    */
   function ride(
     record: SurfaceRecord,
@@ -1255,7 +1260,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     late: boolean,
     material: Material,
     shapes: readonly Shape[],
-  ): boolean {
+    now: number,
+  ): number {
     const bodies = shapes.filter(({ role }) => role === "body").length;
     const fits =
       wanted &&
@@ -1269,32 +1275,41 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       shapes.every(({ role }) => role === "body" || role === "pill");
     if (fits) {
       record.landing = 0;
+      record.slowedAt = 0;
       if (record.riding === false) {
         // The CSS first, under a picture that still covers it. A page whose frames come late has none to spare.
         record.riding = sequence + (late ? 1 : 2);
         const { style } = record.element;
-        const blur = material.frost > 0 && material.sharp < 0.5 ? material.frost : material.touch ? 1.5 : 2.25;
         const radius = record.radii.map((r) => `${r}px`).join(" ");
         writes.push(() => {
-          style.setProperty("--_lg-ride-blur", `${blur}px`);
-          style.setProperty("--_lg-ride-color", String(material.gain > 0 ? material.saturation / material.gain : 1));
+          // Glass on glass shows what the glass under it already has blurred and colored.
+          const filter = record.surfaceParent ? "none" : liveBackdrop(doc, material);
+          style.setProperty("--_lg-ride-filter", filter);
           style.setProperty("--_lg-ride-radius", radius);
           record.element.setAttribute("data-lg-riding", "");
         });
       }
-      return sequence + 1 >= record.riding;
+      return sequence + 1 >= record.riding ? 1 : 0;
     }
-    if (record.riding !== false) {
-      record.riding = false;
-      record.landing = sequence + 1;
+    if (record.riding === false) return 0;
+    // The page comes back into its picture little by little: at once, one would see the rim bend it.
+    record.slowedAt ||= now;
+    const share = shapes.length && record.host === "child" ? (now - record.slowedAt) / RIDE_FADE_MS : 1;
+    if (share < 1) {
+      moving = true;
+      return 1 - share * share * (3 - 2 * share) || 1;
     }
-    return false;
+    record.riding = false;
+    record.slowedAt = 0;
+    record.landing = sequence + 1;
+    return 0;
   }
 
   /** Out of sight there is nothing to ride on. It is drawn afresh when it is back. */
   function alight(record: SurfaceRecord): void {
     if (record.riding === false && !record.landing) return;
     record.riding = false;
+    record.slowedAt = 0;
     record.landing = 0;
     writes.push(() => record.element.removeAttribute("data-lg-riding"));
   }
@@ -2269,7 +2284,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       if (!still || fresh) record.carriedAt = now;
       else if (moved > 2) record.stayed = now;
       const stays = record.stayed > record.carriedAt && now - record.carriedAt > 1000;
-      const through = ride(record, riding && stays, late, surfaceMaterial, shapesOf(record));
+      const through = ride(record, riding && stays, late, surfaceMaterial, shapesOf(record), now);
       const update: Mutable<SurfaceUpdate> = {
         id: record.id,
         rank: record.rank,
@@ -2618,6 +2633,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     farUntil: -Infinity,
     riding: false,
     landing: 0,
+    slowedAt: 0,
     restX: NaN,
     restY: NaN,
     carriedAt: -Infinity,
