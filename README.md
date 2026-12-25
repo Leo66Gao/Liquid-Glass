@@ -1,6 +1,6 @@
 # LiquidUI
 
-![The showcase: a clock and glass controls over a photo of a pier at sunset](showcase/preview.jpg)
+![The showcase: a clock and glass controls over a photo of a mountain at sunset](showcase/preview.jpg)
 
 Liquid Glass for the web, matched to macOS and iOS: it bends and frosts what is really behind it,
 with Apple's edge light and springs. As React components, or plain JavaScript.

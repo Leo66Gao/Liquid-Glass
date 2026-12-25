@@ -44,8 +44,8 @@ test("the still page has what its script fills in, and every page it can turn in
     expect(photos[pages[id]!.photo!], id).toBeTruthy();
     expect(about.length).toBeGreaterThan(0);
   }
-  // The words of the two pages the overview doesn't list are written twice.
+  // The words of the pages the overview doesn't list are written twice.
   const app = readFileSync("site/app.tsx", "utf8");
-  for (const id of ["start", "android"]) expect(app).toContain(`<p className="about">${pages[id]!.about}</p>`);
+  for (const id of ["start", "android", "all"]) expect(app).toContain(`<p className="about">${pages[id]!.about}</p>`);
   expect(componentStyles()).toContain("[data-lg-canvas]");
 });

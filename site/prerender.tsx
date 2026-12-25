@@ -35,5 +35,6 @@ export const photos = Object.fromEntries(
 export const pages: Record<string, { photo?: string; title?: string; about?: string }> = {
   start: { title: "Getting started", about: "One install, one wrapper. There is no stylesheet to import and nothing to set up in your bundler." },
   android: { title: "Android", about: "The same components in Kotlin, for Jetpack Compose. Not a web view: the glass is drawn by Android itself." },
+  all: { title: "All components", about: "Every component, live, on one page." },
   ...Object.fromEntries(PAGES.map(({ id, photo }) => [id, { photo }])),
 };

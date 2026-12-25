@@ -12,7 +12,7 @@ import {
 } from "liquidui/react";
 import { PHOTOS } from "../showcase/photos";
 import { Code, Text } from "./code";
-import { contentOf, load, warm } from "./content";
+import { contentOf, load, warm, type Content } from "./content";
 import { Backdrop, Grounds, type Ground } from "./grounds";
 import { Hero } from "./hero";
 import { PAGES, SECTIONS, type Page } from "./pages";
@@ -57,6 +57,12 @@ export interface Look {
   material: "regular" | "clear";
   appearance: "light" | "dark";
 }
+
+/** The pages that aren't about one component. */
+const TITLES: Record<string, string> = { start: "Getting started", android: "Android", all: "All components" };
+
+/** A demo over its photo. */
+type Stage = (photo: Page["photo"], children: ReactNode, big?: boolean) => ReactNode;
 
 /** The page the address asks for: "" is the overview. */
 export const readRoute = () => location.hash.replace(/^#\/?/, "");
@@ -106,7 +112,7 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
   // Apple's own setting: 0 is clear, 1 is tinted, and a Mac starts halfway.
   const [tintAmount, setTintAmount] = useState(0.5);
   const page = PAGES.find(({ id }) => id === route);
-  const title = page?.title ?? (route === "start" ? "Getting started" : route === "android" ? "Android" : "Overview");
+  const title = page?.title ?? TITLES[route] ?? "Overview";
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   useEffect(() => {
@@ -128,12 +134,15 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
     else apply();
   };
 
-  const stage = (photo: Page["photo"], children: ReactNode, big = false) => (
+  const plainStage: Stage = (photo, children, big = false) => (
+    <div className="stage" data-big={big || undefined}>
+      <Backdrop ground={ground ?? photo} />
+      <div className="demo">{children}</div>
+    </div>
+  );
+  /** The reader's own choices, for the demos after them. */
+  const controls = (photo: Page["photo"] | null) => (
     <>
-      <div className="stage" data-big={big || undefined}>
-        <Backdrop ground={ground ?? photo} />
-        <div className="demo">{children}</div>
-      </div>
       <Grounds ground={ground ?? photo} onChange={setGround} />
       <div className="looks">
         {(Object.keys(looks) as (keyof Look)[]).map((key) => {
@@ -155,6 +164,12 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
       </div>
     </>
   );
+  const stage: Stage = (photo, children, big) => (
+    <>
+      {plainStage(photo, children, big)}
+      {controls(photo)}
+    </>
+  );
 
   return (
     <GlassScene className="site" data-theme={look.appearance} {...look} tintAmount={tintAmount} backdrop={look.appearance === "dark" ? "#000" : "#fff"} onPointerOver={reach} onFocus={reach}>
@@ -166,6 +181,7 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
             <GlassMenuItem current={!route} onSelect={() => { location.hash = "#/"; }}>Overview</GlassMenuItem>
             <GlassMenuItem current={route === "start"} onSelect={() => { location.hash = "#/start"; }}>Getting started</GlassMenuItem>
             <GlassMenuItem current={route === "android"} onSelect={() => { location.hash = "#/android"; }}>Android</GlassMenuItem>
+            <GlassMenuItem current={route === "all"} onSelect={() => { location.hash = "#/all"; }}>All components</GlassMenuItem>
             {SECTIONS.map((section) => (
               <div key={section.title} role="group" aria-label={section.title}>
                 <GlassMenuHeading>{section.title}</GlassMenuHeading>
@@ -184,6 +200,7 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
           <Link id="" route={asked}>Overview</Link>
           <Link id="start" route={asked}>Getting started</Link>
           <Link id="android" route={asked}>Android</Link>
+          <Link id="all" route={asked}>All components</Link>
         </ul>
         {SECTIONS.map((section) => (
           <section key={section.title}>
@@ -197,8 +214,8 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
       </nav>
 
       <main>
-        <h1 ref={heading} tabIndex={-1}>{page || route === "start" || route === "android" ? title : "Liquid Glass for the web"}</h1>
-        {page ? <Component key={page.id} page={page} stage={stage} /> : route === "start" ? <Start /> : route === "android" ? <Android /> : (
+        <h1 ref={heading} tabIndex={-1}>{page || TITLES[route] ? title : "Liquid Glass for the web"}</h1>
+        {page ? <Component key={page.id} page={page} stage={stage} /> : route === "start" ? <Start /> : route === "android" ? <Android /> : route === "all" ? <All stage={plainStage} controls={controls(null)} /> : (
           <>
             <p className="about">Matched to macOS and iOS, piece by piece. Every page here is live: press, drag and hold anything.</p>
             {stage("pier", <Hero />, true)}
@@ -229,7 +246,7 @@ function Link({ id, route, children }: { id: string; route: string; children: Re
   return <li><a href={`#/${id}`} aria-current={id === route ? "page" : undefined}>{children}</a></li>;
 }
 
-function Component({ page, stage }: { page: Page; stage: (photo: Page["photo"], children: ReactNode) => ReactNode }) {
+function Component({ page, stage }: { page: Page; stage: Stage }) {
   const { Demo, source, props } = contentOf(page.id);
   const all = PAGES;
   const next = all[(all.indexOf(page) + 1) % all.length]!;
@@ -240,21 +257,84 @@ function Component({ page, stage }: { page: Page; stage: (photo: Page["photo"], 
       <ul className="notes">{page.notes.map((note) => <li key={note}><Text>{note}</Text></li>)}</ul>
       <Code>{source}</Code>
       <h2>Props</h2>
-      {page.props.map((name) => (
-        <section key={name} className="props">
-          <h3>{name.replace(/(Own)?Props$/, "")}</h3>
-          <dl>
-            {props[name]!.map((prop) => (
-              <div key={prop.name}>
-                <dt><code>{prop.name}</code>{prop.required && <em>required</em>}</dt>
-                <dd>{prop.about && <p><Text>{prop.about}</Text></p>}<code>{prop.type}</code></dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
+      <Props page={page} props={props} />
       <p className="next"><a href={`#/${next.id}`}>Next: {next.title}</a></p>
     </>
+  );
+}
+
+function Props({ page, props }: { page: Page; props: Content["props"] }) {
+  return page.props.map((name) => (
+    <section key={name} className="props">
+      <h3>{name.replace(/(Own)?Props$/, "")}</h3>
+      <dl>
+        {props[name]!.map((prop) => (
+          <div key={prop.name}>
+            <dt><code>{prop.name}</code>{prop.required && <em>required</em>}</dt>
+            <dd>{prop.about && <p><Text>{prop.about}</Text></p>}<code>{prop.type}</code></dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  ));
+}
+
+/** Every component on one page. */
+function All({ stage, controls }: { stage: Stage; controls: ReactNode }) {
+  return (
+    <>
+      <p className="about">Every component, live, on one page.</p>
+      {controls}
+      {SECTIONS.map((section) => (
+        <section key={section.title} className="all">
+          <h2>{section.title}</h2>
+          {section.pages.map((page) => <Entry key={page.id} page={page} stage={stage} />)}
+        </section>
+      ))}
+    </>
+  );
+}
+
+/** One component of `All`. Its demo is loaded and drawn once it comes near the window. */
+function Entry({ page, stage }: { page: Page; stage: Stage }) {
+  const article = useRef<HTMLElement>(null);
+  const [content, setContent] = useState<Content | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry!.isIntersecting) return;
+        near.disconnect();
+        const show = () => void (gone || setContent(contentOf(page.id)));
+        const wait = load(page.id);
+        if (wait) wait.then(show, () => {});
+        else show();
+      },
+      { rootMargin: "700px 0px" },
+    );
+    near.observe(article.current!);
+    return () => {
+      gone = true;
+      near.disconnect();
+    };
+  }, [page.id]);
+  return (
+    <article ref={article} id={page.id}>
+      <h3><a href={`#/${page.id}`}>{page.title}</a></h3>
+      <p>{page.about}</p>
+      {content ? stage(page.photo, <content.Demo />) : <div className="stage waiting" />}
+      <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+        <summary>Code and props</summary>
+        {open && content && (
+          <>
+            <ul className="notes">{page.notes.map((note) => <li key={note}><Text>{note}</Text></li>)}</ul>
+            <Code>{content.source}</Code>
+            <Props page={page} props={content.props} />
+          </>
+        )}
+      </details>
+    </article>
   );
 }
 

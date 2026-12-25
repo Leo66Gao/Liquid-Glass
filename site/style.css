@@ -308,6 +308,36 @@ main > section > h2 {
 .index a:hover strong {
   text-decoration: underline;
 }
+/* All components */
+.all article {
+  margin-bottom: 56px;
+}
+.all h3 {
+  margin: 28px 0 2px;
+  font-size: 22px;
+}
+.all h3 a {
+  text-decoration: none;
+}
+.all h3 a:hover {
+  text-decoration: underline;
+}
+.all article > p {
+  margin: 0 0 14px;
+  color: var(--soft);
+}
+.all .waiting {
+  background: var(--block);
+}
+.all summary {
+  width: fit-content;
+  margin-top: 14px;
+  color: var(--soft);
+  cursor: pointer;
+}
+.all details[open] summary {
+  margin-bottom: 14px;
+}
 main > footer {
   margin-top: 64px;
   color: var(--soft);

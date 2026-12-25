@@ -24,9 +24,9 @@ export function Backdrop({ ground }: { ground: Ground }) {
   );
 }
 
-export function Grounds({ ground, onChange }: { ground: Ground; onChange: (ground: Ground) => void }) {
+export function Grounds({ ground, onChange }: { ground: Ground | null; onChange: (ground: Ground) => void }) {
   const file = useRef<HTMLInputElement>(null);
-  const own = typeof ground === "object" ? ground.own : null;
+  const own = ground && typeof ground === "object" ? ground.own : null;
   const change = (next: Ground) => {
     onChange(next);
     if (own) URL.revokeObjectURL(own);
