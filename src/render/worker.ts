@@ -104,6 +104,9 @@ const reported = new Set<string>();
  */
 const LOST_AGAIN_MS = 60_000;
 let lostAt = -Infinity;
+/** When glass last started drawing, and how long the context lasted each time, ms: for the message. */
+let begunAt = 0;
+const lasted: number[] = [];
 
 const counters = new Map<string, { count: number; ms: number }>();
 let telemetryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -199,9 +202,10 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
     const now = performance.now();
     const again = now - lostAt < LOST_AGAIN_MS;
     lostAt = now;
+    lasted.push(Math.round(now - begunAt));
     renderer?.lose();
     if (again) {
-      fail("The browser keeps taking the graphics context away");
+      fail(`The browser keeps taking the graphics context away (after ${lasted.slice(-2).join(" and ")} ms)`);
       return;
     }
     // Without preventDefault the context would never be restored.
@@ -222,6 +226,7 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
       return;
     }
     // The page requests a fresh frame, including any input received during recovery.
+    begunAt = performance.now();
     post({ type: "ready", epoch });
   });
   try {
@@ -255,6 +260,7 @@ function pollStart(): void {
     if (starting.startPending) startTimer = setTimeout(pollStart, START_POLL_MS);
     return;
   }
+  begunAt = performance.now();
   post({ type: "ready", epoch });
 }
 

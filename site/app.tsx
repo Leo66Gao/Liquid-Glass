@@ -15,6 +15,7 @@ import { Code, Text } from "./code";
 import { contentOf, load, warm, type Content } from "./content";
 import { Backdrop, Grounds, type Ground } from "./grounds";
 import { Hero } from "./hero";
+import { NoGlass } from "./no-glass";
 import { PAGES, SECTIONS, type Page } from "./pages";
 import { fetchPhoto } from "./photo";
 import { early } from "./early";
@@ -240,6 +241,7 @@ export function App({ route: firstRoute, look: firstLook }: { route: string; loo
       </nav>
 
       <main>
+        <NoGlass />
         <h1 ref={heading} tabIndex={-1}>{page || TITLES[route] ? title : "Liquid Glass for the web"}</h1>
         {page ? <Component key={page.id} page={page} stage={stage} /> : route === "start" ? <Start /> : route === "android" ? <Android /> : route === "all" ? <All stage={plainStage} controls={controls(null)} /> : (
           <>

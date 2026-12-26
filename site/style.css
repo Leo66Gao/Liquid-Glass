@@ -514,3 +514,22 @@ pre {
     grid-template-columns: 1fr;
   }
 }
+
+/* Glass that gave up */
+.no-glass {
+  margin-bottom: 24px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--block);
+}
+.no-glass p {
+  margin: 0 0 12px;
+}
+.no-glass p + p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.no-glass small {
+  color: var(--soft);
+}
