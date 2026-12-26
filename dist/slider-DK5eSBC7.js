@@ -1456,7 +1456,7 @@ function J(a = {}) {
 			top: n.offsetTop
 		});
 		let _ = e.screen;
-		e.place = null, e.farUntil = cn + Math.max(-_.x - _.width, -_.y - _.height, _.x - ti, _.y - ni) - is - e.reach;
+		e.farUntil = cn + Math.max(-_.x - _.width, -_.y - _.height, _.x - ti, _.y - ni) - is - e.reach;
 		let v = uo + e.reach;
 		if (e.opacity = _.x + _.width < -v || _.y + _.height < -v || _.x > ti + v || _.y > ni + v ? NaN : p ? 1 : ea(n, t, a), c || !s || e.options.radius === null) {
 			let t = id(e, a);
@@ -1719,14 +1719,7 @@ function J(a = {}) {
 				});
 				continue;
 			}
-			if (t.culled && u(t)) {
-				x.push(t.place ??= {
-					id: t.id,
-					screen: t.screen,
-					size: t.size
-				});
-				continue;
-			}
+			if (t.culled && u(t)) continue;
 			let a = dd(t);
 			if (ee(t)) {
 				let e = t.screen, n = no(t.lightAngle, to(af?.light ?? {}, e.x + e.width / 2, e.y + e.height / 2), sf);
@@ -2009,7 +2002,6 @@ function J(a = {}) {
 				visible: !1,
 				culled: !1,
 				farUntil: -1e400,
-				place: null,
 				measured: !1,
 				material: null,
 				materialKey: "",

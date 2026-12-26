@@ -367,8 +367,6 @@ interface SurfaceRecord {
   culled: boolean;
   /** Off screen for as long as the page has scrolled less than this in all, px. */
   farUntil: number;
-  /** What the worker is told of it until then. */
-  place: SurfacePlace | null;
   measured: boolean;
   material: Material | null;
   materialKey: string;
@@ -1519,7 +1517,6 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     // Read now, with the rest of the read pass; glass far off screen is culled and doesn't need
     // it (read after the flush, if it turns out it does).
     const s = record.screen;
-    record.place = null;
     record.farUntil =
       travelled +
       Math.max(-s.x - s.width, -s.y - s.height, s.x - lastViewportWidth, s.y - lastViewportHeight) -
@@ -2062,7 +2059,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
         continue;
       }
       if (record.culled && stillFar(record)) {
-        offscreen.push((record.place ??= { id: record.id, screen: record.screen, size: record.size }));
+        // Not measured, so where it is isn't known: labels read again meanwhile wait for its place.
+        // Told an old one, they would be pinned beside their glass and never show.
         continue;
       }
       let surfaceMaterial = shownMaterialOf(record);
@@ -2543,7 +2541,6 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       visible: false,
       culled: false,
       farUntil: -Infinity,
-      place: null,
       measured: false,
       material: null,
       materialKey: "",

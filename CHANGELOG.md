@@ -5,6 +5,7 @@
 - Browsers inside some apps take the graphics away again and again, and canvases go empty with them. Glass
   now starts over behind an image of itself, so nothing shows. It falls back to its plain look only if that
   takes over 2.5 seconds.
+- Labels in tab bars and segmented controls no longer vanish after scrolling far away and back.
 - Scrolling a long page no longer stalls for a frame every 170 px or so. Each time more of the page came
   near, the labels of every glass bar were read again, though nothing in them had changed.
 
