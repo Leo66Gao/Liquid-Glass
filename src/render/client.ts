@@ -1,4 +1,5 @@
 import { Copies } from "./copies";
+import { afterSeen } from "./patience";
 import type {
   BackdropReading,
   DisplayListPatch,
@@ -25,6 +26,8 @@ let warm: {
   worker: Worker;
   desynchronized: boolean;
   ready: boolean;
+  /** Its graphics were taken away, or refused so far. */
+  lost: boolean;
   epoch: number;
   failure: string | null;
   detach: () => void;
@@ -37,8 +40,12 @@ const RECYCLE_IDLE_MS = 15_000;
 const RESPONSE_TIMEOUT_MS = 15_000;
 /** Glass keeps its last picture this long while the worker gets a new graphics context, ms. */
 const KEEP_PICTURE_MS = 2500;
-/** Glass that had to go twice within this long doesn't come back: that is flashing, ms. */
+/** A worker without graphics keeps asking for them this long before it is taken for dead, ms. */
+const LOST_TIMEOUT_MS = 60_000;
+/** Glass that had to go twice within this long would be flashing: it rests before it returns, ms. */
 const GONE_AGAIN_MS = 60_000;
+/** How long it rests, by how often it went in a row, ms. */
+const REST_MS = [0, 4000, 10_000, 30_000] as const;
 let nextEpoch = 1;
 let unloadBound = false;
 
@@ -79,9 +86,13 @@ export function warmRenderWorker(): void {
     const worker = new RenderWorker({ name: "liquid-glass" });
     const onMessage = (event: MessageEvent<WorkerMessage>) => {
       if (event.data.type === "error") started.failure = event.data.message;
-      if (event.data.type === "lost") started.ready = false;
+      if (event.data.type === "lost") {
+        started.ready = false;
+        started.lost = true;
+      }
       if (event.data.type === "ready") {
         started.ready = true;
+        started.lost = false;
         markReady();
       }
     };
@@ -94,6 +105,7 @@ export function warmRenderWorker(): void {
       worker,
       desynchronized,
       ready: false,
+      lost: false,
       epoch,
       failure: null as string | null,
       detach: () => {
@@ -161,10 +173,14 @@ export function createRenderClient(options: {
   let clientEpoch = 0;
   let unwatchTelemetry: (() => void) | null = null;
   let detachListeners: (() => void) | null = null;
-  let watchdog: ReturnType<typeof setTimeout> | undefined;
-
-  let keepTimer: ReturnType<typeof setTimeout> | undefined;
+  let calm = () => {};
+  /** Set while the last picture stays up in place of glass that can't be drawn. */
+  let keeping: (() => void) | null = null;
+  /** The glass is showing its plain look, until its next frame. */
+  let gone = false;
   let goneAt = -Infinity;
+  let goneTimes = 0;
+  let restTimer: ReturnType<typeof setTimeout> | undefined;
   const copies = new Copies();
   /** The graphics context was taken away since the worker was last ready. */
   let restarted = false;
@@ -172,8 +188,9 @@ export function createRenderClient(options: {
   const fail = (message: string) => {
     if (failed) return;
     failed = true;
-    clearTimeout(watchdog);
-    clearTimeout(keepTimer);
+    calm();
+    keeping?.();
+    clearTimeout(restTimer);
     copies.clear();
     pending.length = 0;
     detachListeners?.();
@@ -183,9 +200,35 @@ export function createRenderClient(options: {
     options.onError(message);
   };
 
-  const expectResponse = () => {
-    clearTimeout(watchdog);
-    watchdog = setTimeout(() => fail("The glass worker stopped responding"), RESPONSE_TIMEOUT_MS);
+  const expectResponse = (within = RESPONSE_TIMEOUT_MS) => {
+    calm();
+    calm = afterSeen(within, () => fail("The glass worker stopped responding"));
+  };
+
+  const onLost = () => {
+    copies.show();
+    ready = false;
+    restarted = true;
+    pending.length = 0;
+    clearTimeout(restTimer);
+    expectResponse(LOST_TIMEOUT_MS);
+    if (gone) return;
+    // Its last picture stays up: most of the time the next one follows within a few frames.
+    keeping ??= afterSeen(KEEP_PICTURE_MS, () => {
+      keeping = null;
+      gone = true;
+      const now = performance.now();
+      goneTimes = now - goneAt < GONE_AGAIN_MS ? goneTimes + 1 : 0;
+      goneAt = now;
+      options.onLost();
+    });
+  };
+
+  const onReady = () => {
+    ready = true;
+    markReady();
+    options.onReady(restarted);
+    restarted = false;
   };
 
   const post = (message: PageMessage, transfer: Transferable[] = []) => {
@@ -224,18 +267,20 @@ export function createRenderClient(options: {
       ready = adopted?.ready ?? false;
       if (!ready) expectResponse();
       clientEpoch = adopted ? adopted.epoch : nextEpoch++;
+      if (adopted?.lost) queueMicrotask(onLost);
       if (adopted?.failure) queueMicrotask(() => fail(adopted.failure ?? ""));
       const onMessage = (event: MessageEvent<WorkerMessage>) => {
         const message = event.data;
         if (message.epoch !== undefined && message.epoch !== clientEpoch) return;
         switch (message.type) {
           case "presented": {
-            clearTimeout(keepTimer);
-            keepTimer = undefined;
+            keeping?.();
+            keeping = null;
+            gone = false;
             copies.hide();
             while (pending.length && (pending[0] ?? Infinity) <= message.sequence) pending.shift();
             if (pending.length) expectResponse();
-            else clearTimeout(watchdog);
+            else calm();
             // The worker stamps time on its own clock; bring it onto the page's.
             const at = message.at - performance.timeOrigin;
             for (const { surface, image } of message.pictures ?? []) {
@@ -265,26 +310,16 @@ export function createRenderClient(options: {
             for (const { surface, file } of message.copies) copies.keep(surface, file);
             return;
           case "lost":
-            copies.show();
-            ready = false;
-            restarted = true;
-            pending.length = 0;
-            expectResponse();
-            // Its last picture stays up: most of the time the next one follows within a few frames.
-            keepTimer ??= setTimeout(() => {
-              const again = performance.now() - goneAt < GONE_AGAIN_MS;
-              goneAt = performance.now();
-              if (again) fail(`The browser keeps taking the graphics context away: ${message.story}`);
-              else options.onLost();
-            }, KEEP_PICTURE_MS);
+            onLost();
             return;
-          case "ready":
-            clearTimeout(watchdog);
-            ready = true;
-            markReady();
-            options.onReady(restarted);
-            restarted = false;
+          case "ready": {
+            calm();
+            clearTimeout(restTimer);
+            const rest = gone ? (REST_MS[Math.min(goneTimes, REST_MS.length - 1)] ?? 0) : 0;
+            if (rest) restTimer = setTimeout(onReady, rest);
+            else onReady();
             return;
+          }
         }
       };
       const onError = (event: ErrorEvent) => {
@@ -369,8 +404,9 @@ export function createRenderClient(options: {
       return () => backdropListeners.delete(listener);
     },
     dispose() {
-      clearTimeout(watchdog);
-      clearTimeout(keepTimer);
+      calm();
+      keeping?.();
+      clearTimeout(restTimer);
       copies.clear();
       const closing = worker;
       const canRecycle = closing !== null && !failed && ready && warm === null;
@@ -388,8 +424,14 @@ export function createRenderClient(options: {
         const onMessage = (event: MessageEvent<WorkerMessage>) => {
           if (event.data.epoch !== undefined && event.data.epoch !== recycledEpoch) return;
           if (event.data.type === "error") pooled.failure = event.data.message;
-          if (event.data.type === "lost") pooled.ready = false;
-          if (event.data.type === "ready") pooled.ready = true;
+          if (event.data.type === "lost") {
+            pooled.ready = false;
+            pooled.lost = true;
+          }
+          if (event.data.type === "ready") {
+            pooled.ready = true;
+            pooled.lost = false;
+          }
         };
         const onError = (event: ErrorEvent) => {
           event.preventDefault();
@@ -399,6 +441,7 @@ export function createRenderClient(options: {
           worker: closing,
           desynchronized: options.desynchronized,
           ready: true,
+          lost: false,
           epoch: recycledEpoch,
           failure: null,
           detach: () => {

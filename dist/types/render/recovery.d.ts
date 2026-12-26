@@ -3,6 +3,8 @@
  * apps do again and again. The glass already on screen stays there meanwhile (see `client.ts`), so
  * a restart is quick at first, and later the more often the new context is taken at once.
  */
+/** How long to wait before asking again for a context the browser refused, ms. */
+export declare const REFUSED_MS: readonly [250, 500, 1000, 2000, 4000];
 export declare class Recovery {
     /** When glass last started drawing, or null while it waits. */
     private begunAt;

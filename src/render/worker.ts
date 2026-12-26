@@ -5,7 +5,7 @@ import type {
   PreparedMotion,
   WorkerMessage,
 } from "../protocol";
-import { Recovery } from "./recovery";
+import { Recovery, REFUSED_MS } from "./recovery";
 import { Renderer, type Timings } from "./renderer";
 import { isAndroid, isInsideApp } from "../scene/ios/detect";
 
@@ -102,6 +102,12 @@ const reported = new Set<string>();
 const recovery = new Recovery();
 /** Runs once a restored context has lasted long enough to draw with. */
 let calmTimer: ReturnType<typeof setTimeout> | undefined;
+/** How long the browser has to give a lost context back before a new one is asked for, ms. */
+const REOPEN_MS = 4000;
+let reopenTimer: ReturnType<typeof setTimeout> | undefined;
+let beginTimer: ReturnType<typeof setTimeout> | undefined;
+/** What the page sent while there was no context to begin with. */
+const waiting: PageMessage[] = [];
 
 const counters = new Map<string, { count: number; ms: number }>();
 let telemetryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -185,17 +191,65 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
       // Without the room for it, frames are only less even.
     }
   }
-  canvas = new OffscreenCanvas(256, 256);
+  begin(0);
+}
+
+/**
+ * Ask for the first context. A browser whose graphics just went away refuses for a while, which
+ * passes; one without a graphics chip always will.
+ */
+function begin(refused: number): void {
+  beginTimer = undefined;
   // Without a graphics chip the browser draws WebGL on the processor. Glass drawn that way holds the
   // whole page up: it scrolled at 17 frames a second, against 60 with the CSS look.
-  const gl = canvas.getContext("webgl2", { ...CONTEXT, desynchronized, failIfMajorPerformanceCaveat: true });
-  if (!gl || drawnBySoftware(gl)) {
-    fail(gl ? NO_GPU : "WebGL2 is not available in workers here or has no GPU, so glass cannot be drawn");
+  const opened = open(true);
+  if (!opened) {
+    const wait = REFUSED_MS[refused];
+    if (wait === undefined || open(false)) {
+      waiting.length = 0;
+      fail("WebGL2 is not available in workers here or has no GPU, so glass cannot be drawn");
+      return;
+    }
+    post({ type: "lost", story: "refused at the start", epoch });
+    beginTimer = setTimeout(() => begin(refused + 1), wait);
     return;
   }
+  if (drawnBySoftware(opened.gl)) {
+    waiting.length = 0;
+    fail(NO_GPU);
+    return;
+  }
+  adopt(opened.canvas);
+  try {
+    renderer = new Renderer(opened.canvas, opened.gl, desynchronized, desynchronized || isAndroid());
+    renderer.onWiped = redraw;
+  } catch (error) {
+    fail(messageOf(error));
+    return;
+  }
+  // What the page sent meanwhile.
+  for (const message of waiting.splice(0)) handle(message);
+  pollStart();
+}
+
+function open(fast: boolean): { canvas: OffscreenCanvas; gl: WebGL2RenderingContext } | null {
+  const canvas = new OffscreenCanvas(256, 256);
+  const gl = canvas.getContext("webgl2", {
+    ...CONTEXT,
+    desynchronized,
+    ...(fast && { failIfMajorPerformanceCaveat: true }),
+  });
+  return gl && !gl.isContextLost() ? { canvas, gl } : null;
+}
+
+/** Draw with this canvas from now on, and follow what the browser does to its context. */
+function adopt(own: OffscreenCanvas): void {
+  canvas = own;
   let calm = 0;
-  canvas.addEventListener("webglcontextlost", (event) => {
+  own.addEventListener("webglcontextlost", (event) => {
+    if (canvas !== own) return;
     clearTimeout(calmTimer);
+    clearTimeout(reopenTimer);
     const next = recovery.lose(performance.now());
     renderer?.lose();
     if (next === null) {
@@ -211,33 +265,43 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
     warmTimer = undefined;
     // `story` for the message, should the page give up on it.
     post({ type: "lost", story: recovery.story, epoch });
+    reopenTimer = setTimeout(reopen, REOPEN_MS);
   });
-  canvas.addEventListener("webglcontextrestored", () => {
+  own.addEventListener("webglcontextrestored", () => {
+    if (canvas !== own) return;
     clearTimeout(calmTimer);
+    clearTimeout(reopenTimer);
     // Untouched until it has lasted a while: it may be taken again at once.
     calmTimer = setTimeout(() => {
-      const restored = canvas?.getContext("webgl2", { ...CONTEXT, desynchronized }) ?? null;
-      if (!renderer || !restored || restored.isContextLost()) return;
-      try {
-        renderer.restore(restored);
-      } catch (error) {
-        // Taken while it was being set up: the loss reports itself.
-        if (!restored.isContextLost()) fail(messageOf(error));
-        return;
-      }
-      recovery.begin(performance.now());
-      // The page requests a fresh frame, including any input received during recovery.
-      post({ type: "ready", epoch });
+      const restored = own.getContext("webgl2", { ...CONTEXT, desynchronized });
+      if (canvas === own && restored && !restored.isContextLost()) resume(own, restored);
     }, calm);
   });
-  try {
-    renderer = new Renderer(canvas, gl, desynchronized, desynchronized || isAndroid());
-    renderer.onWiped = redraw;
-  } catch (error) {
-    fail(messageOf(error));
+}
+
+/** Some browsers never give a context back, though they hand out new ones. */
+function reopen(): void {
+  const opened = open(true);
+  if (!opened || drawnBySoftware(opened.gl)) {
+    reopenTimer = setTimeout(reopen, REOPEN_MS);
     return;
   }
-  pollStart();
+  adopt(opened.canvas);
+  resume(opened.canvas, opened.gl);
+}
+
+function resume(own: OffscreenCanvas, gl: WebGL2RenderingContext): void {
+  if (!renderer) return;
+  try {
+    renderer.restore(gl, own);
+  } catch (error) {
+    // Taken while it was being set up: the loss reports itself.
+    if (!gl.isContextLost()) fail(messageOf(error));
+    return;
+  }
+  recovery.begin(performance.now());
+  // The page requests a fresh frame, including any input received during recovery.
+  post({ type: "ready", epoch });
 }
 
 /**
@@ -488,6 +552,9 @@ function dispose(): void {
   show = null;
   clearTimeout(showTimer);
   clearTimeout(heldTimer);
+  clearTimeout(beginTimer);
+  clearTimeout(calmTimer);
+  clearTimeout(reopenTimer);
   if (startTimer) clearTimeout(startTimer);
   if (warmTimer) clearTimeout(warmTimer);
   if (telemetryTimer) clearTimeout(telemetryTimer);
@@ -545,8 +612,13 @@ function handle(message: PageMessage): void {
 }
 
 scope.addEventListener("message", (event: MessageEvent<PageMessage>) => {
+  const message = event.data;
+  if (beginTimer !== undefined && message.type !== "dispose") {
+    waiting.push(message);
+    return;
+  }
   try {
-    handle(event.data);
+    handle(message);
   } catch (error) {
     fail(messageOf(error));
   }

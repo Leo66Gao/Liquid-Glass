@@ -267,7 +267,8 @@ test("popups skip the CSS fallback body until a renderer failure", async () => {
     expect(popup.hasAttribute("data-lg-entered")).toBe(true);
     callbacks.onLost();
     expect(card.hasAttribute("data-lg-fallback")).toBe(true);
-    expect(popup.hasAttribute("data-lg-fallback")).toBe(false);
+    // Glass may be gone for a while: an open menu must not be invisible that long.
+    expect(popup.hasAttribute("data-lg-fallback")).toBe(true);
     expect(popup.hasAttribute("data-lg-entered")).toBe(false);
     // Without a renderer at all, every body falls back to CSS for good.
     vi.spyOn(console, "warn").mockImplementation(() => {});

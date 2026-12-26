@@ -7,7 +7,9 @@
 /** Taken away sooner than this after drawing began, it was still the same interruption, ms. */
 const BURST_MS = 250;
 /** How long a restored context has to last before glass draws with it, by losses in a row, ms. */
-const CALM_MS = [30, 100, 250, 500, 1000, 1000, 2000, 4000] as const;
+const CALM_MS = [30, 100, 250, 500, 1000, 1000, 2000, 4000, 8000, 15_000, 30_000] as const;
+/** How long to wait before asking again for a context the browser refused, ms. */
+export const REFUSED_MS = [250, 500, 1000, 2000, 4000] as const;
 const KEPT = 6;
 
 export class Recovery {

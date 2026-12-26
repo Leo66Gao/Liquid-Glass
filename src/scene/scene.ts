@@ -815,6 +815,8 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
   let sequence = 0;
   let destroyed = false;
   let error: string | null = null;
+  /** The graphics are gone for now: glass shows its plain look, panels too, until it is drawn again. */
+  let without = false;
 
   // What the next frame must do.
   let dirty = true;
@@ -953,6 +955,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
       onError: (message) => queueMicrotask(() => fail(message)),
       onLost: () => {
         cancelGeometryPoll();
+        without = true;
         drawnFrame = 0;
         for (const record of surfaces.values()) {
           record.enterFrom = 0;
@@ -966,12 +969,13 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
           record.element.removeAttribute("data-lg-labels");
           record.element.toggleAttribute(
             "data-lg-fallback",
-            previewsFallback(record.element, record.options.body),
+            record.options.body,
           );
         }
       },
       onReady: (restarted) => {
         if (destroyed || error) return;
+        without = false;
         if (restarted) capture?.restore();
         dirty = true;
         pacer.drawNow();
@@ -2425,7 +2429,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
           motionDirty = true;
           element.toggleAttribute(
             "data-lg-fallback",
-            o.body && (!!error || (record.enterFrom !== -1 && previewsFallback(element, true))),
+            o.body && (!!error || without || (record.enterFrom !== -1 && previewsFallback(element, true))),
           );
           capture?.invalidate(element);
         }
@@ -2600,7 +2604,7 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
     else {
       // The worker can take seconds to start. Keep a legible CSS body until a frame
       // containing this surface is actually presented, including on warm navigation.
-      if (previewsFallback(element, record.options.body))
+      if (previewsFallback(element, record.options.body) || (without && record.options.body))
         element.setAttribute("data-lg-fallback", "");
       // Before the engine has loaded, `startEngine` attaches every surface there is.
       client?.attach(id, canvas, showsHere(surfaceOptions.roomy));

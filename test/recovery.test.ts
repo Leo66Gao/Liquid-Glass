@@ -25,6 +25,6 @@ describe("Recovery", () => {
     const recovery = new Recovery();
     let tries = 0;
     while (recovery.lose(0) !== null) tries += 1;
-    expect(tries).toBe(8);
+    expect(tries).toBe(11);
   });
 });

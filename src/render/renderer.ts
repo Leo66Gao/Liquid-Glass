@@ -439,7 +439,7 @@ export class Renderer {
   private easedUntil = -Infinity;
 
   constructor(
-    private readonly canvas: OffscreenCanvas,
+    private canvas: OffscreenCanvas,
     private gl: GL,
     private readonly desynchronized: boolean,
     /** A phone or tablet: its GPU pays for every pixel stored and every placeholder shown. */
@@ -657,8 +657,12 @@ export class Renderer {
     this.gpu = null;
   }
 
-  /** Recreate GPU state and upload everything again from what the worker kept. */
-  restore(gl: GL): void {
+  /**
+   * Recreate GPU state and upload everything again from what the worker kept. `canvas` is a new one
+   * where the browser never gave the old one its context back.
+   */
+  restore(gl: GL, canvas = this.canvas): void {
+    this.canvas = canvas;
     this.gl = gl;
     this.atlas.restore(gl);
     this.list.invalidate();

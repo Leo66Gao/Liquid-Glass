@@ -16,7 +16,7 @@ export interface Timings {
     held: number;
 }
 export declare class Renderer {
-    private readonly canvas;
+    private canvas;
     private gl;
     private readonly desynchronized;
     /** A phone or tablet: its GPU pays for every pixel stored and every placeholder shown. */
@@ -122,8 +122,11 @@ export declare class Renderer {
     tidy(): boolean;
     /** The context is gone: forget every GPU object (they are invalid) until it is restored. */
     lose(): void;
-    /** Recreate GPU state and upload everything again from what the worker kept. */
-    restore(gl: GL): void;
+    /**
+     * Recreate GPU state and upload everything again from what the worker kept. `canvas` is a new one
+     * where the browser never gave the old one its context back.
+     */
+    restore(gl: GL, canvas?: OffscreenCanvas): void;
     /** Whether backdrop readings are on their way back from the GPU (see `readings`). */
     get measuring(): boolean;
     /** Milliseconds until the worker should next poll `readings()`, or -1 when idle. */

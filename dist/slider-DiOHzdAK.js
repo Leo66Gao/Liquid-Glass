@@ -13,8 +13,8 @@ function oe(e, t) {
 var se = {
 	shine: .22,
 	sheen: -.128
-}, ce = (e, t, n) => L((e - t) / (n - t));
-function le(e) {
+}, z = (e, t, n) => L((e - t) / (n - t));
+function ce(e) {
 	var t;
 	let { kind: n, appearance: r, tint: i } = e, a = r === "dark", o = Math.max(1, Math.min(e.width, e.height)), s = (t = e.tintAmount) === "clear" ? 0 : t === "tinted" ? 1 : t === void 0 || t === "default" || !Number.isFinite(t) ? .5 : L(t), c = L(s * 2), l = L(s * 2 - 1), u = {
 		kind: n,
@@ -48,7 +48,7 @@ function le(e) {
 	}
 	let d = e.floating === "banner" && !e.touch ? Math.max(160, o) : o, f = function(e) {
 		return L((e - 64) / 96);
-	}(d), p = L(e.shadowLift ?? 0), m = e.floating === "banner", h = e.floating && !(m && e.touch) ? et(a, e.floating, !!e.touch) : p > 0 ? de(ue(f, a), et(a, !0), p) : ue(f, a), g = !e.touch, _ = a ? .5 * l : (g ? R(.195, .21, f) : .2) * c + .3 * l, v = g && !a ? R(_, .145 * c + .355 * l, f) : _, y = a ? m ? .12 : e.floating ? .1251 : R(.1251, .116, f) : g ? R(.407, .411, f) : .407, b = a ? 1.121 : R(.995, 1.05, f);
+	}(d), p = L(e.shadowLift ?? 0), m = e.floating === "banner", h = e.floating && !(m && e.touch) ? de(a, e.floating, !!e.touch) : p > 0 ? ue(le(f, a), de(a, !0), p) : le(f, a), g = !e.touch, _ = a ? .5 * l : (g ? R(.195, .21, f) : .2) * c + .3 * l, v = g && !a ? R(_, .145 * c + .355 * l, f) : _, y = a ? m ? .12 : e.floating ? .1251 : R(.1251, .116, f) : g ? R(.407, .411, f) : .407, b = a ? 1.121 : R(.995, 1.05, f);
 	if (e.floating === "sidebar") {
 		let [e, t, n, r] = a ? [
 			.098,
@@ -79,7 +79,7 @@ function le(e) {
 			shadow: null
 		};
 	}
-	let x = R(.603, R(.45, .357, c), ce(d, 63, 104));
+	let x = R(.603, R(.45, .357, c), z(d, 63, 104));
 	return {
 		...u,
 		frost: 5,
@@ -89,7 +89,7 @@ function le(e) {
 			falloff: 0
 		} : oe(o, !1),
 		bleed: L(2 * f),
-		sharp: 1 - ce(d, 64, 136),
+		sharp: 1 - z(d, 64, 136),
 		lighten: R(.675, .92, c) * (a ? -1 : 1),
 		fill: .5 * c + .5 * l,
 		lift: y * (1 - _) + (a ? y : 1) * _,
@@ -127,7 +127,7 @@ function le(e) {
 		} : null
 	};
 }
-function ue(e, t) {
+function le(e, t) {
 	let n = R(2.2, 15, e);
 	return {
 		x: 0,
@@ -142,7 +142,7 @@ function ue(e, t) {
 		]
 	};
 }
-function de(e, t, n) {
+function ue(e, t, n) {
 	return {
 		x: R(e.x, t.x, n),
 		y: R(e.y, t.y, n),
@@ -156,7 +156,7 @@ function de(e, t, n) {
 		]
 	};
 }
-function et(e, t, n = !1) {
+function de(e, t, n = !1) {
 	return t === "banner" ? {
 		x: 0,
 		y: 10,
@@ -214,7 +214,7 @@ function et(e, t, n = !1) {
 		]
 	};
 }
-function tt(e, t = 0) {
+function et(e, t = 0) {
 	let n = 2, r = e.shadow;
 	if (r && r.color[3] > 0) {
 		let e = r.blur / 2;
@@ -227,22 +227,22 @@ function tt(e, t = 0) {
 	return Math.ceil(n);
 }
 // src/core/adapt.ts
-var nt = [
+var tt = [
 	"luma",
 	"contrast",
 	"bright",
 	"detail"
 ];
-function rt(e) {
+function nt(e) {
 	if (!e || e[3] < .45) return null;
 	let t = .2126 * e[0] + .7152 * e[1] + .0722 * e[2];
 	return t < .52 ? "dark" : t > .78 ? "light" : null;
 }
-var z = {
+var B = {
 	light: [.34, .48],
 	dark: [.46, .63]
-}, it = .35, at = .25, ot = 1.5, st = .29, ct = .55, lt = .06, ut = 1, dt = 88;
-function en(e) {
+}, rt = .35, it = .25, at = 1.5, ot = .29, st = .55, ct = .06, lt = 1, ut = 88;
+function dt(e) {
 	return {
 		target: null,
 		heard: null,
@@ -254,7 +254,7 @@ function en(e) {
 		pendingFor: 0
 	};
 }
-function tn(e) {
+function en(e) {
 	return {
 		luma: e.luma,
 		contrast: e.contrast,
@@ -262,45 +262,45 @@ function tn(e) {
 		detail: e.detail
 	};
 }
-function B(e, t, n) {
+function V(e, t, n) {
 	if (e.tintTone) return e.tintTone;
 	if (e.kind === "clear" && e.dims === !1) return e.appearance;
-	if (!t) return e.kind === "clear" ? V(e.appearance, null) : e.appearance;
-	if (e.kind === "clear") return V(n, t);
+	if (!t) return e.kind === "clear" ? H(e.appearance, null) : e.appearance;
+	if (e.kind === "clear") return H(n, t);
 	if (!e.flips) return e.appearance;
-	let [r, i] = z[e.appearance];
+	let [r, i] = B[e.appearance];
 	return t.luma > i ? "light" : t.luma < r ? "dark" : n;
 }
-function V(e, t) {
+function H(e, t) {
 	if (!t) return e;
 	let n = t.luma > .7 && t.contrast < .22, r = t.luma < .6 || t.contrast > .32;
 	return e === "light" ? r ? "dark" : "light" : n ? "light" : "dark";
 }
-function H(e, t, n, r) {
-	if (!n || B(e, r, t) !== B(e, n, t)) return !0;
+function U(e, t, n, r) {
+	if (!n || V(e, r, t) !== V(e, n, t)) return !0;
 	if (e.kind === "clear") {
 		if (e.dims === !1) return !1;
-		let t = cn(n), i = cn(r);
-		return Math.abs(i.dim - t.dim) >= lt || Math.abs(i.frost - t.frost) >= ut;
+		let t = G(n), i = G(r);
+		return Math.abs(i.dim - t.dim) >= ct || Math.abs(i.frost - t.frost) >= lt;
 	}
-	return nt.some((e) => Math.abs(r[e] - n[e]) > nn);
+	return tt.some((e) => Math.abs(r[e] - n[e]) > tn);
 }
-var nn = .03, U = .45;
+var tn = .03, nn = .45;
 function rn(e, t, n) {
-	let r = t.kind === "clear" ? U : 1;
+	let r = t.kind === "clear" ? nn : 1;
 	if (!e.heard || r >= 1) return {
 		...e,
 		heard: n
 	};
 	let i = e.heard, a = { ...i };
-	for (let e of nt) a[e] = i[e] + (n[e] - i[e]) * r;
+	for (let e of tt) a[e] = i[e] + (n[e] - i[e]) * r;
 	return {
 		...e,
 		heard: a
 	};
 }
 function an(e, t, n) {
-	return H(t, e.tone, e.target, n) ? {
+	return U(t, e.tone, e.target, n) ? {
 		state: {
 			...e,
 			target: n
@@ -320,31 +320,31 @@ function on(e) {
 	};
 	for (let { levels: r, weight: i } of e) if (i > 0) {
 		t += i;
-		for (let e of nt) n[e] += r[e] * i;
+		for (let e of tt) n[e] += r[e] * i;
 	}
 	if (t <= 0) return null;
-	for (let e of nt) n[e] /= t;
+	for (let e of tt) n[e] /= t;
 	return n;
 }
-var sn = (e) => nr(.1, .4, e.detail);
-function cn(e) {
-	let t = sn(e);
+var W = (e) => er(.1, .4, e.detail);
+function G(e) {
+	let t = W(e);
 	return {
-		dim: it * nr(.3, .75, Math.max(e.luma, 2 * e.bright)) + at * t * nr(.03, .2, e.bright),
+		dim: rt * er(.3, .75, Math.max(e.luma, 2 * e.bright)) + it * t * er(.03, .2, e.bright),
 		frost: 3 * t
 	};
 }
-function ln(e, t, n, r) {
+function sn(e, t, n, r) {
 	let i = Math.max(0, Math.min(n, .1)), a = e.target, o = e.shown, s = !1;
 	if (a) {
 		if (!o || r) o = a;
 		else {
-			let e = 1 - Math.exp(-i / (t.kind === "clear" ? ct : st)), n = o, r = { ...n };
-			for (let t of nt) r[t] = n[t] + (a[t] - n[t]) * e;
-			nt.some((e) => Math.abs(r[e] - a[e]) > .004) ? (o = r, s = !0) : o = a;
+			let e = 1 - Math.exp(-i / (t.kind === "clear" ? st : ot)), n = o, r = { ...n };
+			for (let t of tt) r[t] = n[t] + (a[t] - n[t]) * e;
+			tt.some((e) => Math.abs(r[e] - a[e]) > .004) ? (o = r, s = !0) : o = a;
 		}
 	}
-	let c = t.kind === "regular" && !t.flips, l = B(t, a ?? o, e.tone), u = e.tone, d = null, f = 0;
+	let c = t.kind === "regular" && !t.flips, l = V(t, a ?? o, e.tone), u = e.tone, d = null, f = 0;
 	l !== e.tone && (f = (e.pending === l ? e.pendingFor : 0) + i, c || !e.shown || t.tintTone || f >= .35 ? (u = l, f = 0) : (d = l, s = !0));
 	let p = +((t.kind === "clear" || !t.flips ? t.appearance : u) === "dark"), m = i / N, h = (e, t) => t > e ? Math.min(t, e + m) : Math.max(t, e - m), g = e.mix;
 	r || !t.flips || !e.shown ? g = p : g !== p && (g = h(g, p)) !== p && (s = !0);
@@ -366,7 +366,7 @@ function ln(e, t, n, r) {
 		moving: s
 	};
 }
-function un(e, t, n) {
+function cn(e, t, n) {
 	if (n <= 0) return e;
 	if (n >= 1) return t;
 	let r = n * n * (3 - 2 * n), i = (e, t) => e + (t - e) * r, a = e.shadow && t.shadow ? {
@@ -404,8 +404,8 @@ function un(e, t, n) {
 		shadow: a
 	};
 }
-function dn(e, t, n) {
-	let r = un(e, t, n);
+function ln(e, t, n) {
+	let r = cn(e, t, n);
 	if (n <= 0) return r;
 	let i = n * n * (3 - 2 * n), a = (e, t) => e + (t - e) * i, o = e.tint ?? t.tint, s = t.tint ?? e.tint;
 	return {
@@ -420,14 +420,14 @@ function dn(e, t, n) {
 		]
 	};
 }
-function er(e, t, n, r = +(n === "dark")) {
+function un(e, t, n, r = +(n === "dark")) {
 	if (!t) return e;
-	let i = sn(t);
+	let i = W(t);
 	if (e.kind === "clear") {
-		let n = cn(t), i = Math.max(e.frost, function(e) {
+		let n = G(t), i = Math.max(e.frost, function(e) {
 			return Math.round(e / 1.5) * 1.5;
 		}(n.frost)), a = r * r * (3 - 2 * r);
-		return tr({
+		return dn({
 			...e,
 			frost: i,
 			dim: n.dim * a
@@ -440,9 +440,9 @@ function er(e, t, n, r = +(n === "dark")) {
 		curve: e.curve * (1 - a),
 		saturation: e.saturation * (1 - a)
 	}, s = o.shadow;
-	if (!s) return tr(o);
-	let c = 1 + ot * i;
-	return tr({
+	if (!s) return dn(o);
+	let c = 1 + at * i;
+	return dn({
 		...o,
 		shadow: {
 			...s,
@@ -455,7 +455,7 @@ function er(e, t, n, r = +(n === "dark")) {
 		}
 	});
 }
-function tr(e) {
+function dn(e) {
 	let t = (e, t) => Math.round(e / t) * t, n = e.shadow;
 	return {
 		...e,
@@ -471,12 +471,12 @@ function tr(e) {
 		} : null
 	};
 }
-function nr(e, t, n) {
+function er(e, t, n) {
 	let r = Math.min(1, Math.max(0, (n - e) / (t - e)));
 	return r * r * (3 - 2 * r);
 }
 // src/scene/ios/boost.ts
-function rr(e = document.body) {
+function tr(e = document.body) {
 	let t = document.createElement("div");
 	t.className = A, t.setAttribute("aria-hidden", "true"), t.setAttribute("data-lg-ignore", ""), e.append(t);
 	let n = document.createElement("span");
@@ -493,7 +493,7 @@ function rr(e = document.body) {
 	};
 }
 // src/scene/telemetry.ts
-var ir = {
+var nr = {
 	frame: "page.frame",
 	measure: "page.measure",
 	capture: "page.capture",
@@ -507,8 +507,8 @@ var ir = {
 	workerFrost: "worker.frost",
 	workerGlass: "worker.glass",
 	workerCopy: "worker.copy"
-}, ar = "liquid-glass", W = "worker.", or = /* @__PURE__ */ new Set();
-function sr(e) {
+}, rr = "liquid-glass", ir = "worker.", K = /* @__PURE__ */ new Set();
+function ar(e) {
 	let t = e.reportEveryMs ?? 1e3, n = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Set(), i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Set(), o = /* @__PURE__ */ new Map(), s = e.enabled, c, l = 0, u = () => s || i.size > 0, d = (e) => {
 		let t = u();
 		e();
@@ -552,10 +552,10 @@ function sr(e) {
 			}
 		},
 		mark(e) {
-			if (!or.has(e)) {
-				or.add(e);
+			if (!K.has(e)) {
+				K.add(e);
 				try {
-					performance.mark(e, { detail: { source: ar } });
+					performance.mark(e, { detail: { source: rr } });
 				} catch {
 					performance.mark(e);
 				}
@@ -565,7 +565,7 @@ function sr(e) {
 			for (let t of i) t(e);
 			if (s) for (let t in e) {
 				let n = e[t];
-				n && f(t.startsWith(W) ? t : W + t, n.count, n.ms);
+				n && f(t.startsWith(ir) ? t : ir + t, n.count, n.ms);
 			}
 		},
 		subscribeWorker(e) {
@@ -599,13 +599,13 @@ function sr(e) {
 	};
 }
 // src/scene/ios/drag-pad.ts
-var cr = 500, lr = 12, G = {
+var or = 500, sr = 12, cr = {
 	extent: 4e5,
 	period: 120,
 	idleMs: 150,
 	haltFrames: 1
 };
-function ur(e, t) {
+function lr(e, t) {
 	let n = e.scrollLeft, r = e.scrollTop;
 	e.style.overflow = "hidden", e.scrollLeft = n, e.scrollTop = r;
 	let i = (t) => requestAnimationFrame(() => {
@@ -613,14 +613,14 @@ function ur(e, t) {
 	});
 	i(t);
 }
-function dr(e, t, n, r = !1) {
+function ur(e, t, n, r = !1) {
 	let i = r && O(e), a = document.createElement("div");
 	a.className = ne, a.setAttribute("aria-hidden", "true"), a.setAttribute("data-lg-ignore", "");
 	let o = document.createElement("div");
 	o.className = b, o.dir = "ltr";
 	let s = document.createElement("div");
-	s.style.width = `${G.extent}px`, s.style.height = i ? "100%" : `${G.extent}px`, i && o.setAttribute("data-lg-pans", ""), o.append(s), a.append(o), e.append(a);
-	let c = G.extent / 2 - G.extent / 2 % G.period, l = new AbortController(), u = {
+	s.style.width = `${cr.extent}px`, s.style.height = i ? "100%" : `${cr.extent}px`, i && o.setAttribute("data-lg-pans", ""), o.append(s), a.append(o), e.append(a);
+	let c = cr.extent / 2 - cr.extent / 2 % cr.period, l = new AbortController(), u = {
 		passive: !0,
 		signal: l.signal
 	}, d = 1, f = 0, p = 0, m = null, h = !1, g = 0, _, v = 0, y = {
@@ -635,7 +635,7 @@ function dr(e, t, n, r = !1) {
 		if (!e && (g > 0 || m || h)) return;
 		let t = (e) => {
 			let t = e - c;
-			return t - t % G.period;
+			return t - t % cr.period;
 		}, n = t(o.scrollLeft), r = t(o.scrollTop);
 		if (n === 0 && r === 0) return;
 		let i = {
@@ -646,15 +646,15 @@ function dr(e, t, n, r = !1) {
 	}, ee = () => {
 		window.clearTimeout(v), v = window.setTimeout(() => {
 			h && (h = !1, x?.(), x = null, m = null, t.rest?.()), N();
-		}, G.idleMs);
+		}, cr.idleMs);
 	}, P = () => {
 		let e = A();
-		if (n.telemetry.tick(ir.inputSample), !e) return;
+		if (n.telemetry.tick(nr.inputSample), !e) return;
 		let r = {
 			left: D(),
 			top: k()
 		};
-		(r.left !== y.left || r.top !== y.top) && (y = r, n.telemetry.tick(ir.inputUnique), h ? t.coast?.(e) : t.move(e));
+		(r.left !== y.left || r.top !== y.top) && (y = r, n.telemetry.tick(nr.inputUnique), h ? t.coast?.(e) : t.move(e));
 	}, F = (e) => {
 		window.clearTimeout(v), h = !1, m || N(!0), w = e.y, m = {
 			x: e.x,
@@ -666,7 +666,7 @@ function dr(e, t, n, r = !1) {
 			top: m.top
 		}, x ??= n.addSampler(P), n.wake();
 	}, I = (e, n) => {
-		S && (S = !1, e && P(), t.up(e, e && n ? te(n) : void 0), e && t.coast ? (h = !0, ee()) : (m = null, x?.(), x = null, ur(o, G.haltFrames), ee()));
+		S && (S = !1, e && P(), t.up(e, e && n ? te(n) : void 0), e && t.coast ? (h = !0, ee()) : (m = null, x?.(), x = null, lr(o, cr.haltFrames), ee()));
 	}, te = (t) => {
 		let n = e.getBoundingClientRect(), r = e.offsetWidth / (n.width || 1), i = e.offsetHeight / (n.height || 1);
 		return {
@@ -689,7 +689,7 @@ function dr(e, t, n, r = !1) {
 		window.clearTimeout(ie), o.addEventListener("touchstart", L, {
 			passive: !1,
 			signal: l.signal
-		}), ie = window.setTimeout(() => o.removeEventListener("touchstart", L), cr);
+		}), ie = window.setTimeout(() => o.removeEventListener("touchstart", L), or);
 	};
 	o.addEventListener("touchmove", (e) => {
 		let n = S ? e.targetTouches[0] : void 0;
@@ -698,7 +698,7 @@ function dr(e, t, n, r = !1) {
 				let t = M(n.clientX - C.x, n.clientY - C.y, e.timeStamp - C.at);
 				if (t && (T = !1), t === "scroll" && !ae) return I(!1);
 			}
-			!ae && !T && C && D() === y.left && k() === y.top && Math.hypot(n.clientX - C.x, n.clientY - C.y) > lr && (E += 1) > 2 && (ae = !0), ae && t.move(te(n));
+			!ae && !T && C && D() === y.left && k() === y.top && Math.hypot(n.clientX - C.x, n.clientY - C.y) > sr && (E += 1) > 2 && (ae = !0), ae && t.move(te(n));
 		}
 	}, u), o.addEventListener("touchstart", (e) => {
 		let t = e.targetTouches[0];
@@ -712,31 +712,31 @@ function dr(e, t, n, r = !1) {
 	}, u), o.addEventListener("contextmenu", (e) => e.preventDefault(), { signal: l.signal });
 	let oe = typeof ResizeObserver < "u" ? new ResizeObserver(j) : null;
 	oe?.observe(e);
-	let se = typeof matchMedia == "function" ? matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`) : null, ce = () => {
-		se?.removeEventListener?.("change", ce), se = typeof matchMedia == "function" ? matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`) : null, se?.addEventListener?.("change", ce), j();
+	let se = typeof matchMedia == "function" ? matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`) : null, z = () => {
+		se?.removeEventListener?.("change", z), se = typeof matchMedia == "function" ? matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`) : null, se?.addEventListener?.("change", z), j();
 	};
-	return se?.addEventListener?.("change", ce), j(), N(!0), {
+	return se?.addEventListener?.("change", z), j(), N(!0), {
 		element: a,
 		get active() {
 			return S;
 		},
 		destroy() {
-			l.abort(), oe?.disconnect(), se?.removeEventListener?.("change", ce), window.clearTimeout(v), x?.(), a.remove();
+			l.abort(), oe?.disconnect(), se?.removeEventListener?.("change", z), window.clearTimeout(v), x?.(), a.remove();
 		}
 	};
 }
 // src/scene/tripwire.ts
-var ei = 4, K = [.05, .95];
+var dr = 4, ei = [.05, .95];
 function ti(e) {
 	if (typeof IntersectionObserver > "u" || document.scrollingElement !== document.documentElement) return null;
 	let t = document.createElement("div");
 	t.className = c, t.setAttribute("aria-hidden", "true"), t.setAttribute("data-lg-ignore", ""), document.body.append(t);
 	let n = !1, r = new IntersectionObserver((t) => {
-		n && t.some((e) => e.intersectionRatio <= (K[0] ?? 0) || e.intersectionRatio >= (K[1] ?? 1)) && (n = !1, e());
-	}, { threshold: K });
+		n && t.some((e) => e.intersectionRatio <= (ei[0] ?? 0) || e.intersectionRatio >= (ei[1] ?? 1)) && (n = !1, e());
+	}, { threshold: ei });
 	return r.observe(t), {
 		arm() {
-			let e = ei / (window.devicePixelRatio || 1), r = parseFloat(t.style.top) || 0, i = t.getBoundingClientRect().top;
+			let e = dr / (window.devicePixelRatio || 1), r = parseFloat(t.style.top) || 0, i = t.getBoundingClientRect().top;
 			t.style.top = `${r - i - e}px`, t.style.height = `${e * 2}px`, n = !0;
 		},
 		destroy() {
@@ -813,7 +813,7 @@ function oi(e) {
 		if (l && (i || c - p >= ni) && e.inFlight() < q.framesInFlight) {
 			m = Math.max(m, c);
 			let t = p;
-			p = c, e.draw(c, d) && (r.tick(ir.frame), g && c - t >= 20 && Number.isFinite(t) && r.tick(ir.gap, c - t)), f = c;
+			p = c, e.draw(c, d) && (r.tick(nr.frame), g && c - t >= 20 && Number.isFinite(t) && r.tick(nr.gap, c - t)), f = c;
 		} else l && c - m >= ni ? (m = c, e.step(c, d), f = c) : !l && !u && (m = Math.max(m, c));
 		g = l, !l && !u && c - f > q.parkAfterMs ? w() : E();
 	}, E = () => {
@@ -1061,53 +1061,53 @@ var ro = (e) => e === void 0 || !Number.isFinite(e) ? 1 : Math.min(1, Math.max(0
 	y: 0,
 	width: 0,
 	height: 0
-}, lo = {}, uo = 300, es = 24, ts = 700, ns = 200, rs = 600, is = 800, as = 7, os = 24, ss = 120, cs = (e) => !e || e[3] === 0, ls = /var\(|currentcolor|light-dark\(|color-mix\(/i, us = "[data-lg-menu-popup],[data-lg-popover],[data-lg-dialog-popup],[data-lg-callout]", ds = 3, ec = (e, t) => t && !e.matches(us), tc = { matches: !1 }, nc = (e) => typeof matchMedia == "function" ? matchMedia(e) ?? tc : tc, rc = (e, t, n) => e ? rt(o(e, t, n ?? void 0)) : null, ic = null;
+}, lo = {}, uo = 300, es = 24, ts = 700, ns = 200, rs = 600, is = 800, as = 7, os = 24, ss = 120, cs = (e) => !e || e[3] === 0, ls = /var\(|currentcolor|light-dark\(|color-mix\(/i, us = "[data-lg-menu-popup],[data-lg-popover],[data-lg-dialog-popup],[data-lg-callout]", ds = 3, ec = (e, t) => t && !e.matches(us), tc = { matches: !1 }, nc = (e) => typeof matchMedia == "function" ? matchMedia(e) ?? tc : tc, rc = (e, t, n) => e ? nt(o(e, t, n ?? void 0)) : null, ic = null;
 function ac(e, t) {
 	ic = {
 		createRenderClient: e,
 		createCapture: t
 	};
 }
-function J(a = {}) {
+function oc(a = {}) {
 	let s = a.root ?? document.body, c = s.ownerDocument;
 	re(c);
-	let d = ie(), f = sr({ enabled: a.telemetry ?? !1 });
+	let d = ie(), f = ar({ enabled: a.telemetry ?? !1 });
 	f.mark("liquid-glass:scene");
 	let p = nc("(prefers-color-scheme: dark)"), h = nc("(prefers-reduced-motion: reduce)"), g = nc("(pointer: fine)"), _ = a.toneFlips ?? "auto", v = a.platform ?? "auto", b = () => v === "auto" ? !d && g.matches ? "mac" : "ios" : v, C = () => s.setAttribute("data-lg-platform", b());
 	C();
 	let D = nc("(pointer: coarse)"), O = a.appearance ?? "auto", k = a.material ?? "regular", A = a.tintAmount, j = a.backdrop, M = a.adaptive ?? !0, N = a.specular ?? !1, ee = (e) => e.options.specular ?? N, P = () => O === "auto" ? p.matches ? "dark" : "light" : O, F = (e) => e.options.appearance ?? P(), ne = (e) => (_ === !0 || b() === "mac") && (e.options.adaptive ?? M), L = (e) => _ === !0 && (e.options.material ?? k) === "regular" && e.options.appearance === null && e.options.tint === null && e.options.body && function(e, t, n) {
-		return !n && Math.min(e, t) <= dt;
+		return !n && Math.min(e, t) <= ut;
 	}(e.size.width, e.size.height, !!e.options.floating), R = 0, oe = (e) => {
 		let t = e.options.tint, n = e.tintCache;
 		if (!t) return n.raw !== null && (n.raw = null, n.dynamic = !1, n.rgba = null, n.tone = null), n;
 		if (n.raw === t && (!n.dynamic || n.frame === R)) return n;
 		let r = ls.test(t), i = o(t, e.element, e.computedStyle ?? void 0);
-		return n.raw = t, n.dynamic = r, n.rgba = i, n.tone = rt(i), n.frame = R, n;
+		return n.raw = t, n.dynamic = r, n.rgba = i, n.tone = nt(i), n.frame = R, n;
 	}, se = (e) => ({
 		kind: e.options.material ?? k,
 		appearance: F(e),
 		flips: L(e),
 		dims: _ === !0,
 		tintTone: oe(e).tone
-	}), ce = null, ue = (e = !1) => {
-		if (H || V || !Y) return;
-		let t = nt();
-		ce && t.every((e, t) => e === ce?.[t]) && !e || (ce = t, Y.setBackdrop(t));
-	}, de = [], et = null, nt = () => {
+	}), z = null, le = (e = !1) => {
+		if (U || H || !Y) return;
+		let t = tt();
+		z && t.every((e, t) => e === z?.[t]) && !e || (z = t, Y.setBackdrop(t));
+	}, ue = [], de = null, tt = () => {
 		let e = null;
-		if (j && et?.option === j ? e = et.color : j && (e = o(j, s), ls.test(j) || (et = {
+		if (j && de?.option === j ? e = de.color : j && (e = o(j, s), ls.test(j) || (de = {
 			option: j,
 			color: e
 		})), e) return e;
 		let t = 0;
 		for (let e = s; e; e = e.parentElement, t += 1) {
-			let r = de[t];
-			r?.node !== e && (de.length = t, r = {
+			let r = ue[t];
+			r?.node !== e && (ue.length = t, r = {
 				node: e,
 				style: getComputedStyle(e),
 				text: "",
 				color: null
-			}, de.push(r));
+			}, ue.push(r));
 			let i = r.style.backgroundColor;
 			i !== r.text && (r.text = i, r.color = n(i));
 			let a = r.color;
@@ -1124,19 +1124,19 @@ function J(a = {}) {
 			1,
 			1
 		];
-	}, z = /* @__PURE__ */ new Map(), it = /* @__PURE__ */ new Map(), at = [], ot = [], st = (e) => {
-		let t = at;
+	}, B = /* @__PURE__ */ new Map(), rt = /* @__PURE__ */ new Map(), it = [], at = [], ot = (e) => {
+		let t = it;
 		t.length = 0;
-		for (let n of z.values()) {
+		for (let n of B.values()) {
 			let { body: r, floating: i } = n.options;
 			n.visible && r && !i && ne(n) && !e(n) && (oe(n).tone || n.screen.width <= 0 || n.screen.height <= 0 || t.push(n));
 		}
-		if (it.clear(), t.length < 2) {
+		if (rt.clear(), t.length < 2) {
 			t.length = 0;
 			return;
 		}
 		t.sort((e, t) => e.screen.x - t.screen.x);
-		let n = it, r = ot, i = (e, t) => Math.max(e.x - (t.x + t.width), t.x - (e.x + e.width)) <= os && Math.max(e.y - (t.y + t.height), t.y - (e.y + e.height)) <= os, a = (e, t) => (e.options.material ?? k) === (t.options.material ?? k) && F(e) === F(t);
+		let n = rt, r = at, i = (e, t) => Math.max(e.x - (t.x + t.width), t.x - (e.x + e.width)) <= os && Math.max(e.y - (t.y + t.height), t.y - (e.y + e.height)) <= os, a = (e, t) => (e.options.material ?? k) === (t.options.material ?? k) && F(e) === F(t);
 		for (let e = 0; e < t.length; e += 1) {
 			let o = t[e];
 			for (let s = e + 1; s < t.length; s += 1) {
@@ -1159,16 +1159,16 @@ function J(a = {}) {
 		let o = (e) => e.screen.width * e.screen.height;
 		for (let e of r) e.sort((e, t) => o(t) - o(e) || e.id - t.id);
 		r.length = 0, t.length = 0;
-	}, ct = /* @__PURE__ */ new Map(), lt = /* @__PURE__ */ new Set(), ut = 1, B = 0, V = !1, H = null, nn = !0, U = !0, sn = !1, cn = 0, tr = window.scrollX, nr = window.scrollY, ar = () => {
+	}, st = /* @__PURE__ */ new Map(), ct = /* @__PURE__ */ new Set(), lt = 1, V = 0, H = !1, U = null, tn = !1, nn = !0, W = !0, G = !1, dn = 0, er = window.scrollX, rr = window.scrollY, ir = () => {
 		let e = window.scrollX, t = window.scrollY;
-		return e === tr && t === nr ? !1 : (cn += Math.abs(e - tr) + Math.abs(t - nr), tr = e, nr = t, !0);
-	}, W = !0, or = !0, cr = !0, lr = "", G = !1, ur = !1, ei = !1, K = 0, ti = window.innerWidth, ni = window.innerHeight, ri = !1, ii = -1e400, ai = -1e400, si = /* @__PURE__ */ new Float32Array(), li = !1, ui = [], di = 0, ra = 0, sa = /* @__PURE__ */ new Set(), ua = (e = !1) => e && !d, oo = -1e400, tc = () => {
-		di = 0, !V && !H && f.mark("liquid-glass:drawn");
-		let e = ui.splice(0);
+		return e === er && t === rr ? !1 : (dn += Math.abs(e - er) + Math.abs(t - rr), er = e, rr = t, !0);
+	}, K = !0, or = !0, sr = !0, cr = "", lr = !1, dr = !1, ei = !1, ti = 0, ni = window.innerWidth, ri = window.innerHeight, ii = !1, ai = -1e400, si = -1e400, li = /* @__PURE__ */ new Float32Array(), ui = !1, di = [], ra = 0, sa = 0, ua = /* @__PURE__ */ new Set(), oo = (e = !1) => e && !d, tc = -1e400, oc = () => {
+		ra = 0, !H && !U && f.mark("liquid-glass:drawn");
+		let e = di.splice(0);
 		e.length && requestAnimationFrame(() => e.forEach((e) => e()));
-	}, J = null, Y = null, X = null, lc = /* @__PURE__ */ new Set(), uc = null, Z = null, Q = /* @__PURE__ */ new Map(), dc = {
+	}, J = null, Y = null, uc = null, dc = /* @__PURE__ */ new Set(), X = null, Z = null, el = /* @__PURE__ */ new Map(), tl = {
 		surfaceOf(e) {
-			let t = e instanceof HTMLElement ? z.get(e) : void 0;
+			let t = e instanceof HTMLElement ? B.get(e) : void 0;
 			return t ? {
 				id: t.id,
 				labelsInGlass: t.options.labelsInGlass,
@@ -1176,15 +1176,15 @@ function J(a = {}) {
 				rank: t.rank || void 0
 			} : null;
 		},
-		surfaces: () => z.keys(),
+		surfaces: () => B.keys(),
 		surfaceRect(e) {
 			if (!ei) return null;
-			let t = e instanceof HTMLElement ? z.get(e) : void 0;
+			let t = e instanceof HTMLElement ? B.get(e) : void 0;
 			return t ? t.visible ? t.measured ? t.screen : null : co : null;
 		},
-		scriptedAnimations: () => s.getRootNode() === c ? sl.scriptedAnimations() : null,
+		scriptedAnimations: () => s.getRootNode() === c ? ll.scriptedAnimations() : null,
 		onScrolled(e) {
-			ii = performance.now(), e ? sn = !0 : U = !0, $.requestFrame();
+			ai = performance.now(), e ? G = !0 : W = !0, $.requestFrame();
 		},
 		send(e, t) {
 			if (J) J.display(e, t);
@@ -1193,31 +1193,31 @@ function J(a = {}) {
 		requestFrame() {
 			$.requestFrame();
 		},
-		busy: () => G || ur || sl.active,
+		busy: () => lr || dr || ll.active,
 		telemetry: f
-	}, el = (e, t) => {
-		if (!(V || H)) {
-			f.mark("liquid-glass:engine"), X = t, J = e({
+	}, nl = (e, t) => {
+		if (!(H || U)) {
+			f.mark("liquid-glass:engine"), uc = t, J = e({
 				desynchronized: ae(),
 				telemetry: f,
-				onError: (e) => queueMicrotask(() => rp(e)),
+				onError: (e) => queueMicrotask(() => ip(e)),
 				onLost: () => {
-					ul(), di = 0;
-					for (let e of z.values()) e.enterFrom = 0, e.enterPolls = 0, e.labelsFrom = 0, e.labelsShown = !1, e.placed = null, e.pendingGeometry = null, e.canvas.style.display = "none", e.element.removeAttribute("data-lg-entered"), e.element.removeAttribute("data-lg-labels"), e.element.toggleAttribute("data-lg-fallback", ec(e.element, e.options.body));
+					dl(), tn = !0, ra = 0;
+					for (let e of B.values()) e.enterFrom = 0, e.enterPolls = 0, e.labelsFrom = 0, e.labelsShown = !1, e.placed = null, e.pendingGeometry = null, e.canvas.style.display = "none", e.element.removeAttribute("data-lg-entered"), e.element.removeAttribute("data-lg-labels"), e.element.toggleAttribute("data-lg-fallback", e.options.body);
 				},
 				onReady: (e) => {
-					V || H || (e && Y?.restore(), nn = !0, cl.drawNow());
+					H || U || (tn = !1, e && Y?.restore(), nn = !0, Q.drawNow());
 				}
-			}), uc = J.onPresented(ru), Z = J.onBackdrop((e) => {
+			}), X = J.onPresented(iu), Z = J.onBackdrop((e) => {
 				f.mark("liquid-glass:first-reading"), R += 1;
 				let t = !1, n = /* @__PURE__ */ new Set();
 				for (let t of e) {
-					let e = Q.get(t.id);
-					e && (e.adapt = rn(e.adapt, se(e), tn(t)), n.add(e));
+					let e = el.get(t.id);
+					e && (e.adapt = rn(e.adapt, se(e), en(t)), n.add(e));
 				}
 				let r = /* @__PURE__ */ new Set();
 				for (let e of n) {
-					let n = it.get(e) ?? [e], i = n.length === 1 ? e.adapt.heard : on(n.flatMap((e) => e.adapt.heard ? [{
+					let n = rt.get(e) ?? [e], i = n.length === 1 ? e.adapt.heard : on(n.flatMap((e) => e.adapt.heard ? [{
 						levels: e.adapt.heard,
 						weight: e.screen.width * e.screen.height
 					}] : []));
@@ -1230,146 +1230,146 @@ function J(a = {}) {
 				}
 				t && $.requestFrame();
 			});
-			for (let e of z.values()) J.attach(e.id, e.canvas, ua(e.options.roomy));
-			ce = nt(), Y = X(s, dc, { backdrop: ce });
-			for (let e of lc) e.stop = Y.addSource(e.element);
-			nn = !0, U = !0, W = !0, cr = !0, lr = "", J.inFlight() < 2 && cl.drawNow();
+			for (let e of B.values()) J.attach(e.id, e.canvas, oo(e.options.roomy));
+			z = tt(), Y = uc(s, tl, { backdrop: z });
+			for (let e of dc) e.stop = Y.addSource(e.element);
+			nn = !0, W = !0, K = !0, sr = !0, cr = "", J.inFlight() < 2 && Q.drawNow();
 		}
-	}, tl = !1, nl = () => {
-		tl || V || H || (tl = !0, queueMicrotask(() => {
-			tl = !1, !V && !H && nn && J && Y && J.inFlight() < 2 && cl.drawNow();
+	}, rl = !1, il = () => {
+		rl || H || U || (rl = !0, queueMicrotask(() => {
+			rl = !1, !H && !U && nn && J && Y && J.inFlight() < 2 && Q.drawNow();
 		}));
-	}, rl = d ? rr(c.body) : null, il = d && c.defaultView ? y(c.defaultView, (e) => {
-		V || H || e.closest("[data-lg-ignore]") || (U = !0, $.invalidate(e));
-	}) : S, al = NaN, ol = d ? c.createElement("div") : null;
-	ol && (ol.className = I, ol.setAttribute("aria-hidden", "true"), ol.setAttribute("data-lg-ignore", ""), c.body.append(ol));
-	let sl = e(c, () => {
-		U = !0, $.requestFrame();
-	}), cl = oi({
+	}, al = d ? tr(c.body) : null, ol = d && c.defaultView ? y(c.defaultView, (e) => {
+		H || U || e.closest("[data-lg-ignore]") || (W = !0, $.invalidate(e));
+	}) : S, sl = NaN, cl = d ? c.createElement("div") : null;
+	cl && (cl.className = I, cl.setAttribute("aria-hidden", "true"), cl.setAttribute("data-lg-ignore", ""), c.body.append(cl));
+	let ll = e(c, () => {
+		W = !0, $.requestFrame();
+	}), Q = oi({
 		gesture: d,
-		boost: rl,
+		boost: al,
 		telemetry: f,
 		sample() {
-			for (let e of lt) e();
+			for (let e of ct) e();
 		},
 		wants(e) {
-			if (H) return {
-				draw: nn || G,
-				awake: ri
+			if (U) return {
+				draw: nn || lr,
+				awake: ii
 			};
-			let t = sl.peek();
-			(nn || G || t) && (U || sn || ur || t) ? li = !0 : d || ri || e - ai >= 80 ? (ai = e, li = !1, Y?.scrolledFrom(si) && (nn = !0, ar() ? sn = !0 : U = !0, ii = e)) : li = !0;
-			let n = nn || G || t || sl.check(!0);
+			let t = ll.peek();
+			(nn || lr || t) && (W || G || dr || t) ? ui = !0 : d || ii || e - si >= 80 ? (si = e, ui = !1, Y?.scrolledFrom(li) && (nn = !0, ir() ? G = !0 : W = !0, ai = e)) : ui = !0;
+			let n = nn || lr || t || ll.check(!0);
 			return {
 				draw: n,
-				awake: n || ri || e - ii < ss
+				awake: n || ii || e - ai < ss
 			};
 		},
 		inFlight: () => J?.inFlight() ?? 0,
-		draw: (e, t) => tp(e, t),
+		draw: (e, t) => np(e, t),
 		step(e, t) {
-			lf(e, t), nn = !0;
+			uf(e, t), nn = !0;
 		},
 		park() {
-			G = !1, ur = !1;
+			lr = !1, dr = !1;
 		}
-	}), ll = 0, ul = () => {
-		ll &&= (cancelAnimationFrame(ll), 0);
-	}, dl = () => {
-		if (ll = 0, V || H) return;
+	}), ul = 0, dl = () => {
+		ul &&= (cancelAnimationFrame(ul), 0);
+	}, eu = () => {
+		if (ul = 0, H || U) return;
 		let e = !1, t = D.matches ? 40 : 12;
-		for (let n of z.values()) {
-			n.enterFrom > 0 && ra >= n.enterFrom ? (n.enterPolls += 1, !nu(n) && n.enterPolls < 12 && (e = !0)) : tu(n) && (n.labelsPolls += 1, nu(n) || (e = !0));
+		for (let n of B.values()) {
+			n.enterFrom > 0 && sa >= n.enterFrom ? (n.enterPolls += 1, !ru(n) && n.enterPolls < 12 && (e = !0)) : nu(n) && (n.labelsPolls += 1, ru(n) || (e = !0));
 			let r = n.pendingGeometry;
 			if (!r) continue;
 			r.polls += 1;
-			let i = n.canvas, { boxes: a } = r, o = r.polls > t ? a.length - 1 : ca(i, a, ra, window.devicePixelRatio || 1, n.cropped, n.asked);
+			let i = n.canvas, { boxes: a } = r, o = r.polls > t ? a.length - 1 : ca(i, a, sa, window.devicePixelRatio || 1, n.cropped, n.asked);
 			if (o >= 0) {
 				let e = a[o];
 				so(i, e), n.cropped = e.crop ? e.pixels : null, a.splice(0, o + 1), r.polls = 0;
 			}
 			a.length ? e = !0 : n.pendingGeometry = null;
 		}
-		e ? ll = requestAnimationFrame(dl) : di !== 0 && ra >= di && tc();
-	}, eu = () => {
-		if (!J || !Y || G || sl.active || !Y.settled()) return !1;
-		for (let e of z.values()) if (e.pendingGeometry || d && u.has(e.element)) return !1;
-		for (let e of z.values()) if (e.visible && !e.culled && ne(e) && e.adapt.shown === null) return !1;
+		e ? ul = requestAnimationFrame(eu) : ra !== 0 && sa >= ra && oc();
+	}, tu = () => {
+		if (!J || !Y || lr || ll.active || !Y.settled()) return !1;
+		for (let e of B.values()) if (e.pendingGeometry || d && u.has(e.element)) return !1;
+		for (let e of B.values()) if (e.visible && !e.culled && ne(e) && e.adapt.shown === null) return !1;
 		return !0;
-	}, tu = (e) => e.options.steady && e.options.labelsInGlass && !e.labelsShown && e.labelsFrom > 0 && ra >= e.labelsFrom && e.labelsPolls < as && D.matches;
-	function nu(e) {
-		if (e.enterFrom > 0 && ra >= e.enterFrom) {
+	}, nu = (e) => e.options.steady && e.options.labelsInGlass && !e.labelsShown && e.labelsFrom > 0 && sa >= e.labelsFrom && e.labelsPolls < as && D.matches;
+	function ru(e) {
+		if (e.enterFrom > 0 && sa >= e.enterFrom) {
 			if (e.canvas.width === 1 && e.canvas.height === 1 || e.options.labelsInGlass && e.enterPolls === 0) return !1;
 			e.enterFrom = -1, e.element.removeAttribute("data-lg-fallback"), e.element.setAttribute("data-lg-entered", ""), e.options.labelsInGlass && Y?.invalidate(e.element);
 		}
-		return !tu(e) && (e.labelsShown !== e.options.labelsInGlass && e.labelsFrom > 0 && ra >= e.labelsFrom && (e.labelsShown = e.options.labelsInGlass, e.element.toggleAttribute("data-lg-labels", e.labelsShown), e.element.removeAttribute("data-lg-ink")), !0);
+		return !nu(e) && (e.labelsShown !== e.options.labelsInGlass && e.labelsFrom > 0 && sa >= e.labelsFrom && (e.labelsShown = e.options.labelsInGlass, e.element.toggleAttribute("data-lg-labels", e.labelsShown), e.element.removeAttribute("data-lg-ink")), !0);
 	}
-	function ru(e) {
-		f.mark("liquid-glass:first-present"), ra = e;
-		for (let e of sa) e();
-		for (let e of z.values()) !nu(e) && (e.enterPolls < 12 || tu(e)) && !ll && (ll = requestAnimationFrame(dl));
-		di !== 0 && e >= di && !ll && tc();
+	function iu(e) {
+		f.mark("liquid-glass:first-present"), sa = e;
+		for (let e of ua) e();
+		for (let e of B.values()) !ru(e) && (e.enterPolls < 12 || nu(e)) && !ul && (ul = requestAnimationFrame(eu));
+		ra !== 0 && e >= ra && !ul && oc();
 	}
-	let iu = (e) => e instanceof Element && (e.hasAttribute("data-lg-canvas") || e.closest("[data-lg-ignore]") !== null), au = new MutationObserver((e) => {
+	let au = (e) => e instanceof Element && (e.hasAttribute("data-lg-canvas") || e.closest("[data-lg-ignore]") !== null), ou = new MutationObserver((e) => {
 		let n = !1, r = !1, a = /* @__PURE__ */ new Set();
 		for (let i of e) {
-			if (iu(i.target) || te(i)) continue;
+			if (au(i.target) || te(i)) continue;
 			if (i.attributeName === "data-lg-press" && i.target instanceof HTMLElement) {
-				let e = z.get(i.target);
-				e && (W = !0, e.styleDirty = !0, n = !0);
+				let e = B.get(i.target);
+				e && (K = !0, e.styleDirty = !0, n = !0);
 				continue;
 			}
 			if (i.type === "attributes" && (i.attributeName?.startsWith("data-lg-") ?? !1) || d && i.attributeName === "style" && i.target instanceof HTMLElement && (i.target.hasAttribute("data-lg-slider-fill") || i.target.hasAttribute("data-lg-slider-track")) && t(i.oldValue, i.target.getAttribute("style"))) continue;
 			n = !0;
 			let e = i.target;
-			if (i.type === "childList") K += 1, W = !0, r = !0;
+			if (i.type === "childList") ti += 1, K = !0, r = !0;
 			else if (e instanceof HTMLElement) {
 				if (i.attributeName === "style" && t(i.oldValue, e.getAttribute("style"))) continue;
-				K += 1;
-				let n = z.get(e);
-				n ? (n.cssRadii = null, n.styleDirty = !0) : i.attributeName === "style" || (i.attributeName?.startsWith("aria-value") ?? !1) ? r || a.add(e) : !r && e.querySelector("[data-lg-surface]") && (W = !0, r = !0);
-			} else K += 1;
+				ti += 1;
+				let n = B.get(e);
+				n ? (n.cssRadii = null, n.styleDirty = !0) : i.attributeName === "style" || (i.attributeName?.startsWith("aria-value") ?? !1) ? r || a.add(e) : !r && e.querySelector("[data-lg-surface]") && (K = !0, r = !0);
+			} else ti += 1;
 		}
 		if (n) {
-			if (sl.hint(), r) for (let e of z.values()) e.styleDirty = !0;
+			if (ll.hint(), r) for (let e of B.values()) e.styleDirty = !0;
 			else for (let e of a) {
 				let t = !1;
-				for (let n of z.values()) e.contains(n.element) && (t = n.styleDirty = !0);
-				t && !W && (W = i(e, z.keys()));
+				for (let n of B.values()) e.contains(n.element) && (t = n.styleDirty = !0);
+				t && !K && (K = i(e, B.keys()));
 			}
-			U = !0, $.requestFrame();
+			W = !0, $.requestFrame();
 		}
 	});
-	au.observe(s, {
+	ou.observe(s, {
 		subtree: !0,
 		childList: !0,
 		attributes: !0,
 		attributeOldValue: !0
 	});
-	let ou = typeof ResizeObserver < "u" ? new ResizeObserver((e) => {
-		K += 1;
+	let su = typeof ResizeObserver < "u" ? new ResizeObserver((e) => {
+		ti += 1;
 		for (let t of e) {
-			let e = t.target instanceof HTMLElement ? z.get(t.target) : void 0;
-			e && (e.cssRadii = null, e.styleDirty = !0, od(e, (e) => e()));
+			let e = t.target instanceof HTMLElement ? B.get(t.target) : void 0;
+			e && (e.cssRadii = null, e.styleDirty = !0, sd(e, (e) => e()));
 		}
-		U = !0, $.requestFrame();
+		W = !0, $.requestFrame();
 	}) : null;
-	ou?.observe(s);
-	let su = s.getBoundingClientRect().width, cu = new MutationObserver(() => {
+	su?.observe(s);
+	let cu = s.getBoundingClientRect().width, lu = new MutationObserver(() => {
 		let { width: e } = s.getBoundingClientRect();
-		e !== su && Y?.invalidate(), su = e, K += 1, U = !0, $.requestFrame();
+		e !== cu && Y?.invalidate(), cu = e, ti += 1, W = !0, $.requestFrame();
 	});
-	for (let e = s.parentElement; e; e = e.parentElement) cu.observe(e, { attributes: !0 });
-	let lu = new AbortController(), uu = {
+	for (let e = s.parentElement; e; e = e.parentElement) lu.observe(e, { attributes: !0 });
+	let uu = new AbortController(), du = {
 		passive: !0,
 		capture: !0,
-		signal: lu.signal
-	}, du = (e) => {
-		E(e) || (K += 1, ii = performance.now(), e.target === c ? sn = !0 : U = !0, $.requestFrame());
+		signal: uu.signal
+	}, ed = (e) => {
+		E(e) || (ti += 1, ai = performance.now(), e.target === c ? G = !0 : W = !0, $.requestFrame());
 	};
-	window.addEventListener("scroll", du, uu);
-	let ed = () => {
-		K += 1;
+	window.addEventListener("scroll", ed, du);
+	let td = () => {
+		ti += 1;
 	};
 	for (let e of [
 		"contentvisibilityautostatechange",
@@ -1382,40 +1382,40 @@ function J(a = {}) {
 		"transitioncancel",
 		"animationend",
 		"animationcancel"
-	]) window.addEventListener(e, ed, uu);
-	window.addEventListener("resize", du, uu), window.visualViewport?.addEventListener("resize", du, uu), window.visualViewport?.addEventListener("scroll", du, uu), window.addEventListener("touchstart", () => {
-		ri = !0, cl.pin(!0), cl.wake();
-	}, uu);
-	let td = (e) => {
-		e.touches.length > 0 || (ri = !1, cl.pin(!1), cl.wake());
+	]) window.addEventListener(e, td, du);
+	window.addEventListener("resize", ed, du), window.visualViewport?.addEventListener("resize", ed, du), window.visualViewport?.addEventListener("scroll", ed, du), window.addEventListener("touchstart", () => {
+		ii = !0, Q.pin(!0), Q.wake();
+	}, du);
+	let nd = (e) => {
+		e.touches.length > 0 || (ii = !1, Q.pin(!1), Q.wake());
 	};
-	window.addEventListener("touchend", td, uu), window.addEventListener("touchcancel", td, uu);
-	let nd = () => {
+	window.addEventListener("touchend", nd, du), window.addEventListener("touchcancel", nd, du);
+	let rd = () => {
 		if (O === "auto") {
-			for (let e of z.values()) e.element.setAttribute("data-lg-appearance", F(e));
+			for (let e of B.values()) e.element.setAttribute("data-lg-appearance", F(e));
 			or = !0, $.requestFrame();
 		}
 	};
-	p.addEventListener?.("change", nd);
-	let rd = () => {
+	p.addEventListener?.("change", rd);
+	let id = () => {
 		if (v === "auto") {
 			C();
-			for (let e of z.values()) e.material = null;
+			for (let e of B.values()) e.material = null;
 			or = !0, $.requestFrame();
 		}
 	};
-	g.addEventListener?.("change", rd);
-	let id = (e, t) => {
+	g.addEventListener?.("change", id);
+	let ad = (e, t) => {
 		let { size: n } = e;
 		return e.options.radius === null ? (e.cssRadii ??= ci(t ?? getComputedStyle(e.element), n.width, n.height), e.cssRadii) : w(e.options.radius, n);
-	}, ad = (e, t) => {
+	}, od = (e, t) => {
 		let { element: n } = e, r = n.offsetWidth, i = n.offsetHeight;
 		if (!n.isConnected || r <= 0 || i <= 0) {
 			n.isConnected || (e.computedStyle = null), e.visible = !1, e.styleDirty = !0;
 			return;
 		}
-		let a = e.computedStyle ??= getComputedStyle(n), o = !e.visible || e.styleDirty || e.visibilityChecked !== K;
-		if (o && (e.visibilityChecked = K), !function(e, t) {
+		let a = e.computedStyle ??= getComputedStyle(n), o = !e.visible || e.styleDirty || e.visibilityChecked !== ti;
+		if (o && (e.visibilityChecked = ti), !function(e, t) {
 			return !(t.visibility !== "visible" || t.contentVisibility === "hidden" || typeof e.checkVisibility == "function" && !e.checkVisibility({
 				visibilityProperty: !0,
 				contentVisibilityAuto: !0
@@ -1451,19 +1451,19 @@ function J(a = {}) {
 		e.screen = p ?? (g && h ? l(n.getBoundingClientRect(), h.getBoundingClientRect(), g) : m(n.getBoundingClientRect())), (e.styleDirty || e.host === "sibling") && (e.styleDirty = !1, e.host = (a.overflowX !== "visible" || a.overflowY !== "visible") && a.position !== "sticky" ? "sibling" : "child", e.style = e.host === "sibling" ? a : null, !D.matches && !e.options.steady && (e.offset = {
 			left: n.offsetLeft,
 			top: n.offsetTop
-		})), (D.matches || e.options.steady) && (c && od(e, (e) => tf.push(e)), e.offset = {
+		})), (D.matches || e.options.steady) && (c && sd(e, (e) => nf.push(e)), e.offset = {
 			left: n.offsetLeft,
 			top: n.offsetTop
 		});
 		let _ = e.screen;
-		e.farUntil = cn + Math.max(-_.x - _.width, -_.y - _.height, _.x - ti, _.y - ni) - is - e.reach;
+		e.farUntil = dn + Math.max(-_.x - _.width, -_.y - _.height, _.x - ni, _.y - ri) - is - e.reach;
 		let v = uo + e.reach;
-		if (e.opacity = _.x + _.width < -v || _.y + _.height < -v || _.x > ti + v || _.y > ni + v ? NaN : p ? 1 : ea(n, t, a), c || !s || e.options.radius === null) {
-			let t = id(e, a);
+		if (e.opacity = _.x + _.width < -v || _.y + _.height < -v || _.x > ni + v || _.y > ri + v ? NaN : p ? 1 : ea(n, t, a), c || !s || e.options.radius === null) {
+			let t = ad(e, a);
 			(c || t.some((t, n) => t !== e.radii[n])) && (e.radii = t, e.shapes = null);
 		}
 		e.measured = !0;
-	}, od = (e, t) => {
+	}, sd = (e, t) => {
 		let { canvas: n, element: r, offset: i } = e;
 		if (!D.matches && !e.options.steady || e.host !== "child" || !e.placed || e.kept && !e.pendingGeometry) {
 			e.kept && (e.offset = {
@@ -1494,13 +1494,13 @@ function J(a = {}) {
 				n.style.left = `${parseFloat(n.style.left) - a}px`, n.style.top = `${parseFloat(n.style.top) - o}px`;
 			});
 		}
-	}, sd = (e) => {
+	}, cd = (e) => {
 		let t = e.options.material ?? k, n = F(e), r = Math.round(e.size.width), i = Math.round(e.size.height), a = oe(e).rgba, { floating: o, solid: s, dim: c, overhang: l, lensHeight: u, shadowLift: d } = e.options, f = !!o && e.element.hasAttribute("inert") && e.element.matches(us), p = ne(e), { mix: m, shown: h, tone: g, labels: v } = e.adapt, y = p && (t !== "clear" || _ === !0) ? h : null, x = p && L(e.adaptParent ?? e), S = e.materialInputs, C = S.kind === t && S.tintAmount === A && S.look === n && S.width === r && S.height === i && io(S.tint, a) && S.floating === o && S.solid === s && S.dim === c && S.exiting === f && S.flipping === x && S.mix === m && (S.levels === y || S.levels !== null && y !== null && S.levels.luma === y.luma && S.levels.contrast === y.contrast && S.levels.bright === y.bright && S.levels.detail === y.detail) && S.tone === g && S.adapts === p && S.labels === v && S.shadowLift === d;
 		if (e.material && C) return e.material;
 		S.kind = t, S.tintAmount = A, S.look = n, S.width = r, S.height = i, S.tint = a, S.floating = o, S.solid = s, S.dim = c, S.exiting = f, S.flipping = x, S.mix = m, S.levels = y, S.tone = g, S.adapts = p, S.labels = v, S.shadowLift = d;
 		let w = y ? `${y.luma.toFixed(3)},${y.contrast.toFixed(3)},${y.bright.toFixed(3)},${y.detail.toFixed(3)}` : "", T = `${t}|${String(A)}|${n}|${r}|${i}|${a?.join(",") ?? ""}|${o}|${s}|${c}|${b()}|${f}|${x ? m.toFixed(3) : ""}|${w}|${g}|${p ? v.toFixed(3) : ""}|${d.toFixed(3)}`;
 		if (!e.material || T !== e.materialKey) {
-			let h = (e) => le({
+			let h = (e) => ce({
 				kind: t,
 				appearance: e,
 				width: r,
@@ -1512,12 +1512,12 @@ function J(a = {}) {
 				touch: b() === "ios",
 				tintAmount: A,
 				shadowLift: d
-			}), _ = x ? un(h("light"), h("dark"), m) : h(n), S = er(_, y, g, p ? v : void 0);
+			}), _ = x ? cn(h("light"), h("dark"), m) : h(n), S = un(_, y, g, p ? v : void 0);
 			e.material = f ? {
 				...S,
 				shadow: null
 			} : S, e.materialKey = T, e.options.shadowLift > 0 && (e.lifted = !0);
-			let C = e.lifted ? le({
+			let C = e.lifted ? ce({
 				kind: t,
 				appearance: n,
 				width: r,
@@ -1525,37 +1525,37 @@ function J(a = {}) {
 				tint: a,
 				floating: !0,
 				tintAmount: A
-			}) : _, w = p ? er(C, {
+			}) : _, w = p ? un(C, {
 				luma: 0,
 				contrast: 1,
 				bright: 0,
 				detail: 1
 			}, g) : C;
-			e.wideReach = e.options.bleed ?? tt(w, u) + Math.ceil(l), e.restReach = e.options.bleed ?? tt(w), e.reach = e.stretchedAt === -1e400 ? e.restReach : e.wideReach;
+			e.wideReach = e.options.bleed ?? et(w, u) + Math.ceil(l), e.restReach = e.options.bleed ?? et(w), e.reach = e.stretchedAt === -1e400 ? e.restReach : e.wideReach;
 		}
 		return e.material;
 	};
-	function cd(e) {
+	function ld(e) {
 		let { width: t, height: n } = e.size;
-		return e.options.roomy || e.room || (e.options.shadowLift ?? 0) > 0 ? !0 : ef(e).some(({ role: e, rect: r }) => e !== "body" && e !== "pill" || r.x < -.5 || r.y < -.5 || r.x + r.width > t + .5 || r.y + r.height > n + .5);
+		return e.options.roomy || e.room || (e.options.shadowLift ?? 0) > 0 ? !0 : tf(e).some(({ role: e, rect: r }) => e !== "body" && e !== "pill" || r.x < -.5 || r.y < -.5 || r.x + r.width > t + .5 || r.y + r.height > n + .5);
 	}
-	let ld;
-	function ud() {
-		ld ??= setTimeout(() => {
-			ld = void 0, V || $.requestFrame();
+	let ud;
+	function dd() {
+		ud ??= setTimeout(() => {
+			ud = void 0, H || $.requestFrame();
 		}, 750);
 	}
-	let dd = (e) => {
-		let t = sd(e), { become: n } = e.options, r = n && n.amount > 0 ? z.get(n.element) : void 0;
+	let ef = (e) => {
+		let t = cd(e), { become: n } = e.options, r = n && n.amount > 0 ? B.get(n.element) : void 0;
 		if (!n || !r) return t;
-		let i = sd(r), a = e.becoming;
+		let i = cd(r), a = e.becoming;
 		return (a?.base !== t || a.other !== i || a.amount !== n.amount) && (e.becoming = {
 			base: t,
 			other: i,
 			amount: n.amount,
-			material: dn(t, i, n.amount)
+			material: ln(t, i, n.amount)
 		}), e.becoming.material;
-	}, ef = (e) => {
+	}, tf = (e) => {
 		if (e.shapes) return e.shapes;
 		let t = [];
 		for (let n of e.layers.values()) t.push(...n);
@@ -1580,88 +1580,88 @@ function J(a = {}) {
 			...e,
 			smoothing: r
 		} : e)], e.shapes;
-	}, tf = [], nf = 0, rf = 0, af = null, of = !1, sf = 1 / 60, cf = () => {
+	}, nf = [], rf = 0, af = 0, of = null, sf = !1, cf = 1 / 60, lf = () => {
 		let e = !1;
-		for (let t of z.values()) if (ee(t)) {
+		for (let t of B.values()) if (ee(t)) {
 			e = !0;
 			break;
 		}
-		e && !af ? af = da(window, () => $.requestFrame()) : !e && af && (af.release(), af = null);
-	}, lf = (e, t) => {
+		e && !of ? of = da(window, () => $.requestFrame()) : !e && of && (of.release(), of = null);
+	}, uf = (e, t) => {
 		let n = !1, r = !1;
-		al = e;
-		for (let i of [!0, !1]) for (let [a, o] of ct) if (o === i) try {
-			a(e, t) && (n = !0, o && (ur = r = !0));
+		sl = e;
+		for (let i of [!0, !1]) for (let [a, o] of st) if (o === i) try {
+			a(e, t) && (n = !0, o && (dr = r = !0));
 		} catch (e) {
 			console.error(e);
 		}
-		return al = NaN, G = n, ur = r, {
+		return sl = NaN, lr = n, dr = r, {
 			moving: n,
 			layoutMoving: r
 		};
-	}, uf = /* @__PURE__ */ new Map(), df = /* @__PURE__ */ new Set(), ep = [
+	}, df = /* @__PURE__ */ new Map(), ep = /* @__PURE__ */ new Set(), tp = [
 		0,
 		0,
 		0,
 		0
-	], tp = (e, t) => {
-		sf = t, R += 1, of = !1;
+	], np = (e, t) => {
+		cf = t, R += 1, sf = !1;
 		let n = !1;
-		for (let e of z.values()) if (!e.measured) {
+		for (let e of B.values()) if (!e.measured) {
 			n = !0;
 			break;
 		}
 		if (n) {
-			uf.clear();
-			for (let e of z.values()) e.measured || ad(e, uf);
-			uf.clear();
+			df.clear();
+			for (let e of B.values()) e.measured || od(e, df);
+			df.clear();
 		}
-		let i = ur, a = lf(e, t);
-		if (nn = !1, H || V || !J || !Y) return !1;
-		if (W) {
-			W = !1, or = !0;
-			let e = r([...z.keys()].filter((e) => e.isConnected));
-			for (let t of z.values()) {
+		let i = dr, a = uf(e, t);
+		if (nn = !1, U || H || !J || !Y) return !1;
+		if (K) {
+			K = !1, or = !0;
+			let e = r([...B.keys()].filter((e) => e.isConnected));
+			for (let t of B.values()) {
 				t.rank = e.get(t.element) ?? 0;
 				let n = t.element.parentElement?.closest("[data-lg-surface]");
-				t.surfaceParent = (n instanceof HTMLElement ? z.get(n) : void 0) ?? null;
+				t.surfaceParent = (n instanceof HTMLElement ? B.get(n) : void 0) ?? null;
 			}
 		}
-		if (cr) {
-			cr = !1;
-			let e = sc(z.values()), t = e.join();
-			t !== lr && (lr = t, J.prepare(e));
+		if (sr) {
+			sr = !1;
+			let e = cc(B.values()), t = e.join();
+			t !== cr && (cr = t, J.prepare(e));
 		}
-		let o = sl.peek() || !(U || sn || i || a.layoutMoving) && sl.active;
-		o && (K += 1);
-		let s = U || i || a.layoutMoving || o, l = s || sn;
-		U = sn = !1, ar();
-		let u = (e) => !s && e.measured && !e.styleDirty && cn < e.farUntil, p = uf;
+		let o = ll.peek() || !(W || G || i || a.layoutMoving) && ll.active;
+		o && (ti += 1);
+		let s = W || i || a.layoutMoving || o, l = s || G;
+		W = G = !1, ir();
+		let u = (e) => !s && e.measured && !e.styleDirty && dn < e.farUntil, p = df;
 		p.clear();
 		let m = !1;
-		f.time(ir.measure, () => {
-			for (let e of z.values()) !l && e.measured || u(e) || (ad(e, p), m = !0);
+		f.time(nr.measure, () => {
+			for (let e of B.values()) !l && e.measured || u(e) || (od(e, p), m = !0);
 		});
 		let g = (e) => {
 			let t = e.surfaceParent;
 			return t?.visible && ne(t) ? t : null;
 		};
-		(m || or) && (or = !1, st(g));
-		let _ = df;
+		(m || or) && (or = !1, ot(g));
+		let _ = ep;
 		_.clear();
 		let v = (e) => {
 			if (_.has(e)) return;
 			_.add(e);
-			let n = it.get(e)?.[0];
+			let n = rt.get(e)?.[0];
 			e.adaptParent = g(e) ?? (n && n !== e ? n : null), e.adaptParent && v(e.adaptParent);
 			let r = se(e), i = r.tintTone ?? r.appearance;
 			if (!ne(e)) (e.adapt.tone !== i || e.adapt.shown) && (e.adapt = {
-				...en(r.appearance),
+				...dt(r.appearance),
 				tone: i,
 				labels: +(i === "dark")
 			});
 			else {
-				let n = ln(e.adapt, r, t, h.matches), i = e.adaptParent?.adapt, a = n.state;
+				let n = sn(e.adapt, r, t, h.matches), i = e.adaptParent?.adapt, a = n.state;
 				e.adapt = i && (a.tone !== i.tone || a.mix !== i.mix || a.labels !== i.labels || a.pending !== i.pending || a.pendingFor !== i.pendingFor) ? {
 					...a,
 					tone: i.tone,
@@ -1669,47 +1669,47 @@ function J(a = {}) {
 					labels: i.labels,
 					pending: i.pending,
 					pendingFor: i.pendingFor
-				} : a, n.moving && (G = !0);
+				} : a, n.moving && (lr = !0);
 			}
 			let a = ne(e) ? e.adapt.tone : i, o = ne(e) && e.adapt.labels !== +(a === "dark");
-			o !== e.fading && (e.fading = o, tf.push(() => {
+			o !== e.fading && (e.fading = o, nf.push(() => {
 				o ? e.element.setAttribute("data-lg-fading", "") : (e.element.removeAttribute("data-lg-fading"), Y?.invalidate(e.element));
-			})), a !== e.tone && (e.tone = a, tf.push(() => {
+			})), a !== e.tone && (e.tone = a, nf.push(() => {
 				e.element.setAttribute("data-lg-tone", a), Y?.invalidate(e.element);
 				for (let t of e.toneListeners) t(a);
 			}));
 		};
-		for (let e of z.values()) e.visible && v(e);
-		ue(), ei = !0;
+		for (let e of B.values()) e.visible && v(e);
+		le(), ei = !0;
 		try {
 			Y.flush();
 		} catch (e) {
-			return tf.length = 0, rp(`Could not capture the glass backdrop: ${e instanceof Error ? e.message : String(e)}`), !1;
+			return nf.length = 0, ip(`Could not capture the glass backdrop: ${e instanceof Error ? e.message : String(e)}`), !1;
 		} finally {
 			ei = !1;
 		}
 		f.mark("liquid-glass:first-capture");
 		let y = Y.scrollDeltas();
-		ai = e, li && !cc(y, si) && (ii = e, l || (ar() ? sn = !0 : U = !0, $.requestFrame())), li = !1, si = y;
+		si = e, ui && !lc(y, li) && (ai = e, l || (ir() ? G = !0 : W = !0, $.requestFrame())), ui = !1, li = y;
 		let b = [], x = [], S = {
 			width: window.innerWidth,
 			height: window.innerHeight,
 			dpr: window.devicePixelRatio || 1
 		};
-		if (S.width !== ti) for (let e of z.values()) e.room = null;
-		ti = S.width, ni = S.height;
-		let C = c.documentElement, w = C.scrollWidth - C.clientWidth <= nf + 1, T = C.scrollHeight - C.clientHeight <= rf + 1, E = 0, D = 0;
-		for (let t of z.values()) {
+		if (S.width !== ni) for (let e of B.values()) e.room = null;
+		ni = S.width, ri = S.height;
+		let C = c.documentElement, w = C.scrollWidth - C.clientWidth <= rf + 1, T = C.scrollHeight - C.clientHeight <= af + 1, E = 0, D = 0;
+		for (let t of B.values()) {
 			let n = t.element.hasAttribute("data-lg-hidden");
 			if (!t.visible || n) {
-				(n || t.host === "sibling") && t.canvas.style.display !== "none" && (tf.push(() => t.canvas.style.display = "none"), t.placed = null);
+				(n || t.host === "sibling") && t.canvas.style.display !== "none" && (nf.push(() => t.canvas.style.display = "none"), t.placed = null);
 				continue;
 			}
 			let r = t.surfaceParent, i = d && !!r && r.element.hasAttribute("data-lg-revealing");
 			if (i && t.enterFrom === 0) {
-				let e = B + 1 - Math.max(oo, r.enterFrom);
+				let e = V + 1 - Math.max(tc, r.enterFrom);
 				if (r.enterFrom === 0 || e < ds) continue;
-				oo = B + 1;
+				tc = V + 1;
 			}
 			if (i && t.placed && !t.pendingGeometry && t.sentShapes === t.shapes && !t.culled && (t.enterFrom === -1 || t.enterFrom > 0 && t.enterPolls < 2)) {
 				x.push({
@@ -1720,10 +1720,10 @@ function J(a = {}) {
 				continue;
 			}
 			if (t.culled && u(t)) continue;
-			let a = dd(t);
+			let a = ef(t);
 			if (ee(t)) {
-				let e = t.screen, n = no(t.lightAngle, to(af?.light ?? {}, e.x + e.width / 2, e.y + e.height / 2), sf);
-				t.lightAngle = n.angle, n.moving && (of = !0);
+				let e = t.screen, n = no(t.lightAngle, to(of?.light ?? {}, e.x + e.width / 2, e.y + e.height / 2), cf);
+				t.lightAngle = n.angle, n.moving && (sf = !0);
 				let r = Math.round(n.angle * 1e3) / 1e3, i = t.specular;
 				i && i.base === a && i.material.lightAngle === r || (i = t.specular = {
 					base: a,
@@ -1733,7 +1733,7 @@ function J(a = {}) {
 					}
 				}), a = i.material;
 			}
-			cd(t) ? t.stretchedAt = e : e - t.stretchedAt > ts && e - ii > ts ? t.stretchedAt = -1e400 : t.stretchedAt !== -1e400 && ud(), t.reach = t.stretchedAt === -1e400 ? t.restReach : t.wideReach;
+			ld(t) ? t.stretchedAt = e : e - t.stretchedAt > ts && e - ai > ts ? t.stretchedAt = -1e400 : t.stretchedAt !== -1e400 && dd(), t.reach = t.stretchedAt === -1e400 ? t.restReach : t.wideReach;
 			let o = t.reach, s = t.size.width > 0 ? t.screen.width / t.size.width : 1, c = t.size.height > 0 ? t.screen.height / t.size.height : 1, l = o, f = o;
 			if (t.style?.position !== "fixed") {
 				let e = (C.clientWidth - (t.screen.x + t.screen.width)) / (s || 1);
@@ -1771,11 +1771,11 @@ function J(a = {}) {
 			let g = t.bleed;
 			m.some((e, t) => e !== g[t]) && (t.bleed = m);
 			let _ = t.placedBleed;
-			if (ep[0] = Math.max(t.bleed[0], _[0]), ep[1] = Math.max(t.bleed[1], _[1]), ep[2] = Math.max(t.bleed[2], _[2]), ep[3] = Math.max(t.bleed[3], _[3]), t.culled = t.pendingGeometry === null && !ta(t.screen, t.size, ep, ef(t), a.frost, S, t.enterFrom !== -1 && e - ii < ns ? rs : 0), t.culled) {
-				if (t.host === "sibling" && t.canvas.style.display !== "none") tf.push(() => t.canvas.style.display = "none"), t.placed = null;
+			if (tp[0] = Math.max(t.bleed[0], _[0]), tp[1] = Math.max(t.bleed[1], _[1]), tp[2] = Math.max(t.bleed[2], _[2]), tp[3] = Math.max(t.bleed[3], _[3]), t.culled = t.pendingGeometry === null && !ta(t.screen, t.size, tp, tf(t), a.frost, S, t.enterFrom !== -1 && e - ai < ns ? rs : 0), t.culled) {
+				if (t.host === "sibling" && t.canvas.style.display !== "none") nf.push(() => t.canvas.style.display = "none"), t.placed = null;
 				else if (t.host === "child") {
-					let { style: e } = t.canvas, n = cn < t.farUntil;
-					n !== (e.display === "none") && (n && (t.placed = null), tf.push(() => e.display = n ? "none" : ""));
+					let { style: e } = t.canvas, n = dn < t.farUntil;
+					n !== (e.display === "none") && (n && (t.placed = null), nf.push(() => e.display = n ? "none" : ""));
 				}
 				x.push({
 					id: t.id,
@@ -1784,9 +1784,9 @@ function J(a = {}) {
 				});
 				continue;
 			}
-			t.enterFrom === 0 && (t.enterFrom = B + 1);
+			t.enterFrom === 0 && (t.enterFrom = V + 1);
 			let v = t.options.labelsInGlass && (!t.options.steady || t.labelsFrom > 0 || Y.settled(t.id));
-			v !== t.labelsShown && !t.labelsFrom && (t.labelsFrom = B + 1, t.labelsPolls = 0), Number.isNaN(t.opacity) && (t.opacity = ea(t.element, p)), t.placedBleed = t.bleed;
+			v !== t.labelsShown && !t.labelsFrom && (t.labelsFrom = V + 1, t.labelsPolls = 0), Number.isNaN(t.opacity) && (t.opacity = ea(t.element, p)), t.placedBleed = t.bleed;
 			let y = {
 				id: t.id,
 				rank: t.rank,
@@ -1795,7 +1795,7 @@ function J(a = {}) {
 				opacity: t.opacity,
 				bleed: t.bleed,
 				labelsInGlass: v
-			}, O = ef(t);
+			}, O = tf(t);
 			O !== t.sentShapes && (y.shapes = t.sentShapes = O), a !== t.sentMaterial && (y.material = t.sentMaterial = a), b.push(y);
 			let { canvas: k, element: A, host: j } = t, M = aa(t.size, t.border, h, j, t.offset), N = t.kept !== null, P = N ? {
 				width: t.size.width + t.bleed[1] + t.bleed[3],
@@ -1811,7 +1811,7 @@ function J(a = {}) {
 					...M,
 					picture: P,
 					mirrored: F
-				}, tf.push(() => {
+				}, nf.push(() => {
 					re && (na(k, A, j), j === "child" && ia(k)), F && Object.assign(k.style, F), k.style.display = "";
 					let n = window.devicePixelRatio || 1, r = {
 						width: Math.min(8192, Math.max(1, Math.ceil(P.width * n))),
@@ -1835,9 +1835,9 @@ function J(a = {}) {
 						e.boxes.length >= 12 && e.boxes.shift(), e.boxes.push({
 							...M,
 							crop: N,
-							frame: B,
+							frame: V,
 							pixels: r
-						}), ll ||= requestAnimationFrame(dl);
+						}), ul ||= requestAnimationFrame(eu);
 					} else t.pendingGeometry = null, so(k, {
 						...M,
 						crop: N
@@ -1845,8 +1845,8 @@ function J(a = {}) {
 				});
 			}
 		}
-		nf = E, rf = D, B += 1, J.frame({
-			sequence: B,
+		rf = E, af = D, V += 1, J.frame({
+			sequence: V,
 			time: e,
 			...d && { due: performance.timeOrigin + e + q.showAfterMs },
 			viewport: S,
@@ -1854,16 +1854,16 @@ function J(a = {}) {
 			surfaces: b,
 			offscreen: x
 		});
-		for (let e of tf.splice(0)) e();
-		return p.clear(), _.clear(), of && (G = !0), ui.length && eu() && (di = B), !0;
-	}, np = (e) => {
+		for (let e of nf.splice(0)) e();
+		return p.clear(), _.clear(), sf && (lr = !0), di.length && tu() && (ra = V), !0;
+	}, rp = (e) => {
 		e.canvas.remove(), e.element.removeAttribute("data-lg-entered"), e.element.removeAttribute("data-lg-labels"), e.options.body && e.element.setAttribute("data-lg-fallback", "");
 	};
-	function rp(e) {
-		if (!(H || V)) {
-			H = e, console.warn(`Liquid Glass is unavailable, surfaces fall back to a translucent background: ${e}`), ul(), Y?.destroy(), Y = null, uc?.(), Z?.(), J?.dispose(), J = null;
-			for (let e of z.values()) np(e);
-			$.requestFrame(), tc();
+	function ip(e) {
+		if (!(U || H)) {
+			U = e, console.warn(`Liquid Glass is unavailable, surfaces fall back to a translucent background: ${e}`), dl(), Y?.destroy(), Y = null, X?.(), Z?.(), J?.dispose(), J = null;
+			for (let e of B.values()) rp(e);
+			$.requestFrame(), oc();
 		}
 	}
 	let $ = {
@@ -1883,13 +1883,13 @@ function J(a = {}) {
 			return b();
 		},
 		get error() {
-			return H;
+			return U;
 		},
 		addSurface: (e, t = {}) => {
 			var n;
-			let r = z.get(e);
+			let r = B.get(e);
 			if (r) return r.handle.update(t), r.handle;
-			let i = ut++, a = !oc.has(e.style.position) && getComputedStyle(e).position === "static", o = e.style.isolation, s = (n = e.ownerDocument.createElement("canvas"), n.width = n.height = 1, n.setAttribute("data-lg-canvas", ""), n.setAttribute("aria-hidden", "true"), n.setAttribute("data-lg-ignore", ""), n.tabIndex = -1, e.prepend(n), n);
+			let i = lt++, a = !sc.has(e.style.position) && getComputedStyle(e).position === "static", o = e.style.isolation, s = (n = e.ownerDocument.createElement("canvas"), n.width = n.height = 1, n.setAttribute("data-lg-canvas", ""), n.setAttribute("aria-hidden", "true"), n.setAttribute("data-lg-ignore", ""), n.tabIndex = -1, e.prepend(n), n);
 			a && (e.style.position = "relative"), o || (e.style.isolation = "isolate"), e.setAttribute("data-lg-surface", ""), T(e, t), e.setAttribute("data-lg-appearance", t.appearance ?? P());
 			let c = rc(t.tint ?? null, e) ?? t.appearance ?? P();
 			e.setAttribute("data-lg-tone", c);
@@ -1918,11 +1918,11 @@ function J(a = {}) {
 				},
 				update(t) {
 					let n = u.options;
-					"radius" in t && (n.radius = t.radius ?? null, u.cssRadii = null, u.styleDirty = !0, u.measured = !1), "smoothing" in t && (n.smoothing = ro(t.smoothing)), "material" in t && (n.material = t.material ?? null), "tint" in t && (n.tint = t.tint ?? null), e.hasAttribute("data-lg-fallback") && T(e, n), "bleed" in t && (n.bleed = t.bleed ?? null), "overhang" in t && (n.overhang = t.overhang ?? 0), "lensHeight" in t && (n.lensHeight = t.lensHeight ?? 0, cr = !0), "floating" in t && (n.floating = t.floating ?? !1), "solid" in t && (n.solid = t.solid ?? 0), "dim" in t && (n.dim = t.dim ?? 0), "appearance" in t && (n.appearance = t.appearance ?? null, e.setAttribute("data-lg-appearance", F(u))), "body" in t && (t.body ?? !0) !== n.body && (n.body = t.body ?? !0, cr = !0, e.toggleAttribute("data-lg-fallback", n.body && (!!H || u.enterFrom !== -1 && ec(e, !0))), Y?.invalidate(e)), "adaptive" in t && (n.adaptive = t.adaptive ?? null), "shadowLift" in t && (n.shadowLift = t.shadowLift ?? 0), "become" in t && (n.become = t.become ?? null), "steady" in t && (n.steady = t.steady ?? !1), "specular" in t && (n.specular = t.specular ?? null, cf()), "labelsInGlass" in t && (t.labelsInGlass ?? !1) !== n.labelsInGlass && (n.labelsInGlass = t.labelsInGlass ?? !1, u.labelsFrom = 0, (!n.steady || n.labelsInGlass) && (u.labelsShown = !1, e.removeAttribute("data-lg-labels")), e.toggleAttribute("data-lg-ink", n.labelsInGlass && (D.matches || n.steady)), Y?.invalidate(e)), u.material = null, u.shapes = null, or = !0, $.requestFrame();
+					"radius" in t && (n.radius = t.radius ?? null, u.cssRadii = null, u.styleDirty = !0, u.measured = !1), "smoothing" in t && (n.smoothing = ro(t.smoothing)), "material" in t && (n.material = t.material ?? null), "tint" in t && (n.tint = t.tint ?? null), e.hasAttribute("data-lg-fallback") && T(e, n), "bleed" in t && (n.bleed = t.bleed ?? null), "overhang" in t && (n.overhang = t.overhang ?? 0), "lensHeight" in t && (n.lensHeight = t.lensHeight ?? 0, sr = !0), "floating" in t && (n.floating = t.floating ?? !1), "solid" in t && (n.solid = t.solid ?? 0), "dim" in t && (n.dim = t.dim ?? 0), "appearance" in t && (n.appearance = t.appearance ?? null, e.setAttribute("data-lg-appearance", F(u))), "body" in t && (t.body ?? !0) !== n.body && (n.body = t.body ?? !0, sr = !0, e.toggleAttribute("data-lg-fallback", n.body && (!!U || tn || u.enterFrom !== -1 && ec(e, !0))), Y?.invalidate(e)), "adaptive" in t && (n.adaptive = t.adaptive ?? null), "shadowLift" in t && (n.shadowLift = t.shadowLift ?? 0), "become" in t && (n.become = t.become ?? null), "steady" in t && (n.steady = t.steady ?? !1), "specular" in t && (n.specular = t.specular ?? null, lf()), "labelsInGlass" in t && (t.labelsInGlass ?? !1) !== n.labelsInGlass && (n.labelsInGlass = t.labelsInGlass ?? !1, u.labelsFrom = 0, (!n.steady || n.labelsInGlass) && (u.labelsShown = !1, e.removeAttribute("data-lg-labels")), e.toggleAttribute("data-lg-ink", n.labelsInGlass && (D.matches || n.steady)), Y?.invalidate(e)), u.material = null, u.shapes = null, or = !0, $.requestFrame();
 				},
 				remove() {
-					if (z.has(e)) {
-						z.delete(e), cr = !0, cf(), Q.delete(i), u.toneListeners.clear(), u.computedStyle = null, ou?.unobserve(e), !H && !V && J?.detach(i), s.remove(), o || (e.style.isolation = ""), a && (e.style.position = ""), e.style.removeProperty("--_lg-fallback-radius"), e.style.removeProperty("--_lg-fallback-tint");
+					if (B.has(e)) {
+						B.delete(e), sr = !0, lf(), el.delete(i), u.toneListeners.clear(), u.computedStyle = null, su?.unobserve(e), !U && !H && J?.detach(i), s.remove(), o || (e.style.isolation = ""), a && (e.style.position = ""), e.style.removeProperty("--_lg-fallback-radius"), e.style.removeProperty("--_lg-fallback-tint");
 						for (let t of [
 							"data-lg-surface",
 							"data-lg-labels",
@@ -1933,7 +1933,7 @@ function J(a = {}) {
 							"data-lg-tone",
 							"data-lg-fading"
 						]) e.removeAttribute(t);
-						W = !0, V || Y?.invalidate(e), $.requestFrame();
+						K = !0, H || Y?.invalidate(e), $.requestFrame();
 					}
 				}
 			}, u = {
@@ -1967,7 +1967,7 @@ function J(a = {}) {
 				sentShapes: null,
 				lifted: t.liftable ?? !1,
 				adapt: {
-					...en(t.appearance ?? P()),
+					...dt(t.appearance ?? P()),
 					tone: c,
 					labels: +(c === "dark")
 				},
@@ -2069,102 +2069,102 @@ function J(a = {}) {
 				rank: 0,
 				handle: l
 			};
-			return z.set(e, u), cf(), Q.set(i, u), ou?.observe(e, { box: "border-box" }), W = !0, cr = !0, H ? np(u) : (ec(e, u.options.body) && e.setAttribute("data-lg-fallback", ""), J?.attach(i, s, ua(t.roomy)), Y?.invalidate(e)), $.requestFrame(), J && Y && nl(), l;
+			return B.set(e, u), lf(), el.set(i, u), su?.observe(e, { box: "border-box" }), K = !0, sr = !0, U ? rp(u) : ((ec(e, u.options.body) || tn && u.options.body) && e.setAttribute("data-lg-fallback", ""), J?.attach(i, s, oo(t.roomy)), Y?.invalidate(e)), $.requestFrame(), J && Y && il(), l;
 		},
 		surfaceOf(e) {
-			return e instanceof HTMLElement ? z.get(e)?.handle ?? null : null;
+			return e instanceof HTMLElement ? B.get(e)?.handle ?? null : null;
 		},
 		animate(e, t) {
-			return ct.set(e, t?.movesLayout ?? !0), $.requestFrame(), () => {
-				ct.delete(e);
+			return st.set(e, t?.movesLayout ?? !0), $.requestFrame(), () => {
+				st.delete(e);
 			};
 		},
 		addSource(e) {
 			if (Y) return Y.addSource(e);
-			if (V || H) return () => {};
+			if (H || U) return () => {};
 			let t = {
 				element: e,
 				stop: null
 			};
-			return lc.add(t), () => {
-				lc.delete(t), t.stop?.();
+			return dc.add(t), () => {
+				dc.delete(t), t.stop?.();
 			};
 		},
 		invalidate(e) {
-			d && e instanceof HTMLElement && z.has(e) && (U = !0), Y?.invalidate(e), $.requestFrame();
+			d && e instanceof HTMLElement && B.has(e) && (W = !0), Y?.invalidate(e), $.requestFrame();
 		},
 		requestFrame() {
-			V || (nn = !0, cl.wake());
+			H || (nn = !0, Q.wake());
 		},
 		get layoutChanged() {
-			return U || sn || ur || sl.peek();
+			return W || G || dr || ll.peek();
 		},
 		frameOf(e) {
-			let t = z.get(e)?.pendingGeometry;
+			let t = B.get(e)?.pendingGeometry;
 			return {
-				next: B + 1,
-				shown: t ? -1 : ra
+				next: V + 1,
+				shown: t ? -1 : sa
 			};
 		},
 		onShown(e) {
-			return sa.add(e), () => sa.delete(e);
+			return ua.add(e), () => ua.delete(e);
 		},
 		glide(e, t, n) {
-			h.matches && il !== S ? (il.set(e, null, 0), S.set(e, t, 0)) : il.set(e, t, Number.isNaN(al) ? performance.now() : al, n);
+			h.matches && ol !== S ? (ol.set(e, null, 0), S.set(e, t, 0)) : ol.set(e, t, Number.isNaN(sl) ? performance.now() : sl, n);
 		},
 		drawn() {
-			return V || H ? Promise.resolve() : new Promise((e) => {
-				ui.push(e), B > 0 && ra >= B && eu() ? tc() : $.requestFrame();
+			return H || U ? Promise.resolve() : new Promise((e) => {
+				di.push(e), V > 0 && sa >= V && tu() ? oc() : $.requestFrame();
 			});
 		},
 		configure(e) {
-			e.material !== void 0 && (k = e.material), "tintAmount" in e && (A = e.tintAmount), e.appearance !== void 0 && (O = e.appearance), e.telemetry !== void 0 && f.setEnabled(e.telemetry), e.toneFlips !== void 0 && (_ = e.toneFlips), e.platform !== void 0 && (v = e.platform, C()), e.adaptive !== void 0 && (M = e.adaptive), e.specular !== void 0 && (N = e.specular, cf());
-			for (let e of z.values()) e.material = null, e.element.setAttribute("data-lg-appearance", F(e));
-			or = !0, e.backdrop !== j && "backdrop" in e && (j = e.backdrop, ue(!0)), $.requestFrame();
+			e.material !== void 0 && (k = e.material), "tintAmount" in e && (A = e.tintAmount), e.appearance !== void 0 && (O = e.appearance), e.telemetry !== void 0 && f.setEnabled(e.telemetry), e.toneFlips !== void 0 && (_ = e.toneFlips), e.platform !== void 0 && (v = e.platform, C()), e.adaptive !== void 0 && (M = e.adaptive), e.specular !== void 0 && (N = e.specular, lf());
+			for (let e of B.values()) e.material = null, e.element.setAttribute("data-lg-appearance", F(e));
+			or = !0, e.backdrop !== j && "backdrop" in e && (j = e.backdrop, le(!0)), $.requestFrame();
 		},
 		createDragPad(e, t, n) {
-			return d ? dr(e, t, {
+			return d ? ur(e, t, {
 				addSampler(e) {
-					return lt.add(e), () => lt.delete(e);
+					return ct.add(e), () => ct.delete(e);
 				},
-				wake: () => cl.wake(),
+				wake: () => Q.wake(),
 				telemetry: f
 			}, n) : null;
 		},
 		destroy() {
-			if (!V) {
-				V = !0, ul(), tc();
-				for (let e of z.values()) e.handle.remove();
-				cl.destroy(), H || Y?.destroy(), uc?.(), Z?.(), J?.dispose(), au.disconnect(), cu.disconnect(), ou?.disconnect(), sl.destroy(), lu.abort(), p.removeEventListener?.("change", nd), g.removeEventListener?.("change", rd), rl?.remove(), ol?.remove(), il.destroy(), ct.clear(), lt.clear(), lc.clear(), de.length = 0, it.clear(), tf.length = 0, uf.clear(), df.clear(), Q.clear();
+			if (!H) {
+				H = !0, dl(), oc();
+				for (let e of B.values()) e.handle.remove();
+				Q.destroy(), U || Y?.destroy(), X?.(), Z?.(), J?.dispose(), ou.disconnect(), lu.disconnect(), su?.disconnect(), ll.destroy(), uu.abort(), p.removeEventListener?.("change", rd), g.removeEventListener?.("change", id), al?.remove(), cl?.remove(), ol.destroy(), st.clear(), ct.clear(), dc.clear(), ue.length = 0, rt.clear(), nf.length = 0, df.clear(), ep.clear(), el.clear();
 			}
 		}
 	};
-	return cl.wake(), ic ? el(ic.createRenderClient, ic.createCapture) : Promise.all([import("./client-C0Ou6Rd1.js"), import("./capture-CiYag6OX.js")]).then(([e, t]) => {
-		ac(e.createRenderClient, t.createCapture), el(e.createRenderClient, t.createCapture);
-	}, (e) => rp(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
+	return Q.wake(), ic ? nl(ic.createRenderClient, ic.createCapture) : Promise.all([import("./client-CUUn4Ti0.js"), import("./capture-CiYag6OX.js")]).then(([e, t]) => {
+		ac(e.createRenderClient, t.createCapture), nl(e.createRenderClient, t.createCapture);
+	}, (e) => ip(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }
-var oc = /* @__PURE__ */ new Set([
+var sc = /* @__PURE__ */ new Set([
 	"relative",
 	"absolute",
 	"fixed",
 	"sticky"
 ]);
-function sc(e) {
+function cc(e) {
 	let t = !1, n = !1;
 	for (let { options: r } of e) r.lensHeight > 0 && (r.body ? n = !0 : t = !0);
 	let r = [];
 	return t && r.push("thumb"), n && r.push("lens"), r;
 }
-function cc(e, t) {
+function lc(e, t) {
 	if (e.length !== t.length) return !1;
 	for (let n = 0; n < e.length; n += 1) if (e[n] !== t[n]) return !1;
 	return !0;
 }
 // src/motion/constants.ts
-var Y = {
+var J = {
 	pullLimit: 32,
 	actionLimit: 4
-}, X = {
+}, Y = {
 	settle: {
 		dampingRatio: .85,
 		response: .4
@@ -2178,7 +2178,7 @@ var Y = {
 	},
 	releaseDistance: 8,
 	intent: 10
-}, lc = {
+}, uc = {
 	fade: {
 		dampingRatio: 1,
 		response: .16
@@ -2188,7 +2188,7 @@ var Y = {
 		response: .15
 	},
 	ink: .48
-}, uc = {
+}, dc = {
 	fade: {
 		dampingRatio: 1,
 		response: .28
@@ -2199,7 +2199,7 @@ var Y = {
 	},
 	leadSeconds: .012,
 	maxLead: .18
-}, Z = {
+}, X = {
 	follow: {
 		dampingRatio: 1,
 		response: .4
@@ -2219,7 +2219,7 @@ var Y = {
 	drift: .045,
 	projection: .099,
 	minimumProjection: 10
-}, Q = {
+}, Z = {
 	pointerOn: {
 		dampingRatio: .7,
 		response: .495
@@ -2249,7 +2249,7 @@ var Y = {
 	dragCommit: 25
 };
 // src/motion/press.ts
-function dc(e, t) {
+function el(e, t) {
 	let n = Math.max(e, t), r = n < 120, i = r ? 0 : C((Math.min(e, t) - 44) / 116, 0, 1), a = r ? 0 : C((n - 44) / 116, 0, 1);
 	return {
 		scale: n > 0 ? 1 + (16 - 12 * i) / n : 1,
@@ -2264,10 +2264,10 @@ function dc(e, t) {
 		}
 	};
 }
-function el(e, t = 0) {
-	return dc(e, t).scale;
+function tl(e, t = 0) {
+	return el(e, t).scale;
 }
-var tl = {
+var nl = {
 	growth: 3,
 	release: {
 		response: .24,
@@ -2285,12 +2285,12 @@ var tl = {
 		}
 	}
 };
-function nl(e) {
+function rl(e) {
 	let t = C((e - 122) / 48, 0, 1);
 	return 1 - .9 * t * t * (3 - 2 * t);
 }
-function rl(e = {}) {
-	let t = 0, n = 0, r = dc(t, n), i = !1, a = !1, o = !1, s = !1, c = {
+function il(e = {}) {
+	let t = 0, n = 0, r = el(t, n), i = !1, a = !1, o = !1, s = !1, c = {
 		x: 0,
 		y: 0
 	}, l = 0, u = j(1), f = j(), m = j(), h = j(), v = j(), y = j(), b = {
@@ -2303,7 +2303,7 @@ function rl(e = {}) {
 		h,
 		v,
 		y
-	], S = e.pullLimit ?? Y.pullLimit, w = () => e.reducedMotion?.() ?? !1;
+	], S = e.pullLimit ?? J.pullLimit, w = () => e.reducedMotion?.() ?? !1;
 	function T(i, a = c) {
 		let o = i ? r.tracking : r.release;
 		function s(e, t, n) {
@@ -2330,7 +2330,7 @@ function rl(e = {}) {
 			};
 		},
 		size(e, a) {
-			(t !== e || n !== a) && (l += 1, t = e, n = a, r = dc(e, a), i && !o && T(!0));
+			(t !== e || n !== a) && (l += 1, t = e, n = a, r = el(e, a), i && !o && T(!0));
 		},
 		press(r, f = !1, p = !0) {
 			if (o = f, s = p, l += 1, c = r ?? {
@@ -2339,14 +2339,14 @@ function rl(e = {}) {
 			}, a = !1, i = !0, o) {
 				let r = Math.max(t, n);
 				for (let e of x) d(e, 0);
-				d(u, w() ? 1 : e.scale ?? (r > 0 ? 1 + tl.growth / r : 1)), d(v, s ? -1 : 0), d(y, nl(r)), b = c;
+				d(u, w() ? 1 : e.scale ?? (r > 0 ? 1 + nl.growth / r : 1)), d(v, s ? -1 : 0), d(y, rl(r)), b = c;
 			} else d(y, 0), b = c, T(!0);
 		},
 		move(e) {
 			if (i) {
 				if (o) {
 					let r = e.x >= 0 && e.x < t && e.y >= 0 && e.y < n;
-					l += 1, d(v, r && s ? -1 : 0), p(y, nl(Math.max(t, n)) * (r ? 1 : tl.away.share), tl.away.spring), b = {
+					l += 1, d(v, r && s ? -1 : 0), p(y, rl(Math.max(t, n)) * (r ? 1 : nl.away.share), nl.away.spring), b = {
 						x: C(e.x, 0, t),
 						y: C(e.y, 0, n)
 					};
@@ -2357,7 +2357,7 @@ function rl(e = {}) {
 			}
 		},
 		release() {
-			i && (l += 1, i = !1, o ? (d(v, 0), p(u, 1, tl.release), p(y, 0, tl.fade)) : (a || w()) && T(!1));
+			i && (l += 1, i = !1, o ? (d(v, 0), p(u, 1, nl.release), p(y, 0, nl.fade)) : (a || w()) && T(!1));
 		},
 		advance(e) {
 			if (o) {
@@ -2417,12 +2417,12 @@ function rl(e = {}) {
 		}
 	};
 }
-var il = (e, t) => [D("body", e.body, h(v(t, e.radiusScale ?? e.scale), e.body), {
+var al = (e, t) => [D("body", e.body, h(v(t, e.radiusScale ?? e.scale), e.body), {
 	light: e.light,
 	glow: e.glow?.strength ? e.glow : void 0,
 	stretchLabels: !0
-})], al = .04;
-function ol() {
+})], ol = .04;
+function sl() {
 	let e = NaN, t = NaN, n = 1e400, r = 0;
 	return {
 		get moving() {
@@ -2432,17 +2432,17 @@ function ol() {
 			e = t = NaN, n = 1e400, r = 0;
 		},
 		advance(i, a) {
-			return Number.isNaN(e) && (e = t = i), a > 0 && (n += a, i !== t && (r = n > al ? a : n, n = 0, t = i), r <= a * 1.5 ? (e = t, r = 0) : (e += (t - e) * a / r, r -= a)), e;
+			return Number.isNaN(e) && (e = t = i), a > 0 && (n += a, i !== t && (r = n > ol ? a : n, n = 0, t = i), r <= a * 1.5 ? (e = t, r = 0) : (e += (t - e) * a / r, r -= a)), e;
 		}
 	};
 }
 // src/motion/deform.ts
-function sl(e, t, n) {
+function cl(e, t, n) {
 	let r = C(e, t, n), i = (n - t) / 10;
 	return i > 0 ? r + i * Math.tanh(.55 * (e - r) / i) : r;
 }
-var cl = 1 / 120;
-function ll() {
+var ll = 1 / 120;
+function Q() {
 	let e = j(1), t = j(1), n = j(), r = [
 		e,
 		t,
@@ -2461,7 +2461,7 @@ function ll() {
 			o += t * (r - o), a = n, i = e, s = !0, c = 0;
 		}
 		for (let e of r) g(e, l);
-		let _ = C((Math.min(f, m) - 37) / 33, 0, 1), v = 10 + 90 * _, y = .9 - .15 * _, b = 1.1 + .05 * _, x = Math.abs(o) < .001 ? 0 : o / (2e3 + 500 * _), S = Math.min(b, 1 + v / f), w = Math.max(y, 1 - v / m), T = sl(1 + x * (S - 1), Math.max(y, 1 - v / f), S), E = sl(1 + x * (w - 1), w, Math.min(b, 1 + v / m)), D = (1 - T) * f / 2 * (a < -.001 ? -1 : 1), O = {
+		let _ = C((Math.min(f, m) - 37) / 33, 0, 1), v = 10 + 90 * _, y = .9 - .15 * _, b = 1.1 + .05 * _, x = Math.abs(o) < .001 ? 0 : o / (2e3 + 500 * _), S = Math.min(b, 1 + v / f), w = Math.max(y, 1 - v / m), T = cl(1 + x * (S - 1), Math.max(y, 1 - v / f), S), E = cl(1 + x * (w - 1), w, Math.min(b, 1 + v / m)), D = (1 - T) * f / 2 * (a < -.001 ? -1 : 1), O = {
 			response: .444 + .056 * _,
 			dampingRatio: .56 + .34 * _
 		};
@@ -2475,7 +2475,7 @@ function ll() {
 		advance: function(e, t, n, r) {
 			let i = l ?? t;
 			l = t;
-			let a = Math.max(1, Math.round(e / cl));
+			let a = Math.max(1, Math.round(e / ll));
 			for (let o = 1; o <= a; o += 1) f(e / a, i + (t - i) * o / a, n, r);
 		},
 		reset: u,
@@ -2602,7 +2602,7 @@ function iu(e) {
 }
 // src/motion/lens.ts
 function au(e, t, n = {}) {
-	let r = e, i = () => n.reducedMotion?.() ?? !1, a = n.profile === "segmented", o = iu(!1), s = ll(), c = rl(n);
+	let r = e, i = () => n.reducedMotion?.() ?? !1, a = n.profile === "segmented", o = iu(!1), s = Q(), c = il(n);
 	c.size(r.bar.width, r.bar.height);
 	let l = a ? 24 : 16, u = (e) => {
 		let t = r.segments[C(e, 0, Math.max(0, r.segments.length - 1))];
@@ -2640,20 +2640,20 @@ function au(e, t, n = {}) {
 	}, v = (e) => {
 		if (a) return e;
 		let { bar: t } = r, n = b.target / 2, i = C(e, t.x + n, Math.max(t.x + n, t.x + t.width - n));
-		return i + X.overshoot * Math.tanh((e - i) / X.overshoot);
+		return i + Y.overshoot * Math.tanh((e - i) / Y.overshoot);
 	}, y = j(u(t)), b = j(_(y.value).width), x = {
 		index: null,
 		alpha: j(),
 		x: j(y.value)
-	}, S = null, w = ol(), T = !1, E = !1;
+	}, S = null, w = sl(), T = !1, E = !1;
 	function D(e, t, n, a = !0) {
 		let o = r.segments[e]?.width ?? b.value;
-		!a || i() ? (d(y, t), d(b, o)) : ((y.target !== t || y.active) && p(y, t, n), b.target !== o && p(b, o, X.size));
+		!a || i() ? (d(y, t), d(b, o)) : ((y.target !== t || y.active) && p(y, t, n), b.target !== o && p(b, o, Y.size));
 	}
 	function O(e) {
 		if (!S || !(e > 0)) return;
-		S.lag *= Math.exp(-e / X.catchUp), Math.abs(S.lag) < .25 && (S.lag = 0);
-		let t = w.advance(S.target, e) + S.lag, n = C((t - y.value) / e, -X.maxSpeed, X.maxSpeed);
+		S.lag *= Math.exp(-e / Y.catchUp), Math.abs(S.lag) < .25 && (S.lag = 0);
+		let t = w.advance(S.target, e) + S.lag, n = C((t - y.value) / e, -Y.maxSpeed, Y.maxSpeed);
 		y.velocity += (n - y.velocity) * Math.min(1, e / .03), y.value = y.target = t, y.active = w.moving || S.lag !== 0 || Math.abs(y.velocity) > 1;
 	}
 	function k(e) {
@@ -2668,8 +2668,8 @@ function au(e, t, n = {}) {
 	}
 	function M(e, n) {
 		let i = e.trail.at(-1)?.x ?? e.origin, a = i - e.origin, o = e.highlighted;
-		if (e.held && !e.left) Math.abs(a) >= X.intent && (o = A(o, Math.sign(a)) ?? o);
-		else if (Math.abs(a) >= X.intent) {
+		if (e.held && !e.left) Math.abs(a) >= Y.intent && (o = A(o, Math.sign(a)) ?? o);
+		else if (Math.abs(a) >= Y.intent) {
 			let t = e.trail.filter(({ at: e }) => n >= e && n - e <= 80)[0], a = t ? (i - t.x) / Math.max(.016, (n - t.at) / 1e3) : 0, s = (r.segments[o]?.width ?? 0) * .2;
 			o = k(i + C(a * .06, -s, s));
 		}
@@ -2682,10 +2682,10 @@ function au(e, t, n = {}) {
 		let { alpha: t, x: n } = x, r = N();
 		if (r !== null) {
 			let e = u(r);
-			i() || t.value <= .001 ? d(n, e) : n.target !== e && p(n, e, lc.slide);
+			i() || t.value <= .001 ? d(n, e) : n.target !== e && p(n, e, uc.slide);
 		}
 		let a = r === null ? 0 : 1;
-		i() ? d(t, a) : t.target !== a && p(t, a, lc.fade), g(t, e), g(n, e);
+		i() ? d(t, a) : t.target !== a && p(t, a, uc.fade), g(t, e), g(n, e);
 	};
 	return {
 		get selected() {
@@ -2698,7 +2698,7 @@ function au(e, t, n = {}) {
 			return S?.dragged ?? !1;
 		},
 		layout(e) {
-			r = e, c.size(e.bar.width, e.bar.height), t = C(t, 0, Math.max(0, e.segments.length - 1)), S && !e.segments[S.index] && (S = null, c.release(), E = !1, o.reset(!1), s.reset()), S || D(t, u(t), X.settle, y.active || b.active);
+			r = e, c.size(e.bar.width, e.bar.height), t = C(t, 0, Math.max(0, e.segments.length - 1)), S && !e.segments[S.index] && (S = null, c.release(), E = !1, o.reset(!1), s.reset()), S || D(t, u(t), Y.settle, y.active || b.active);
 		},
 		hover(e) {
 			x.index = e;
@@ -2721,7 +2721,7 @@ function au(e, t, n = {}) {
 			}, d(x.alpha, 0), !a && !i() && c.press({
 				x: n.x - r.bar.x,
 				y: n.y - r.bar.y
-			}), D(e, u(e), X.settle), i() || o.press(s));
+			}), D(e, u(e), Y.settle), i() || o.press(s));
 		},
 		move(e, t = performance.now()) {
 			if (!S) return;
@@ -2733,22 +2733,22 @@ function au(e, t, n = {}) {
 			if (s >= 0 && (S.highlighted = s), s !== S.index && (S.left = !0), !a && !i() && c.move({
 				x: e.x - n.x,
 				y: e.y - n.y
-			}), !S.dragged && (o === 0 || s === S.index && Math.abs(o) <= Q.tapSlop && y.active)) return;
+			}), !S.dragged && (o === 0 || s === S.index && Math.abs(o) <= Z.tapSlop && y.active)) return;
 			let l = C(e.x, m(), h()), u = b.target / 2, f = a ? l + (m() === h() || i() ? 0 : F(e.x - l, 12)) : C(e.x, n.x + u, Math.max(n.x + u, n.x + n.width - u));
 			S.dragged ? Math.abs(f - S.target) > u && (S.lag += S.target - f) : (S.lag = y.value - f, w.reset()), S.dragged = !0, S.target = f;
 			let g = r.segments[S.highlighted]?.width ?? b.value;
-			i() ? (d(y, f), d(b, g)) : (y.active = !0, b.target !== g && p(b, g, X.size));
+			i() ? (d(y, f), d(b, g)) : (y.active = !0, b.target !== g && p(b, g, Y.size));
 		},
 		release(e, n = performance.now()) {
 			if (!S) return t;
 			let { dragged: s, painted: l } = S, d = s ? M(S, n) : S.highlighted;
-			return S = null, a || c.release(), e && !r.disabled?.[d] && r.segments[d] && (a && t !== d && !o.raised && !i() && o.press(n), t = d), D(t, u(t), X.settle), T = !a && !s && o.raised && Math.abs(y.value - y.target) >= X.releaseDistance, E = s && !l && o.raised && !i(), !T && !E && o.release(n, s), t;
+			return S = null, a || c.release(), e && !r.disabled?.[d] && r.segments[d] && (a && t !== d && !o.raised && !i() && o.press(n), t = d), D(t, u(t), Y.settle), T = !a && !s && o.raised && Math.abs(y.value - y.target) >= Y.releaseDistance, E = s && !l && o.raised && !i(), !T && !E && o.release(n, s), t;
 		},
 		select(e, n = !0) {
-			S || (t = e, D(e, u(e), X.settle, n), (!n || i()) && (T = !1, E = !1, o.reset(!1), s.reset()));
+			S || (t = e, D(e, u(e), Y.settle, n), (!n || i()) && (T = !1, E = !1, o.reset(!1), s.reset()));
 		},
 		advance(e, n) {
-			i() && (T = !1, E = !1, o.reset(!1), d(y, y.target), d(b, b.target)), S?.dragged && !i() ? O(e) : g(y, e), g(b, e), T && Math.abs(y.value - y.target) < X.releaseDistance && (T = !1, o.release(n)), o.advance(n), E && o.progress > 0 && (E = !1, o.release(n, !0)), S && (S.painted = !0), I(e);
+			i() && (T = !1, E = !1, o.reset(!1), d(y, y.target), d(b, b.target)), S?.dragged && !i() ? O(e) : g(y, e), g(b, e), T && Math.abs(y.value - y.target) < Y.releaseDistance && (T = !1, o.release(n)), o.advance(n), E && o.progress > 0 && (E = !1, o.release(n, !0)), S && (S.painted = !0), I(e);
 			let u = r.bar, f = a ? null : c.advance(e), p = f ? {
 				...f.body,
 				x: u.x + f.body.x,
@@ -2789,7 +2789,7 @@ function ou(e, t) {
 		light: t.tabBar ? 0 : e.barLight,
 		selectionColor: t.selectionColor
 	})];
-	return e.hoverPill && e.hoverAlpha > .001 && r.push(D("pill", e.hoverPill, cu(e.bar, e.hoverPill, n, t.segment), { alpha: e.hoverAlpha * lc.ink })), e.pillAlpha > .001 && r.push(D("pill", e.pill, cu(e.bar, e.pill, n, t.segment), { alpha: e.pillAlpha })), e.lensAlpha > .001 && r.push(D("lens", e.lens, w("capsule", e.lens), {
+	return e.hoverPill && e.hoverAlpha > .001 && r.push(D("pill", e.hoverPill, cu(e.bar, e.hoverPill, n, t.segment), { alpha: e.hoverAlpha * uc.ink })), e.pillAlpha > .001 && r.push(D("pill", e.pill, cu(e.bar, e.pill, n, t.segment), { alpha: e.pillAlpha })), e.lensAlpha > .001 && r.push(D("lens", e.lens, w("capsule", e.lens), {
 		alpha: e.lensAlpha,
 		lift: e.lift,
 		expansion: e.expansion,
@@ -2837,22 +2837,22 @@ function uu(e = {}) {
 		];
 		o.forEach((e, r) => {
 			let i = n[r] ?? 0;
-			t ? p(e, i, uc.slide) : d(e, i);
+			t ? p(e, i, dc.slide) : d(e, i);
 		});
 	};
 	return {
 		target(o, u) {
 			if (!o) {
-				c && p(a, 0, uc.fade), c = !1, s = void 0;
+				c && p(a, 0, dc.fade), c = !1, s = void 0;
 				return;
 			}
 			let f = e.reducedMotion?.() ?? !1;
 			if (a.value < .01 && !c) l(o, !1);
 			else if (u !== void 0 && u === s) {
 				let e = o.x - t.target, a = o.y - n.target;
-				(e !== 0 || a !== 0 || o.width !== r.target || o.height !== i.target) && (t.value += e, n.value += a, t.target = o.x, n.target = o.y, t.active || d(t, o.x), n.active || d(n, o.y), p(r, o.width, uc.slide), p(i, o.height, uc.slide), f && l(o, !1));
+				(e !== 0 || a !== 0 || o.width !== r.target || o.height !== i.target) && (t.value += e, n.value += a, t.target = o.x, n.target = o.y, t.active || d(t, o.x), n.active || d(n, o.y), p(r, o.width, dc.slide), p(i, o.height, dc.slide), f && l(o, !1));
 			} else l(o, !f);
-			s = u, c || p(a, 1, uc.fade), c = !0;
+			s = u, c || p(a, 1, dc.fade), c = !0;
 		},
 		advance(e) {
 			let s = !1;
@@ -2860,7 +2860,7 @@ function uu(e = {}) {
 			s = g(a, e) || s;
 			let c = (e, t) => {
 				let n = e.target - e.value;
-				return e.velocity * n <= 0 ? 0 : Math.sign(n) * Math.min(Math.abs(n), Math.abs(e.velocity) * uc.leadSeconds, t * uc.maxLead);
+				return e.velocity * n <= 0 ? 0 : Math.sign(n) * Math.min(Math.abs(n), Math.abs(e.velocity) * dc.leadSeconds, t * dc.maxLead);
 			}, l = c(t, r.value), u = c(n, i.value);
 			return {
 				rect: {
@@ -2887,7 +2887,7 @@ var du = (e, t, n = null, r = null) => {
 	height: 24
 };
 function td(e = {}) {
-	let t = iu(!0), n = ll(), r = !1;
+	let t = iu(!0), n = Q(), r = !1;
 	return {
 		get pressed() {
 			return r;
@@ -2956,12 +2956,12 @@ function id(e, t = {}) {
 	function u(e, t = !1) {
 		if (i.target !== e && (l += 1), c()) d(i, e);
 		else if (i.target !== e) {
-			let n = t ? e ? Q.pointerOn : Q.pointerOff : Q.travel;
+			let n = t ? e ? Z.pointerOn : Z.pointerOff : Z.travel;
 			p(i, e, n);
 		}
 	}
 	function f(e, t = !1) {
-		o.target !== Number(e) && p(o, Number(e), t ? Q.pointerWell : e ? Q.wellOn : Q.wellOff, 0);
+		o.target !== Number(e) && p(o, Number(e), t ? Z.pointerWell : e ? Z.wellOn : Z.wellOff, 0);
 	}
 	return {
 		get pressed() {
@@ -3001,11 +3001,11 @@ function id(e, t = {}) {
 				return;
 			}
 			let p = Number(s.start) * n.travel + r, m = C(p, 0, n.travel);
-			u((m + (c() ? 0 : F(p - m, Q.pullLimit))) / n.travel);
+			u((m + (c() ? 0 : F(p - m, Z.pullLimit))) / n.travel);
 		},
 		release(e, t, i = !0) {
 			if (!s) return null;
-			let o = (s.last - s.x) * (n.rtl ? -1 : 1), c = s.moved ? s.landing : Math.abs(o) > Q.tapSlop ? o > 0 : s.touch || i ? !r : r, d = e ? c : r;
+			let o = (s.last - s.x) * (n.rtl ? -1 : 1), c = s.moved ? s.landing : Math.abs(o) > Z.tapSlop ? o > 0 : s.touch || i ? !r : r, d = e ? c : r;
 			l += 1;
 			let p = !s.touch;
 			return s = null, a.release(t), u(Number(d), p), f(d, p), e ? d : null;
@@ -3029,7 +3029,7 @@ function ad(e = {}) {
 	let t = td({
 		...e,
 		kind: "slider"
-	}), n = j(), r = 1, i = !1, a = Z.follow, o = !1, s = 1e400, c = !1, l = !1, u = null, f = 0, m = !1, h = !1, v = !1, y = 0, b = ol();
+	}), n = j(), r = 1, i = !1, a = X.follow, o = !1, s = 1e400, c = !1, l = !1, u = null, f = 0, m = !1, h = !1, v = !1, y = 0, b = sl();
 	return {
 		get pressed() {
 			return t.pressed || m;
@@ -3058,26 +3058,26 @@ function ad(e = {}) {
 			f += 1;
 			let g = s !== void 0 && Number.isFinite(s) ? C(s, 0, 2) : +!o;
 			i = g === 0, a = {
-				...Z.follow,
-				response: Math.max(.001, Z.follow.response * g)
+				...X.follow,
+				response: Math.max(.001, X.follow.response * g)
 			}, r = n ? -1 : 1, c = h = !1, l = d, u = null, y = 0, b.reset(), (m = v = p && d) || t.press(e, p);
 		},
 		project(t, a, s) {
-			let c = Z.projection * t * r;
-			return !o || i || e.reducedMotion?.() || a <= 0 || s <= 0 || Math.abs(c) < Z.minimumProjection ? null : C(n.value / a + c / s, 0, 1);
+			let c = X.projection * t * r;
+			return !o || i || e.reducedMotion?.() || a <= 0 || s <= 0 || Math.abs(c) < X.minimumProjection ? null : C(n.value / a + c / s, 0, 1);
 		},
 		release(e, n = !1) {
 			f += 1, c = !0, h = n, m = !1, t.release(e);
 		},
 		advance(f, _, x, S = 0, w, T = 1e400) {
 			let E = e.reducedMotion?.() ?? !1, D = !i && Number.isFinite(T) && T > 0 && w ? (T + w.width) / T : 1, O = x + ((t.pressed || m) && !E ? S / D : 0), k = t.pressed || m;
-			if (v && !k && !n.active && O === n.target && (v = !1), l && (u ??= O, O !== u && (l = !1, v && k && i && !E && (v = !1, y = n.value - O))), y &&= k && Math.abs(y) > .25 ? y * Math.exp(-f / Z.catchUp) : 0, !o || E || i && !v && !h || !k && !n.active && !c && !l) d(n, i && k && !E ? b.advance(O, f) + y : O);
+			if (v && !k && !n.active && O === n.target && (v = !1), l && (u ??= O, O !== u && (l = !1, v && k && i && !E && (v = !1, y = n.value - O))), y &&= k && Math.abs(y) > .25 ? y * Math.exp(-f / X.catchUp) : 0, !o || E || i && !v && !h || !k && !n.active && !c && !l) d(n, i && k && !E ? b.advance(O, f) + y : O);
 			else if (O !== n.target) {
-				let e = h ? Z.follow : v ? Z.mouseSeek : l ? Z.seek : a;
+				let e = h ? X.follow : v ? X.mouseSeek : l ? X.seek : a;
 				p(n, O, e);
 			}
 			o = !0, k || (n.active || (h = !1), c = !1, l = !1), g(n, f), Number.isFinite(T) ? s = T : S > 0 ? s = x : x > s && (s = 1e400);
-			let A = C(n.value, 0, s), j = F((n.value - A) * D, Z.pullLimit), M = t.advance(f, _, (A + j * (Z.drift + Z.stretch / 2)) * r, w);
+			let A = C(n.value, 0, s), j = F((n.value - A) * D, X.pullLimit), M = t.advance(f, _, (A + j * (X.drift + X.stretch / 2)) * r, w);
 			return {
 				...M,
 				position: A,
@@ -3088,4 +3088,4 @@ function ad(e = {}) {
 		}
 	};
 }
-export { Q as _, rd as a, ci as b, au as c, su as d, rl as f, Z as g, Y as h, nd as i, lu as l, il as m, id as n, uu as o, el as p, td as r, du as s, ad as t, ou as u, J as v, ir as x, ac as y };
+export { Z as _, rd as a, ci as b, au as c, su as d, il as f, X as g, J as h, nd as i, lu as l, al as m, id as n, uu as o, tl as p, td as r, du as s, ad as t, ou as u, oc as v, nr as x, ac as y };
