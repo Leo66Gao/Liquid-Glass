@@ -17,3 +17,7 @@ export function isAppleTouchDevice(): boolean {
 /** Also in a worker. */
 export const isAndroid = (): boolean =>
   typeof navigator !== "undefined" && /\bAndroid\b/.test(navigator.userAgent);
+
+/** In the browser an Android app has built in (a WebView), not one of its own. */
+export const isInsideApp = (): boolean =>
+  typeof navigator !== "undefined" && /; wv\)/.test(navigator.userAgent);

@@ -157,6 +157,8 @@ interface Slot {
   /** Whether it shows a picture larger than itself (see `handOver`). */
   stretched: boolean;
   /** Hash of the inputs of what the placeholder shows (NaN: nothing); equal inputs skip drawing. */
+  /** `signatureLo` of the picture copied last (see `changed`). */
+  copiedLo: number;
   signatureLo: number;
   /** As in `Plan`, when it was last drawn. */
   nearLo: number;
@@ -510,6 +512,7 @@ export class Renderer {
       direct: null,
       stretched: false,
       signatureLo: NaN,
+      copiedLo: NaN,
       nearLo: NaN,
       nearHi: NaN,
       cutX: NaN,
@@ -534,6 +537,9 @@ export class Renderer {
     this.slots.set(id, slot);
   }
 
+  /** Called when a placeholder lost its picture: the last frame has to be drawn again. */
+  onWiped: (() => void) | null = null;
+
   /**
    * Give a placeholder of `area` device px its context, if it has none yet.
    *
@@ -549,6 +555,11 @@ export class Renderer {
     const direct = () => (slot.direct = canvas.getContext("bitmaprenderer", { alpha: true }));
     if (this.desynchronized && area >= DIRECT_AREA && direct()) return;
     slot.context = canvas.getContext("2d", { alpha: true, desynchronized: this.desynchronized });
+    // A browser that takes the GL context away takes these too, and gives them back empty.
+    canvas.addEventListener?.("contextrestored", () => {
+      forget(slot);
+      this.onWiped?.();
+    });
     // One attached again (after a lost GL context) may have been a direct one.
     if (slot.context || (this.desynchronized && direct())) return;
     throw new Error("Cannot present glass without a worker 2D canvas");
@@ -725,6 +736,23 @@ export class Renderer {
     }
     this.pictures.length = 0;
     return performance.now() - started;
+  }
+
+  /** Whether the browser took a placeholder's picture and hasn't given its context back yet. */
+  get wiped(): boolean {
+    for (const { context } of this.slots.values()) if (context?.isContextLost?.()) return true;
+    return false;
+  }
+
+  /** The glass drawn anew since the last call, for copies the GPU has no part in (see `copy` in worker.ts). */
+  changed(): { surface: number; canvas: OffscreenCanvas }[] {
+    const out: { surface: number; canvas: OffscreenCanvas }[] = [];
+    for (const [surface, slot] of this.slots) {
+      if (!slot.context || slot.signatureLo === slot.copiedLo || Number.isNaN(slot.signatureLo)) continue;
+      slot.copiedLo = slot.signatureLo;
+      out.push({ surface, canvas: slot.canvas });
+    }
+    return out;
   }
 
   /** Pictures for the page that changed since the last call. */

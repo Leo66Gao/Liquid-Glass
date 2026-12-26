@@ -12,7 +12,7 @@ import { cssRgba, parseColor } from "../core/color";
 import type { Rgba } from "../protocol";
 import { lengthOf, px, splitTop } from "./css";
 import { loadImage } from "./media";
-import { snapshot } from "./snapshot";
+import { penOf, penVersion, snapshot } from "./snapshot";
 
 export interface Background {
   readonly key: string;
@@ -44,6 +44,8 @@ const at = (list: string[], index: number): string =>
 /** The canvas backgrounds are drawn into, reused (see `draw`). */
 let drawCanvas: OffscreenCanvas | null = null;
 let drawContext: OffscreenCanvasRenderingContext2D | null = null;
+/** The `penVersion` it was made at. */
+let drawnWith = 0;
 
 /**
  * Plan an element's background images. Returns null when nothing can be drawn yet (images still
@@ -150,9 +152,10 @@ export function backgroundOf(
       const pixelHeight = Math.max(1, Math.ceil(h * scale));
       // Setting the size (even to the same one) clears the canvas and resets its context, so a
       // reused canvas draws exactly as a new one would.
-      if (!drawCanvas) {
+      if (!drawCanvas || drawnWith !== penVersion()) {
+        drawnWith = penVersion();
         drawCanvas = new OffscreenCanvas(pixelWidth, pixelHeight);
-        drawContext = drawCanvas.getContext("2d");
+        drawContext = penOf(drawCanvas);
       } else {
         drawCanvas.width = pixelWidth;
         drawCanvas.height = pixelHeight;
@@ -260,7 +263,7 @@ function drawLayer(
     sourceWidth = Math.max(1, Math.round(tile.width * scale));
     sourceHeight = Math.max(1, Math.round(tile.height * scale));
     const tileCanvas = new OffscreenCanvas(sourceWidth, sourceHeight);
-    const tileContext = tileCanvas.getContext("2d");
+    const tileContext = penOf(tileCanvas);
     if (!tileContext) {
       context.restore();
       return;

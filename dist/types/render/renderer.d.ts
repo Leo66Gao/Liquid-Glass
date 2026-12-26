@@ -91,6 +91,8 @@ export declare class Renderer {
     /** Whether background links can be watched (see `warm`), so warming never holds the worker. */
     get linksInBackground(): boolean;
     attach(id: number, canvas?: OffscreenCanvas): void;
+    /** Called when a placeholder lost its picture: the last frame has to be drawn again. */
+    onWiped: (() => void) | null;
     /**
      * Give a placeholder of `area` device px its context, if it has none yet.
      *
@@ -138,6 +140,13 @@ export declare class Renderer {
     private hashItems;
     /** Show what the last frame drew, all of it at once. Returns ms spent. */
     present(): number;
+    /** Whether the browser took a placeholder's picture and hasn't given its context back yet. */
+    get wiped(): boolean;
+    /** The glass drawn anew since the last call, for copies the GPU has no part in (see `copy` in worker.ts). */
+    changed(): {
+        surface: number;
+        canvas: OffscreenCanvas;
+    }[];
     /** Pictures for the page that changed since the last call. */
     outgoing(): Picture[];
     /** Never show what the last frame drew. */

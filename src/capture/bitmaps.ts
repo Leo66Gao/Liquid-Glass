@@ -28,6 +28,8 @@ export class BitmapStore {
   private readonly idleDrawn = new Set<Resource>();
   /** Resources drawn synchronously (see `putSync`). */
   private readonly drawn = new WeakSet<Resource>();
+  /** Resources whose bitmap is a snapshot of a canvas. */
+  private readonly snapshots = new WeakSet<Resource>();
   private idlePixels = 0;
   private nextId = 1;
   private uploads = new Map<number, ImageBitmap>();
@@ -74,6 +76,12 @@ export class BitmapStore {
     };
     if (!owned) this.byKey.set(key, resource);
     return resource;
+  }
+
+  /** Snapshots are made again when they are next asked for: the browser took the ones there are. */
+  forgetSnapshots(): void {
+    for (const [key, resource] of this.byKey)
+      if (this.snapshots.has(resource) && resource.state === "ready") this.byKey.delete(key);
   }
 
   /** A resource whose bitmap is ready now. */
@@ -178,6 +186,7 @@ export class BitmapStore {
 
   private ready(resource: Resource, image: ImageBitmap): void {
     resource.state = "ready";
+    if (isSnapshot(image)) this.snapshots.add(resource);
     resource.width = image.width;
     resource.height = image.height;
     const previous = this.uploads.get(resource.bitmap);

@@ -7,7 +7,7 @@ import type {
 } from "../protocol";
 import { Recovery } from "./recovery";
 import { Renderer, type Timings } from "./renderer";
-import { isAndroid } from "../scene/ios/detect";
+import { isAndroid, isInsideApp } from "../scene/ios/detect";
 
 /**
  * The render worker. It owns one WebGL2 context on its own OffscreenCanvas and the placeholder
@@ -199,7 +199,7 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
     const next = recovery.lose(performance.now());
     renderer?.lose();
     if (next === null) {
-      fail(`The browser keeps taking the graphics context away (after ${recovery.lasted.join(", ")} ms)`);
+      fail(`The browser keeps taking the graphics context away: ${recovery.story}`);
       return;
     }
     calm = next;
@@ -209,7 +209,8 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
     presentedOnce = false;
     if (warmTimer) clearTimeout(warmTimer);
     warmTimer = undefined;
-    post({ type: "lost", epoch });
+    // `story` for the message, should the page give up on it.
+    post({ type: "lost", story: recovery.story, epoch });
   });
   canvas.addEventListener("webglcontextrestored", () => {
     clearTimeout(calmTimer);
@@ -231,6 +232,7 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
   });
   try {
     renderer = new Renderer(canvas, gl, desynchronized, desynchronized || isAndroid());
+    renderer.onWiped = redraw;
   } catch (error) {
     fail(messageOf(error));
     return;
@@ -272,7 +274,7 @@ function tidy(): void {
 
 /** Link what the scene may draw next, after its first frame, without holding back any frame. */
 function scheduleWarm(delay: number): void {
-  if (warmTimer !== undefined || !presentedOnce || !renderer || renderer.lost) return;
+  if (warmTimer !== undefined || !presentedOnce || !renderer || renderer.lost || recovery.shaky) return;
   warmTimer = setTimeout(warm, delay);
 }
 
@@ -308,6 +310,7 @@ function reset(nextEpoch: number): void {
   if (readbackTimer) clearTimeout(readbackTimer);
   readbackTimer = undefined;
   latest = null;
+  shown = null;
   show = null;
   clearTimeout(showTimer);
   lastDraw = -Infinity;
@@ -369,8 +372,41 @@ function draw(): void {
   showTimer = setTimeout(() => show?.(), wait);
 }
 
+/** The last frame shown, to draw again when what it drew is gone. */
+let shown: FrameMessage | null = null;
+
+function redraw(): void {
+  if (!shown || !renderer || renderer.lost) return;
+  latest ??= { ...shown, due: undefined };
+  schedule();
+}
+
+/** Glass that has rested this long is copied, ms. */
+const COPY_REST_MS = 200;
+let copyTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Browsers inside apps take the graphics away again and again, and every canvas goes empty with
+ * them. Image files stay: the page puts these up until glass can be drawn again.
+ */
+async function copy(): Promise<void> {
+  if (!renderer || renderer.lost || renderer.wiped) return;
+  const from = epoch;
+  const copies = await Promise.all(
+    renderer.changed().map(async ({ surface, canvas }) => {
+      const file = await canvas.convertToBlob().catch(() => null);
+      return file && { surface, file };
+    }),
+  );
+  // One made as the graphics went may be empty.
+  if (from !== epoch || !renderer || renderer.lost || renderer.wiped) return;
+  const good = copies.filter((entry) => entry !== null);
+  if (good.length) post({ type: "copies", copies: good, epoch });
+}
+
 /** Show a drawn frame and tell the page. `spent` is how long drawing it took. */
 function finish(frame: FrameMessage, timings: Timings, spent: number): void {
+  shown = frame;
   const started = performance.now();
   try {
     timings.copy += renderer?.present() ?? 0;
@@ -383,6 +419,12 @@ function finish(frame: FrameMessage, timings: Timings, spent: number): void {
       latest ??= { ...frame, due: undefined };
       schedule();
     }, timings.held);
+  }
+  // Not to be seen yet: it is drawn again once the browser gives the canvases back.
+  if (renderer?.wiped) return;
+  if (isInsideApp() || recovery.shaky) {
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(copy, COPY_REST_MS);
   }
   const pictures = renderer?.outgoing() ?? [];
   post(

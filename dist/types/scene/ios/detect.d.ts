@@ -8,3 +8,5 @@ export declare const supportsIOSPacing: () => boolean;
 export declare function isAppleTouchDevice(): boolean;
 /** Also in a worker. */
 export declare const isAndroid: () => boolean;
+/** In the browser an Android app has built in (a WebView), not one of its own. */
+export declare const isInsideApp: () => boolean;

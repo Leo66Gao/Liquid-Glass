@@ -1,6 +1,6 @@
 import { a as e, i as t, l as n, n as r, r as i, t as a, u as o } from "./backdrop-8Fawyo_E.js";
 import { $ as s, C as c, D as l, E as u, F as d, G as f, I as p, J as m, K as h, L as g, N as _, Q as v, R as y, S as b, U as x, V as S, W as C, Z as w, _ as T, b as E, d as D, f as O, g as k, h as A, j, m as M, nt as N, o as ee, q as P, s as F, v as I, w as te, x as ne, y as re } from "./range-DpTvqxvj.js";
-import { n as ie, t as ae } from "./detect-BHTmOupb.js";
+import { r as ie, t as ae } from "./detect-BEM0Y7CF.js";
 // src/core/material.ts
 var L = (e) => Math.min(1, Math.max(0, e)), R = (e, t, n) => e + (t - e) * n;
 function oe(e, t) {
@@ -1205,8 +1205,8 @@ function J(a = {}) {
 					ul(), di = 0;
 					for (let e of z.values()) e.enterFrom = 0, e.enterPolls = 0, e.labelsFrom = 0, e.labelsShown = !1, e.placed = null, e.pendingGeometry = null, e.canvas.style.display = "none", e.element.removeAttribute("data-lg-entered"), e.element.removeAttribute("data-lg-labels"), e.element.toggleAttribute("data-lg-fallback", ec(e.element, e.options.body));
 				},
-				onReady: () => {
-					V || H || (nn = !0, cl.drawNow());
+				onReady: (e) => {
+					V || H || (e && Y?.restore(), nn = !0, cl.drawNow());
 				}
 			}), uc = J.onPresented(ru), Z = J.onBackdrop((e) => {
 				f.mark("liquid-glass:first-reading"), R += 1;
@@ -2147,7 +2147,7 @@ function J(a = {}) {
 			}
 		}
 	};
-	return cl.wake(), ic ? el(ic.createRenderClient, ic.createCapture) : Promise.all([import("./client-8PK_6TWK.js"), import("./capture-rhIBvZAk.js")]).then(([e, t]) => {
+	return cl.wake(), ic ? el(ic.createRenderClient, ic.createCapture) : Promise.all([import("./client-C0Ou6Rd1.js"), import("./capture-CiYag6OX.js")]).then(([e, t]) => {
 		ac(e.createRenderClient, t.createCapture), el(e.createRenderClient, t.createCapture);
 	}, (e) => rp(`The glass engine failed to load: ${e instanceof Error ? e.message : String(e)}`)), $;
 }

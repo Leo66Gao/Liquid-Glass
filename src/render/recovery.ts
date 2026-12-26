@@ -1,26 +1,21 @@
 /**
- * When to bring glass back after the browser took its graphics context away.
- *
- * Browsers inside other apps do so in bursts: a context restored at once is taken again within
- * milliseconds. Those count as one interruption, waited out with the CSS look on. A context taken
- * while glass was on screen counts as a flash, and a second one soon after ends it: glass that
- * comes and goes is worse than none.
+ * When to draw again after the browser took the graphics context away, as browsers inside other
+ * apps do again and again. The glass already on screen stays there meanwhile (see `client.ts`), so
+ * a restart is quick at first, and later the more often the new context is taken at once.
  */
 
-/** Taken away sooner than this after glass came back, it was still the same interruption, ms. */
+/** Taken away sooner than this after drawing began, it was still the same interruption, ms. */
 const BURST_MS = 250;
-/** Glass lost on screen twice within this long is lost for good, ms. */
-const AGAIN_MS = 60_000;
 /** How long a restored context has to last before glass draws with it, by losses in a row, ms. */
-const CALM_MS = [1000, 4000, 10_000] as const;
+const CALM_MS = [30, 100, 250, 500, 1000, 1000, 2000, 4000] as const;
+const KEPT = 6;
 
 export class Recovery {
   /** When glass last started drawing, or null while it waits. */
   private begunAt: number | null = null;
-  private shownLossAt = -Infinity;
   private row = 0;
-  /** How long glass lasted each time (0: it hadn't come back yet), ms. */
-  readonly lasted: number[] = [];
+  private times = 0;
+  private readonly lasted: number[] = [];
 
   /** Glass draws from now on. */
   begin(now: number): void {
@@ -31,13 +26,20 @@ export class Recovery {
   lose(now: number): number | null {
     const lived = this.begunAt === null ? 0 : now - this.begunAt;
     this.begunAt = null;
+    this.times += 1;
     this.lasted.push(Math.round(lived));
-    if (lived >= BURST_MS) {
-      const again = now - this.shownLossAt < AGAIN_MS;
-      this.shownLossAt = now;
-      this.row = 0;
-      if (again) return null;
-    }
+    if (this.lasted.length > KEPT) this.lasted.shift();
+    if (lived >= BURST_MS) this.row = 0;
     return CALM_MS[this.row++] ?? null;
+  }
+
+  /** Whether contexts keep going: nothing is prepared ahead then, which only gives them more to do. */
+  get shaky(): boolean {
+    return this.times > 1;
+  }
+
+  /** How often, and how long glass lasted before each of the last ones (0: it hadn't come back). */
+  get story(): string {
+    return `${this.times} times, lasting ${this.lasted.join(", ")} ms`;
   }
 }

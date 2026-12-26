@@ -972,8 +972,9 @@ export function createGlassScene(options: GlassSceneOptions = {}): GlassScene {
           );
         }
       },
-      onReady: () => {
+      onReady: (restarted) => {
         if (destroyed || error) return;
+        if (restarted) capture?.restore();
         dirty = true;
         pacer.drawNow();
       },

@@ -20,6 +20,8 @@ export declare class BitmapStore {
     private readonly idleDrawn;
     /** Resources drawn synchronously (see `putSync`). */
     private readonly drawn;
+    /** Resources whose bitmap is a snapshot of a canvas. */
+    private readonly snapshots;
     private idlePixels;
     private nextId;
     private uploads;
@@ -37,6 +39,8 @@ export declare class BitmapStore {
     /** Take a resource out of the idle lists, if it is in one. */
     private wake;
     private create;
+    /** Snapshots are made again when they are next asked for: the browser took the ones there are. */
+    forgetSnapshots(): void;
     /** A resource whose bitmap is ready now. */
     putSync(key: string, image: ImageBitmap): Resource;
     /** A resource produced later; items drawing it wait until it is ready. */

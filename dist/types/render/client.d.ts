@@ -36,6 +36,7 @@ export declare function createRenderClient(options: {
     telemetry: Telemetry;
     onError(message: string): void;
     /** The worker can draw: frames posted from now on show the page as it is. */
-    onReady(): void;
+    /** Frames can be sent. `restarted`: the graphics context was taken away before. */
+    onReady(restarted: boolean): void;
     onLost(): void;
 }): RenderClient;

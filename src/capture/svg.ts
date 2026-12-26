@@ -9,7 +9,7 @@
  * element's mutation version stay the same, the previous markup is reused.
  */
 
-import { snapshot } from "./snapshot";
+import { penOf, snapshot } from "./snapshot";
 
 const PAINT = [
   "fill",
@@ -144,7 +144,7 @@ export async function rasteriseSvg(
     return null;
   }
   const canvas = new OffscreenCanvas(width, height);
-  const context = canvas.getContext("2d");
+  const context = penOf(canvas);
   if (!context) return null;
   context.drawImage(image, 0, 0, width, height);
   return snapshot(canvas);

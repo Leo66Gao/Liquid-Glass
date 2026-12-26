@@ -2,38 +2,29 @@ import { describe, expect, it } from "vitest";
 import { Recovery } from "../src/render/recovery";
 
 describe("Recovery", () => {
-  it("waits out a burst, longer each time", () => {
+  it("restarts at once, and later the more often it is taken at once", () => {
     const recovery = new Recovery();
     recovery.begin(0);
-    expect(recovery.lose(1706)).toBe(1000);
-    recovery.begin(2800);
-    expect(recovery.lose(2814)).toBe(4000);
+    expect(recovery.lose(1706)).toBe(30);
+    recovery.begin(1800);
+    expect(recovery.lose(1814)).toBe(100);
     // Taken again before glass drew at all.
-    expect(recovery.lose(3500)).toBe(10_000);
-    recovery.begin(14_000);
-    expect(recovery.lasted).toEqual([1706, 14, 0]);
+    expect(recovery.lose(1900)).toBe(250);
+    expect(recovery.story).toBe("3 times, lasting 1706, 14, 0 ms");
   });
 
-  it("gives up when glass on screen is lost twice within a minute", () => {
+  it("never gives up on contexts that last a while", () => {
     const recovery = new Recovery();
-    recovery.begin(0);
-    expect(recovery.lose(2000)).toBe(1000);
-    recovery.begin(2400);
-    expect(recovery.lose(5000)).toBeNull();
+    for (let at = 0; at < 100; at += 1) {
+      recovery.begin(at * 2000);
+      expect(recovery.lose(at * 2000 + 1600)).toBe(30);
+    }
   });
 
-  it("starts over when glass has lasted", () => {
+  it("gives up on contexts that are always taken at once", () => {
     const recovery = new Recovery();
-    recovery.begin(0);
-    recovery.lose(2000);
-    recovery.begin(2400);
-    expect(recovery.lose(90_000)).toBe(1000);
-  });
-
-  it("gives up on a burst that never ends", () => {
-    const recovery = new Recovery();
-    recovery.begin(0);
-    for (const calm of [1000, 4000, 10_000]) expect(recovery.lose(10)).toBe(calm);
-    expect(recovery.lose(10)).toBeNull();
+    let tries = 0;
+    while (recovery.lose(0) !== null) tries += 1;
+    expect(tries).toBe(8);
   });
 });

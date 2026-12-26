@@ -1,3 +1,4 @@
+import { Copies } from "./copies";
 import type {
   BackdropReading,
   DisplayListPatch,
@@ -34,6 +35,10 @@ let warm: {
 const RECYCLE_IDLE_MS = 15_000;
 /** A worker can silently stop before startup or between frames, e.g. after GPU loss. */
 const RESPONSE_TIMEOUT_MS = 15_000;
+/** Glass keeps its last picture this long while the worker gets a new graphics context, ms. */
+const KEEP_PICTURE_MS = 2500;
+/** Glass that had to go twice within this long doesn't come back: that is flashing, ms. */
+const GONE_AGAIN_MS = 60_000;
 let nextEpoch = 1;
 let unloadBound = false;
 
@@ -140,7 +145,8 @@ export function createRenderClient(options: {
   telemetry: Telemetry;
   onError(message: string): void;
   /** The worker can draw: frames posted from now on show the page as it is. */
-  onReady(): void;
+  /** Frames can be sent. `restarted`: the graphics context was taken away before. */
+  onReady(restarted: boolean): void;
   onLost(): void;
 }): RenderClient {
   const listeners = new Set<(sequence: number, at: number) => void>();
@@ -157,10 +163,18 @@ export function createRenderClient(options: {
   let detachListeners: (() => void) | null = null;
   let watchdog: ReturnType<typeof setTimeout> | undefined;
 
+  let keepTimer: ReturnType<typeof setTimeout> | undefined;
+  let goneAt = -Infinity;
+  const copies = new Copies();
+  /** The graphics context was taken away since the worker was last ready. */
+  let restarted = false;
+
   const fail = (message: string) => {
     if (failed) return;
     failed = true;
     clearTimeout(watchdog);
+    clearTimeout(keepTimer);
+    copies.clear();
     pending.length = 0;
     detachListeners?.();
     detachListeners = null;
@@ -216,6 +230,9 @@ export function createRenderClient(options: {
         if (message.epoch !== undefined && message.epoch !== clientEpoch) return;
         switch (message.type) {
           case "presented": {
+            clearTimeout(keepTimer);
+            keepTimer = undefined;
+            copies.hide();
             while (pending.length && (pending[0] ?? Infinity) <= message.sequence) pending.shift();
             if (pending.length) expectResponse();
             else clearTimeout(watchdog);
@@ -244,17 +261,29 @@ export function createRenderClient(options: {
           case "error":
             fail(message.message);
             return;
+          case "copies":
+            for (const { surface, file } of message.copies) copies.keep(surface, file);
+            return;
           case "lost":
+            copies.show();
             ready = false;
+            restarted = true;
             pending.length = 0;
             expectResponse();
-            options.onLost();
+            // Its last picture stays up: most of the time the next one follows within a few frames.
+            keepTimer ??= setTimeout(() => {
+              const again = performance.now() - goneAt < GONE_AGAIN_MS;
+              goneAt = performance.now();
+              if (again) fail(`The browser keeps taking the graphics context away: ${message.story}`);
+              else options.onLost();
+            }, KEEP_PICTURE_MS);
             return;
           case "ready":
             clearTimeout(watchdog);
             ready = true;
             markReady();
-            options.onReady();
+            options.onReady(restarted);
+            restarted = false;
             return;
         }
       };
@@ -289,6 +318,7 @@ export function createRenderClient(options: {
   return {
     attach(surface, canvas, here) {
       if (!worker || failed) return;
+      copies.add(surface, canvas);
       const context = here && canvas.getContext("bitmaprenderer", { alpha: true });
       if (context) {
         shownHere.set(surface, context);
@@ -305,6 +335,7 @@ export function createRenderClient(options: {
       post({ type: "attach", surface, canvas: offscreen }, [offscreen]);
     },
     detach(surface) {
+      copies.remove(surface);
       shownHere.delete(surface);
       post({ type: "detach", surface });
     },
@@ -339,6 +370,8 @@ export function createRenderClient(options: {
     },
     dispose() {
       clearTimeout(watchdog);
+      clearTimeout(keepTimer);
+      copies.clear();
       const closing = worker;
       const canRecycle = closing !== null && !failed && ready && warm === null;
       detachListeners?.();

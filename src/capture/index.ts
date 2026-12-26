@@ -68,6 +68,7 @@ import { Frames, type ScrollerState, VIEWPORT } from "./frames";
 import { Ledger } from "./ledger";
 import { Sources } from "./sources";
 import { touchSvg } from "./svg";
+import { keepInMemory } from "./snapshot";
 import { resetMetrics } from "./text";
 import type { ElementRecord } from "./types";
 import { rootWalk, scaleAround, Walker } from "./walk";
@@ -118,6 +119,8 @@ export interface Capture {
   invalidate(element?: Element): void;
   /** The page's own color changed, as between light and dark. Everything is read again, images kept. */
   setBackdrop(backdrop: Rgba): void;
+  /** The browser took the graphics away: draw what was on the GPU again, in memory from now on. */
+  restore(): void;
   /** Send pending patches now (the scene calls it before posting a frame). */
   flush(): void;
   /** Feed a canvas or video element's frames live. Returns a stop function. */
@@ -1004,6 +1007,13 @@ export function createCapture(
     setBackdrop(next) {
       backdrop = next;
       backdropChanged = true;
+      invalidate();
+    },
+    restore() {
+      // What is in memory already is still there.
+      if (!keepInMemory()) return;
+      walker.epoch += 1;
+      store.forgetSnapshots();
       invalidate();
     },
     invalidate,

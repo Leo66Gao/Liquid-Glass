@@ -11,7 +11,7 @@
 
 import type { Rect } from "../protocol";
 import { lengthOf, splitTop } from "./css";
-import { snapshot } from "./snapshot";
+import { penOf, snapshot } from "./snapshot";
 
 const readable = new Map<string, boolean>();
 let probeContext: OffscreenCanvasRenderingContext2D | null | undefined;
@@ -291,7 +291,7 @@ export async function bitmapOf(
     // Some engines refuse SVG images here; drawing them through a canvas works everywhere.
     try {
       const canvas = new OffscreenCanvas(width, height);
-      const context = canvas.getContext("2d");
+      const context = penOf(canvas);
       if (!context) return null;
       context.drawImage(source, 0, 0, width, height);
       const bitmap = snapshot(canvas);

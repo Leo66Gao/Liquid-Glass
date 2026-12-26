@@ -390,7 +390,13 @@ export interface Picture {
 }
 
 export type WorkerMessage =
-  | { readonly type: "lost"; readonly epoch?: number }
+  | { readonly type: "lost"; readonly story: string; readonly epoch?: number }
+  | {
+      /** Glass at rest as image files, shown while the browser has taken the graphics away. */
+      readonly type: "copies";
+      readonly copies: readonly { readonly surface: number; readonly file: Blob }[];
+      readonly epoch?: number;
+    }
   | { readonly type: "ready"; readonly epoch?: number }
   | {
       readonly type: "backdrop";

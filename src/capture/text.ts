@@ -13,7 +13,7 @@ import { parseColor } from "../core/color";
 import type { Rect } from "../protocol";
 import { px, textShadowsOf } from "./css";
 import type { Decoration, RunMeta } from "./types";
-import { snapshot } from "./snapshot";
+import { penOf, penVersion, snapshot } from "./snapshot";
 
 export interface TextStyle {
   /** Canvas font shorthand at CSS size. */
@@ -522,6 +522,9 @@ let drawCanvas: OffscreenCanvas | null = null;
 let drawContext: OffscreenCanvasRenderingContext2D | null = null;
 let sheetCanvas: OffscreenCanvas | null = null;
 let sheetContext: OffscreenCanvasRenderingContext2D | null = null;
+/** The `penVersion` each of them was made at. */
+let drawnWith = 0;
+let sheetWith = 0;
 /** Bitmaps wider or taller than this are scaled down. */
 const MAX_SIDE = 8192;
 
@@ -707,9 +710,10 @@ export function drawRun(
   if (typeof OffscreenCanvas === "undefined") return null;
   const layout = precomputed ?? layoutRun(run);
   if (!layout) return null;
-  if (!drawCanvas) {
+  if (!drawCanvas || drawnWith !== penVersion()) {
+    drawnWith = penVersion();
     drawCanvas = new OffscreenCanvas(layout.pixelWidth, layout.pixelHeight);
-    drawContext = drawCanvas.getContext("2d");
+    drawContext = penOf(drawCanvas);
   } else {
     drawCanvas.width = layout.pixelWidth;
     drawCanvas.height = layout.pixelHeight;
@@ -738,9 +742,10 @@ export function drawTextSheet(
   height: number,
 ): ImageBitmap | null {
   if (typeof OffscreenCanvas === "undefined" || !entries.length) return null;
-  if (!sheetCanvas) {
+  if (!sheetCanvas || sheetWith !== penVersion()) {
+    sheetWith = penVersion();
     sheetCanvas = new OffscreenCanvas(width, height);
-    sheetContext = sheetCanvas.getContext("2d");
+    sheetContext = penOf(sheetCanvas);
   } else {
     sheetCanvas.width = width;
     sheetCanvas.height = height;
