@@ -5,6 +5,7 @@ import type {
   PreparedMotion,
   WorkerMessage,
 } from "../protocol";
+import { Recovery } from "./recovery";
 import { Renderer, type Timings } from "./renderer";
 import { isAndroid } from "../scene/ios/detect";
 
@@ -98,15 +99,9 @@ function probeCommit(): void {
 
 const reported = new Set<string>();
 
-/**
- * A context lost twice within this long is lost for good, ms. Browsers inside other apps take it
- * back again and again, and restoring it each time made glass flash between its two looks.
- */
-const LOST_AGAIN_MS = 60_000;
-let lostAt = -Infinity;
-/** When glass last started drawing, and how long the context lasted each time, ms: for the message. */
-let begunAt = 0;
-const lasted: number[] = [];
+const recovery = new Recovery();
+/** Runs once a restored context has lasted long enough to draw with. */
+let calmTimer: ReturnType<typeof setTimeout> | undefined;
 
 const counters = new Map<string, { count: number; ms: number }>();
 let telemetryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -198,16 +193,16 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
     fail(gl ? NO_GPU : "WebGL2 is not available in workers here or has no GPU, so glass cannot be drawn");
     return;
   }
+  let calm = 0;
   canvas.addEventListener("webglcontextlost", (event) => {
-    const now = performance.now();
-    const again = now - lostAt < LOST_AGAIN_MS;
-    lostAt = now;
-    lasted.push(Math.round(now - begunAt));
+    clearTimeout(calmTimer);
+    const next = recovery.lose(performance.now());
     renderer?.lose();
-    if (again) {
-      fail(`The browser keeps taking the graphics context away (after ${lasted.slice(-2).join(" and ")} ms)`);
+    if (next === null) {
+      fail(`The browser keeps taking the graphics context away (after ${recovery.lasted.join(", ")} ms)`);
       return;
     }
+    calm = next;
     // Without preventDefault the context would never be restored.
     event.preventDefault();
     // The restored context links its programs afresh: warm them again after its first frame.
@@ -217,17 +212,22 @@ function start(options: { desynchronized: boolean; telemetry: boolean; epoch?: n
     post({ type: "lost", epoch });
   });
   canvas.addEventListener("webglcontextrestored", () => {
-    const restored = canvas?.getContext("webgl2", { ...CONTEXT, desynchronized }) ?? null;
-    if (!renderer || !restored) return;
-    try {
-      renderer.restore(restored);
-    } catch (error) {
-      fail(messageOf(error));
-      return;
-    }
-    // The page requests a fresh frame, including any input received during recovery.
-    begunAt = performance.now();
-    post({ type: "ready", epoch });
+    clearTimeout(calmTimer);
+    // Untouched until it has lasted a while: it may be taken again at once.
+    calmTimer = setTimeout(() => {
+      const restored = canvas?.getContext("webgl2", { ...CONTEXT, desynchronized }) ?? null;
+      if (!renderer || !restored || restored.isContextLost()) return;
+      try {
+        renderer.restore(restored);
+      } catch (error) {
+        // Taken while it was being set up: the loss reports itself.
+        if (!restored.isContextLost()) fail(messageOf(error));
+        return;
+      }
+      recovery.begin(performance.now());
+      // The page requests a fresh frame, including any input received during recovery.
+      post({ type: "ready", epoch });
+    }, calm);
   });
   try {
     renderer = new Renderer(canvas, gl, desynchronized, desynchronized || isAndroid());
@@ -260,7 +260,7 @@ function pollStart(): void {
     if (starting.startPending) startTimer = setTimeout(pollStart, START_POLL_MS);
     return;
   }
-  begunAt = performance.now();
+  recovery.begin(performance.now());
   post({ type: "ready", epoch });
 }
 

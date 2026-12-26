@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- In browsers that keep taking the graphics context away, as some inside other apps do, glass recovers once
-  and then keeps its plain look. It flashed between the two for as long as the page was open.
+- Browsers inside some apps take the graphics context away, often several times in a row. Glass now waits
+  that out with its plain look and then comes back. It flashed between the two before.
 - Scrolling a long page no longer stalls for a frame every 170 px or so. Each time more of the page came
   near, the labels of every glass bar were read again, though nothing in them had changed.
 
